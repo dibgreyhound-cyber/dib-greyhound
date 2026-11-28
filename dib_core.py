@@ -182,6 +182,7 @@ FIELD_MAP = {
 }
 
 TRAP_EMOJI = {1: "🟥", 2: "🟦", 3: "⬜", 4: "⬛", 5: "🟧", 6: "🔳"}
+TRAP_EMOJI_TXT = dict(TRAP_EMOJI)   # cópia fixa para o texto exportado (o app.py troca TRAP_EMOJI por badges HTML)
 MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
 
 HEADERS = {
@@ -1900,7 +1901,7 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
     """Cenario narrativo da corrida (largada -> meio -> reta final -> personagens), 100% derivado dos numeros."""
     ativos = [d for d in rank if not d.get("nd")]
     if not ativos: return ""
-    R = (lambda d: f"{TRAP_EMOJI.get(d['trap'], '')} {d['trap']} {d['name']}") if plano else (lambda d: f"{trap_label(d)} {d['name']}")
+    R = (lambda d: f"{TRAP_EMOJI_TXT.get(d['trap'], '')} {d['trap']} {d['name']}") if plano else (lambda d: f"{trap_label(d)} {d['name']}")
     D = float(ctx.get("dist") or 0)
     curto, longo = (0 < D <= 320), D >= 600           # sprint (1 curva) / prova longa
     a_m, b_m = int(round(0.21 * D, -1)), int(round(0.65 * D, -1))   # limites das fases proporcionais a distancia
