@@ -1122,7 +1122,7 @@ def gerar_texto_analise(c, p):
         pts = d.get("pts") or {}
         txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join(str(pts.get(c_[0], "-")) for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
     txt.append("")
-    txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Média Time, Tadj e Métrica usam corridas convertidas com fator medido; † ignoradas. "
+    txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Split suspeito (muito mais rápido que o campo ou que o próprio galgo) é ignorado = sem dado, 5 pts. Média Time, Tadj e Métrica usam corridas convertidas com fator medido; † ignoradas. "
                "* = convertida com fator medido. Sem recência: todas as corridas pesam igual. Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados.)")
     if any(d.get("split_pos") for d in p["ds"]):
         txt.append("(CORRIDA CURTA, sem split: Melhor Split = melhor posição na 1ª curva e Média Split = média das posições na 1ª curva, nas corridas válidas da mesma distância; menor = melhor.)")
