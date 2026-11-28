@@ -138,6 +138,9 @@ CFG = {
     "PONTOS": {"max": 10, "sem_dado": 5,
                "tau": 12.0},     # suavidade do softmax pontos -> chance de vitória (menor = favorito mais forte). CALIBRAR com resultados
     "CORPO_S": 0.08,
+    "SPLIT_OUTLIER_PROPRIO": 0.40,   # split individual > 0,40 s da mediana do próprio galgo = dado errado (descartado)
+    "SPLIT_OUTLIER_CAMPO": 0.30,     # Média Split > 0,30 s mais rápida que a mediana dos outros galgos = suspeito (ignorado)
+    "SPLIT_OUTLIER_CAMPO_MELHOR": 0.50,  # idem para o Melhor Split (0,50 s)
     "DIST_CURTA_POS": 320,    # até esta distância (m) não há split: Melhor/Média Split = posição na 1ª curva
 
     # ---- Encolhimento do tempo projetado para o meio do campo (galgo de historico incerto) ----
@@ -845,6 +848,13 @@ def analisar_galgo(dog, ctx):
         exatos = [float(bends_digits(r["bends"])[0]) for r in R
                   if abs(r["dist"] - D) < 1 and bends_digits(r["bends"])]
         d["split_pos"] = True
+    d["split_descartados"] = 0
+    if not d["split_pos"] and len(exatos) >= 3:
+        # PROTEÇÃO: split muito distante da mediana do próprio galgo (> SPLIT_OUTLIER_PROPRIO s) é dado errado: descarta
+        med_p = float(np.median(exatos))
+        bons = [x for x in exatos if abs(x - med_p) <= CFG["SPLIT_OUTLIER_PROPRIO"]]
+        d["split_descartados"] = len(exatos) - len(bons)
+        exatos = bons
     d["msplit"] = float(np.mean(exatos)) if exatos else None
     d["split"] = min(exatos) if exatos else None
     d["n_split"] = len(exatos)
@@ -1020,6 +1030,24 @@ def finalizar(ds, ctx):
     except Exception: pass
     ok = [d for d in ds if not d["nd"]]
     sem_dados = [d for d in ds if d["nd"] and d.get("name") != "vacant"]
+
+    # PROTEÇÃO contra split errado: galgo com Média/Melhor Split MUITO abaixo do resto do campo não ganha nota máxima.
+    # O split suspeito é ignorado (conta como "sem dado" = 5 pontos e o critério não é cumprido no AvB).
+    for d in ok: d["split_suspeito"] = False
+    if not any(d.get("split_pos") for d in ok):
+        com_ms = [d for d in ok if d.get("msplit") is not None]
+        if len(com_ms) >= 4:
+            snap = {id(d): (d["msplit"], d.get("split")) for d in com_ms}
+            for d in com_ms:
+                outros = [snap[id(x)][0] for x in com_ms if x is not d]
+                med_o = float(np.median(outros))
+                sus_m = d["msplit"] < med_o - CFG["SPLIT_OUTLIER_CAMPO"]
+                outros_b = [snap[id(x)][1] for x in com_ms if x is not d and snap[id(x)][1] is not None]
+                sus_b = (d.get("split") is not None and len(outros_b) >= 3 and d["split"] < float(np.median(outros_b)) - CFG["SPLIT_OUTLIER_CAMPO_MELHOR"])
+                if sus_m or sus_b:
+                    d["split_suspeito"] = True
+                    d["split_orig"] = snap[id(d)][::-1]
+                    d["split"], d["msplit"] = None, None
 
     ms_rank = sorted([d for d in ok if d.get("msplit") is not None], key=lambda x: x["msplit"])
     top3_ms = {d["name"] for d in ms_rank[:3]}
@@ -2028,7 +2056,11 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
                if r_.get("split") and r_["split"] > 0 and abs((r_.get("dist") or 0) - ctx.get("dist", 0)) < 1]
         if not (len(ref) >= 8 and lider["msplit"] >= float(np.median(ref)) - 0.20):
             N.append(f"⚠️ Alerta de Dados: {R(lider)} tem Média Split ({lider['msplit']:.2f}) muito abaixo do resto do campo. Pode ser erro na base.")
-    sem = [R(d) for d in ativos if d.get("msplit") is None and not d.get("split_pos")]
+    sus = [d for d in ativos if d.get("split_suspeito")]
+    if sus:
+        N.append("⚠️ Split suspeito ignorado (muito mais rápido que o campo; conta como sem dado, 5 pts): " +
+                 ", ".join(f"{R(d)} (Média {d['split_orig'][1]:.2f})" if d.get("split_orig") and d["split_orig"][1] else R(d) for d in sus) + ".")
+    sem = [R(d) for d in ativos if d.get("msplit") is None and not d.get("split_pos") and not d.get("split_suspeito")]
     if sem and len(sem) < len(ativos): N.append(f"ℹ️ Sem Split na distância exata (largada neutra): {', '.join(sem)}.")
     hoje = ctx.get("classe_n")
     def _ult(d):
