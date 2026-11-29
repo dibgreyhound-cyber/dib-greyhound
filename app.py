@@ -81,6 +81,8 @@ CONJ_PARAMS = (
     ("track_id", "r_date", "r_time"),
 )
 BLOCOS_RES = (
+    "results-dog-header%2Cresults-dog", "results-dog", "results-dog-header", "results-dog-details", "results-dog-list",
+    "result-meeting-result%2Cresult-meeting-header", "race-details", "result-race", "result-dog",
     "result", "results", "meeting-result", "result-meeting-result", "race-result", "result-details", "result-list",
     "list", "header%2Clist", "header%2Cresult", "result-header%2Cresult",
     "result-pager%2Cresult-header%2Cresult-tabs%2Cresult-title%2Cresult",
@@ -397,18 +399,20 @@ def _linhas_da_corrida(js, race_id):
 
 
 def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, extras=(), limite_s=120):
-    """Testa combinações de endereço/bloco até achar um que devolva a ordem de chegada.
-    Retorna (testes, padrao, linhas). padrao = {'ctrl','params','blocks'} do endereço que funcionou."""
-    blocos = list(BLOCOS_RES) + [b for b in extras if b not in BLOCOS_RES]
+    """Testa combinações de endereço/bloco. Procura o endereço que devolve o campo COMPLETO da corrida (>= 4 galgos, de preferência
+    com tempo/SP); se só achar o top 3 (lista do encontro), devolve esse como reserva.
+    Retorna (testes, padrao, linhas). padrao = {'ctrl','params','blocks'}."""
+    blocos = list(extras) + [b for b in BLOCOS_RES if b not in extras]
     if completo:
-        combos = [(ctrl, ps) for ctrl in CTRLS_RES for ps in CONJ_PARAMS]
+        combos = [(ctrl, ps) for ps in CONJ_PARAMS for ctrl in CTRLS_RES]
     else:
         combos = [("results", CONJ_PARAMS[0]), ("results", CONJ_PARAMS[2])]
     testes, t0 = [], time.time()
+    melhor = (None, [])  # (padrao, linhas) com mais linhas
     for ctrl, ps in combos:
         for b in blocos:
             if time.time() - t0 > limite_s:
-                return testes, None, []
+                return testes, melhor[0], melhor[1]
             u = _url_res(ctrl, ps, b, race_id, data_str, track_id, r_time)
             if not u:
                 continue
@@ -418,37 +422,96 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
                            "Chaves": _chaves(js) if js is not None else "",
                            "Amostra": (str(js)[:140] if js not in (None, [], {}) else resposta),
                            "Endereço": u.replace(BASE, "")})
-            if len(linhas) >= 2:
+            if len(linhas) > len(melhor[1]):
+                melhor = ({"ctrl": ctrl, "params": list(ps), "blocks": b}, linhas)
+            completo_ok = len(linhas) >= 4 and any(l.get("tempo") or l.get("sp") for l in linhas)
+            if completo_ok:
                 return testes, {"ctrl": ctrl, "params": list(ps), "blocks": b}, linhas
-    return testes, None, []
+    return testes, melhor[0], melhor[1]
 
 
 _GRID_TS = {"t": 0.0}
 
 
+def _clip_do_json(js, race_id):
+    """Procura clipId (replay) de uma corrida no JSON (dict com raceId igual ao pedido)."""
+    achado = []
+
+    def walk(o, rid):
+        if achado:
+            return
+        if isinstance(o, dict):
+            r_own = o.get("raceId", o.get("race_id"))
+            if r_own not in (None, ""): rid = str(r_own)
+            if rid == str(race_id):
+                c = _get(o, "clip")
+                if c: achado.append(str(c)); return
+            for k, v in o.items():
+                walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
+        elif isinstance(o, list):
+            for v in o: walk(v, rid)
+
+    walk(js, None)
+    return achado[0] if achado else ""
+
+
+def _fragmento_corrida(js, race_id, limite=3500):
+    """Trecho do JSON que diz respeito a esta corrida (para diagnóstico quando faltam colunas)."""
+    partes = []
+
+    def walk(o, rid):
+        if isinstance(o, dict):
+            r_own = o.get("raceId", o.get("race_id"))
+            if r_own not in (None, ""): rid = str(r_own)
+            if rid == str(race_id) and not any(isinstance(v, (dict, list)) for v in o.values()):
+                partes.append(o)
+            for k, v in o.items():
+                walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
+        elif isinstance(o, list):
+            for v in o: walk(v, rid)
+
+    walk(js, None)
+    txt = json.dumps(partes[:12], ensure_ascii=False)
+    return {"linhas_da_corrida": partes[:12]} if len(txt) < limite else {"(cortado)": txt[:limite]}
+
+
 @st.cache_data(ttl=60, show_spinner=False)
 def buscar_resultado(race_id, data_str, track_id="", r_time=""):
-    """Devolve (linhas, tentativas, primeira). Usa o endereço salvo em endereco_resultado.json; se ainda não existir,
-    faz uma varredura curta (no máximo uma a cada 10 minutos)."""
-    padrao = _ler_padrao() or PADRAO_FIXO
-    if padrao:
+    """Devolve (linhas, tentativas, extra). extra = {'json': trecho do JSON, 'clip': código do replay}.
+    Usa o endereço descoberto (endereco_resultado.json) e o endereço fixo; fica com o que trouxer mais galgos."""
+    cands = []
+    for pad in (_ler_padrao(), PADRAO_FIXO):
+        if pad and pad not in cands:
+            cands.append(pad)
+    melhor, tent, extra = [], [], {"json": None, "clip": ""}
+    for padrao in cands:
         u = _url_res(padrao["ctrl"], tuple(padrao["params"]), padrao["blocks"], race_id, data_str, track_id, r_time)
-        if u:
-            status, js, resposta = _testar_url(u)
-            linhas = _linhas_da_corrida(js, race_id) if js is not None else []
-            tent = [{"Status": status, "Achados": len(linhas), "Chaves": _chaves(js) if js is not None else "",
-                     "Resposta": resposta, "Endereço": u.replace(BASE, "")}]
-            return linhas, tent, (js if (js is not None and not linhas) else None)
+        if not u:
+            continue
+        status, js, resposta = _testar_url(u)
+        linhas = _linhas_da_corrida(js, race_id) if js is not None else []
+        tent.append({"Status": status, "Achados": len(linhas), "Chaves": _chaves(js) if js is not None else "",
+                     "Resposta": resposta, "Endereço": u.replace(BASE, "")})
+        if js is not None:
+            extra["clip"] = extra["clip"] or _clip_do_json(js, race_id)
+            if extra["json"] is None or len(linhas) > len(melhor):
+                extra["json"] = _fragmento_corrida(js, race_id) if linhas else js
+        if len(linhas) > len(melhor):
+            melhor = linhas
+        if len(melhor) >= 4 and any(l.get("tempo") or l.get("sp") for l in melhor):
+            break
+    if melhor:
+        return melhor, tent, extra
     if time.time() - _GRID_TS["t"] < 600:
-        return [], [{"Status": "-", "Achados": 0, "Chaves": "", "Resposta": "Varredura recente sem sucesso; use o botão de descoberta abaixo.",
-                     "Endereço": ""}], None
+        return [], tent + [{"Status": "-", "Achados": 0, "Chaves": "", "Resposta": "Varredura recente sem sucesso; use o botão de descoberta abaixo.",
+                            "Endereço": ""}], extra
     _GRID_TS["t"] = time.time()
     testes, padrao, linhas = varredura_resultado(race_id, data_str, track_id, r_time, completo=False)
-    if padrao:
+    if padrao and linhas:
         _gravar_padrao(padrao)
-    tent = [{"Status": t["Status"], "Achados": t["Galgos"], "Chaves": t["Chaves"], "Resposta": t["Amostra"][:60],
-             "Endereço": t["Endereço"]} for t in testes[-12:]]
-    return linhas, tent, None
+    tent += [{"Status": t["Status"], "Achados": t["Galgos"], "Chaves": t["Chaves"], "Resposta": t["Amostra"][:60],
+              "Endereço": t["Endereço"]} for t in testes[-12:]]
+    return linhas, tent, extra
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -754,16 +817,22 @@ def _contextos(texto, padrao, n=70, limite=20):
 
 
 def _extrair_blocos_ctrl(txt):
-    """Procura nomes de blocos declarados no arquivo de controladores (ex.: 'card-pager,card-header,...')."""
+    """Procura nomes de blocos declarados no arquivo de controladores (ex.: 'results-dog-header', 'card-pager')."""
     achados = []
+
+    def add(enc):
+        if enc not in achados and len(enc) < 120:
+            achados.append(enc)
+
     for m in re.finditer(r"blocks[^;\n]{0,200}", txt, flags=re.I):
-        for s in re.findall(r"""['"]([a-z][\w\-]*(?:\s*,\s*[a-z][\w\-]*)*)['"]""", m.group(0), flags=re.I):
-            s = re.sub(r"\s+", "", s)
-            if len(s) < 120 and any(x in s.lower() for x in ("result", "card", "header", "list")):
-                enc = s.replace(",", "%2C")
-                if enc not in achados:
-                    achados.append(enc)
-    return achados[:12]
+        for s_ in re.findall(r"""['"]([a-z][\w\-]*(?:\s*,\s*[a-z][\w\-]*)*)['"]""", m.group(0), flags=re.I):
+            s_ = re.sub(r"\s+", "", s_)
+            if any(x in s_.lower() for x in ("result", "card", "header", "list", "dog", "race")):
+                add(s_.replace(",", "%2C"))
+    # nomes de blocos citados em qualquer lugar (ex.: 'results-dog-header', 'result-meeting-header')
+    for nome in re.findall(r"""['"]((?:results?|race)[\w\-]{2,40})['"]""", txt, flags=re.I):
+        add(nome)
+    return achados[:40]
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -805,11 +874,14 @@ def painel_descobrir(c):
     with st.spinner("Testando endereços (até ~2 minutos)..."):
         testes, padrao, linhas = varredura_resultado(race_id, data_str, track_id, r_time, completo=True,
                                                      extras=tuple(v["blocos_ctrl"]))
-    if padrao:
+    completo_ok = bool(padrao) and len(linhas) >= 4 and any(l.get("tempo") or l.get("sp") for l in linhas)
+    if completo_ok:
         _gravar_padrao(padrao)
         buscar_resultado.clear()
-        st.success("Achei! O endereço foi salvo e o app já vai usá-lo. Reabra o resultado desta corrida.")
+        st.success("Achei o resultado completo! O endereço foi salvo e o app já vai usá-lo. Reabra o resultado desta corrida.")
         st.code(json.dumps(padrao))
+    elif padrao:
+        st.warning(f"Só achei o top {len(linhas)} (lista do encontro), sem SP/tempo/margem. Toque em copiar e cole o relatório no chat que eu ajusto.")
     else:
         st.warning("Ainda não achei. Toque em copiar e cole o relatório no chat que eu ajusto.")
     nao_vazios = [t for t in testes if t["Status"] == 200 and t["Amostra"]]
@@ -1363,7 +1435,10 @@ def _comparar_previsto_real(c, linhas, classe_in, dist_in, pp_in):
 
 
 def mostrar_resultado(c, classe_in, dist_in, pp_in):
-    linhas, tent, primeira = buscar_resultado(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""))
+    linhas, tent, extra = buscar_resultado(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""))
+    primeira = (extra or {}).get("json")
+    if not c.get("clip") and (extra or {}).get("clip"):
+        c = {**c, "clip": extra["clip"]}      # replay vindo do JSON do resultado
     st.markdown(titulo_corrida(c, None, "📊 Resultado · "))
     mostrar_replay(c)
     if not linhas:
@@ -1378,6 +1453,13 @@ def mostrar_resultado(c, classe_in, dist_in, pp_in):
     tabela_html(["Pos", "Trap", "Galgo", "SP", "Tempo", "Margem", "Comentário"],
                 [[f"{l['pos']}º", badge(l["trap"]), l["nome"], l["sp"], l["tempo"], l["margem"], l["coment"]]
                  for l in linhas])
+    if len(linhas) < 4 or not any(l.get("tempo") or l.get("sp") for l in linhas):
+        st.caption("⚠️ Só vieram os primeiros colocados, sem SP/tempo/margem: o endereço ainda é o da lista do encontro, "
+                   "não o do resultado completo. Use o botão abaixo para procurar o endereço do resultado completo.")
+        with st.expander("🧬 O que o site devolveu para esta corrida"):
+            if primeira is not None:
+                st.json(primeira)
+        painel_descobrir(c)
     # [NOVO] fecha os AvBs desta corrida sem digitar nada (antes e depois da comparacao, que tambem registra previsoes)
     fechados = _fechar_confrontos(c["data"], linhas)
     try:
