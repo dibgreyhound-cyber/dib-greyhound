@@ -898,13 +898,13 @@ def mostrar_replay(c):
     elif clip:
         # O site NÃO entrega o link do vídeo (hlsUrl) para o app: a resposta de /video/blocks.sd vem sem ele
         # (provavelmente exige a sessão/assinatura do navegador). Então abrimos o replay no próprio site.
-        st.caption(f"▶ Replay (código {clip}): o site não libera o link do vídeo para o app; abra direto no site.")
-        _link(f"{BASE}/#video/race_id={c['id']}&clip_id={clip}&r_date={c['data']}", "▶ Abrir o replay no site")
+        st.caption(f"▶ Replay (código {clip}): o site não libera o vídeo para o app. Abra a página da corrida no site e toque em “Watch Replay”.")
     else:
         st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
                    "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
-    _link(f"{BASE}/#results-dog/race_id={c['id']}&r_date={c['data']}&track_id={c.get('tid', '')}&r_time={c.get('hora', '')}",
-          "Abrir o resultado desta corrida no site")
+    # rota confirmada no JS do site: #result-meeting/track_id=..&r_date=..&r_time=.. (lista do encontro; a corrida tem o Watch Replay)
+    _link(f"{BASE}/#result-meeting/track_id={c.get('tid', '')}&r_date={c['data']}&r_time={c.get('hora', '')}",
+          "Abrir o resultado e o replay no site")
 
 
 # ---------------------------------------------------------------- descobrir enderecos
