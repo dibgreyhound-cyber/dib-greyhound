@@ -160,6 +160,7 @@ CFG = {
 
     "AVB": {"min_criterios": 8,       # no máximo 2 critérios reprovados: V cumpre 8 (ou mais) dos 10 critérios (Confiança >= 40% é eliminatória)
             "overall_dif_min": 10.0,  # Overall: V precisa ter >= 10 pontos a mais que o desafiante
+            "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
             "dias_max": 14,           # ELIMINATÓRIO: V não pode estar há mais de 14 dias sem correr
             "tempo_dif_min": 0.15,    # Média Time e Tadj: V precisa ser >= 0,15 s mais baixo que o desafiante
             # --- usados só no tempo projetado antigo (mantido apenas como referência técnica; NÃO entra no Overall nem no AvB) ---
@@ -975,6 +976,19 @@ def _ref_nome():
     return "o galgo mais lento do campo"
 
 
+def calcular_corpos(ok, ctx):
+    """CORPOS DE VANTAGEM = (tempo projetado do galgo MAIS LENTO - tempo projetado do galgo) / CORPO_S. O último = 0, nunca negativo.
+    Usa o mesmo tempo projetado do Predictor. Grava d["corpos"] (None se não há tempo projetado)."""
+    ts = {}
+    for d in ok:
+        try: t, _ = projetar_tempo(d, ctx)
+        except Exception: t = None
+        if t is not None: ts[id(d)] = t
+    ref = max(ts.values()) if ts else None   # referência = galgo mais lento do campo (0 corpos)
+    for d in ok:
+        d["corpos"] = None if (ref is None or id(d) not in ts) else (ref - ts[id(d)]) / CFG["CORPO_S"]
+
+
 def _fmt_ov(x):
     """Overall = PONTOS (0 a 80), inteiro."""
     return f"{x:.0f}"
@@ -1078,6 +1092,7 @@ def finalizar(ds, ctx):
                      and rec is not None and rec < -10.0 and not top2_safe)
         d["elegivel"] = not d["bloqueado"]
 
+    calcular_corpos(ok, ctx)
     try: registrar_overall(ok, ctx)
     except Exception: pass
     # galgos SEM DADOS: ficam em último, 5 pontos em tudo, marcados com 🚫 (não disputam os pontos dos demais)
@@ -1228,7 +1243,7 @@ def avb_chance(V, D):
 
 def _aprova_flags(f):
     n = sum(1 for k, _ in AVB_CRIT if f.get(k))
-    return bool(f.get("c_conf") and f.get("c_ov") and f.get("c_mtime") and f.get("c_tadj") and f.get("rec_obrig", True) and f.get("rec_min", True) and f.get("dias_ok", True) and f.get("c_rec") and n >= CFG["AVB"]["min_criterios"]), n
+    return bool(f.get("c_conf") and f.get("c_ov") and f.get("c_mtime") and f.get("c_tadj") and f.get("rec_obrig", True) and f.get("rec_min", True) and f.get("dias_ok", True) and f.get("corpos_ok", True) and f.get("c_rec") and n >= CFG["AVB"]["min_criterios"]), n
 
 
 def _avaliar_confronto(V, D, ctx=None):
@@ -1248,6 +1263,8 @@ def _avaliar_confronto(V, D, ctx=None):
     split_pior = (V.get("msplit") is not None and D.get("msplit") is not None and _v4(V["msplit"]) > _v4(D["msplit"]))
     f["rec_obrig"] = (not split_pior) or (rv > rd)
     f["rec_min"] = rv >= 0.0          # ELIMINATÓRIO: o vencedor não pode ter Recuperação negativa (sem dado = 0%)
+    cv, cd = V.get("corpos"), D.get("corpos")
+    f["corpos_ok"] = (cv is not None) and (cd is None or (cv - cd) >= A["corpos_min"] - 1e-9)   # ELIMINATÓRIO: >= 1 corpo de vantagem
     f["dias_ok"] = (V.get("dias") or 0) <= A["dias_max"]   # ELIMINATÓRIO: vencedor parado há > 14 dias é reprovado
     aprovado, n = _aprova_flags(f)
     return aprovado, n, f
@@ -1258,7 +1275,7 @@ AVB_META = {}
 
 _FLAGS = [k for k, _ in AVB_CRIT]
 _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
-              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok"] +
+              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok"] +
              ["ov_V", "ov_D", "cat_V", "cat_D", "split_V", "split_D", "time_V", "time_D", "msplit_V", "msplit_D", "mtime_V", "mtime_D",
               "tadj_V", "tadj_D", "metrica_V", "metrica_D", "rec_V", "rec_D", "conf_V", "conf_D",
               "pos_V", "pos_D", "acertou", "versao"])
@@ -1326,7 +1343,7 @@ def registrar_previsoes(dogs, linhas, ctx):
                 "classe": ctx.get("classe", ""), "dist": ctx.get("dist", ""),
                 "galgo_V": V["name"], "trap_V": V["trap"], "galgo_D": D["name"], "trap_D": D["trap"],
                 "n_crit": n, "prob": round(avb_chance(V, D), 1), "aprovado": int(aprovado), "nivel": 1 if aprovado else 0, "exibido": int(aprovado),
-                "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))),
+                "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))),
                 "pos_V": "", "pos_D": "", "acertou": "", "versao": CFG["VERSAO"]}
         for k in _FLAGS: novo[k] = int(bool(flags.get(k)))
         for k in ("cat", "split", "time", "msplit", "mtime", "tadj", "metrica", "rec", "conf"):
@@ -1621,14 +1638,16 @@ def montar_avbs(rank, ctx):
                 if not fl.get("rec_obrig", True): faltam.append("rec_obrig")
                 if not fl.get("rec_min", True): faltam.append("rec_min")
                 if not fl.get("dias_ok", True): faltam.append("dias_ok")
+                if not fl.get("corpos_ok", True): faltam.append("corpos_ok")
                 for k in faltam:
-                    nome = rot.get(k) or {"rec_min": "Recuperação do vencedor negativa (eliminatório)", "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)"}.get(k, "Média Split pior ⇒ Recuperação precisa ser melhor")
+                    nome = rot.get(k) or {"rec_min": "Recuperação do vencedor negativa (eliminatório)", "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)", "corpos_ok": "Menos de 1 corpo de vantagem (eliminatório)"}.get(k, "Média Split pior ⇒ Recuperação precisa ser melhor")
                     diag["motivos"][nome] = diag["motivos"].get(nome, 0) + 1
                     f2 = dict(fl); f2[k] = True
                     if k == "c_rec": f2["rec_obrig"] = True
                     if k == "rec_obrig": f2["rec_obrig"] = True
                     if k == "rec_min": f2["rec_min"] = True
                     if k == "dias_ok": f2["dias_ok"] = True
+                    if k == "corpos_ok": f2["corpos_ok"] = True
                     if _aprova_flags(f2)[0] and not proibido:
                         diag["unico"][nome] = diag["unico"].get(nome, 0) + 1
                 if proibido and n >= CFG["AVB"]["min_criterios"]:
@@ -1761,7 +1780,7 @@ def tabela_projecao(ds):
     rows = []
     for i, d in enumerate(ds):
         if d["nd"]:
-            rows.append([trap_label(d), nome_marcado(d) + brt_html(d)] + ["-"] * 14); continue
+            rows.append([trap_label(d), nome_marcado(d) + brt_html(d)] + ["-"] * 15); continue
 
         perfil_e = {"Limpo": "✅", "Irregular": "⚠️", "Trombador": "🔴"}[d["perfil"]]
         dias_txt = f"{d['dias']} ⚠️" if d['dias'] > 21 else str(d['dias'])
@@ -1776,6 +1795,7 @@ def tabela_projecao(ds):
 
         rows.append([
             trap_label(d), nome_marcado(d) + brt_html(d), f"{MEDALS.get(d['pos'], str(d['pos'])+'º')} <b style='font-size:1.05em'>{_fmt_ov(d['overall'])}</b>",
+            "-" if d.get("corpos") is None else f"{d['corpos']:.1f}",
             f"{d['cat']:.1f} ({d['cat_mod']:+.0f})", perfil_pilula(d["perfil"]),
             grades_txt(d), peso_txt(d), dias_txt,
             split_display, get_rank_html(d.get("time"), rk["time"][i], max_rk["time"]),
@@ -1783,7 +1803,7 @@ def tabela_projecao(ds):
             get_rank_html(d.get("tadj"), rk["tadj"][i], max_rk["tadj"]), get_rank_html(d.get("metrica"), rk["metrica"][i], max_rk["metrica"]),
             rec_cell, f"{d['conf']:.0f}%"
         ])
-    return tbl(["Trap", "Galgo", "Overall", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.<br>Média", "Conf."], rows, sticky=2, w1=64, w2=125)
+    return tbl(["Trap", "Galgo", "Overall", "Corpos", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.<br>Média", "Conf."], rows, sticky=2, w1=64, w2=125)
 
 
 def tabela_avb(lista, titulo):
