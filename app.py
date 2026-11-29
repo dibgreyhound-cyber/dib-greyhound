@@ -1091,26 +1091,26 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por pontos: 8 critérios x 10..5 pts = máx. 80 · AvB = 10 critérios (inclui Categoria V ≥ D), aprovado com 8/10 ou mais (máx. 2 reprovados); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 são eliminatórios)")
+    txt.append("(Modelo por pontos: 8 critérios x 10..5 pts = máx. 80 · AvB = 10 critérios (inclui Categoria V ≥ D), aprovado com 8/10 ou mais (máx. 2 reprovados); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
-    txt.append("| Trp | Galgo | Overall (pts) | Chance Vit. | Cat | Perfil | Grades | Peso | Dias | Melhor Split | Melhor Time | Méd. Split | Méd. Time | Tadj | Métrica | Recup. Média | Conf. |")
-    txt.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    txt.append("| Trp | Galgo | Overall (pts) | Chance Vit. | Corpos | Cat | Perfil | Grades | Peso | Dias | Melhor Split | Melhor Time | Méd. Split | Méd. Time | Tadj | Métrica | Recup. Média | Conf. |")
+    txt.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 
     fx = lambda v, f="{:.2f}": f.format(v) if v is not None else "-"
     marca = lambda d: " ".join(x for x in (d["name"], "🚫" if d.get("bloqueado") else "", "🎯" if d.get("alvo") else "") if x)
     for d in sorted(p["ds"], key=lambda x: x["trap"]):
         if d["nd"]:
             if d["name"] == "vacant":
-                txt.append(f"| {d['trap']} | vacant | " + " | ".join(["-"] * 15) + " |")
+                txt.append(f"| {d['trap']} | vacant | " + " | ".join(["-"] * 16) + " |")
             else:
-                txt.append(f"| {d['trap']} | {d['name']} 🚫 | {d['overall']:.0f} | - | " + " | ".join(["-"] * 13) + " |")
+                txt.append(f"| {d['trap']} | {d['name']} 🚫 | {d['overall']:.0f} | - | " + " | ".join(["-"] * 14) + " |")
             continue
         f_pv = f"{d['p_vit']:.1f}%" if d.get("p_vit") is not None else "-"
         f_rec = f"{d['rec']:+.2f}%" if d.get("rec") is not None else "-"
         f_peso = f"{d['peso']:.1f}" if d.get("peso") else "-"
-        txt.append(f"| {d['trap']} | {marca(d)} | {_ov(d['overall'])} | {f_pv} | {d['cat']:.1f} | {d['perfil']} | {dib.grades_txt(d)} | {f_peso} | {d['dias']} | "
+        txt.append(f"| {d['trap']} | {marca(d)} | {_ov(d['overall'])} | {f_pv} | {fx(d.get('corpos'), '{:.1f}')} | {d['cat']:.1f} | {d['perfil']} | {dib.grades_txt(d)} | {f_peso} | {d['dias']} | "
                    f"{fx(d.get('split'))} | {fx(d.get('time'))} | {fx(d.get('msplit'))} | {fx(d.get('mtime'))} | {fx(d.get('tadj'))} | {fx(d.get('metrica'))} | {f_rec} | {d['conf']:.0f}% |")
 
     txt.append("")
