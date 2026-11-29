@@ -773,17 +773,44 @@ def _link(url, rotulo):
 
 
 # ---------------------------------------------------------------- replay
+_RE_VIDEO = re.compile(r"""https?:\\?/\\?/[^\s"'\\]+?\.(?:m3u8|mp4)[^\s"'\\]*|https?:\\?/\\?/(?:www\.)?(?:youtube\.com|youtu\.be|player\.vimeo\.com)[^\s"'\\]+""")
+
+
+def descobrir_replay(clip, race_id, data_str, track_id="", r_time=""):
+    """Testa endereços do controlador /video para o código do replay e procura links de vídeo (mp4/m3u8/youtube) nas respostas.
+    Retorna (testes, url_video)."""
+    testes, achado = [], ""
+    for ctrl in ("video", "results", "card"):
+        for pk in ("clip_id", "clipId", "id"):
+            for b in ("video", "clip", "player", "video-player", "header%2Cvideo", "result-video", "replay"):
+                u = f"{BASE}/{ctrl}/blocks.sd?{pk}={clip}&race_id={race_id}&r_date={data_str}&blocks={b}"
+                if ctrl == "results" and track_id: u += f"&track_id={track_id}&r_time={(r_time or '').replace(':', '%3A')}"
+                status, js, resposta = _testar_url(u)
+                txt = json.dumps(js, ensure_ascii=False) if js not in (None, [], {}) else ""
+                m = _RE_VIDEO.search(txt.replace("\\/", "/")) if txt else None
+                testes.append({"Status": status, "Amostra": (txt[:120] if txt else resposta), "Endereço": u.replace(BASE, "")})
+                if m and not achado:
+                    achado = m.group(0)
+                if achado:
+                    return testes, achado
+    return testes, achado
+
+
 def mostrar_replay(c):
     clip = str(c.get("clip") or "").strip()
-    if clip:
-        url = f"https://www.youtube.com/watch?v={clip}"
-        with st.expander("▶ Replay da corrida (tentativa)", expanded=False):
+    url_ok = st.session_state.get("replay_url_" + str(c.get("id")), "")
+    if clip and url_ok:
+        with st.expander("▶ Replay da corrida", expanded=False):
             try:
-                st.video(url)
+                st.video(url_ok)
             except Exception:
                 st.write("Não consegui incorporar o vídeo aqui.")
-            _link(url, "Abrir o vídeo em outra aba")
-            st.caption(f"Código do replay recebido da lista: {clip}")
+            _link(url_ok, "Abrir o vídeo em outra aba")
+            st.caption(f"Código do replay: {clip}")
+    elif clip:
+        # O código é numérico (ex.: 1602068): não é um ID do YouTube. O endereço do vídeo ainda não foi descoberto.
+        st.caption(f"▶ Replay: código {clip} recebido, mas o endereço do vídeo ainda não foi descoberto "
+                   "(use o botão 🔎 de descoberta mais abaixo; ele também procura o replay).")
     else:
         st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
                    "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
@@ -894,6 +921,16 @@ def painel_descobrir(c):
                   *[f"{t['Status']} | {t['Chaves']} | {t['Amostra']} | {t['Endereço']}" for t in nao_vazios[:15]],
                   f"TESTES ({len(testes)}):",
                   *[f"{t['Status']} | galgos={t['Galgos']} | {t['Chaves']} | {t['Endereço']}" for t in testes[:60]]]
+    clip = str(c.get("clip") or "").strip()
+    if clip:
+        with st.spinner("Procurando o endereço do replay..."):
+            t_rep, url_rep = descobrir_replay(clip, race_id, data_str, track_id, r_time)
+        if url_rep:
+            st.session_state["replay_url_" + str(race_id)] = url_rep
+            st.success(f"Achei um link de vídeo: {url_rep}")
+        linhas_rel += [f"REPLAY clip={clip} url_achada={url_rep or '-'}", "REPLAY (contexto no JS):", *v["replay"],
+                       "REPLAY TESTES (nao vazios):",
+                       *[f"{t['Status']} | {t['Amostra']} | {t['Endereço']}" for t in t_rep if t["Amostra"]][:15]]
     relatorio = "\n".join(linhas_rel)
     botao_copiar(relatorio)
     st.text_area("Relatório (se o botão não copiar, selecione e copie daqui):", relatorio, height=220)
