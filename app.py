@@ -94,7 +94,12 @@ RES_PADRAO_ARQ = "endereco_resultado.json"
 PADRAO_FIXO = {"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": "header%2Clist"}
 
 # Blocos da própria ficha da corrida (card/blocks.sd com race_id): depois da corrida podem trazer posição/SP/tempo de todos os galgos.
+_RMR = ["result-meeting-result", "result-meeting-header%2Cresult-meeting-result", "result-meeting-result%2Cresult-meeting-header",
+        "header%2Cresult-meeting-result", "result-meeting-result%2Cheader", "result-meeting"]
 CAND_CARD = (
+    # página real do site: #result-meeting-result/race_id=..&track_id=..&r_date=..&r_time=..  (o endpoint que deu certo só aceita track_id+r_date+r_time)
+    *({"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": b} for b in _RMR),
+    *({"ctrl": "results", "params": ["race_id", "track_id", "r_date", "r_time"], "blocks": b} for b in _RMR[:2]),
     {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card"},
     {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card%2Cform"},
     {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card-header%2Ccard"},
@@ -116,9 +121,9 @@ RES = {
     "pos": ["finishPos", "finPos", "outcomeDesc", "position", "pos", "fin", "outcome", "result",
             "finishPosition", "place", "placing", "finish", "resultPos"],
     "trap": ["trapNum", "trap", "dogTrap"],
-    "sp": ["SP", "sp", "startingPrice", "price", "odds"],
-    "tempo": ["calcRTimes", "calTm", "finishTime", "winTime", "time"],
-    "margem": ["distBtn", "by", "beatenDistance"],
+    "sp": ["SP", "sp", "startingPrice", "fract", "price", "odds"],
+    "tempo": ["calcRTimeS", "calcRTimes", "calTm", "finishTime", "winnersTimeS", "winTime", "time"],
+    "margem": ["rpDistDesc", "distBtn", "by", "beatenDistance"],
     "coment": ["closeUpCmnt", "comment", "cmnt", "commentary", "description"],
 }
 EXTRA = {"winsec": ["winnerOrSecond", "winSec", "wnSec", "winnerName", "secondName"],
@@ -311,7 +316,12 @@ def achar_resultados(obj, race_id=None):
                     "pos": int(m.group()), "trap": int(t.group()) if t else None, "nome": nome, "rid": rid,
                     "sp": str(_get(o, "sp", RES) or ""), "tempo": str(_get(o, "tempo", RES) or ""),
                     "margem": str(_get(o, "margem", RES) or ""), "coment": str(_get(o, "coment", RES) or ""),
+                    "dog_id": str(o.get("dogId", "") or ""),
                 }
+                # winnersTimeS é o tempo do VENCEDOR (vem repetido em todos): só vale para o 1º
+                wt = str(o.get("winnersTimeS", "") or "")
+                if wt and achados[(rid, nome)]["tempo"] == wt and int(m.group()) != 1:
+                    achados[(rid, nome)]["tempo"] = ""
             for k, v in o.items():
                 walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
         elif isinstance(o, list):
@@ -564,6 +574,42 @@ def buscar_form_raw(race_id, data_str):
     except Exception:
         pass
     return []
+
+
+def _dogs_da_corrida(race_id, data_str):
+    out = []
+    for dog in buscar_form_raw(race_id, data_str) or []:
+        t = dib.fin_num(dog.get("trapNum"))
+        out.append({"trap": int(t) if t else None, "nome": dog.get("dogName", "?"),
+                    "dog_id": str(dog.get("dogId", dog.get("dog_id", "")) or "")})
+    return out
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def completar_campo(race_id, data_str, track_id, r_time, vistos):
+    """Galgos da corrida que o resultado do site não trouxe (só vem o top 3). Tenta buscar a linha de cada um pelo dogId;
+    se não achar, devolve o galgo sem posição. Retorna (linhas, relatorio)."""
+    vistos = set(vistos)
+    falta = [d for d in _dogs_da_corrida(race_id, data_str) if d["nome"] not in vistos]
+    rel, out, t0 = [], [], time.time()
+    for d in falta:
+        achada = None
+        if d["dog_id"]:
+            for ctrl, blocos in (("results", "results-dog-header%2Cresults-dog"), ("results", "results-dog"),
+                                 ("dog", "header"), ("dog", "form"), ("dog", "dog-header%2Cdog-form")):
+                if time.time() - t0 > 25:
+                    break
+                u = (f"{BASE}/{ctrl}/blocks.sd?race_id={race_id}&dog_id={d['dog_id']}&r_date={data_str}"
+                     f"&track_id={track_id}&r_time={quote(str(r_time), safe='')}&blocks={blocos}")
+                status, js, resposta = _testar_url(u)
+                achou = [l for l in (_linhas_da_corrida(js, race_id) if js is not None else []) if l["nome"] == d["nome"]]
+                rel.append(f"{status} | {d['nome']} | {'achou' if achou else (str(js)[:120] if js not in (None, [], {}) else resposta or 'vazio')} | {u.replace(BASE, '')}")
+                if achou:
+                    achada = achou[0]
+                    break
+        out.append(achada or {"pos": None, "trap": d["trap"], "nome": d["nome"], "rid": str(race_id), "sp": "", "tempo": "",
+                              "margem": "", "coment": "", "dog_id": d["dog_id"]})
+    return out, rel
 
 
 def _fechar_confrontos(data_str, linhas):
@@ -912,7 +958,8 @@ def mostrar_replay(c):
         st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
                    "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
     # único endereço que o usuário confirmou funcionar (abre a corrida; lá ficam o resultado completo e o Watch Replay)
-    _link(f"{BASE}/#card/race_id={c['id']}&r_date={c['data']}", "Abrir a corrida no site (resultado completo e replay)")
+    _link(f"{BASE}/#result-meeting-result/race_id={c['id']}&track_id={c.get('tid', '')}&r_date={c['data']}&r_time={c.get('hora', '')}",
+          "Abrir o resultado desta corrida no site")
 
 
 # ---------------------------------------------------------------- descobrir enderecos
@@ -1592,9 +1639,21 @@ def mostrar_resultado(c, classe_in, dist_in, pp_in):
             st.json(primeira if len(str(primeira)) < 6000 else {"(cortado)": str(primeira)[:6000]})
         painel_descobrir(c)
         return
+    try:
+        resto, rel_campo = completar_campo(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""),
+                                           tuple(sorted(l["nome"] for l in linhas)))
+    except Exception:
+        resto, rel_campo = [], []
+    todas = list(linhas) + sorted(resto, key=lambda x: (x["pos"] is None, x["pos"] or 0, x["trap"] or 0))
     tabela_html(["Pos", "Trap", "Galgo", "SP", "Tempo", "Margem", "Comentário"],
-                [[f"{l['pos']}º", badge(l["trap"]), l["nome"], l["sp"], l["tempo"], l["margem"], l["coment"]]
-                 for l in linhas])
+                [[f"{l['pos']}º" if l["pos"] else "—", badge(l["trap"]), l["nome"], l["sp"], l["tempo"], l["margem"], l["coment"]]
+                 for l in todas])
+    if any(l["pos"] is None for l in resto):
+        st.caption("— = galgo que correu mas o site não entregou a linha dele (fora do top 3). Veja o relatório abaixo.")
+        with st.expander("🔎 Relatório dos galgos que faltaram (copie e cole no chat)"):
+            texto_rel = "\n".join(rel_campo) or "sem dogId para buscar"
+            botao_copiar(texto_rel)
+            st.text_area("Relatório:", texto_rel, height=220)
     if len(linhas) < 4 or not any(l.get("tempo") or l.get("sp") for l in linhas):
         st.caption("⚠️ Só vieram os primeiros colocados, sem SP/tempo/margem: o endereço ainda é o da lista do encontro, "
                    "não o do resultado completo. Use o botão abaixo para procurar o endereço do resultado completo.")
