@@ -1991,7 +1991,7 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
                      f"A briga pela {c1} tende a ser feia, com risco real de contato.")
         elif len(ms) > 1:
             B.append(f"Sem briga declarada: {R(lider)} abre {ms[1]['msplit'] - lider['msplit']:.2f}s de Média Split sobre o 2º e deve liderar a {c1}.")
-         B.append(f"{R(lider)} tem a melhor Média Split da prova ({lider['msplit']:.2f}) e sai {_via(lider['trap'])}.")
+        B.append(f"{R(lider)} tem a melhor Média Split da prova ({lider['msplit']:.2f}) e sai {_via(lider['trap'])}.")
         bs = sorted([d for d in ativos if d.get("split")], key=lambda x: x["split"])
         if bs and bs[0] is not lider and lider.get("split") and lider["split"] - bs[0]["split"] >= 0.05:
             B.append(f"O melhor Split individual é de {R(bs[0])} ({bs[0]['split']:.2f}).")
