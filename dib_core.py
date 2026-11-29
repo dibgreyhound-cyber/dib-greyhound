@@ -1831,6 +1831,7 @@ def tabela_avb(lista, titulo):
         if i > 0: rows.append(["<hr>"])
 
         ov_v, ov_d = fmt_pair(V['overall'], D['overall'], False, 0)
+        co_v, co_d = fmt_pair(V.get('corpos'), D.get('corpos'), False, 1)
         cat_v, cat_d = fmt_pair(V.get('cat'), D.get('cat'), False, 1)
         sp_v, sp_d = fmt_pair(V.get('split'), D.get('split'), True, 2)
         t_v, t_d = fmt_pair(V.get('time'), D.get('time'), True, 2)
@@ -1848,18 +1849,18 @@ def tabela_avb(lista, titulo):
 
         rows.append([
             f"{trap_label(V)} - {nome_marcado(V)}{brt_html(V)}",
-            ov_v, cat_v, V['perfil'], grades_txt(V),
+            ov_v, co_v, cat_v, V['perfil'], grades_txt(V),
             peso_txt(V), f"{V['dias']}", sp_v, t_v, ms_v, mt_v, ta_v, me_v, rec_v, f"{V['conf']:.0f}%",
             prob_cell
         ])
 
         rows.append([
             f"{trap_label(D)} - {nome_marcado(D)}{brt_html(D)}",
-            ov_d, cat_d, D['perfil'], grades_txt(D),
+            ov_d, co_d, cat_d, D['perfil'], grades_txt(D),
             peso_txt(D), f"{D['dias']}", sp_d, t_d, ms_d, mt_d, ta_d, me_d, rec_d, f"{D['conf']:.0f}%"
         ])
 
-    heads = ["AvB", "Overall", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.", "Conf.", "Chance"]
+    heads = ["AvB", "Overall", "Corpos", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.", "Conf.", "Chance"]
     st.markdown(tbl(heads, rows, sticky=1, w1=190), unsafe_allow_html=True)
 
 
