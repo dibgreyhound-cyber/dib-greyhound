@@ -851,7 +851,7 @@ def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
             u = f"{BASE}/video/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={b}"
             status, js, resposta = _testar_url(u)
             url = _url_video_no_json(js) if js is not None else ""
-            amostra = json.dumps(js, ensure_ascii=False)[:150] if js not in (None, [], {}) else resposta
+            amostra = json.dumps(js, ensure_ascii=False)[:2500] if js not in (None, [], {}) else resposta
             testes.append({"Status": status, "Amostra": amostra, "Endereço": u.replace(BASE, "")})
             if url:
                 return url, testes
@@ -898,6 +898,14 @@ def mostrar_replay(c):
     elif clip:
         st.caption(f"▶ Replay: código {clip} recebido, mas o site não devolveu o endereço do vídeo "
                    "(use o botão 🔎 de descoberta mais abaixo e me mande o relatório).")
+        try:
+            _, t_rep_ = buscar_replay(clip, str(c["id"]), c["data"], c.get("tid", ""), c.get("hora", ""))
+            ok_ = [t for t in t_rep_ if t["Status"] == 200 and t["Amostra"]]
+            if ok_:
+                with st.expander("🎬 Resposta do site para o replay"):
+                    st.code(ok_[0]["Amostra"], language="json")
+        except Exception:
+            pass
     else:
         st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
                    "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
@@ -1021,8 +1029,9 @@ def painel_descobrir(c):
         linhas_rel.insert(1, "VERSAO replay-v3 (video-urls,content)")
         linhas_rel.insert(2, f"REPLAY clip={clip} url_achada={url_rep or '-'}")
         linhas_rel.insert(3, "REPLAY TESTES (todos):")
-        for k_, t in enumerate(t_rep[:24]):
-            linhas_rel.insert(4 + k_, f"{t['Status']} | {t['Amostra']} | {t['Endereço']}")
+        ordem = sorted(t_rep[:24], key=lambda t: 0 if t["Amostra"] else 1)   # respostas com conteúdo primeiro (completas)
+        for k_, t in enumerate(ordem):
+            linhas_rel.insert(4 + k_, f"{t['Status']} | {t['Endereço']} | {t['Amostra'] if t['Amostra'] else '(vazio)'}")
         linhas_rel += ["REPLAY (contexto no JS):", *v["replay"][:8]]
     relatorio = "\n".join(linhas_rel)
     botao_copiar(relatorio)
