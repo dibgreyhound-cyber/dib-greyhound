@@ -280,26 +280,35 @@ def achar_corridas(obj):
     return sorted(achados.values(), key=lambda c: (c["hora"], c["pista"]))
 
 
-def achar_resultados(obj):
+def achar_resultados(obj, race_id=None):
+    """Lê as linhas de resultado. Se race_id for dado e o JSON trouxer o encontro inteiro (várias corridas), guarda só as linhas
+    cuja corrida (raceId na própria linha, num dict pai ou numa chave numérica do dict pai) é a pedida."""
     achados = {}
+    rid_alvo = str(race_id) if race_id else None
 
-    def walk(o):
+    def walk(o, rid):
         if isinstance(o, dict):
+            r_own = o.get("raceId", o.get("race_id"))
+            if r_own not in (None, ""): rid = str(r_own)
             nome = _get(o, "nome", RES)
             m = re.search(r"\d+", str(_get(o, "pos", RES) or ""))
             if isinstance(nome, str) and m and 1 <= int(m.group()) <= 8:
                 t = re.search(r"\d+", str(_get(o, "trap", RES) or ""))
-                achados[nome] = {
-                    "pos": int(m.group()), "trap": int(t.group()) if t else None, "nome": nome,
+                achados[(rid, nome)] = {
+                    "pos": int(m.group()), "trap": int(t.group()) if t else None, "nome": nome, "rid": rid,
                     "sp": str(_get(o, "sp", RES) or ""), "tempo": str(_get(o, "tempo", RES) or ""),
                     "margem": str(_get(o, "margem", RES) or ""), "coment": str(_get(o, "coment", RES) or ""),
                 }
-            for v in o.values(): walk(v)
+            for k, v in o.items():
+                walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
         elif isinstance(o, list):
-            for v in o: walk(v)
+            for v in o: walk(v, rid)
 
-    walk(obj)
-    return sorted(achados.values(), key=lambda x: x["pos"])
+    walk(obj, None)
+    linhas = list(achados.values())
+    if rid_alvo and any(l["rid"] for l in linhas):
+        linhas = [l for l in linhas if l["rid"] == rid_alvo]   # só a corrida pedida (sem misturar o encontro todo)
+    return sorted(linhas, key=lambda x: x["pos"])
 
 
 def _chaves(js):
@@ -376,10 +385,12 @@ def _testar_url(u):
 
 
 def _linhas_da_corrida(js, race_id):
-    """Lê as posições; se o JSON trouxer o encontro inteiro, tenta isolar só a corrida pedida."""
+    """Lê as posições da corrida pedida; se o JSON trouxer o encontro inteiro, filtra pelo race_id."""
+    linhas = achar_resultados(js, race_id)
+    if len(linhas) >= 2:
+        return linhas
     alvo = _corrida_no_json(js, race_id)
-    linhas = achar_resultados(alvo) if alvo is not None else []
-    return linhas if len(linhas) >= 2 else achar_resultados(js)
+    return achar_resultados(alvo, race_id) if alvo is not None else []
 
 
 def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, extras=(), limite_s=120):
