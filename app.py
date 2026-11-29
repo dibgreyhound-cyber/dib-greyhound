@@ -87,6 +87,9 @@ BLOCOS_RES = (
     "card-pager%2Ccard-header%2Ccard-tabs%2Ccard-title%2Cresult",
 )
 RES_PADRAO_ARQ = "endereco_resultado.json"
+# Endereço descoberto pelo app (28-29/11/2026): o encontro inteiro vem em /results/blocks.sd com track_id + r_date + r_time.
+# Fica fixo aqui porque o arquivo salvo some quando o Streamlit Cloud reinicia.
+PADRAO_FIXO = {"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": "header%2Clist"}
 
 KEYS = {
     "id": ["raceId", "race_id", "rid"],
@@ -427,7 +430,7 @@ _GRID_TS = {"t": 0.0}
 def buscar_resultado(race_id, data_str, track_id="", r_time=""):
     """Devolve (linhas, tentativas, primeira). Usa o endereço salvo em endereco_resultado.json; se ainda não existir,
     faz uma varredura curta (no máximo uma a cada 10 minutos)."""
-    padrao = _ler_padrao()
+    padrao = _ler_padrao() or PADRAO_FIXO
     if padrao:
         u = _url_res(padrao["ctrl"], tuple(padrao["params"]), padrao["blocks"], race_id, data_str, track_id, r_time)
         if u:
