@@ -93,6 +93,14 @@ RES_PADRAO_ARQ = "endereco_resultado.json"
 # Fica fixo aqui porque o arquivo salvo some quando o Streamlit Cloud reinicia.
 PADRAO_FIXO = {"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": "header%2Clist"}
 
+# Blocos da própria ficha da corrida (card/blocks.sd com race_id): depois da corrida podem trazer posição/SP/tempo de todos os galgos.
+CAND_CARD = (
+    {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card"},
+    {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card%2Cform"},
+    {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card-header%2Ccard"},
+    {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "form"},
+)
+
 KEYS = {
     "id": ["raceId", "race_id", "rid"],
     "tid": ["trackId", "track_id", "trackID"],
@@ -445,7 +453,8 @@ def _resultado_do_form(race_id, data_str):
         trap_dog = dib.fin_num(dog.get("trapNum"))
         for f in dog.get("forms", []):
             n = dib.norm_run(f)
-            if n["date_str"] != data_str or not n["fin"]:
+            mesma = str(f.get("raceId", f.get("race_id", ""))) == str(race_id)
+            if (n["date_str"] != data_str and not mesma) or not n["fin"]:
                 continue
             if n["trap"] and trap_dog and int(n["trap"]) != int(trap_dog):
                 continue
@@ -505,7 +514,7 @@ def buscar_resultado(race_id, data_str, track_id="", r_time=""):
     """Devolve (linhas, tentativas, extra). extra = {'json': trecho do JSON, 'clip': código do replay}.
     Usa o endereço descoberto (endereco_resultado.json) e o endereço fixo; fica com o que trouxer mais galgos."""
     cands = []
-    for pad in (_ler_padrao(), PADRAO_FIXO):
+    for pad in (_ler_padrao(), PADRAO_FIXO, *CAND_CARD):
         if pad and pad not in cands:
             cands.append(pad)
     melhor, tent, extra = [], [], {"json": None, "clip": ""}
@@ -898,13 +907,12 @@ def mostrar_replay(c):
     elif clip:
         # O site NÃO entrega o link do vídeo (hlsUrl) para o app: a resposta de /video/blocks.sd vem sem ele
         # (provavelmente exige a sessão/assinatura do navegador). Então abrimos o replay no próprio site.
-        st.caption(f"▶ Replay (código {clip}): o site não libera o vídeo para o app. Abra a página da corrida no site e toque em “Watch Replay”.")
+        st.caption(f"▶ Replay (código {clip}): o site não libera o vídeo para o app. Use o botão abaixo e toque em “Watch Replay” na página da corrida.")
     else:
         st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
                    "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
-    # rota confirmada no JS do site: #result-meeting/track_id=..&r_date=..&r_time=.. (lista do encontro; a corrida tem o Watch Replay)
-    _link(f"{BASE}/#result-meeting/track_id={c.get('tid', '')}&r_date={c['data']}&r_time={c.get('hora', '')}",
-          "Abrir o resultado e o replay no site")
+    # único endereço que o usuário confirmou funcionar (abre a corrida; lá ficam o resultado completo e o Watch Replay)
+    _link(f"{BASE}/#card/race_id={c['id']}&r_date={c['data']}", "Abrir a corrida no site (resultado completo e replay)")
 
 
 # ---------------------------------------------------------------- descobrir enderecos
