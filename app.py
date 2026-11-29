@@ -896,20 +896,15 @@ def mostrar_replay(c):
             _link(url_ok, "Abrir o vídeo em outra aba")
             st.caption(f"Código do replay: {clip}")
     elif clip:
-        st.caption(f"▶ Replay: código {clip} recebido, mas o site não devolveu o endereço do vídeo "
-                   "(use o botão 🔎 de descoberta mais abaixo e me mande o relatório).")
-        try:
-            _, t_rep_ = buscar_replay(clip, str(c["id"]), c["data"], c.get("tid", ""), c.get("hora", ""))
-            ok_ = [t for t in t_rep_ if t["Status"] == 200 and t["Amostra"]]
-            if ok_:
-                with st.expander("🎬 Resposta do site para o replay"):
-                    st.code(ok_[0]["Amostra"], language="json")
-        except Exception:
-            pass
+        # O site NÃO entrega o link do vídeo (hlsUrl) para o app: a resposta de /video/blocks.sd vem sem ele
+        # (provavelmente exige a sessão/assinatura do navegador). Então abrimos o replay no próprio site.
+        st.caption(f"▶ Replay (código {clip}): o site não libera o link do vídeo para o app; abra direto no site.")
+        _link(f"{BASE}/#video/race_id={c['id']}&clip_id={clip}&r_date={c['data']}", "▶ Abrir o replay no site")
     else:
         st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
                    "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
-    _link(f"{BASE}/#card/race_id={c['id']}&r_date={c['data']}", "Abrir esta corrida no site")
+    _link(f"{BASE}/#results-dog/race_id={c['id']}&r_date={c['data']}&track_id={c.get('tid', '')}&r_time={c.get('hora', '')}",
+          "Abrir o resultado desta corrida no site")
 
 
 # ---------------------------------------------------------------- descobrir enderecos
