@@ -595,18 +595,23 @@ def completar_campo(race_id, data_str, track_id, r_time, vistos):
     for d in falta:
         achada = None
         if d["dog_id"]:
-            for ctrl, blocos in (("results", "results-dog-header%2Cresults-dog"), ("results", "results-dog"),
-                                 ("dog", "header"), ("dog", "form"), ("dog", "dog-header%2Cdog-form")):
+            for ctrl, qs, blocos in (("results", "race_id={r}&dog_id={d}&r_date={dt}", "results-dog-header%2Cresults-dog"),
+                                     ("results", "dog_id={d}&race_id={r}", "results-dog-header"),
+                                     ("dog", "dog_id={d}", "dog-header"), ("dog", "dog_id={d}", "header"),
+                                     ("dog", "dog_id={d}", "form"), ("dog", "dog_id={d}", "dog-form"),
+                                     ("dog", "dog_id={d}", "results"), ("dog", "dog_id={d}", "profile"),
+                                     ("dog", "dog_id={d}", "dog-details"), ("dog", "dog_id={d}", "details")):
                 if time.time() - t0 > 25:
                     break
-                u = (f"{BASE}/{ctrl}/blocks.sd?race_id={race_id}&dog_id={d['dog_id']}&r_date={data_str}"
-                     f"&track_id={track_id}&r_time={quote(str(r_time), safe='')}&blocks={blocos}")
+                u = f"{BASE}/{ctrl}/blocks.sd?" + qs.format(r=race_id, d=d["dog_id"], dt=data_str) + f"&blocks={blocos}"
                 status, js, resposta = _testar_url(u)
                 achou = [l for l in (_linhas_da_corrida(js, race_id) if js is not None else []) if l["nome"] == d["nome"]]
                 rel.append(f"{status} | {d['nome']} | {'achou' if achou else (str(js)[:120] if js not in (None, [], {}) else resposta or 'vazio')} | {u.replace(BASE, '')}")
                 if achou:
                     achada = achou[0]
                     break
+                if js not in (None, [], {}) and not (isinstance(js, dict) and any(isinstance(v, dict) and "errorCode" in v for v in js.values())):
+                    rel.append("    RESPOSTA: " + json.dumps(js, ensure_ascii=False)[:700])
         out.append(achada or {"pos": None, "trap": d["trap"], "nome": d["nome"], "rid": str(race_id), "sp": "", "tempo": "",
                               "margem": "", "coment": "", "dog_id": d["dog_id"]})
     return out, rel
@@ -1651,7 +1656,8 @@ def mostrar_resultado(c, classe_in, dist_in, pp_in):
     if any(l["pos"] is None for l in resto):
         st.caption("— = galgo que correu mas o site não entregou a linha dele (fora do top 3). Veja o relatório abaixo.")
         with st.expander("🔎 Relatório dos galgos que faltaram (copie e cole no chat)"):
-            texto_rel = "\n".join(rel_campo) or "sem dogId para buscar"
+            texto_rel = "\n".join(f"{t.get('Status')} | achou {t.get('Achados')} | {t.get('Chaves')} | {t.get('Endereço')}" for t in (tent or [])
+                                  if t.get("Achados", 0) or t.get("Chaves")) + "\n" + "\n".join(rel_campo)
             botao_copiar(texto_rel)
             st.text_area("Relatório:", texto_rel, height=220)
     if len(linhas) < 4 or not any(l.get("tempo") or l.get("sp") for l in linhas):
