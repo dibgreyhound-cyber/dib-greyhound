@@ -433,6 +433,31 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
 _GRID_TS = {"t": 0.0}
 
 
+def _resultado_do_form(race_id, data_str):
+    """Resultado COMPLETO (todos os galgos, com SP, tempo, margem e comentário) lido do Form: depois que a corrida acontece,
+    ela aparece nas corridas anteriores de cada galgo, com a data dela."""
+    try:
+        raw = buscar_form_raw(race_id, data_str)
+    except Exception:
+        raw = None
+    linhas = []
+    for dog in raw or []:
+        trap_dog = dib.fin_num(dog.get("trapNum"))
+        for f in dog.get("forms", []):
+            n = dib.norm_run(f)
+            if n["date_str"] != data_str or not n["fin"]:
+                continue
+            if n["trap"] and trap_dog and int(n["trap"]) != int(trap_dog):
+                continue
+            tempo = n["caltm"] or n["wntm"]
+            linhas.append({"pos": int(n["fin"]), "trap": int(trap_dog) if trap_dog else None, "nome": dog.get("dogName", "?"),
+                           "rid": str(race_id), "sp": str(_get(f, "sp", EXTRA) or ""),
+                           "tempo": f"{tempo:.2f}" if tempo else "", "margem": "" if n["by"] is None else str(n["by"]),
+                           "coment": n["remarks"]})
+            break
+    return sorted(linhas, key=lambda x: x["pos"])
+
+
 def _clip_do_json(js, race_id):
     """Procura clipId (replay) de uma corrida no JSON (dict com raceId igual ao pedido)."""
     achado = []
@@ -500,6 +525,12 @@ def buscar_resultado(race_id, data_str, track_id="", r_time=""):
             melhor = linhas
         if len(melhor) >= 4 and any(l.get("tempo") or l.get("sp") for l in melhor):
             break
+    if len(melhor) < 4 or not any(l.get("tempo") or l.get("sp") for l in melhor):
+        do_form = _resultado_do_form(race_id, data_str)
+        if len(do_form) > len(melhor) or (do_form and not any(l.get("tempo") or l.get("sp") for l in melhor)):
+            tent.append({"Status": 200, "Achados": len(do_form), "Chaves": "", "Resposta": "resultado lido do Form dos galgos",
+                         "Endereço": "(Form)"})
+            melhor = do_form
     if melhor:
         return melhor, tent, extra
     if time.time() - _GRID_TS["t"] < 600:
@@ -776,13 +807,13 @@ def _link(url, rotulo):
 _RE_VIDEO = re.compile(r"""https?:\\?/\\?/[^\s"'\\]+?\.(?:m3u8|mp4)[^\s"'\\]*|https?:\\?/\\?/(?:www\.)?(?:youtube\.com|youtu\.be|player\.vimeo\.com)[^\s"'\\]+""")
 
 
-def descobrir_replay(clip, race_id, data_str, track_id="", r_time=""):
+def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_video=()):
     """Testa endereços do controlador /video para o código do replay e procura links de vídeo (mp4/m3u8/youtube) nas respostas.
     Retorna (testes, url_video)."""
     testes, achado = [], ""
     for ctrl in ("video", "results", "card"):
         for pk in ("clip_id", "clipId", "id"):
-            for b in ("video", "clip", "player", "video-player", "header%2Cvideo", "result-video", "replay"):
+            for b in tuple(blocos_video) + ("video", "clip", "player", "video-player", "header%2Cvideo", "result-video", "replay"):
                 u = f"{BASE}/{ctrl}/blocks.sd?{pk}={clip}&race_id={race_id}&r_date={data_str}&blocks={b}"
                 if ctrl == "results" and track_id: u += f"&track_id={track_id}&r_time={(r_time or '').replace(':', '%3A')}"
                 status, js, resposta = _testar_url(u)
@@ -857,7 +888,7 @@ def _extrair_blocos_ctrl(txt):
             if any(x in s_.lower() for x in ("result", "card", "header", "list", "dog", "race")):
                 add(s_.replace(",", "%2C"))
     # nomes de blocos citados em qualquer lugar (ex.: 'results-dog-header', 'result-meeting-header')
-    for nome in re.findall(r"""['"]((?:results?|race)[\w\-]{2,40})['"]""", txt, flags=re.I):
+    for nome in re.findall(r"""['"]((?:results?|race|video|clip|replay)[\w\-]{2,40})['"]""", txt, flags=re.I):
         add(nome)
     return achados[:40]
 
@@ -883,7 +914,8 @@ def varrer_site():
         "ctrl_blocks": _contextos(ctrl, r"blocks", 90, 40),
         "blocos_ctrl": _extrair_blocos_ctrl(ctrl),
         "result": _contextos(ctrl, r"result", 70, 15),
-        "replay": _contextos(tudo, r"replay|clipId|youtube|\.mp4|m3u8|video", 80, 12),
+        "replay": _contextos("\n".join(t for t in textos.values() if "MediaElement.js" not in t[:3000] and "jQuery" not in t[:3000]),
+                             r"clip_?id|clip-id|replay|video[_-]?url|\.mp4|m3u8|rtmp", 110, 25),
     }
 
 
@@ -924,7 +956,8 @@ def painel_descobrir(c):
     clip = str(c.get("clip") or "").strip()
     if clip:
         with st.spinner("Procurando o endereço do replay..."):
-            t_rep, url_rep = descobrir_replay(clip, race_id, data_str, track_id, r_time)
+            t_rep, url_rep = descobrir_replay(clip, race_id, data_str, track_id, r_time,
+                                              tuple(b for b in v["blocos_ctrl"] if re.match(r"(video|clip|replay)", b, flags=re.I)))
         if url_rep:
             st.session_state["replay_url_" + str(race_id)] = url_rep
             st.success(f"Achei um link de vídeo: {url_rep}")
