@@ -1243,7 +1243,7 @@ def avb_chance(V, D):
 
 def _aprova_flags(f):
     n = sum(1 for k, _ in AVB_CRIT if f.get(k))
-    return bool(f.get("c_conf") and f.get("c_ov") and f.get("c_mtime") and f.get("c_tadj") and f.get("rec_obrig", True) and f.get("rec_min", True) and f.get("dias_ok", True) and f.get("corpos_ok", True) and f.get("c_rec") and n >= CFG["AVB"]["min_criterios"]), n
+    return bool(f.get("c_conf") and f.get("c_ov") and f.get("c_mtime") and f.get("c_tadj") and f.get("rec_obrig", True) and f.get("rec_min", True) and f.get("dias_ok", True) and f.get("corpos_ok", True) and f.get("trombador_ok", True) and f.get("c_rec") and n >= CFG["AVB"]["min_criterios"]), n
 
 
 def _avaliar_confronto(V, D, ctx=None):
@@ -1265,6 +1265,8 @@ def _avaliar_confronto(V, D, ctx=None):
     f["rec_min"] = rv >= 0.0          # ELIMINATÓRIO: o vencedor não pode ter Recuperação negativa (sem dado = 0%)
     cv, cd = V.get("corpos"), D.get("corpos")
     f["corpos_ok"] = (cv is not None) and (cd is None or (cv - cd) >= A["corpos_min"] - 1e-9)   # ELIMINATÓRIO: >= 1 corpo de vantagem
+    # ELIMINATÓRIO: vencedor Trombador só vale se estiver entre os 3 melhores Média Split da corrida
+    f["trombador_ok"] = (V.get("perfil") != "Trombador") or (V.get("name") in (ctx or {}).get("top3_ms", set()))
     f["dias_ok"] = (V.get("dias") or 0) <= A["dias_max"]   # ELIMINATÓRIO: vencedor parado há > 14 dias é reprovado
     aprovado, n = _aprova_flags(f)
     return aprovado, n, f
@@ -1275,7 +1277,7 @@ AVB_META = {}
 
 _FLAGS = [k for k, _ in AVB_CRIT]
 _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
-              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok"] +
+              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok"] +
              ["ov_V", "ov_D", "cat_V", "cat_D", "split_V", "split_D", "time_V", "time_D", "msplit_V", "msplit_D", "mtime_V", "mtime_D",
               "tadj_V", "tadj_D", "metrica_V", "metrica_D", "rec_V", "rec_D", "conf_V", "conf_D",
               "pos_V", "pos_D", "acertou", "versao"])
@@ -1343,7 +1345,7 @@ def registrar_previsoes(dogs, linhas, ctx):
                 "classe": ctx.get("classe", ""), "dist": ctx.get("dist", ""),
                 "galgo_V": V["name"], "trap_V": V["trap"], "galgo_D": D["name"], "trap_D": D["trap"],
                 "n_crit": n, "prob": round(avb_chance(V, D), 1), "aprovado": int(aprovado), "nivel": 1 if aprovado else 0, "exibido": int(aprovado),
-                "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))),
+                "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))), "trombador_ok": int(bool(flags.get("trombador_ok", True))),
                 "pos_V": "", "pos_D": "", "acertou": "", "versao": CFG["VERSAO"]}
         for k in _FLAGS: novo[k] = int(bool(flags.get(k)))
         for k in ("cat", "split", "time", "msplit", "mtime", "tadj", "metrica", "rec", "conf"):
@@ -1639,8 +1641,9 @@ def montar_avbs(rank, ctx):
                 if not fl.get("rec_min", True): faltam.append("rec_min")
                 if not fl.get("dias_ok", True): faltam.append("dias_ok")
                 if not fl.get("corpos_ok", True): faltam.append("corpos_ok")
+                if not fl.get("trombador_ok", True): faltam.append("trombador_ok")
                 for k in faltam:
-                    nome = rot.get(k) or {"rec_min": "Recuperação do vencedor negativa (eliminatório)", "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)", "corpos_ok": "Menos de 1 corpo de vantagem (eliminatório)"}.get(k, "Média Split pior ⇒ Recuperação precisa ser melhor")
+                    nome = rot.get(k) or {"rec_min": "Recuperação do vencedor negativa (eliminatório)", "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)", "corpos_ok": "Menos de 1 corpo de vantagem (eliminatório)", "trombador_ok": "Vencedor Trombador fora do top 3 Média Split (eliminatório)"}.get(k, "Média Split pior ⇒ Recuperação precisa ser melhor")
                     diag["motivos"][nome] = diag["motivos"].get(nome, 0) + 1
                     f2 = dict(fl); f2[k] = True
                     if k == "c_rec": f2["rec_obrig"] = True
@@ -1648,6 +1651,7 @@ def montar_avbs(rank, ctx):
                     if k == "rec_min": f2["rec_min"] = True
                     if k == "dias_ok": f2["dias_ok"] = True
                     if k == "corpos_ok": f2["corpos_ok"] = True
+                    if k == "trombador_ok": f2["trombador_ok"] = True
                     if _aprova_flags(f2)[0] and not proibido:
                         diag["unico"][nome] = diag["unico"].get(nome, 0) + 1
                 if proibido and n >= CFG["AVB"]["min_criterios"]:
@@ -1987,7 +1991,7 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
                      f"A briga pela {c1} tende a ser feia, com risco real de contato.")
         elif len(ms) > 1:
             B.append(f"Sem briga declarada: {R(lider)} abre {ms[1]['msplit'] - lider['msplit']:.2f}s de Média Split sobre o 2º e deve liderar a {c1}.")
-        B.append(f"{R(lider)} tem a melhor Média Split da prova ({lider['msplit']:.2f}) e sai {_via(lider['trap'])}.")
+         B.append(f"{R(lider)} tem a melhor Média Split da prova ({lider['msplit']:.2f}) e sai {_via(lider['trap'])}.")
         bs = sorted([d for d in ativos if d.get("split")], key=lambda x: x["split"])
         if bs and bs[0] is not lider and lider.get("split") and lider["split"] - bs[0]["split"] >= 0.05:
             B.append(f"O melhor Split individual é de {R(bs[0])} ({bs[0]['split']:.2f}).")
