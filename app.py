@@ -1017,9 +1017,13 @@ def painel_descobrir(c):
         if url_rep:
             st.session_state["replay_url_" + str(race_id)] = url_rep
             st.success(f"Achei um link de vídeo: {url_rep}")
-        linhas_rel += [f"REPLAY clip={clip} url_achada={url_rep or '-'}", "REPLAY (contexto no JS):", *v["replay"],
-                       "REPLAY TESTES (nao vazios):",
-                       *[f"{t['Status']} | {t['Amostra']} | {t['Endereço']}" for t in t_rep][:24]]
+        # testes ANTES do contexto do JS (que é longo), para o relatório não cortar o que importa
+        linhas_rel.insert(1, "VERSAO replay-v3 (video-urls,content)")
+        linhas_rel.insert(2, f"REPLAY clip={clip} url_achada={url_rep or '-'}")
+        linhas_rel.insert(3, "REPLAY TESTES (todos):")
+        for k_, t in enumerate(t_rep[:24]):
+            linhas_rel.insert(4 + k_, f"{t['Status']} | {t['Amostra']} | {t['Endereço']}")
+        linhas_rel += ["REPLAY (contexto no JS):", *v["replay"][:8]]
     relatorio = "\n".join(linhas_rel)
     botao_copiar(relatorio)
     st.text_area("Relatório (se o botão não copiar, selecione e copie daqui):", relatorio, height=220)
