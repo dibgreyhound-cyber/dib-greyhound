@@ -807,41 +807,97 @@ def _link(url, rotulo):
 _RE_VIDEO = re.compile(r"""https?:\\?/\\?/[^\s"'\\]+?\.(?:m3u8|mp4)[^\s"'\\]*|https?:\\?/\\?/(?:www\.)?(?:youtube\.com|youtu\.be|player\.vimeo\.com)[^\s"'\\]+""")
 
 
+def _url_video_no_json(js):
+    """Procura o endereço do vídeo no JSON do /video/blocks.sd. O site guarda em ['video-urls']['hlsUrl'] (HLS .m3u8)."""
+    achado = []
+
+    def walk(o):
+        if achado:
+            return
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if str(k).lower() in ("hlsurl", "hls_url", "hls", "videourl", "video_url", "mp4url", "url") \
+                        and isinstance(v, str) and v.startswith(("http", "//")):
+                    achado.append("https:" + v if v.startswith("//") else v)
+                    return
+            for v in o.values(): walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+
+    walk(js)
+    if achado:
+        return achado[0]
+    txt = json.dumps(js, ensure_ascii=False) if js not in (None, [], {}) else ""
+    m = _RE_VIDEO.search(txt.replace("\\/", "/")) if txt else None
+    return m.group(0) if m else ""
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
+    """Pede o endereço do vídeo ao site (/video/blocks.sd, blocos 'video-urls,content', cacheBy race_id).
+    Retorna (url_do_video, testes)."""
+    testes = []
+    conj = [("race_id", "clip_id", "r_date"), ("race_id", "clip_id"), ("clip_id",), ("race_id",),
+            ("race_id", "clip_id", "r_date", "track_id", "r_time")]
+    vals = {"race_id": race_id, "clip_id": clip, "r_date": data_str, "track_id": track_id,
+            "r_time": (r_time or "").replace(":", "%3A")}
+    t0 = time.time()
+    for ps in conj:
+        if "track_id" in ps and not track_id:
+            continue
+        for b in ("video-urls%2Ccontent", "video-urls", "header%2Cvideo-urls", "video-urls%2Cheader"):
+            if time.time() - t0 > 20:
+                return "", testes
+            u = f"{BASE}/video/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={b}"
+            status, js, resposta = _testar_url(u)
+            url = _url_video_no_json(js) if js is not None else ""
+            amostra = json.dumps(js, ensure_ascii=False)[:150] if js not in (None, [], {}) else resposta
+            testes.append({"Status": status, "Amostra": amostra, "Endereço": u.replace(BASE, "")})
+            if url:
+                return url, testes
+    return "", testes
+
+
 def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_video=()):
-    """Testa endereços do controlador /video para o código do replay e procura links de vídeo (mp4/m3u8/youtube) nas respostas.
-    Retorna (testes, url_video)."""
-    testes, achado = [], ""
-    for ctrl in ("video", "results", "card"):
-        for pk in ("clip_id", "clipId", "id"):
-            for b in tuple(blocos_video) + ("video", "clip", "player", "video-player", "header%2Cvideo", "result-video", "replay"):
-                u = f"{BASE}/{ctrl}/blocks.sd?{pk}={clip}&race_id={race_id}&r_date={data_str}&blocks={b}"
-                if ctrl == "results" and track_id: u += f"&track_id={track_id}&r_time={(r_time or '').replace(':', '%3A')}"
-                status, js, resposta = _testar_url(u)
-                txt = json.dumps(js, ensure_ascii=False) if js not in (None, [], {}) else ""
-                m = _RE_VIDEO.search(txt.replace("\\/", "/")) if txt else None
-                testes.append({"Status": status, "Amostra": (txt[:120] if txt else resposta), "Endereço": u.replace(BASE, "")})
-                if m and not achado:
-                    achado = m.group(0)
-                if achado:
-                    return testes, achado
-    return testes, achado
+    url, testes = buscar_replay(clip, race_id, data_str, track_id, r_time)
+    return testes, url
+
+
+def _player_hls(url, altura=300):
+    """Toca o vídeo HLS (.m3u8) com hls.js; no Chrome do Android/Safari o player nativo também funciona."""
+    html = f"""<video id="v" controls playsinline style="width:100%;max-height:{altura}px;background:#000"></video>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
+<script>
+var url = {json.dumps(url)}; var v = document.getElementById('v');
+if (v.canPlayType('application/vnd.apple.mpegurl')) {{ v.src = url; }}
+else if (window.Hls && Hls.isSupported()) {{ var h = new Hls(); h.loadSource(url); h.attachMedia(v); }}
+else {{ v.outerHTML = '<p>Seu navegador não toca este vídeo aqui. Use o botão para abrir em outra aba.</p>'; }}
+</script>"""
+    components.html(html, height=altura + 20)
 
 
 def mostrar_replay(c):
     clip = str(c.get("clip") or "").strip()
-    url_ok = st.session_state.get("replay_url_" + str(c.get("id")), "")
+    url_ok = ""
+    if clip:
+        try:
+            url_ok, _ = buscar_replay(clip, str(c["id"]), c["data"], c.get("tid", ""), c.get("hora", ""))
+        except Exception:
+            url_ok = ""
     if clip and url_ok:
-        with st.expander("▶ Replay da corrida", expanded=False):
-            try:
-                st.video(url_ok)
-            except Exception:
-                st.write("Não consegui incorporar o vídeo aqui.")
+        with st.expander("▶ Replay da corrida", expanded=True):
+            if ".m3u8" in url_ok:
+                _player_hls(url_ok)
+            else:
+                try:
+                    st.video(url_ok)
+                except Exception:
+                    st.write("Não consegui incorporar o vídeo aqui.")
             _link(url_ok, "Abrir o vídeo em outra aba")
             st.caption(f"Código do replay: {clip}")
     elif clip:
-        # O código é numérico (ex.: 1602068): não é um ID do YouTube. O endereço do vídeo ainda não foi descoberto.
-        st.caption(f"▶ Replay: código {clip} recebido, mas o endereço do vídeo ainda não foi descoberto "
-                   "(use o botão 🔎 de descoberta mais abaixo; ele também procura o replay).")
+        st.caption(f"▶ Replay: código {clip} recebido, mas o site não devolveu o endereço do vídeo "
+                   "(use o botão 🔎 de descoberta mais abaixo e me mande o relatório).")
     else:
         st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
                    "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
@@ -963,7 +1019,7 @@ def painel_descobrir(c):
             st.success(f"Achei um link de vídeo: {url_rep}")
         linhas_rel += [f"REPLAY clip={clip} url_achada={url_rep or '-'}", "REPLAY (contexto no JS):", *v["replay"],
                        "REPLAY TESTES (nao vazios):",
-                       *[f"{t['Status']} | {t['Amostra']} | {t['Endereço']}" for t in t_rep if t["Amostra"]][:15]]
+                       *[f"{t['Status']} | {t['Amostra']} | {t['Endereço']}" for t in t_rep][:24]]
     relatorio = "\n".join(linhas_rel)
     botao_copiar(relatorio)
     st.text_area("Relatório (se o botão não copiar, selecione e copie daqui):", relatorio, height=220)
