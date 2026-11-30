@@ -233,17 +233,19 @@ def _pos(d):
     return f"<span class='dib-pos'>{d['pos']}º</span>" if d.get('pos') else ''
 
 
-def cards_avb(lista, badge):
+def cards_avb(lista, badge, meta_dict=None, crit=None, titulo="AvBs", aviso=""):
+    meta_dict = dib.AVB_META if meta_dict is None else meta_dict
+    crit = dib.AVB_CRIT if crit is None else crit
     if not lista:
-        return (secao("AvBs") + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
+        return (secao(titulo) + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
                 "<small>Abra “Diagnóstico dos AvBs” mais abaixo para ver o motivo.</small></div>")
     cards = []
     for it in lista:
         V, D, prob = it[0], it[1], it[2]
-        meta = dib.AVB_META.get((V["name"], D["name"])) or ("AVB", 0, False, 1)
+        meta = meta_dict.get((V["name"], D["name"])) or ("AVB", 0, False, 1)
         prob = dib.avb_chance(V, D)   # chance do V vencer o D (pontos do Overall)
         fl = meta[4] if len(meta) > 4 else {}
-        falhou = [nome for k, nome in dib.AVB_CRIT if not fl.get(k)]
+        falhou = [nome for k, nome in crit if not fl.get(k)]
         txt_falha = ("✅ Todos os critérios cumpridos" if not falhou else "Não cumpriu: " + ", ".join(falhou))
         _pf = lambda d: _perfil_chip(d)
         linhas = [f"<tr><td>Perfil</td><td>{_pf(V)}</td><td>{_pf(D)}</td></tr>"]
@@ -273,7 +275,7 @@ def cards_avb(lista, badge):
             f"<div class='dib-bar' style='margin-top:10px'><i style='width:{max(4.0, min(100.0, prob)):.0f}%;"
             f"background:linear-gradient(90deg,var(--dib-ok),#5BD68A)'></i></div>"
             f"<details class='dib-det'><summary>Comparar números</summary><table class='dib-mini'><tr><td></td><td>{badge(V['trap'])}<div class='dib-nm'>{_e(V['name'])}</div></td><td>{badge(D['trap'])}<div class='dib-nm'>{_e(D['name'])}</div></td></tr>{''.join(linhas)}</table></details></div>")
-    return secao("AvBs", f"{len(lista)} confronto(s) · maior probabilidade primeiro") + f"<div class='dib-grid'>{''.join(cards)}</div>"
+    return secao(titulo, aviso or f"{len(lista)} confronto(s) · maior probabilidade primeiro") + f"<div class='dib-grid'>{''.join(cards)}</div>"
 
 
 # ------------------------------------------------------------------ Predictor
