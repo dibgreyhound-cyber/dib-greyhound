@@ -234,17 +234,13 @@ def _pos(d):
 
 
 def cards_avb(lista, badge):
-    """lista de (V, D, n, star, modelo): modelo 'P' = principal (selo azul), 'A' = alternativo/Parelho (selo branco)."""
     if not lista:
         return (secao("AvBs") + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
                 "<small>Abra “Diagnóstico dos AvBs” mais abaixo para ver o motivo.</small></div>")
     cards = []
     for it in lista:
         V, D, prob = it[0], it[1], it[2]
-        modelo = it[4] if len(it) > 4 else "P"
-        meta_dict = dib.AVB_META_ALT if modelo == "A" else dib.AVB_META
-        crit = dib.AVB_CRIT_ALT if modelo == "A" else dib.AVB_CRIT
-        selo = ("<span class='dib-chip acc'>Principal</span>" if modelo != "A" else "<span class='dib-chip' style='background:#fff;color:#111;border-color:#d0d5dd'>Alternativo</span>")
+        meta_dict, crit = dib.AVB_META, dib.AVB_CRIT
         meta = meta_dict.get((V["name"], D["name"])) or ("AVB", 0, False, 1)
         prob = dib.avb_chance(V, D)   # chance do V vencer o D (pontos do Overall)
         fl = meta[4] if len(meta) > 4 else {}
@@ -269,7 +265,7 @@ def cards_avb(lista, badge):
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
         cards.append(
             f"<div class='dib-card'><div class='dib-avb-h'>"
-            f"<span class='dib-chip mute'>{_e(txt_falha)}</span>{selo}</div>"
+            f"<span class='dib-chip mute'>{_e(txt_falha)}</span></div>"
             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"
             f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_marcas(V)}</span></div>"
             f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_marcas(D)}</span></div></div>"
