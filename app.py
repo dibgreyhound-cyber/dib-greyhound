@@ -1413,32 +1413,22 @@ def gerar_texto_analise(c, p):
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (≥ 8/10 critérios)**")
-    if not p["s1"]:
+    txt.append("**AVBs (≥ 8/10 critérios) — Principal e Alternativo (Parelho)**")
+    unidos = avbs_unidos(p)
+    if not unidos:
         txt.append("Nenhum confronto atingiu 8/10 critérios.")
     else:
-        rot = {k: v for k, v in dib.AVB_CRIT}
-        txt.append("| Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
-        txt.append("|---|---|---|---|---|---|")
-        for (V, D, n, _star) in p["s1"]:
-            fl = (dib.AVB_META.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
-            ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
-            no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
-            txt.append(f"| {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/10 | {ok_} | {no_} |")
+        txt.append("| Modelo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
+        txt.append("|---|---|---|---|---|---|---|")
+        for (V, D, n, _star, mod) in unidos:
+            crit_ = dib.AVB_CRIT_ALT if mod == "A" else dib.AVB_CRIT
+            meta_ = dib.AVB_META_ALT if mod == "A" else dib.AVB_META
+            rot = {k: v for k, v in crit_}
+            fl = (meta_.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
+            ok_ = ", ".join(rot[k] for k, _ in crit_ if fl.get(k)) or "-"
+            no_ = ", ".join(rot[k] for k, _ in crit_ if not fl.get(k)) or "-"
+            txt.append(f"| {'Alternativo' if mod == 'A' else 'Principal'} | {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/10 | {ok_} | {no_} |")
 
-    txt.append("")
-    txt.append("**AVBs Alternativo — Parelho (Overall 2 a 9 pts à frente, top 4, ≥ 0,5 corpo, perfil/caixa e consistência; ≥ 8/10)**")
-    if not p.get("s2"):
-        txt.append("Nenhum confronto aprovado no modelo Parelho.")
-    else:
-        rot2 = {k: v for k, v in dib.AVB_CRIT_ALT}
-        txt.append("| Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
-        txt.append("|---|---|---|---|---|---|")
-        for (V, D, n, _star) in p["s2"]:
-            fl = (dib.AVB_META_ALT.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
-            ok_ = ", ".join(rot2[k] for k, _ in dib.AVB_CRIT_ALT if fl.get(k)) or "-"
-            no_ = ", ".join(rot2[k] for k, _ in dib.AVB_CRIT_ALT if not fl.get(k)) or "-"
-            txt.append(f"| {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/10 | {ok_} | {no_} |")
     txt.append("")
 
     txt.append(dib.cenario_corrida(p["rank"], p["s1"], p["ctx"], plano=True))
@@ -1542,6 +1532,15 @@ def fixar_colunas():
     components.html(_JS_TRAVAR + f"<!-- {time.time()} -->", height=0)
 
 
+def avbs_unidos(p):
+    """Principal + Alternativo numa lista só (um par aprovado nos dois fica como Principal), da maior chance para a menor."""
+    out = [(V, D, n, st_, "P") for (V, D, n, st_) in p["s1"]]
+    vistos = {(V["name"], D["name"]) for (V, D, n, st_, _m) in out}
+    out += [(V, D, n, st_, "A") for (V, D, n, st_) in (p.get("s2") or []) if (V["name"], D["name"]) not in vistos]
+    out.sort(key=lambda x: (-dib.avb_chance(x[0], x[1]), -x[2]))
+    return out
+
+
 def analisar(c, classe_in, dist_in, pp_in):
     p = preparar(c["id"], c["data"], c, classe_in, dist_in, pp_in)
     if not p:
@@ -1549,9 +1548,7 @@ def analisar(c, classe_in, dist_in, pp_in):
     st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
     st.markdown(dib_ui.cards_top3(p["rank"], badge), unsafe_allow_html=True)
     st.markdown(dib_ui.cabecalho_curto(c, p, hora_br), unsafe_allow_html=True)
-    st.markdown(dib_ui.cards_avb(p["s1"], badge, titulo="AvBs · Principal (favorito × zebra)"), unsafe_allow_html=True)
-    st.markdown(dib_ui.cards_avb(p.get("s2") or [], badge, dib.AVB_META_ALT, dib.AVB_CRIT_ALT, "AvBs · Alternativo (Parelho)",
-                                 f"{len(p.get('s2') or [])} confronto(s) · galgos próximos, Overall 2 a 9 pts à frente"), unsafe_allow_html=True)
+    st.markdown(dib_ui.cards_avb(avbs_unidos(p), badge), unsafe_allow_html=True)
     st.markdown(grafico_predictor(p["ds"]), unsafe_allow_html=True)
     with st.expander("📊 Planilha de Projeção (completa)"):
         st.markdown(dib.tabela_projecao(p["ds"]), unsafe_allow_html=True)
@@ -1569,8 +1566,7 @@ def analisar(c, classe_in, dist_in, pp_in):
             st.dataframe(pd.DataFrame([{k: v for k, v in d_.items() if k != "Pistas"} for d_ in diag]),
                          use_container_width=True, hide_index=True)
     with st.expander("⚔️ Planilha de AvB (completa)"):
-        dib.tabela_avb(p["s1"], "AvBs Principal — 10 critérios (aprovado com 8/10 ou mais (máx. 2 reprovados))")
-        dib.tabela_avb(p.get("s2") or [], "AvBs Alternativo (Parelho) — Overall 2 a 9 pts, top 4, ≥ 0,5 corpo, perfil/caixa e consistência")
+        dib.tabela_avb(avbs_unidos(p), "AvBs — Principal (favorito × zebra: 8/10 e Overall +10) e Alternativo (Parelho: Overall +2 a +9, top 4)")
     try:
         dib.painel_diagnostico_avb_alt(p["rank"], p["ctx"])
     except Exception:
