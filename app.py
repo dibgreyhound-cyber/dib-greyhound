@@ -1345,7 +1345,8 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False):
     ds.sort(key=lambda d: d["trap"])
     res = dib.montar_avbs(rank, ctx)
     s1 = res[0] if isinstance(res, tuple) else res
-    return {"ds": ds, "rank": rank, "ctx": ctx, "s1": s1, "classe": classe, "dist": dist, "pp": pp}
+    s2 = list(dib.AVB_ALT)        # modelo alternativo (Parelho), calculado junto com o principal
+    return {"ds": ds, "rank": rank, "ctx": ctx, "s1": s1, "s2": s2, "classe": classe, "dist": dist, "pp": pp}
 
 
 def titulo_corrida(c, p=None, prefixo=""):
@@ -1425,6 +1426,19 @@ def gerar_texto_analise(c, p):
             no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
             txt.append(f"| {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/10 | {ok_} | {no_} |")
 
+    txt.append("")
+    txt.append("**AVBs Alternativo — Parelho (Overall 2 a 9 pts à frente, top 4, ≥ 0,5 corpo, perfil/caixa e consistência; ≥ 8/10)**")
+    if not p.get("s2"):
+        txt.append("Nenhum confronto aprovado no modelo Parelho.")
+    else:
+        rot2 = {k: v for k, v in dib.AVB_CRIT_ALT}
+        txt.append("| Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
+        txt.append("|---|---|---|---|---|---|")
+        for (V, D, n, _star) in p["s2"]:
+            fl = (dib.AVB_META_ALT.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
+            ok_ = ", ".join(rot2[k] for k, _ in dib.AVB_CRIT_ALT if fl.get(k)) or "-"
+            no_ = ", ".join(rot2[k] for k, _ in dib.AVB_CRIT_ALT if not fl.get(k)) or "-"
+            txt.append(f"| {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/10 | {ok_} | {no_} |")
     txt.append("")
 
     txt.append(dib.cenario_corrida(p["rank"], p["s1"], p["ctx"], plano=True))
@@ -1535,7 +1549,9 @@ def analisar(c, classe_in, dist_in, pp_in):
     st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
     st.markdown(dib_ui.cards_top3(p["rank"], badge), unsafe_allow_html=True)
     st.markdown(dib_ui.cabecalho_curto(c, p, hora_br), unsafe_allow_html=True)
-    st.markdown(dib_ui.cards_avb(p["s1"], badge), unsafe_allow_html=True)
+    st.markdown(dib_ui.cards_avb(p["s1"], badge, titulo="AvBs · Principal (favorito × zebra)"), unsafe_allow_html=True)
+    st.markdown(dib_ui.cards_avb(p.get("s2") or [], badge, dib.AVB_META_ALT, dib.AVB_CRIT_ALT, "AvBs · Alternativo (Parelho)",
+                                 f"{len(p.get('s2') or [])} confronto(s) · galgos próximos, Overall 2 a 9 pts à frente"), unsafe_allow_html=True)
     st.markdown(grafico_predictor(p["ds"]), unsafe_allow_html=True)
     with st.expander("📊 Planilha de Projeção (completa)"):
         st.markdown(dib.tabela_projecao(p["ds"]), unsafe_allow_html=True)
@@ -1553,7 +1569,12 @@ def analisar(c, classe_in, dist_in, pp_in):
             st.dataframe(pd.DataFrame([{k: v for k, v in d_.items() if k != "Pistas"} for d_ in diag]),
                          use_container_width=True, hide_index=True)
     with st.expander("⚔️ Planilha de AvB (completa)"):
-        dib.tabela_avb(p["s1"], "AvBs — 10 critérios (aprovado com 8/10 ou mais (máx. 2 reprovados))")
+        dib.tabela_avb(p["s1"], "AvBs Principal — 10 critérios (aprovado com 8/10 ou mais (máx. 2 reprovados))")
+        dib.tabela_avb(p.get("s2") or [], "AvBs Alternativo (Parelho) — Overall 2 a 9 pts, top 4, ≥ 0,5 corpo, perfil/caixa e consistência")
+    try:
+        dib.painel_diagnostico_avb_alt(p["rank"], p["ctx"])
+    except Exception:
+        pass
     if hasattr(dib, "gerar_observacoes"):
         dib.gerar_observacoes(p["rank"], p["s1"], p["ctx"])
 
