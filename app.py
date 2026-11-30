@@ -1345,7 +1345,11 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False):
     ds.sort(key=lambda d: d["trap"])
     res = dib.montar_avbs(rank, ctx)
     s1 = res[0] if isinstance(res, tuple) else res
-    s2 = list(dib.AVB_ALT)        # modelo alternativo (Parelho), calculado junto com o principal
+    s2, vistos_ = [], set()        # modelo alternativo (Parelho), calculado junto com o principal (sem duplicados)
+    for it in (getattr(res, "alt", None) or []):
+        k_ = (it[0]["name"], it[1]["name"])
+        if k_ not in vistos_:
+            vistos_.add(k_); s2.append(it)
     return {"ds": ds, "rank": rank, "ctx": ctx, "s1": s1, "s2": s2, "classe": classe, "dist": dist, "pp": pp}
 
 
