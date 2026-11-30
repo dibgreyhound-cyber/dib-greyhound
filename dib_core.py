@@ -169,6 +169,12 @@ CFG = {
             "sigma0": 0.25, "sigma_k": 2.0, "sigma_min": 0.15, "prob_scale": 1.0,
             "start_bonus": 0.04, "postpick_sec": 0.0,
             "trap_sec": {1: -0.02, 2: -0.01, 3: 0.0, 4: 0.0, 5: 0.01, 6: 0.02}},
+    # MODELO ALTERNATIVO "PARELHO": galgos competitivos e próximos (a casa de aposta abre esse tipo de confronto)
+    "AVB_ALT": {"dov_min": 2.0, "dov_max": 9.0,   # Overall: V à frente do D entre 2 e 9 pontos (chance estimada ~55-68%)
+                "top_n": 4,                       # os DOIS precisam estar entre os 4 melhores do Overall
+                "corpos_min": 0.5,                # ELIMINATÓRIO: >= 0,5 corpo de vantagem
+                "tempo_dif_min": 0.0,             # Média Time e Tadj: V <= D (conta como critério, não é eliminatório)
+                "min_criterios": 8},
     "AVB_FILE": "avb_previsoes.csv",
     "OVERALL_FILE": "overall_previsoes.csv",
     "VERSAO": "pontos-1",
@@ -1272,12 +1278,61 @@ def _avaliar_confronto(V, D, ctx=None):
     return aprovado, n, f
 
 
+# ---------------------------------------------------------------------
+# MODELO ALTERNATIVO "PARELHO" (o principal continua sendo o de cima, com as regras atuais)
+#   Mesmos 10 critérios, mas: Overall V à frente do D entre 2 e 9 pts | os dois no top 4 do Overall | >= 0,5 corpo |
+#   Média Time/Tadj V <= D (sem exigir 0,15 s) | vantagem de perfil/caixa | V mais consistente (desvio dos tempos <= D).
+#   Eliminatórios: Confiança, Overall (janela), top 4, corpos, dias, trombador top 3 Média Split, Recuperação; e pelo menos UM entre vantagem de perfil/caixa e consistência.
+# ---------------------------------------------------------------------
+AVB_CRIT_ALT = AVB_CRIT + [("top4_ok", "Top 4 do Overall"), ("par_ok", "Vantagem de perfil/caixa"), ("cons_ok", "Consistência")]
+_PERFIL_NOTA = {"Limpo": 2, "Irregular": 1, "Trombador": 0}
+
+
+def _aprova_flags_alt(f):
+    n = sum(1 for k, _ in AVB_CRIT if f.get(k))
+    ok = bool(f.get("c_conf") and f.get("c_ov") and f.get("top4_ok") and (f.get("par_ok") or f.get("cons_ok")) and f.get("rec_obrig", True)
+              and f.get("rec_min", True) and f.get("dias_ok", True) and f.get("corpos_ok", True) and f.get("trombador_ok", True)
+              and f.get("c_rec") and n >= CFG["AVB_ALT"]["min_criterios"])
+    return ok, n
+
+
+def _avaliar_parelho(V, D, ctx=None):
+    A = CFG["AVB_ALT"]
+    _, _, f = _avaliar_confronto(V, D, ctx)
+    f = dict(f)
+    dov = (V.get("overall") or 0.0) - (D.get("overall") or 0.0)
+    f["c_ov"] = (A["dov_min"] - 1e-9) <= dov <= (A["dov_max"] + 1e-9)
+    f["c_mtime"] = _le(V.get("mtime"), D.get("mtime"), A["tempo_dif_min"])
+    f["c_tadj"] = _le(V.get("tadj"), D.get("tadj"), A["tempo_dif_min"])
+    cv, cd = V.get("corpos"), D.get("corpos")
+    f["corpos_ok"] = (cv is not None) and (cd is None or (cv - cd) >= A["corpos_min"] - 1e-9)
+    f["top4_ok"] = (V.get("pos") or 99) <= A["top_n"] and (D.get("pos") or 99) <= A["top_n"]
+    pv, pd_ = _PERFIL_NOTA.get(V.get("perfil"), 1), _PERFIL_NOTA.get(D.get("perfil"), 1)
+    ts = CFG["AVB"]["trap_sec"]
+    f["par_ok"] = (pv > pd_) or (pv == pd_ and ts.get(V.get("trap"), 0.0) <= ts.get(D.get("trap"), 0.0) + 1e-9)
+    sv, sd_ = V.get("sd"), D.get("sd")
+    f["cons_ok"] = (sv is not None) and (sd_ is None or float(sv) <= float(sd_) + 1e-9)
+    ok, n = _aprova_flags_alt(f)
+    return ok, n, f
+
+
+_NOME_ALT = {"c_ov": "Overall fora da janela 2–9 pts (eliminatório)", "top4_ok": "Galgo fora do top 4 (eliminatório)",
+             "par_ok": "Sem vantagem de perfil/caixa (precisa de pelo menos um entre perfil/caixa e consistência)", "cons_ok": "V menos consistente que D (precisa de pelo menos um entre perfil/caixa e consistência)",
+             "c_conf": "Confiança < 40% (eliminatório)", "c_rec": "Recuperação do V menor que a do D (eliminatório)",
+             "rec_min": "Recuperação do vencedor negativa (eliminatório)", "rec_obrig": "Média Split pior ⇒ Recuperação precisa ser melhor",
+             "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)", "corpos_ok": "Menos de 0,5 corpo de vantagem (eliminatório)",
+             "trombador_ok": "Vencedor Trombador fora do top 3 Média Split (eliminatório)"}
+
+
 # (nome_V, nome_D) -> ("AVB", nº de critérios 0-9, False, 1, flags)
 AVB_META = {}
+AVB_ALT = []        # AvBs do modelo alternativo (Parelho) da última corrida montada
+AVB_META_ALT = {}
+AVB_DIAG_ALT = {}
 
 _FLAGS = [k for k, _ in AVB_CRIT]
 _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
-              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok"] +
+              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok", "aprov_alt", "n_alt", "top4_ok", "par_ok", "cons_ok"] +
              ["ov_V", "ov_D", "cat_V", "cat_D", "split_V", "split_D", "time_V", "time_D", "msplit_V", "msplit_D", "mtime_V", "mtime_D",
               "tadj_V", "tadj_D", "metrica_V", "metrica_D", "rec_V", "rec_D", "conf_V", "conf_D",
               "pos_V", "pos_D", "acertou", "versao"])
@@ -1337,7 +1392,9 @@ def registrar_previsoes(dogs, linhas, ctx):
     idx = {_chave_par(r["corrida_id"], r["trap_V"], r["trap_D"]): r for r in rows}
     novos = 0
     fmt = lambda x: "" if x in (None, "") else round(float(x), 4)
-    for V, D, aprovado, n, flags in linhas:
+    for item in linhas:
+        V, D, aprovado, n, flags = item[:5]
+        alt = item[5] if len(item) > 5 else None
         antigo = idx.get(_chave_par(cid, V["trap"], D["trap"]))
         if antigo and antigo.get("acertou") not in (None, ""): continue
         novo = {"corrida_id": cid, "registrado_em": datetime.now().strftime("%Y-%m-%d %H:%M"), "data": str(ctx.get("today"))[:10],
@@ -1346,6 +1403,9 @@ def registrar_previsoes(dogs, linhas, ctx):
                 "galgo_V": V["name"], "trap_V": V["trap"], "galgo_D": D["name"], "trap_D": D["trap"],
                 "n_crit": n, "prob": round(avb_chance(V, D), 1), "aprovado": int(aprovado), "nivel": 1 if aprovado else 0, "exibido": int(aprovado),
                 "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))), "trombador_ok": int(bool(flags.get("trombador_ok", True))),
+                "aprov_alt": int(bool(alt and alt["ap"])), "n_alt": (alt["n"] if alt else ""),
+                "top4_ok": int(bool(alt["fl"].get("top4_ok"))) if alt else "", "par_ok": int(bool(alt["fl"].get("par_ok"))) if alt else "",
+                "cons_ok": int(bool(alt["fl"].get("cons_ok"))) if alt else "",
                 "pos_V": "", "pos_D": "", "acertou": "", "versao": CFG["VERSAO"]}
         for k in _FLAGS: novo[k] = int(bool(flags.get(k)))
         for k in ("cat", "split", "time", "msplit", "mtime", "tadj", "metrica", "rec", "conf"):
@@ -1621,7 +1681,9 @@ def montar_avbs(rank, ctx):
     try: resolver_pelo_historico()  # fecha sozinho os confrontos de corridas anteriores (sem digitar resultado)
     except Exception: pass
     s1, linhas_log = [], []
-    AVB_META.clear()
+    AVB_META.clear(); AVB_META_ALT.clear(); AVB_ALT.clear(); AVB_DIAG_ALT.clear()
+    diag_alt = {"cid": corrida_id(rank, ctx), "pares": 0, "n_p": 0, "motivos": {}, "unico": {}}
+    s_alt = []
     diag = {"cid": corrida_id(rank, ctx), "pares": 0, "n_p": 0, "n_alt": 0, "motivos": {}, "unico": {},
             "bloqueados": [d["name"] for d in elig if d.get("bloqueado")], "alvos": [d["name"] for d in elig if d.get("alvo")]}
     rot = dict(AVB_CRIT)
@@ -1659,12 +1721,41 @@ def montar_avbs(rank, ctx):
             else:
                 diag["n_p"] += 1
                 s1.append((V, D, n, True))
-            linhas_log.append((V, D, aprovado, n, fl))
+            # ---- modelo alternativo (Parelho) ----
+            acands = []
+            for V2, D2 in ((A, B), (B, A)):
+                ap2, n2, fl2 = _avaliar_parelho(V2, D2, ctx)
+                acands.append((V2, D2, bool(ap2 and not V2.get("alvo")), n2, fl2))
+            aV, aD, aap, an, afl = max(acands, key=lambda c: (c[2], c[3], -(c[0].get("pos") or 99)))
+            diag_alt["pares"] += 1
+            if aap:
+                diag_alt["n_p"] += 1
+                s_alt.append((aV, aD, an, True))
+            else:
+                for k, nome in _NOME_ALT.items():
+                    if not afl.get(k, True):
+                        diag_alt["motivos"][nome] = diag_alt["motivos"].get(nome, 0) + 1
+                        f2 = dict(afl); f2[k] = True
+                        if _aprova_flags_alt(f2)[0] and not aV.get("alvo"):
+                            diag_alt["unico"][nome] = diag_alt["unico"].get(nome, 0) + 1
+            alt_info = {"ap": aap, "n": an, "fl": afl}
+            if aap and not aprovado:
+                # par aprovado só no Parelho: registra na orientação dele (o V é sempre o de maior Overall)
+                c_or = next(c for c in cands if c[0] is aV)
+                linhas_log.append((aV, aD, False, c_or[3], c_or[4], alt_info))
+            else:
+                if aap and aV is not V: alt_info = {"ap": False, "n": an, "fl": afl}
+                linhas_log.append((V, D, aprovado, n, fl, alt_info))
 
     s1.sort(key=lambda x: (-avb_chance(x[0], x[1]), -x[2], x[0].get("pos") or 99))
     try: registrar_previsoes(rank, linhas_log, ctx)
     except Exception: pass
     AVB_DIAG.update(diag)
+    s_alt.sort(key=lambda x: (-avb_chance(x[0], x[1]), -x[2], x[0].get("pos") or 99))
+    AVB_ALT.extend(s_alt); AVB_DIAG_ALT.update(diag_alt)
+    for V, D, n, _ in s_alt:
+        fa = next(l[5]["fl"] for l in linhas_log if l[0] is V and l[1] is D)
+        AVB_META_ALT[(V["name"], D["name"])] = ("AVB", n, False, 1, fa)
     for V, D, n, _ in s1:
         fl = next(l[4] for l in linhas_log if l[0] is V and l[1] is D)
         AVB_META[(V["name"], D["name"])] = ("AVB", n, False, 1, fl)
@@ -1871,6 +1962,18 @@ def tabela_avb(lista, titulo):
 # =====================================================================
 # PAINEL DE VALIDAÇÃO + OBSERVAÇÕES
 # =====================================================================
+def painel_diagnostico_avb_alt(rank, ctx):
+    dg = AVB_DIAG_ALT
+    try: cid = corrida_id(rank, ctx)
+    except Exception: return
+    if not dg or dg.get("cid") != cid: return
+    with st.expander(f"🧭 AvBs Parelho desta corrida: {dg['n_p']} aprovado(s) de {dg['pares']} confrontos"):
+        if dg["motivos"]:
+            linhas = [{"critério não cumprido": m, "confrontos": n, "aprovaria se fosse cumprido": dg["unico"].get(m, 0)}
+                      for m, n in sorted(dg["motivos"].items(), key=lambda x: -x[1])]
+            st.dataframe(pd.DataFrame(linhas), hide_index=True)
+
+
 def painel_diagnostico_avb(rank, ctx):
     """Mostra por que os confrontos desta corrida foram aprovados ou reprovados, e qual critério mais trava."""
     dg = AVB_DIAG
@@ -1884,6 +1987,24 @@ def painel_diagnostico_avb(rank, ctx):
             linhas = [{"critério não cumprido": m, "confrontos": n, "aprovaria se fosse cumprido": dg["unico"].get(m, 0)}
                       for m, n in sorted(dg["motivos"].items(), key=lambda x: -x[1])]
             st.dataframe(pd.DataFrame(linhas), hide_index=True)
+
+
+def resumo_modelos(path=None):
+    """Acerto real do modelo principal (aprovado) x alternativo Parelho (aprov_alt), só confrontos resolvidos desta versão."""
+    df = _df_resolvidos(path, "atual")
+    if df is None or df.empty or "aprov_alt" not in df.columns: return None
+    df = df.copy()
+    df["aprovado"] = pd.to_numeric(df["aprovado"], errors="coerce"); df["aprov_alt"] = pd.to_numeric(df["aprov_alt"], errors="coerce")
+    out = []
+    for nome, col in (("Principal (favorito × zebra)", "aprovado"), ("Alternativo (Parelho)", "aprov_alt")):
+        g = df[df[col] == 1]
+        n = len(g); k = int(g["acertou"].sum()) if n else 0
+        lo, hi = _wilson(k, n) if n else (0, 0)
+        prob = pd.to_numeric(g["prob"], errors="coerce").mean() if n else None
+        out.append({"modelo": nome, "n": n, "acertos": k, "acerto_%": round(100 * k / n, 1) if n else None,
+                    "ic95_inf_%": round(100 * lo, 1) if n else None, "ic95_sup_%": round(100 * hi, 1) if n else None,
+                    "chance média prevista_%": round(float(prob), 1) if prob == prob and prob is not None else None})
+    return pd.DataFrame(out)
 
 
 def painel_validacao():
@@ -1907,6 +2028,13 @@ def painel_validacao():
         if crit is not None and not crit.empty:
             st.markdown("**Quais critérios realmente separam acerto de erro** (todos os pares registrados):")
             st.dataframe(crit, hide_index=True)
+        try:
+            cmp_ = resumo_modelos()
+            if cmp_ is not None and not cmp_.empty:
+                st.markdown("**Principal × Alternativo (Parelho)** — acerto real dos AvBs aprovados em cada modelo:")
+                st.dataframe(cmp_, hide_index=True)
+                st.caption("O Parelho só passa a ter dados a partir desta versão. Com poucos confrontos o intervalo de 95% é largo: não tire conclusão antes de ~100 AvBs por modelo.")
+        except Exception: pass
 
 
 def painel_overall():
