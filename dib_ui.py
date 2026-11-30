@@ -233,15 +233,18 @@ def _pos(d):
     return f"<span class='dib-pos'>{d['pos']}º</span>" if d.get('pos') else ''
 
 
-def cards_avb(lista, badge, meta_dict=None, crit=None, titulo="AvBs", aviso=""):
-    meta_dict = dib.AVB_META if meta_dict is None else meta_dict
-    crit = dib.AVB_CRIT if crit is None else crit
+def cards_avb(lista, badge):
+    """lista de (V, D, n, star, modelo): modelo 'P' = principal (selo azul), 'A' = alternativo/Parelho (selo branco)."""
     if not lista:
-        return (secao(titulo) + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
+        return (secao("AvBs") + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
                 "<small>Abra “Diagnóstico dos AvBs” mais abaixo para ver o motivo.</small></div>")
     cards = []
     for it in lista:
         V, D, prob = it[0], it[1], it[2]
+        modelo = it[4] if len(it) > 4 else "P"
+        meta_dict = dib.AVB_META_ALT if modelo == "A" else dib.AVB_META
+        crit = dib.AVB_CRIT_ALT if modelo == "A" else dib.AVB_CRIT
+        selo = ("<span class='dib-chip acc'>Principal</span>" if modelo != "A" else "<span class='dib-chip' style='background:#fff;color:#111;border-color:#d0d5dd'>Alternativo</span>")
         meta = meta_dict.get((V["name"], D["name"])) or ("AVB", 0, False, 1)
         prob = dib.avb_chance(V, D)   # chance do V vencer o D (pontos do Overall)
         fl = meta[4] if len(meta) > 4 else {}
@@ -266,7 +269,7 @@ def cards_avb(lista, badge, meta_dict=None, crit=None, titulo="AvBs", aviso=""):
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
         cards.append(
             f"<div class='dib-card'><div class='dib-avb-h'>"
-            f"<span class='dib-chip mute'>{_e(txt_falha)}</span></div>"
+            f"<span class='dib-chip mute'>{_e(txt_falha)}</span>{selo}</div>"
             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"
             f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_marcas(V)}</span></div>"
             f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_marcas(D)}</span></div></div>"
@@ -275,7 +278,7 @@ def cards_avb(lista, badge, meta_dict=None, crit=None, titulo="AvBs", aviso=""):
             f"<div class='dib-bar' style='margin-top:10px'><i style='width:{max(4.0, min(100.0, prob)):.0f}%;"
             f"background:linear-gradient(90deg,var(--dib-ok),#5BD68A)'></i></div>"
             f"<details class='dib-det'><summary>Comparar números</summary><table class='dib-mini'><tr><td></td><td>{badge(V['trap'])}<div class='dib-nm'>{_e(V['name'])}</div></td><td>{badge(D['trap'])}<div class='dib-nm'>{_e(D['name'])}</div></td></tr>{''.join(linhas)}</table></details></div>")
-    return secao(titulo, aviso or f"{len(lista)} confronto(s) · maior probabilidade primeiro") + f"<div class='dib-grid'>{''.join(cards)}</div>"
+    return secao("AvBs", f"{len(lista)} confronto(s) · maior probabilidade primeiro") + f"<div class='dib-grid'>{''.join(cards)}</div>"
 
 
 # ------------------------------------------------------------------ Predictor
