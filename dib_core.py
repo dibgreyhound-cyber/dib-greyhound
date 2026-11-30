@@ -1326,6 +1326,11 @@ _NOME_ALT = {"c_ov": "Overall fora da janela 2–9 pts (eliminatório)", "top4_o
 
 # (nome_V, nome_D) -> ("AVB", nº de critérios 0-9, False, 1, flags)
 AVB_META = {}
+class _ListaAvb(list):
+    """Lista de AvBs do modelo principal; .alt guarda os do Parelho (evita depender de variável global entre sessões)."""
+    alt = ()
+
+
 AVB_ALT = []        # AvBs do modelo alternativo (Parelho) da última corrida montada
 AVB_META_ALT = {}
 AVB_DIAG_ALT = {}
@@ -1752,14 +1757,15 @@ def montar_avbs(rank, ctx):
     except Exception: pass
     AVB_DIAG.update(diag)
     s_alt.sort(key=lambda x: (-avb_chance(x[0], x[1]), -x[2], x[0].get("pos") or 99))
-    AVB_ALT.extend(s_alt); AVB_DIAG_ALT.update(diag_alt)
+    AVB_ALT[:] = s_alt; AVB_DIAG_ALT.update(diag_alt)
     for V, D, n, _ in s_alt:
         fa = next(l[5]["fl"] for l in linhas_log if l[0] is V and l[1] is D)
         AVB_META_ALT[(V["name"], D["name"])] = ("AVB", n, False, 1, fa)
     for V, D, n, _ in s1:
         fl = next(l[4] for l in linhas_log if l[0] is V and l[1] is D)
         AVB_META[(V["name"], D["name"])] = ("AVB", n, False, 1, fl)
-    return s1
+    res = _ListaAvb(s1); res.alt = list(s_alt)
+    return res
 
 
 # =====================================================================
