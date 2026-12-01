@@ -155,12 +155,12 @@ CFG = {
     "PESO_PENALTY_KG": 0.05, "PESO_ADJ_MAX": 0.15,
 
     "ADJ": {"light": 0.05, "medium": 0.15, "heavy": 0.30, "saw": 0.08, "vsaw": 0.15,
-            "first_bend_mult": 1.5, "cap_total": 0.60, "split_loss_cap": 0.35,
+            "first_bend_mult": 1.5, "cap_total": 99.0, "tol_limpo": 0.05, "split_loss_cap": 0.35,
             # CALIBRAÇÃO (450 corridas do histórico, perda real vs. corridas limpas do próprio galgo, encolhida para o valor anterior):
             # custo em segundos por tipo de remark (vale em qualquer curva, sem multiplicador da 1ª curva). Remarks sem medição usam light/medium/heavy.
             # Bmp real 0,27 (n=22) | Crd 0,17 (n=22) | Fcd 0,37 (n=8) | Blk 0,46 (n=4)
             "custo_remark": {"bmp": 0.245, "crd": 0.18, "fcd": 0.27, "blk": 0.345},
-            "interf_resto": 0.30},   # várias interferências na mesma corrida: maior custo + 30% de cada uma das outras (soma pura exagerava: real 0,29 vs soma 0,38)
+            "interf_resto": 1.00},   # várias interferências na mesma corrida: soma inteira de todas (1.0 = 100% de cada uma das outras; teto = cap_total, hoje sem teto para teste)
     "CALIB_FILE": "calibracao_corridas.csv",
 
     "AVB": {"min_criterios": 6,       # no máximo 3 critérios reprovados: V cumpre 6 (ou mais) dos 9 critérios (Confiança >= 40% é eliminatória)
@@ -535,6 +535,12 @@ def tempo_limpo(R, ctx, mtime=None):
         descs.append(bruto - limpo)
     piso = min(brutos) - 0.05
     vals = [max(v, piso) for v in vals]
+    # Trava pela corrida limpa: se o galgo tem corridas sem remark, a corrida descontada nao pode ficar mais rapida que a
+    # melhor limpa dele (- tol_limpo). Evita supervalorizar corrida com varios remarks somados.
+    lim = [b for (r, i), b in zip(usar, brutos) if i["limpa"]]
+    if lim:
+        pl = min(lim) - A["tol_limpo"]
+        vals = [v if i["limpa"] else max(v, pl) for (r, i), v in zip(usar, vals)]
     w = np.ones(len(vals)) / len(vals)   # SEM peso de recencia: media simples
     n_excl = (len(info) - len(usar) if len(usar) != len(info) else 0)
     if mtime is not None:
