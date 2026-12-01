@@ -1528,8 +1528,17 @@ def fixar_colunas():
     components.html(_JS_TRAVAR + f"<!-- {time.time()} -->", height=0)
 
 
+def _ja_correu(c, data_str):
+    """True se a corrida já aconteceu. Nesse caso a análise só pode usar corridas ANTERIORES ao dia (senão o Form do galgo já
+    traz a própria corrida e a análise 'enxerga' o resultado)."""
+    hoje = agora_uk()
+    if data_str < hoje.strftime("%Y-%m-%d"):
+        return True
+    return data_str == hoje.strftime("%Y-%m-%d") and str(c.get("hora", "99:99")) <= hoje.strftime("%H:%M")
+
+
 def analisar(c, classe_in, dist_in, pp_in):
-    p = preparar(c["id"], c["data"], c, classe_in, dist_in, pp_in)
+    p = preparar(c["id"], c["data"], c, classe_in, dist_in, pp_in, so_antes=_ja_correu(c, c["data"]))
     if not p:
         return
     st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
@@ -1797,7 +1806,7 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
         barra = st.progress(0.0, text="Analisando corridas...")
         for i, c in enumerate(lista):
             try:
-                p = preparar(c["id"], data_str, c, classe_in, dist_in, pp_in)
+                p = preparar(c["id"], data_str, c, classe_in, dist_in, pp_in, so_antes=_ja_correu(c, data_str))
             except Exception:
                 p = None
             if p:
