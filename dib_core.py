@@ -661,7 +661,7 @@ def extrair_metadados_json(data, info_card, dogs):
     return info
 
 
-def extrair_dados_racingpost(url):
+def extrair_dados_racingpost(url, silencioso=False, tentativas=1):
     try:
         if not url.startswith("http"):
             url = "https://greyhoundbet.racingpost.com/" + url
@@ -679,12 +679,17 @@ def extrair_dados_racingpost(url):
                 info_card = resp_card.json()
         except Exception: pass
         api_url = f"https://greyhoundbet.racingpost.com/card/blocks.sd?race_id={race_id}&r_date={r_date_str}&blocks=form"
-        resp = requests.get(api_url, headers=HEADERS, timeout=15)
+        resp = None
+        for _t in range(max(1, tentativas)):
+            resp = requests.get(api_url, headers=HEADERS, timeout=15)
+            if resp.status_code == 200 or _t == tentativas - 1:
+                break
+            time.sleep(2.0 * (_t + 1))   # 580/429/5xx: o site está limitando; espera e tenta de novo
         resp.raise_for_status()
         data = resp.json()
         dogs = data.get("form", {}).get("dogs", [])
         if not dogs:
-            st.warning("Nenhum dado encontrado para esta corrida.")
+            if not silencioso: st.warning("Nenhum dado encontrado para esta corrida.")
             return None, None, None
         descobrir_chaves(dogs)
         out = []
@@ -703,10 +708,12 @@ def extrair_dados_racingpost(url):
         meta_info = extrair_metadados_json(data, info_card, out)
         return out, {"r_date": r_date_str, "raw_first": dogs[0]}, meta_info
     except Exception as e:
-        st.error(f"Erro ao extrair dados: {e}")
+        if not silencioso: st.error(f"Erro ao extrair dados: {e}")
+        else: ULTIMO_ERRO_EXTRAIR[0] = str(e)
         return None, None, None
 
 
+ULTIMO_ERRO_EXTRAIR = [""]
 _BRT_KEYS = ("brt", "bestTime", "bestRTime", "bestTm", "bestTimeS", "bestRaceTime", "bestCalTime", "bestRaceTm")
 
 
