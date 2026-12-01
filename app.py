@@ -620,7 +620,7 @@ def completar_campo(race_id, data_str, track_id, r_time, vistos):
 
 def _entrada_dia(c, data_str, url_custom):
     """Analisa a corrida (só com corridas anteriores ao dia), busca o resultado, fecha os confrontos e devolve a entrada do relatório."""
-    p = preparar(c["id"], data_str, c, "", "", "", so_antes=True)
+    p = preparar(c["id"], data_str, c, "", "", "", so_antes=True, silencioso=True)
     if not p or not p["rank"]:
         return None
     try:
@@ -652,6 +652,7 @@ def fechar_o_dia(corridas, data_str, url_custom, limite=130):
     faltam = [c for c in lista if not (est.get(c["id"]) or {}).get("real")]
     t0, barra = time.time(), st.progress(0.0)
     feitas = 0
+    seguidas, bloqueio = 0, False
     for i, c in enumerate(faltam, 1):
         if time.time() - t0 > limite:
             break
@@ -661,8 +662,17 @@ def fechar_o_dia(corridas, data_str, url_custom, limite=130):
             e = None
         if e:
             est[c["id"]] = e
+            seguidas = 0
+        else:
+            seguidas += 1
+            if seguidas >= 3:      # o site está limitando (580): para em vez de insistir e piorar o bloqueio
+                bloqueio = True
+                break
         feitas += 1
         barra.progress(i / max(len(faltam), 1))
+        time.sleep(0.8)            # ritmo calmo entre corridas
+    st.session_state["rel_dia_bloqueio"] = (f"O site recusou {seguidas} corridas seguidas ({getattr(dib, 'ULTIMO_ERRO_EXTRAIR', [''])[0]}). "
+                                            "Isso é limitação temporária do Racing Post: espere uns 5 a 10 minutos e toque no botão de novo; o que já foi analisado fica guardado.") if bloqueio else ""
     restam = len([c for c in lista if not (est.get(c["id"]) or {}).get("real")])
     entradas = [est[c["id"]] for c in lista if c["id"] in est]
     nao_ran = len(corridas) - len(lista)
@@ -1369,11 +1379,11 @@ def _fmt_pp(pp):
 
 
 # ---------------------------------------------------------------- analise
-def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False):
+def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, silencioso=False):
     cache = st.session_state.setdefault("cache_corridas", {})
     chave = f"{race_id}|{r_date}"
     if chave not in cache:
-        res = dib.extrair_dados_racingpost(f"{BASE}/#card/race_id={race_id}&r_date={r_date}")
+        res = dib.extrair_dados_racingpost(f"{BASE}/#card/race_id={race_id}&r_date={r_date}", silencioso=silencioso, tentativas=3 if silencioso else 1)
         if not res or not res[0]:
             return None
         cache[chave] = res
@@ -1984,6 +1994,8 @@ def main():
         if corridas and st.button("📑 Fechar o dia: analisar tudo + relatório", help="Analisa todas as corridas já disputadas da data escolhida, busca os resultados e monta um relatório (vencedor, top 3, AvBs)."):
             fechar_o_dia(corridas, data_str, url_custom)
         _rd = st.session_state.get("rel_dia_txt")
+        if st.session_state.get("rel_dia_bloqueio"):
+            st.error(st.session_state["rel_dia_bloqueio"])
         if _rd and _rd[0] == data_str:
             if _rd[2]:
                 st.warning(f"Faltam {_rd[2]} corridas sem resultado (tempo limite ou ainda sem resultado no site). Toque no botão de novo para continuar.")
