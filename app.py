@@ -160,6 +160,18 @@ class _Http:
         except Exception:
             return None
 
+        if r.status_code in (580, 503):
+            # sessão recusada pelo site: abre uma sessão nova (cookies e conexão novos) e tenta de novo uma vez
+            try:
+                self.s = curl_requests.Session(impersonate="chrome120")
+                self.s.headers.update({"Accept": "application/json, text/plain, */*", "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8",
+                                       "Referer": BASE + "/", "Origin": BASE})
+                self.s.get(BASE + "/", timeout=10)
+                time.sleep(1.5)
+                r2 = self.s.get(url, headers=headers, timeout=timeout)
+                r = r2
+            except Exception:
+                pass
         if r.status_code in (403, 406, 429):
             time.sleep(2)
             url_retry = url + ("&" if "?" in url else "?") + f"_={int(time.time()*1000)}"
