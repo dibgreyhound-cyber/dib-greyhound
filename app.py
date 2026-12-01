@@ -1371,12 +1371,12 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por pontos: 8 critérios x 10..5 pts = máx. 80 · AvB = 10 critérios (inclui Categoria V ≥ D), aprovado com 7/10 ou mais (máx. 3 reprovados); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
+    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 11 critérios (inclui Categoria V ≥ D e as duas consistências, que não são eliminatórias), aprovado com 8/11 ou mais (máx. 3 reprovados); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
-    txt.append("| Trp | Galgo | Overall (pts) | Chance Vit. | Corpos | Cat | Perfil | Grades | Peso | Dias | Melhor Split | Melhor Time | Méd. Split | Méd. Time | Tadj | Métrica | Recup. Média | Conf. |")
-    txt.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    txt.append("| Trp | Galgo | Overall (pts) | Chance Vit. | Corpos | Cat | Perfil | Grades | Peso | Dias | Melhor Split | Melhor Time | Cons. Split | Cons. Time | Méd. Split | Méd. Time | Tadj | Recup. Média | Conf. |")
+    txt.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 
     fx = lambda v, f="{:.2f}": f.format(v) if v is not None else "-"
     marca = lambda d: " ".join(x for x in (d["name"], "🚫" if d.get("bloqueado") else "", "🎯" if d.get("alvo") else "") if x)
@@ -1385,16 +1385,16 @@ def gerar_texto_analise(c, p):
             if d["name"] == "vacant":
                 txt.append(f"| {d['trap']} | vacant | " + " | ".join(["-"] * 16) + " |")
             else:
-                txt.append(f"| {d['trap']} | {d['name']} 🚫 | {d['overall']:.0f} | - | " + " | ".join(["-"] * 14) + " |")
+                txt.append(f"| {d['trap']} | {d['name']} 🚫 | {d['overall']:.0f} | - | " + " | ".join(["-"] * 15) + " |")
             continue
         f_pv = f"{d['p_vit']:.1f}%" if d.get("p_vit") is not None else "-"
         f_rec = f"{d['rec']:+.2f}%" if d.get("rec") is not None else "-"
         f_peso = f"{d['peso']:.1f}" if d.get("peso") else "-"
         txt.append(f"| {d['trap']} | {marca(d)} | {_ov(d['overall'])} | {f_pv} | {fx(d.get('corpos'), '{:.1f}')} | {d['cat']:.1f} | {d['perfil']} | {dib.grades_txt(d)} | {f_peso} | {d['dias']} | "
-                   f"{fx(d.get('split'))} | {fx(d.get('time'))} | {fx(d.get('msplit'))} | {fx(d.get('mtime'))} | {fx(d.get('tadj'))} | {fx(d.get('metrica'))} | {f_rec} | {d['conf']:.0f}% |")
+                   f"{fx(d.get('split'))} | {fx(d.get('time'))} | {fx(d.get('cons_split'), '{:.3f}')} | {fx(d.get('cons_time'), '{:.3f}')} | {fx(d.get('msplit'))} | {fx(d.get('mtime'))} | {fx(d.get('tadj'))} | {f_rec} | {d['conf']:.0f}% |")
 
     txt.append("")
-    txt.append("**Pontos por critério** (10 ao melhor, -1 por galgo; sem dado = 5; empate = valor mais alto)")
+    txt.append("**Pontos por critério** (10 ao melhor, -1 por galgo; sem dado = 5; Cons. Split/Cons. Time: 5 ao melhor, -1 por galgo, sem dado = 0; empate = valor mais alto)")
     heads = ["Trp", "Galgo"] + [c_[2] for c_ in dib.PONTOS_CRIT] + ["Total"]
     txt.append("| " + " | ".join(heads) + " |")
     txt.append("|" + "---|" * len(heads))
@@ -1402,7 +1402,7 @@ def gerar_texto_analise(c, p):
         pts = d.get("pts") or {}
         txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join(str(pts.get(c_[0], "-")) for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
     txt.append("")
-    txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Split suspeito (muito mais rápido que o campo ou que o próprio galgo) é ignorado = sem dado, 5 pts. Média Time, Tadj e Métrica usam corridas convertidas com fator medido; † ignoradas. "
+    txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Split suspeito (muito mais rápido que o campo ou que o próprio galgo) é ignorado = sem dado, 5 pts (0 nas consistências). Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Média Time e Tadj usam corridas convertidas com fator medido; † ignoradas. "
                "* = convertida com fator medido. Sem recência: todas as corridas pesam igual. Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados.)")
     if any(d.get("split_pos") for d in p["ds"]):
         txt.append("(CORRIDA CURTA, sem split: Melhor Split = melhor posição na 1ª curva e Média Split = média das posições na 1ª curva, nas corridas válidas da mesma distância; menor = melhor.)")
@@ -1412,9 +1412,9 @@ def gerar_texto_analise(c, p):
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (≥ 7/10 critérios)**")
+    txt.append("**AVBs (≥ 8/11 critérios)**")
     if not p["s1"]:
-        txt.append("Nenhum confronto atingiu 7/10 critérios.")
+        txt.append("Nenhum confronto atingiu 8/11 critérios.")
     else:
         rot = {k: v for k, v in dib.AVB_CRIT}
         txt.append("| Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
@@ -1423,7 +1423,7 @@ def gerar_texto_analise(c, p):
             fl = (dib.AVB_META.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
             ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
             no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
-            txt.append(f"| {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/10 | {ok_} | {no_} |")
+            txt.append(f"| {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
 
     txt.append("")
 
@@ -1553,7 +1553,7 @@ def analisar(c, classe_in, dist_in, pp_in):
             st.dataframe(pd.DataFrame([{k: v for k, v in d_.items() if k != "Pistas"} for d_ in diag]),
                          use_container_width=True, hide_index=True)
     with st.expander("⚔️ Planilha de AvB (completa)"):
-        dib.tabela_avb(p["s1"], "AvBs — 10 critérios (aprovado com 7/10 ou mais (máx. 3 reprovados))")
+        dib.tabela_avb(p["s1"], "AvBs — 11 critérios (aprovado com 8/11 ou mais (máx. 3 reprovados))")
     if hasattr(dib, "gerar_observacoes"):
         dib.gerar_observacoes(p["rank"], p["s1"], p["ctx"])
 
@@ -1690,8 +1690,9 @@ section[data-testid="stSidebar"] .stButton > button p{font-size:.95rem;line-heig
 
 # ---------------------------------------------------------------- filtro de galgos
 _FIL_METRICAS = [("overall", "Overall"), ("split", "Melhor Split"), ("time", "Melhor Time"),
+                 ("cons_split", "Cons. Split"), ("cons_time", "Cons. Time"),
                  ("msplit", "Média Split"), ("mtime", "Média Time"), ("tadj", "Tadj"),
-                 ("metrica", "Métrica"), ("rec", "Recup. média")]
+                 ("rec", "Recup. média")]
 
 
 def _ranks_corrida(ds):
@@ -1828,11 +1829,11 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
             linhas.append([dib.trap_label(d), dib.nome_marcado(d) + dib.brt_html(d),
                            f"{r.get('overall', '-')}º", dib.perfil_pilula(d["perfil"]),
                            (f"{pp_l.index(d['trap']) + 1}º" if d["trap"] in pp_l else ("fora" if pp_l else "-")), dib.peso_txt(d),
-                           *[(f"{r[k]}º · {d[k]:.2f}" if r.get(k) and d.get(k) is not None else "-")
-                             for k in ("split", "time", "msplit", "mtime", "tadj", "metrica", "rec")],
+                           *[(f"{r[k]}º · {d[k]:.{3 if k.startswith('cons') else 2}f}" if r.get(k) and d.get(k) is not None else "-")
+                             for k in ("split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec")],
                            f"{d['conf']:.0f}%"])
         tab = dib.tbl(["Trap", "Galgo", "Overall", "Perfil", "Post<br>Pick", "Peso", "Melhor<br>Split", "Melhor<br>Time",
-                       "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.<br>Média", "Conf."],
+                       "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Recup.<br>Média", "Conf."],
                       linhas, sticky=2, w1=64, w2=125)
         blocos.append((c, p, tab))
     st.success(f"{total} galgos em {achadas} corridas (de {len(dados)} analisadas).")
@@ -1873,28 +1874,47 @@ def main():
             buscar_lista.clear()
             st.rerun()
 
-        # [NOVO] fecha, de uma vez, os resultados dos AvBs que ficaram pendentes
-        if hasattr(dib, "corridas_pendentes") and st.button("🔁 Fechar resultados pendentes"):
+        # [NOVO] confere, de uma vez, TODAS as análises registradas com os resultados reais (AvBs e Overall)
+        if hasattr(dib, "corridas_pendentes") and st.button("✅ Verificar todas as análises com os resultados"):
             pend = dib.corridas_pendentes()
-            cmap = {x["id"]: x for lst in memoria.values() for x in lst}
-            for d_ in {d for _, d in pend if d}:
-                try:
-                    for x in buscar_lista(d, url_custom)[0]:
-                        cmap[x["id"]] = x
-                except Exception:
-                    pass
-            fechados, consultadas = 0, 0
-            with st.spinner("Buscando resultados..."):
-                for rid, d_ in pend[:25]:
+            if not pend:
+                st.info("Nenhuma análise pendente: todos os confrontos registrados já têm resultado.")
+            else:
+                cmap = {x["id"]: x for lst in memoria.values() for x in lst}
+                for d_ in {d for _, d in pend if d}:
+                    try:
+                        for x in buscar_lista(d_, url_custom)[0]:
+                            cmap[x["id"]] = x
+                    except Exception:
+                        pass
+                fechados = consultadas = sem_res = 0
+                t0, barra = time.time(), st.progress(0.0)
+                for i, (rid, d_) in enumerate(pend, 1):
+                    if time.time() - t0 > 150:       # limite por toque; o que sobrar fica para o próximo
+                        break
                     cc = cmap.get(rid, {})
-                    linhas_, _, _ = buscar_resultado(rid, d_, cc.get("tid", ""), cc.get("hora", ""))
+                    try:
+                        linhas_, _, _ = buscar_resultado(rid, d_, cc.get("tid", ""), cc.get("hora", ""))
+                    except Exception:
+                        linhas_ = []
                     consultadas += 1
                     if linhas_:
                         fechados += _fechar_confrontos(d_, linhas_)
-            st.success(f"{fechados} confrontos fechados · {consultadas} corridas consultadas"
-                       + (f" · {len(pend) - consultadas} ficaram para a próxima vez." if len(pend) > consultadas else "."))
-            if consultadas and not fechados:
-                st.caption("Nenhum resultado lido. Abra uma corrida em 📊 Resultados para descobrir o endereço do resultado.")
+                    else:
+                        sem_res += 1
+                    barra.progress(i / len(pend))
+                try:
+                    pend_n, resolv_n = dib.contar_pendentes()
+                except Exception:
+                    pend_n = resolv_n = None
+                st.success(f"{consultadas} de {len(pend)} corridas consultadas · {fechados} confrontos fechados"
+                           + (f" · {sem_res} corridas sem resultado ainda (não correram ou o site não devolveu)" if sem_res else "")
+                           + (f" · restam {len(pend) - consultadas} para o próximo toque" if len(pend) > consultadas else "."))
+                if pend_n is not None:
+                    st.caption(f"Total na versão atual: {resolv_n} confrontos com resultado · {pend_n} pendentes. "
+                               "A tabela de acerto por nº de critérios está em “Validação dos AvBs”, no fim de qualquer análise. "
+                               "O site só entrega o top 3: confrontos em que os dois galgos ficaram fora do top 3 só fecham depois, "
+                               "pelo histórico dos galgos.")
 
         sel = st.session_state.get("sel")
         if corridas:
