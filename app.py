@@ -657,7 +657,7 @@ def _entrada_dia(c, data_str, url_custom):
             "grade": c.get("grade", ""), "dist": p["dist"], "rank": rank, "avbs": avbs, "real": real}
 
 
-def fechar_o_dia(corridas, data_str, url_custom, limite=130, max_por_toque=25):
+def fechar_o_dia(corridas, data_str, url_custom, limite=240, max_por_toque=25):
     """Um botão: analisa todas as corridas já disputadas do dia, busca os resultados e monta o relatório (continua de onde parou)."""
     est = st.session_state.setdefault("rel_dia", {}).setdefault(data_str, {})
     lista = [c for c in sorted(corridas, key=lambda c: (c["hora"], c["pista"])) if _ja_correu(c, data_str)]
@@ -668,22 +668,28 @@ def fechar_o_dia(corridas, data_str, url_custom, limite=130, max_por_toque=25):
     for i, c in enumerate(faltam[:max_por_toque], 1):
         if time.time() - t0 > limite:
             break
-        try:
-            e = _entrada_dia(c, data_str, url_custom)
-        except Exception:
-            e = None
+        e = None
+        for tent in range(3):          # recusou (580)? espera o site "esfriar" e tenta a mesma corrida de novo
+            try:
+                e = _entrada_dia(c, data_str, url_custom)
+            except Exception:
+                e = None
+            if e:
+                break
+            if tent < 2 and time.time() - t0 < limite - 40:
+                time.sleep(20)
         if e:
             est[c["id"]] = e
             seguidas = 0
         else:
             seguidas += 1
             falhas.append(f"{c.get('hora', '')} {c.get('pista', '')} (race_id {c['id']}): {getattr(dib, 'ULTIMO_ERRO_EXTRAIR', [''])[0] or 'sem dados'}")
-            if seguidas >= 3:      # o site está limitando (580): para em vez de insistir e piorar o bloqueio
+            if seguidas >= 2:      # o site está limitando: para em vez de insistir e piorar o bloqueio
                 bloqueio = True
                 break
         feitas += 1
         barra.progress(i / max(len(faltam), 1))
-        time.sleep(0.8)            # ritmo calmo entre corridas
+        time.sleep(4.0)            # ritmo calmo entre corridas
     st.session_state["rel_dia_bloqueio"] = (f"O site recusou {seguidas} corridas seguidas ({getattr(dib, 'ULTIMO_ERRO_EXTRAIR', [''])[0]}). "
                                             "Isso é limitação temporária do Racing Post: espere uns 5 a 10 minutos e toque no botão de novo; o que já foi analisado fica guardado.") if bloqueio else ""
     st.session_state["rel_dia_falhas"] = falhas
