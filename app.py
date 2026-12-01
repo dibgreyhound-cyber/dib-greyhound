@@ -63,6 +63,7 @@ st.markdown(
 
 import dib_core as dib
 import dib_ui
+import dib_rel
 
 BASE = "https://greyhoundbet.racingpost.com"
 LISTA_CANDIDATOS = [
@@ -615,6 +616,60 @@ def completar_campo(race_id, data_str, track_id, r_time, vistos):
         out.append(achada or {"pos": None, "trap": d["trap"], "nome": d["nome"], "rid": str(race_id), "sp": "", "tempo": "",
                               "margem": "", "coment": "", "dog_id": d["dog_id"]})
     return out, rel
+
+
+def _entrada_dia(c, data_str, url_custom):
+    """Analisa a corrida (só com corridas anteriores ao dia), busca o resultado, fecha os confrontos e devolve a entrada do relatório."""
+    p = preparar(c["id"], data_str, c, "", "", "", so_antes=True)
+    if not p or not p["rank"]:
+        return None
+    try:
+        linhas_, _, _ = buscar_resultado(c["id"], data_str, c.get("tid", ""), c.get("hora", ""))
+    except Exception:
+        linhas_ = []
+    if linhas_:
+        _fechar_confrontos(data_str, linhas_)
+    rank = [{"trap": d["trap"], "name": d["name"], "overall": d.get("overall") or 0.0, "pos": d.get("pos") or 9,
+             "p_vit": d.get("p_vit"), "perfil": d.get("perfil"), "pts": dict(d.get("pts") or {})}
+            for d in p["rank"] if d.get("name") != "vacant"]
+    avbs = []
+    for it in (p["s1"] or []):
+        V, D, n = it[0], it[1], it[2]
+        meta = dib.AVB_META.get((V["name"], D["name"])) or ("AVB", n, False, 1, {})
+        fl = meta[4] if len(meta) > 4 else {}
+        avbs.append({"vt": V["trap"], "vn": V["name"], "dt": D["trap"], "dn": D["name"], "n": n,
+                     "tipo": "Principal" if fl.get("princ") else "Alternativo", "chance": dib.avb_chance(V, D)})
+    real = [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
+             "margem": l.get("margem"), "coment": l.get("coment")} for l in (linhas_ or []) if l.get("pos")]
+    return {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "num": c.get("num", ""),
+            "grade": c.get("grade", ""), "dist": p["dist"], "rank": rank, "avbs": avbs, "real": real}
+
+
+def fechar_o_dia(corridas, data_str, url_custom, limite=130):
+    """Um botão: analisa todas as corridas já disputadas do dia, busca os resultados e monta o relatório (continua de onde parou)."""
+    est = st.session_state.setdefault("rel_dia", {}).setdefault(data_str, {})
+    lista = [c for c in sorted(corridas, key=lambda c: (c["hora"], c["pista"])) if _ja_correu(c, data_str)]
+    faltam = [c for c in lista if not (est.get(c["id"]) or {}).get("real")]
+    t0, barra = time.time(), st.progress(0.0)
+    feitas = 0
+    for i, c in enumerate(faltam, 1):
+        if time.time() - t0 > limite:
+            break
+        try:
+            e = _entrada_dia(c, data_str, url_custom)
+        except Exception:
+            e = None
+        if e:
+            est[c["id"]] = e
+        feitas += 1
+        barra.progress(i / max(len(faltam), 1))
+    restam = len([c for c in lista if not (est.get(c["id"]) or {}).get("real")])
+    entradas = [est[c["id"]] for c in lista if c["id"] in est]
+    nao_ran = len(corridas) - len(lista)
+    txt = dib_rel.gerar(entradas, data_str, getattr(dib, "CFG", {}).get("VERSAO", ""))
+    if nao_ran:
+        txt += f"\n\n({nao_ran} corridas do dia ainda não foram disputadas e ficaram de fora.)"
+    st.session_state["rel_dia_txt"] = (data_str, txt, restam)
 
 
 def _fechar_confrontos(data_str, linhas):
@@ -1371,7 +1426,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 9 critérios, aprovado com 6/9 ou mais (máx. 3 reprovados); AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados (Cons. só aparecem para visualização); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
+    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 8 critérios, aprovado com 5/8 ou mais (máx. 3 reprovados); Categoria do V ≥ a do D é eliminatória; AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados (Cons. só aparecem para visualização); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1412,9 +1467,9 @@ def gerar_texto_analise(c, p):
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (≥ 6/9 critérios)**")
+    txt.append("**AVBs (≥ 5/8 critérios)**")
     if not p["s1"]:
-        txt.append("Nenhum confronto atingiu 6/9 critérios.")
+        txt.append("Nenhum confronto atingiu 5/8 critérios.")
     else:
         rot = {k: v for k, v in dib.AVB_CRIT}
         txt.append("| Tipo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
@@ -1562,7 +1617,7 @@ def analisar(c, classe_in, dist_in, pp_in):
             st.dataframe(pd.DataFrame([{k: v for k, v in d_.items() if k != "Pistas"} for d_ in diag]),
                          use_container_width=True, hide_index=True)
     with st.expander("⚔️ Planilha de AvB (completa)"):
-        dib.tabela_avb(p["s1"], "AvBs — 9 critérios (aprovado com 6/9 ou mais, máx. 3 reprovados)")
+        dib.tabela_avb(p["s1"], "AvBs — 8 critérios (aprovado com 5/8 ou mais, máx. 3 reprovados; Categoria V ≥ D eliminatória)")
     if hasattr(dib, "gerar_observacoes"):
         dib.gerar_observacoes(p["rank"], p["s1"], p["ctx"])
 
@@ -1924,6 +1979,19 @@ def main():
                                "A tabela de acerto por nº de critérios está em “Validação dos AvBs”, no fim de qualquer análise. "
                                "O site só entrega o top 3: confrontos em que os dois galgos ficaram fora do top 3 só fecham depois, "
                                "pelo histórico dos galgos.")
+
+        # [NOVO] um botão para fechar o dia: analisa tudo, busca os resultados e gera o relatório para enviar ao Claude
+        if corridas and st.button("📑 Fechar o dia: analisar tudo + relatório", help="Analisa todas as corridas já disputadas da data escolhida, busca os resultados e monta um relatório (vencedor, top 3, AvBs)."):
+            fechar_o_dia(corridas, data_str, url_custom)
+        _rd = st.session_state.get("rel_dia_txt")
+        if _rd and _rd[0] == data_str:
+            if _rd[2]:
+                st.warning(f"Faltam {_rd[2]} corridas sem resultado (tempo limite ou ainda sem resultado no site). Toque no botão de novo para continuar.")
+            else:
+                st.success("Relatório completo.")
+            st.download_button("⬇️ Baixar relatório do dia (.md)", _rd[1].encode("utf-8"), file_name=f"relatorio_{data_str}.md", mime="text/markdown", key="dl_rel_dia")
+            with st.expander("Ver relatório"):
+                st.text_area("Copie e cole no chat se preferir:", _rd[1], height=300)
 
         sel = st.session_state.get("sel")
         if corridas:
