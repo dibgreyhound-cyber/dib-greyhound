@@ -249,8 +249,9 @@ def cards_avb(lista, badge):
         _pf = lambda d: _perfil_chip(d)
         linhas = [f"<tr><td>Perfil</td><td>{_pf(V)}</td><td>{_pf(D)}</td></tr>"]
         for rot, k, nd, suf in (("Overall", "overall", 0, ""), ("Corpos", "corpos", 1, ""), ("Categoria", "cat", 1, ""), ("Melhor Split", "split", 2, ""), ("Melhor Time", "time", 2, ""),
+                                ("Cons. Split", "cons_split", 3, ""), ("Cons. Time", "cons_time", 3, ""),
                                 ("Média Split", "msplit", 2, ""), ("Média Time", "mtime", 2, ""), ("Tadj", "tadj", 2, ""),
-                                ("Métrica", "metrica", 2, ""), ("Recup.", "rec", 0, "%")):
+                                ("Recup.", "rec", 0, "%")):
             if k in ("overall", "corpos"):
                 a_, b_ = V.get(k), D.get(k)
                 if a_ is None or b_ is None:
