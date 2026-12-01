@@ -1371,7 +1371,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 11 critérios (inclui Categoria V ≥ D e as duas consistências, que não são eliminatórias), aprovado com 8/11 ou mais (máx. 3 reprovados); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
+    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 9 critérios, aprovado com 6/9 ou mais (máx. 3 reprovados); AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados (Cons. só aparecem para visualização); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1412,18 +1412,18 @@ def gerar_texto_analise(c, p):
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (≥ 8/11 critérios)**")
+    txt.append("**AVBs (≥ 6/9 critérios)**")
     if not p["s1"]:
-        txt.append("Nenhum confronto atingiu 8/11 critérios.")
+        txt.append("Nenhum confronto atingiu 6/9 critérios.")
     else:
         rot = {k: v for k, v in dib.AVB_CRIT}
-        txt.append("| Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
-        txt.append("|---|---|---|---|---|---|")
+        txt.append("| Tipo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
+        txt.append("|---|---|---|---|---|---|---|")
         for (V, D, n, _star) in p["s1"]:
             fl = (dib.AVB_META.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
             ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
             no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
-            txt.append(f"| {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
+            txt.append(f"| {'Principal' if fl.get('princ') else 'Alternativo'} | {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
 
     txt.append("")
 
@@ -1562,7 +1562,7 @@ def analisar(c, classe_in, dist_in, pp_in):
             st.dataframe(pd.DataFrame([{k: v for k, v in d_.items() if k != "Pistas"} for d_ in diag]),
                          use_container_width=True, hide_index=True)
     with st.expander("⚔️ Planilha de AvB (completa)"):
-        dib.tabela_avb(p["s1"], "AvBs — 11 critérios (aprovado com 8/11 ou mais (máx. 3 reprovados))")
+        dib.tabela_avb(p["s1"], "AvBs — 9 critérios (aprovado com 6/9 ou mais, máx. 3 reprovados)")
     if hasattr(dib, "gerar_observacoes"):
         dib.gerar_observacoes(p["rank"], p["s1"], p["ctx"])
 
