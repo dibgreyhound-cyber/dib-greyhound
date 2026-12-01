@@ -264,9 +264,11 @@ def cards_avb(lista, badge):
                 mm = (k not in ("rec", "cat"))
                 hv, hd = _cel(V, k, D, mm, nd, suf, True), _cel(D, k, V, mm, nd, suf)
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
+        _princ = bool(fl.get("princ"))
+        _selo = ("<span class='dib-chip acc'>Principal</span>" if _princ else "<span class='dib-chip'>Alternativo</span>")
         cards.append(
-            f"<div class='dib-card'><div class='dib-avb-h'>"
-            f"<span class='dib-chip mute'>{_e(txt_falha)}</span></div>"
+            f"<div class='dib-card'><div class='dib-avb-h' style='display:flex;justify-content:space-between;align-items:center;gap:8px'>"
+            f"<span class='dib-chip mute'>{_e(txt_falha)}</span>{_selo}</div>"
             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"
             f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_marcas(V)}</span></div>"
             f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_marcas(D)}</span></div></div>"
