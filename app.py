@@ -645,7 +645,7 @@ def _entrada_dia(c, data_str, url_custom):
             "grade": c.get("grade", ""), "dist": p["dist"], "rank": rank, "avbs": avbs, "real": real}
 
 
-def fechar_o_dia(corridas, data_str, url_custom, limite=130):
+def fechar_o_dia(corridas, data_str, url_custom, limite=130, max_por_toque=25):
     """Um botão: analisa todas as corridas já disputadas do dia, busca os resultados e monta o relatório (continua de onde parou)."""
     est = st.session_state.setdefault("rel_dia", {}).setdefault(data_str, {})
     lista = [c for c in sorted(corridas, key=lambda c: (c["hora"], c["pista"])) if _ja_correu(c, data_str)]
@@ -653,7 +653,7 @@ def fechar_o_dia(corridas, data_str, url_custom, limite=130):
     t0, barra = time.time(), st.progress(0.0)
     feitas = 0
     seguidas, bloqueio = 0, False
-    for i, c in enumerate(faltam, 1):
+    for i, c in enumerate(faltam[:max_por_toque], 1):
         if time.time() - t0 > limite:
             break
         try:
@@ -1396,7 +1396,7 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
         ds_all = [r["dist"] for d in dogs for r in d["runs"] if r["dist"]]
         dist = float(pd.Series(ds_all).mode().iloc[0]) if ds_all else 480.0
     pp = _fmt_pp(pp_in) or _fmt_pp((meta_info or {}).get("post_pick", ""))
-    if not pp:
+    if not pp and not silencioso:   # no relatório em lote não busca o Post Pick (8 pedidos extras por corrida; só afeta o texto do cenário)
         pp = _fmt_pp(buscar_post_pick(race_id, r_date)[0])
     ctx = {"dist": dist, "today": dib.parse_date(meta["r_date"]), "classe_n": dib.grade_num(classe),
            "post_pick": [int(x) for x in re.findall(r"\d", pp)],
@@ -1991,8 +1991,9 @@ def main():
                                "pelo histórico dos galgos.")
 
         # [NOVO] um botão para fechar o dia: analisa tudo, busca os resultados e gera o relatório para enviar ao Claude
-        if corridas and st.button("📑 Fechar o dia: analisar tudo + relatório", help="Analisa todas as corridas já disputadas da data escolhida, busca os resultados e monta um relatório (vencedor, top 3, AvBs)."):
-            fechar_o_dia(corridas, data_str, url_custom)
+        if corridas and st.button("📑 Fechar o dia: analisar tudo + relatório", help="Analisa as corridas já disputadas da data (use o filtro Pistas abaixo para limitar: com 100+ corridas o site bloqueia). busca os resultados e monta um relatório (vencedor, top 3, AvBs)."):
+            _ps = st.session_state.get("pistas_sel") or []
+            fechar_o_dia([c for c in corridas if not _ps or c["pista"] in _ps], data_str, url_custom)
         _rd = st.session_state.get("rel_dia_txt")
         if st.session_state.get("rel_dia_bloqueio"):
             st.error(st.session_state["rel_dia_bloqueio"])
@@ -2008,7 +2009,7 @@ def main():
         sel = st.session_state.get("sel")
         if corridas:
             pistas = sorted({c["pista"] for c in corridas})
-            filtro = st.multiselect("Pistas (vazio = todas)" if modo != "fil" else "Limitar a pistas (opcional)", pistas)
+            filtro = st.multiselect("Pistas (vazio = todas)" if modo != "fil" else "Limitar a pistas (opcional)", pistas, key="pistas_sel")
             if modo == "fil":
                 st.caption("👉 Os filtros de galgos ficam na tela principal. Feche este menu (setas «) para vê-los.")
             lista = [c for c in corridas if not filtro or c["pista"] in filtro]
