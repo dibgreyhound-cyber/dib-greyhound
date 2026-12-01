@@ -652,7 +652,7 @@ def fechar_o_dia(corridas, data_str, url_custom, limite=130, max_por_toque=25):
     faltam = [c for c in lista if not (est.get(c["id"]) or {}).get("real")]
     t0, barra = time.time(), st.progress(0.0)
     feitas = 0
-    seguidas, bloqueio = 0, False
+    seguidas, bloqueio, falhas = 0, False, []
     for i, c in enumerate(faltam[:max_por_toque], 1):
         if time.time() - t0 > limite:
             break
@@ -665,6 +665,7 @@ def fechar_o_dia(corridas, data_str, url_custom, limite=130, max_por_toque=25):
             seguidas = 0
         else:
             seguidas += 1
+            falhas.append(f"{c.get('hora', '')} {c.get('pista', '')} (race_id {c['id']}): {getattr(dib, 'ULTIMO_ERRO_EXTRAIR', [''])[0] or 'sem dados'}")
             if seguidas >= 3:      # o site está limitando (580): para em vez de insistir e piorar o bloqueio
                 bloqueio = True
                 break
@@ -673,6 +674,7 @@ def fechar_o_dia(corridas, data_str, url_custom, limite=130, max_por_toque=25):
         time.sleep(0.8)            # ritmo calmo entre corridas
     st.session_state["rel_dia_bloqueio"] = (f"O site recusou {seguidas} corridas seguidas ({getattr(dib, 'ULTIMO_ERRO_EXTRAIR', [''])[0]}). "
                                             "Isso é limitação temporária do Racing Post: espere uns 5 a 10 minutos e toque no botão de novo; o que já foi analisado fica guardado.") if bloqueio else ""
+    st.session_state["rel_dia_falhas"] = falhas
     restam = len([c for c in lista if not (est.get(c["id"]) or {}).get("real")])
     entradas = [est[c["id"]] for c in lista if c["id"] in est]
     nao_ran = len(corridas) - len(lista)
@@ -1997,6 +1999,9 @@ def main():
         _rd = st.session_state.get("rel_dia_txt")
         if st.session_state.get("rel_dia_bloqueio"):
             st.error(st.session_state["rel_dia_bloqueio"])
+        if st.session_state.get("rel_dia_falhas"):
+            with st.expander("Falhas desta tentativa (copie e me envie)"):
+                st.text_area("Falhas:", "\n".join(st.session_state["rel_dia_falhas"]), height=120)
         if _rd and _rd[0] == data_str:
             if _rd[2]:
                 st.warning(f"Faltam {_rd[2]} corridas sem resultado (tempo limite ou ainda sem resultado no site). Toque no botão de novo para continuar.")
