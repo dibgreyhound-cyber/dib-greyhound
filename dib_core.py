@@ -135,7 +135,7 @@ CFG = {
     },
 
     # ---- Overall por PONTOS (8 critérios x 10..5 pontos = máx. 80) ----
-    "PONTOS": {"max": 10, "sem_dado": 5,
+    "PONTOS": {"max": 10, "sem_dado": 5, "cons_max": 5,
                "tau": 12.0},     # suavidade do softmax pontos -> chance de vitória (menor = favorito mais forte). CALIBRAR com resultados
     "CORPO_S": 0.08,
     "SPLIT_OUTLIER_PROPRIO": 0.40,   # split individual > 0,40 s da mediana do próprio galgo = dado errado (descartado)
@@ -155,10 +155,15 @@ CFG = {
     "PESO_PENALTY_KG": 0.05, "PESO_ADJ_MAX": 0.15,
 
     "ADJ": {"light": 0.05, "medium": 0.15, "heavy": 0.30, "saw": 0.08, "vsaw": 0.15,
-            "first_bend_mult": 1.5, "cap_total": 0.60, "split_loss_cap": 0.35},
+            "first_bend_mult": 1.5, "cap_total": 0.60, "split_loss_cap": 0.35,
+            # CALIBRAÇÃO (450 corridas do histórico, perda real vs. corridas limpas do próprio galgo, encolhida para o valor anterior):
+            # custo em segundos por tipo de remark (vale em qualquer curva, sem multiplicador da 1ª curva). Remarks sem medição usam light/medium/heavy.
+            # Bmp real 0,27 (n=22) | Crd 0,17 (n=22) | Fcd 0,37 (n=8) | Blk 0,46 (n=4)
+            "custo_remark": {"bmp": 0.245, "crd": 0.18, "fcd": 0.27, "blk": 0.345},
+            "interf_resto": 0.30},   # várias interferências na mesma corrida: maior custo + 30% de cada uma das outras (soma pura exagerava: real 0,29 vs soma 0,38)
     "CALIB_FILE": "calibracao_corridas.csv",
 
-    "AVB": {"min_criterios": 7,       # no máximo 3 critérios reprovados: V cumpre 7 (ou mais) dos 10 critérios (Confiança >= 40% é eliminatória)
+    "AVB": {"min_criterios": 8,       # no máximo 3 critérios reprovados: V cumpre 8 (ou mais) dos 11 critérios (Confiança >= 40% é eliminatória)
             "overall_dif_min": 10.0,  # Overall: V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
             "dias_max": 14,           # ELIMINATÓRIO: V não pode estar há mais de 14 dias sem correr
@@ -171,7 +176,7 @@ CFG = {
             "trap_sec": {1: -0.02, 2: -0.01, 3: 0.0, 4: 0.0, 5: 0.01, 6: 0.02}},
     "AVB_FILE": "avb_previsoes.csv",
     "OVERALL_FILE": "overall_previsoes.csv",
-    "VERSAO": "pontos-1",
+    "VERSAO": "pontos-2",   # pontos-2: sem Métrica; Cons. Split/Cons. Time no Overall e no AvB (11 critérios, mín. 8)
 }
 
 FIELD_MAP = {
@@ -339,7 +344,8 @@ def analisar_remarks(rem):
     """Classifica os remarks de UMA corrida: exclusão, desconto por interferência e largada lenta.
     O mesmo remark repetido na mesma curva (ex.: Bmp1 duas vezes) conta uma vez só."""
     A = CFG["ADJ"]
-    excluir, interf, slow = False, 0.0, None
+    excluir, slow = False, None
+    custos = []
     vistos = set()
     for it in ler_remarks(rem):
         if not it["key"]: continue
@@ -350,9 +356,14 @@ def analisar_remarks(rem):
         elif adj in ("saw", "vsaw"):
             if slow != "vsaw": slow = adj
         elif adj in ("light", "medium", "heavy"):
-            base = A[adj]
-            if it["num"] == "1" or it["key"] == "crdrnup": base *= A["first_bend_mult"]
-            interf += base
+            if it["key"] in A["custo_remark"]:
+                base = A["custo_remark"][it["key"]]
+            else:
+                base = A[adj]
+                if it["num"] == "1" or it["key"] == "crdrnup": base *= A["first_bend_mult"]
+            custos.append(base)
+    custos.sort(reverse=True)
+    interf = (custos[0] + A["interf_resto"] * sum(custos[1:])) if custos else 0.0
     return {"excluir": excluir, "interf": interf, "slow": slow, "limpa": (not excluir and interf == 0 and slow is None)}
 
 
@@ -491,6 +502,7 @@ def tempo_limpo(R, ctx, mtime=None):
     interferencia e largada lenta (em segundos, na propria corrida), convertida para a distancia de hoje
     (com o fator de distancia medido quando existir).
     Nunca fica mais rapido que o melhor tempo equivalente real - 0,05 s.
+    DESCONTO por corrida = maior entre (interferência, largada lenta); interferência = maior custo + 30% das demais; custo por tipo de remark calibrado nos dados.
     REGRA: Tadj <= Media Time SEMPRE (so descontos, nunca acrescimo): Tadj = Media Time - desconto medio simples (sem peso de recencia).
     (A media ponderada por recencia sozinha podia passar da Media Time quando as corridas recentes eram mais lentas.)"""
     A = CFG["ADJ"]
@@ -514,7 +526,7 @@ def tempo_limpo(R, ctx, mtime=None):
                 loss = min(max(r["split"] - rs, 0.0), A["split_loss_cap"])
             else:
                 loss = A[i["slow"]]
-        desc = min(i["interf"] + loss, A["cap_total"])
+        desc = min(max(i["interf"], loss), A["cap_total"])   # largada lenta e interferência costumam ser o mesmo problema: vale o maior
         b = _slope_para(r["track"]) if abs(r["dist"] - D) >= 1 else None
         bruto = _conv_tempo(r["caltm"], r["dist"], D, b)
         limpo = _conv_tempo(max(r["caltm"] - desc, 0.5), r["dist"], D, b)
@@ -870,9 +882,6 @@ def analisar_galgo(dog, ctx):
     d["tadj"], d["tadj_excl"], d["tadj_desc"] = tempo_limpo(R, ctx, d["mtime"])
     d["tadj_excl"] = len(oficiais) - len(validas)
 
-    d["metrica"] = ((d["brt"] + d["tadj"] + d["mtime"]) / 3.0
-                    if d.get("brt") and d["tadj"] is not None and d["mtime"] is not None else None)
-
     # Recuperação: só corridas sem interferência
     recs = []
     for r in R:
@@ -998,7 +1007,12 @@ def _fmt_ov(x):
 PONTOS_CRIT = [("cat", "Categoria", "Cat", True), ("split", "Melhor Split", "M.Split", False),
                ("time", "Melhor Time", "M.Time", False), ("msplit", "Média Split", "Md.Split", False),
                ("mtime", "Média Time", "Md.Time", False), ("tadj", "Tadj", "Tadj", False),
-               ("metrica", "Métrica", "Métrica", False), ("rec", "Recuperação", "Recup.", True)]
+               ("rec", "Recuperação", "Recup.", True)]
+# Consistência (menor = mais consistente): Cons. Split = Média Split - Melhor Split ; Cons. Time = Média Time - Melhor Time.
+# Escala própria de pontos: o mais consistente ganha 5 e o menos consistente 0 (7 critérios x 10 + 2 x 5 = 80 pontos no máximo).
+PONTOS_CRIT = [PONTOS_CRIT[0], PONTOS_CRIT[1], PONTOS_CRIT[2],
+               ("cons_split", "Cons. Split", "Cons.Split", False), ("cons_time", "Cons. Time", "Cons.Time", False)] + PONTOS_CRIT[3:]
+CRIT_CONS = ("cons_split", "cons_time")
 
 
 def _v4(x):
@@ -1006,13 +1020,15 @@ def _v4(x):
 
 
 def calcular_pontos(ok):
-    """OVERALL POR PONTOS. 8 critérios, pesos iguais. Em cada critério o melhor galgo ganha 10 pontos, o seguinte 9, 8...
+    """OVERALL POR PONTOS. 9 critérios. Em sete deles o melhor galgo ganha 10 pontos, o seguinte 9, 8...; em Cons. Split e Cons. Time
+    (menor = mais consistente) a escala é 5, 4, 3...0.
     (6 galgos: 10..5; 5 galgos: 10..6). Empate (até 4 casas): os empatados ganham o valor mais alto e o próximo mantém sua vaga
-    (2º e 3º empatados = 9 e 9, o 4º = 7). Sem dado no critério = 5 pontos fixos. Recuperação sem dado conta como 0%.
-    Categoria e Recuperação: maior é melhor; os demais: menor é melhor. Máximo = 80 pontos. Grava d["pts"] e d["overall"]."""
+    (2º e 3º empatados = 9 e 9, o 4º = 7). Sem dado no critério = nota mínima (5; na consistência 0). Recuperação sem dado conta como 0%.
+    Categoria e Recuperação: maior é melhor; os demais: menor é melhor. Máximo = 7x10 + 2x5 = 80 pontos. Grava d["pts"] e d["overall"]."""
     P = CFG["PONTOS"]
     for d in ok: d["pts"] = {}
     for key, _, _, maior in PONTOS_CRIT:
+        teto, piso = (P["cons_max"], 0) if key in CRIT_CONS else (P["max"], P["sem_dado"])
         vals = {}
         for d in ok:
             v = d.get(key)
@@ -1020,11 +1036,11 @@ def calcular_pontos(ok):
             if v is not None: vals[id(d)] = _v4(v)
         for d in ok:
             if id(d) not in vals:
-                d["pts"][key] = P["sem_dado"]
+                d["pts"][key] = piso            # sem dado = nota mínima do critério (5 nos normais, 0 na consistência)
                 continue
             v = vals[id(d)]
             melhores = sum(1 for x in vals.values() if (x > v if maior else x < v))
-            d["pts"][key] = max(P["max"] - melhores, P["sem_dado"])
+            d["pts"][key] = max(teto - melhores, piso)
     for d in ok:
         d["overall"] = float(sum(d["pts"].values()))
 
@@ -1064,6 +1080,11 @@ def finalizar(ds, ctx):
                     d["split_orig"] = snap[id(d)][::-1]
                     d["split"], d["msplit"] = None, None
 
+    # Consistência: quanto a média fica acima do melhor (menor = mais consistente). Split suspeito já virou "sem dado".
+    for d in ok:
+        d["cons_split"] = (d["msplit"] - d["split"]) if (d.get("msplit") is not None and d.get("split") is not None) else None
+        d["cons_time"] = (d["mtime"] - d["time"]) if (d.get("mtime") is not None and d.get("time") is not None) else None
+
     ms_rank = sorted([d for d in ok if d.get("msplit") is not None], key=lambda x: x["msplit"])
     top3_ms = {d["name"] for d in ms_rank[:3]}
     top_split_name = ms_rank[0]["name"] if ms_rank else None
@@ -1072,7 +1093,7 @@ def finalizar(ds, ctx):
     calcular_pontos(ok)
     calcular_chance(ok)
     # posição (1 = melhor) de cada galgo em cada métrica dentro da corrida (sobrescrito nas tabelas/cards)
-    for k in ("cat", "split", "time", "msplit", "mtime", "tadj", "metrica", "rec"):
+    for k in ("cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec"):
         vals = {id(d): _v4(d[k]) for d in ok if d.get(k) is not None}
         maior = k in ("rec", "cat")
         for d in ok:
@@ -1208,18 +1229,20 @@ def calcular_prob_vitoria(rank, ctx, n_sim=6000):
 
 
 # ---------------------------------------------------------------------
-# AVB POR 10 CRITÉRIOS (substitui todas as regras antigas)
-#   V (vencedor) x D (desafiante). V precisa cumprir >= AVB["min_criterios"] (7) de 10 (máx. 3 reprovados):
+# AVB POR 11 CRITÉRIOS
+#   V (vencedor) x D (desafiante). V precisa cumprir >= AVB["min_criterios"] (8) de 11 (máx. 3 reprovados):
 #   1 Overall V >= D + 10 pontos | 1b Categoria V >= D | 2 Melhor Split V <= D | 3 Melhor Time V <= D | 4 Média Split V <= D |
-#   5 Média Time V >= 0,15 s mais baixa | 6 Tadj V >= 0,15 s mais baixo | 7 Métrica V menor | 8 Recuperação V >= D |
+#   5 Média Time V >= 0,15 s mais baixa | 6 Tadj V >= 0,15 s mais baixo | 7 Cons. Split V <= D | 7b Cons. Time V <= D (não eliminatórios) | 8 Recuperação V >= D |
 #   10 Confiança dos DOIS >= 40% (eliminatório: se um dos dois tiver menos, o AvB é reprovado).
 #   ELIMINATÓRIOS: Confiança, Overall (+10 pts), Recuperação do V >= 0% e >= a do D, Média Time e Tadj (>= 0,15 s mais rápido); o restante: 3 dos outros 5.
 #   Regra extra: se a Média Split do V é PIOR que a do D, a Recuperação do V precisa ser ESTRITAMENTE melhor.
 #   Dado ausente: no V = critério não cumprido; só no D = V cumpre. Recuperação ausente = 0%.
 #   Alvo 🎯 nunca é o escolhido (V).
 # ---------------------------------------------------------------------
-AVB_CRIT = [("c_ov", "Overall"), ("c_cat", "Categoria"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"), ("c_msplit", "Média Split"),
-            ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_metrica", "Métrica"), ("c_rec", "Recuperação"), ("c_conf", "Confiança")]
+AVB_CRIT = [("c_ov", "Overall"), ("c_cat", "Categoria"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
+            ("c_cons_split", "Cons. Split"), ("c_cons_time", "Cons. Time"), ("c_msplit", "Média Split"),
+            ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança")]
+N_CRIT = len(AVB_CRIT)   # 11
 
 
 def _le(v, d, margem=0.0):
@@ -1257,7 +1280,8 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_msplit": _le(V.get("msplit"), D.get("msplit")),
          "c_mtime": _le(V.get("mtime"), D.get("mtime"), m),
          "c_tadj": _le(V.get("tadj"), D.get("tadj"), m),
-         "c_metrica": _lt(V.get("metrica"), D.get("metrica")),
+         "c_cons_split": _le(V.get("cons_split"), D.get("cons_split")),
+         "c_cons_time": _le(V.get("cons_time"), D.get("cons_time")),
          "c_rec": rv >= rd,
          "c_conf": V.get("conf", 0) >= CFG["CONF_MIN_VENCEDOR"] and D.get("conf", 0) >= CFG["CONF_MIN_VENCEDOR"]}
     split_pior = (V.get("msplit") is not None and D.get("msplit") is not None and _v4(V["msplit"]) > _v4(D["msplit"]))
@@ -1279,12 +1303,12 @@ _FLAGS = [k for k, _ in AVB_CRIT]
 _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
               "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok"] +
              ["ov_V", "ov_D", "cat_V", "cat_D", "split_V", "split_D", "time_V", "time_D", "msplit_V", "msplit_D", "mtime_V", "mtime_D",
-              "tadj_V", "tadj_D", "metrica_V", "metrica_D", "rec_V", "rec_D", "conf_V", "conf_D",
+              "tadj_V", "tadj_D", "cons_split_V", "cons_split_D", "cons_time_V", "cons_time_D", "rec_V", "rec_D", "conf_V", "conf_D",
               "pos_V", "pos_D", "acertou", "versao"])
 
 _OVR_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
               "galgo", "trap", "overall", "pos_prev", "p_vit"] + ["pt_" + k for k, _, _, _ in PONTOS_CRIT] +
-             ["cat", "split", "time", "msplit", "mtime", "tadj", "metrica", "rec", "conf",
+             ["cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf",
               "pos_real", "margem_corpos", "tempo_real", "versao"])
 
 
@@ -1348,7 +1372,7 @@ def registrar_previsoes(dogs, linhas, ctx):
                 "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))), "trombador_ok": int(bool(flags.get("trombador_ok", True))),
                 "pos_V": "", "pos_D": "", "acertou": "", "versao": CFG["VERSAO"]}
         for k in _FLAGS: novo[k] = int(bool(flags.get(k)))
-        for k in ("cat", "split", "time", "msplit", "mtime", "tadj", "metrica", "rec", "conf"):
+        for k in ("cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf"):
             novo[f"{k}_V"], novo[f"{k}_D"] = fmt(V.get(k)), fmt(D.get(k))
         novo["ov_V"], novo["ov_D"] = fmt(V.get("overall")), fmt(D.get("overall"))
         if antigo: antigo.update(novo)
@@ -1378,7 +1402,7 @@ def registrar_overall(rank, ctx):
                 "overall": fmt(d.get("overall")), "pos_prev": d.get("pos", ""), "p_vit": fmt(d.get("p_vit")),
                 "pos_real": "", "margem_corpos": "", "tempo_real": "", "versao": CFG["VERSAO"]}
         for k, _, _, _ in PONTOS_CRIT: novo["pt_" + k] = (d.get("pts") or {}).get(k, "")
-        for k in ("cat", "split", "time", "msplit", "mtime", "tadj", "metrica", "rec", "conf"): novo[k] = fmt(d.get(k))
+        for k in ("cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf"): novo[k] = fmt(d.get(k))
         if antigo: antigo.update(novo)
         else:
             rows.append(novo); idx[chave] = novo; novos += 1
@@ -1543,7 +1567,7 @@ def _wilson(k, n, z=1.96):
 
 
 def avaliar_previsoes(path=None, so_exibidos=False, versao="atual", nivel=None):
-    """Acerto real por nº de critérios cumpridos (com intervalo de 95%). Só os pares aprovados (7/10 ou mais) são exibidos."""
+    """Acerto real por nº de critérios cumpridos (com intervalo de 95%). Só os pares aprovados (8/11 ou mais) são exibidos."""
     df = _df_resolvidos(path, versao)
     if df is None or df.empty: return None, {}
     if so_exibidos:
@@ -1553,7 +1577,7 @@ def avaliar_previsoes(path=None, so_exibidos=False, versao="atual", nivel=None):
     linhas = []
     for n_c, g in df.groupby("n_crit"):
         n = len(g); k = int(g["acertou"].sum()); lo, hi = _wilson(k, n)
-        linhas.append({"critérios": f"{int(n_c)}/10", "n": n, "acertos": k, "acerto_%": round(100 * k / n, 1),
+        linhas.append({"critérios": f"{int(n_c)}/{N_CRIT}", "n": n, "acertos": k, "acerto_%": round(100 * k / n, 1),
                        "ic95_inf_%": round(100 * lo, 1), "ic95_sup_%": round(100 * hi, 1),
                        "odd_justa": round(n / k, 2) if k else None, "odd_segura": round(1 / lo, 2) if lo > 0 else None})
     tab = pd.DataFrame(linhas).sort_values("critérios", ascending=False)
@@ -1612,7 +1636,7 @@ AVB_DIAG = {}  # diagnóstico da última corrida montada (usado na caixa "AvBs d
 
 
 def montar_avbs(rank, ctx):
-    """AvBs pelos 10 critérios. Cada par é avaliado nas duas orientações (A vence B / B vence A); fica a aprovada com mais critérios.
+    """AvBs pelos 11 critérios. Cada par é avaliado nas duas orientações (A vence B / B vence A); fica a aprovada com mais critérios.
     Retorna lista de (V, D, n_criterios, True), ordenada pela chance do V (avb_chance) e, depois, pelo nº de critérios."""
     AVB_DIAG.clear()
     elig = [d for d in rank if d.get("name") != "vacant" and not d.get("nd")]
@@ -1674,12 +1698,12 @@ def montar_avbs(rank, ctx):
 # =====================================================================
 # TABELAS (HTML)
 # =====================================================================
-def get_rank_html(val, rank, max_rank):
+def get_rank_html(val, rank, max_rank, nd=2):
     if val is None or rank is None: return "-"
     sup = {1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶"}.get(rank, "")
     color = ("color:#16A34A;font-weight:800;background:rgba(22,163,74,.14);padding:3px 9px;border-radius:8px" if rank == 1
              else ("color:#E5484D" if rank == max_rank and max_rank > 1 else ""))
-    return f"<span style='{color}'>{val:.2f}{sup}</span>"
+    return f"<span style='{color}'>{val:.{nd}f}{sup}</span>"
 
 
 _TBL_N = 0
@@ -1772,7 +1796,7 @@ def perfil_pilula(p):
 
 
 def tabela_projecao(ds):
-    cols = ["split", "time", "tadj", "metrica", "msplit", "mtime", "rec"]
+    cols = ["split", "time", "cons_split", "cons_time", "tadj", "msplit", "mtime", "rec"]
     rk = {c: [None] * len(ds) for c in cols}
     max_rk = {}
     for c in cols:
@@ -1784,7 +1808,7 @@ def tabela_projecao(ds):
     rows = []
     for i, d in enumerate(ds):
         if d["nd"]:
-            rows.append([trap_label(d), nome_marcado(d) + brt_html(d)] + ["-"] * 15); continue
+            rows.append([trap_label(d), nome_marcado(d) + brt_html(d)] + ["-"] * 16); continue
 
         perfil_e = {"Limpo": "✅", "Irregular": "⚠️", "Trombador": "🔴"}[d["perfil"]]
         dias_txt = f"{d['dias']} ⚠️" if d['dias'] > 21 else str(d['dias'])
@@ -1803,11 +1827,12 @@ def tabela_projecao(ds):
             f"{d['cat']:.1f} ({d['cat_mod']:+.0f})", perfil_pilula(d["perfil"]),
             grades_txt(d), peso_txt(d), dias_txt,
             split_display, get_rank_html(d.get("time"), rk["time"][i], max_rk["time"]),
+            get_rank_html(d.get("cons_split"), rk["cons_split"][i], max_rk["cons_split"], 3), get_rank_html(d.get("cons_time"), rk["cons_time"][i], max_rk["cons_time"], 3),
             msplit_display, get_rank_html(d.get("mtime"), rk["mtime"][i], max_rk["mtime"]),
-            get_rank_html(d.get("tadj"), rk["tadj"][i], max_rk["tadj"]), get_rank_html(d.get("metrica"), rk["metrica"][i], max_rk["metrica"]),
+            get_rank_html(d.get("tadj"), rk["tadj"][i], max_rk["tadj"]),
             rec_cell, f"{d['conf']:.0f}%"
         ])
-    return tbl(["Trap", "Galgo", "Overall", "Corpos", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.<br>Média", "Conf."], rows, sticky=2, w1=64, w2=125)
+    return tbl(["Trap", "Galgo", "Overall", "Corpos", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Recup.<br>Média", "Conf."], rows, sticky=2, w1=64, w2=125)
 
 
 def tabela_avb(lista, titulo):
@@ -1842,7 +1867,8 @@ def tabela_avb(lista, titulo):
         ms_v, ms_d = fmt_pair(V.get('msplit'), D.get('msplit'), True, 2)
         mt_v, mt_d = fmt_pair(V.get('mtime'), D.get('mtime'), True, 2)
         ta_v, ta_d = fmt_pair(V.get('tadj'), D.get('tadj'), True, 2)
-        me_v, me_d = fmt_pair(V.get('metrica'), D.get('metrica'), True, 2)
+        cs_v, cs_d = fmt_pair(V.get('cons_split'), D.get('cons_split'), True, 3)
+        ct_v, ct_d = fmt_pair(V.get('cons_time'), D.get('cons_time'), True, 3)
         rec_v, rec_d = fmt_pair(V.get('rec'), D.get('rec'), False, 1, True)
 
         prob_cell = (
@@ -1854,17 +1880,17 @@ def tabela_avb(lista, titulo):
         rows.append([
             f"{trap_label(V)} - {nome_marcado(V)}{brt_html(V)}",
             ov_v, co_v, cat_v, V['perfil'], grades_txt(V),
-            peso_txt(V), f"{V['dias']}", sp_v, t_v, ms_v, mt_v, ta_v, me_v, rec_v, f"{V['conf']:.0f}%",
+            peso_txt(V), f"{V['dias']}", sp_v, t_v, cs_v, ct_v, ms_v, mt_v, ta_v, rec_v, f"{V['conf']:.0f}%",
             prob_cell
         ])
 
         rows.append([
             f"{trap_label(D)} - {nome_marcado(D)}{brt_html(D)}",
             ov_d, co_d, cat_d, D['perfil'], grades_txt(D),
-            peso_txt(D), f"{D['dias']}", sp_d, t_d, ms_d, mt_d, ta_d, me_d, rec_d, f"{D['conf']:.0f}%"
+            peso_txt(D), f"{D['dias']}", sp_d, t_d, cs_d, ct_d, ms_d, mt_d, ta_d, rec_d, f"{D['conf']:.0f}%"
         ])
 
-    heads = ["AvB", "Overall", "Corpos", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.", "Conf.", "Chance"]
+    heads = ["AvB", "Overall", "Corpos", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Recup.", "Conf.", "Chance"]
     st.markdown(tbl(heads, rows, sticky=1, w1=190), unsafe_allow_html=True)
 
 
@@ -1898,7 +1924,7 @@ def painel_validacao():
         else:
             st.markdown(f"**{met['n']} confrontos resolvidos em {met['corridas']} corridas** · acerto geral **{100*met['acerto']:.1f}%**")
             st.dataframe(tab, hide_index=True)
-            st.caption("Todos os pares são registrados (inclusive os de 6/10 ou menos): compare 10/10, 9/10, 8/10, 7/10 e os reprovados. A odd_segura usa o limite inferior do intervalo de 95%.")
+            st.caption("Todos os pares são registrados (inclusive os de 7/11 ou menos): compare 11/11, 10/11, 9/11, 8/11 e os reprovados. A odd_segura usa o limite inferior do intervalo de 95%.")
         try:
             pend, resolv = contar_pendentes()
             st.markdown(f"Resultados: **{resolv} confrontos resolvidos** e {pend} pendentes (preenchidos sozinhos quando os galgos aparecem em análises seguintes).")
