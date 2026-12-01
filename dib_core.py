@@ -163,7 +163,7 @@ CFG = {
             "interf_resto": 0.30},   # várias interferências na mesma corrida: maior custo + 30% de cada uma das outras (soma pura exagerava: real 0,29 vs soma 0,38)
     "CALIB_FILE": "calibracao_corridas.csv",
 
-    "AVB": {"min_criterios": 8,       # no máximo 3 critérios reprovados: V cumpre 8 (ou mais) dos 11 critérios (Confiança >= 40% é eliminatória)
+    "AVB": {"min_criterios": 6,       # no máximo 3 critérios reprovados: V cumpre 6 (ou mais) dos 9 critérios (Confiança >= 40% é eliminatória)
             "overall_dif_min": 10.0,  # Overall: V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
             "dias_max": 14,           # ELIMINATÓRIO: V não pode estar há mais de 14 dias sem correr
@@ -176,7 +176,7 @@ CFG = {
             "trap_sec": {1: -0.02, 2: -0.01, 3: 0.0, 4: 0.0, 5: 0.01, 6: 0.02}},
     "AVB_FILE": "avb_previsoes.csv",
     "OVERALL_FILE": "overall_previsoes.csv",
-    "VERSAO": "pontos-2",   # pontos-2: sem Métrica; Cons. Split/Cons. Time no Overall e no AvB (11 critérios, mín. 8)
+    "VERSAO": "pontos-3",   # pontos-3: AvB com 9 critérios (mín. 6); Cons. Split/Cons. Time só no Overall e para marcar o AvB Principal
 }
 
 FIELD_MAP = {
@@ -1085,6 +1085,11 @@ def finalizar(ds, ctx):
         d["cons_split"] = (d["msplit"] - d["split"]) if (d.get("msplit") is not None and d.get("split") is not None) else None
         d["cons_time"] = (d["mtime"] - d["time"]) if (d.get("mtime") is not None and d.get("time") is not None) else None
 
+    for k in ("cons_split", "cons_time"):   # posição (1 = mais consistente) para o AvB Principal: top 3 dos dois
+        vals = sorted(d[k] for d in ok if d.get(k) is not None)
+        for d in ok:
+            d[k + "_pos"] = (1 + sum(1 for v in vals if v < d[k] - 1e-9)) if d.get(k) is not None else None
+
     ms_rank = sorted([d for d in ok if d.get("msplit") is not None], key=lambda x: x["msplit"])
     top3_ms = {d["name"] for d in ms_rank[:3]}
     top_split_name = ms_rank[0]["name"] if ms_rank else None
@@ -1229,10 +1234,10 @@ def calcular_prob_vitoria(rank, ctx, n_sim=6000):
 
 
 # ---------------------------------------------------------------------
-# AVB POR 11 CRITÉRIOS
-#   V (vencedor) x D (desafiante). V precisa cumprir >= AVB["min_criterios"] (8) de 11 (máx. 3 reprovados):
+# AVB POR 9 CRITÉRIOS
+#   V (vencedor) x D (desafiante). V precisa cumprir >= AVB["min_criterios"] (6) de 9 (máx. 3 reprovados):
 #   1 Overall V >= D + 10 pontos | 1b Categoria V >= D | 2 Melhor Split V <= D | 3 Melhor Time V <= D | 4 Média Split V <= D |
-#   5 Média Time V >= 0,15 s mais baixa | 6 Tadj V >= 0,15 s mais baixo | 7 Cons. Split V <= D | 7b Cons. Time V <= D (não eliminatórios) | 8 Recuperação V >= D |
+#   5 Média Time V >= 0,15 s mais baixa | 6 Tadj V >= 0,15 s mais baixo | 8 Recuperação V >= D | (Cons. Split e Cons. Time NÃO são critérios: só definem o AvB PRINCIPAL) |
 #   10 Confiança dos DOIS >= 40% (eliminatório: se um dos dois tiver menos, o AvB é reprovado).
 #   ELIMINATÓRIOS: Confiança, Overall (+10 pts), Recuperação do V >= 0% e >= a do D, Média Time e Tadj (>= 0,15 s mais rápido); o restante: 3 dos outros 5.
 #   Regra extra: se a Média Split do V é PIOR que a do D, a Recuperação do V precisa ser ESTRITAMENTE melhor.
@@ -1240,9 +1245,9 @@ def calcular_prob_vitoria(rank, ctx, n_sim=6000):
 #   Alvo 🎯 nunca é o escolhido (V).
 # ---------------------------------------------------------------------
 AVB_CRIT = [("c_ov", "Overall"), ("c_cat", "Categoria"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
-            ("c_cons_split", "Cons. Split"), ("c_cons_time", "Cons. Time"), ("c_msplit", "Média Split"),
+            ("c_msplit", "Média Split"),
             ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança")]
-N_CRIT = len(AVB_CRIT)   # 11
+N_CRIT = len(AVB_CRIT)   # 9
 
 
 def _le(v, d, margem=0.0):
@@ -1280,8 +1285,6 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_msplit": _le(V.get("msplit"), D.get("msplit")),
          "c_mtime": _le(V.get("mtime"), D.get("mtime"), m),
          "c_tadj": _le(V.get("tadj"), D.get("tadj"), m),
-         "c_cons_split": _le(V.get("cons_split"), D.get("cons_split")),
-         "c_cons_time": _le(V.get("cons_time"), D.get("cons_time")),
          "c_rec": rv >= rd,
          "c_conf": V.get("conf", 0) >= CFG["CONF_MIN_VENCEDOR"] and D.get("conf", 0) >= CFG["CONF_MIN_VENCEDOR"]}
     split_pior = (V.get("msplit") is not None and D.get("msplit") is not None and _v4(V["msplit"]) > _v4(D["msplit"]))
@@ -1290,6 +1293,8 @@ def _avaliar_confronto(V, D, ctx=None):
     cv, cd = V.get("corpos"), D.get("corpos")
     f["corpos_ok"] = (cv is not None) and (cd is None or (cv - cd) >= A["corpos_min"] - 1e-9)   # ELIMINATÓRIO: >= 1 corpo de vantagem
     # ELIMINATÓRIO: vencedor Trombador só vale se estiver entre os 3 melhores Média Split da corrida
+    # AVB PRINCIPAL: vencedor E desafiante no top 3 de Cons. Split e de Cons. Time (não é critério nem eliminatório do alternativo)
+    f["princ"] = all((d.get(k) is not None and d[k] <= 3) for d in (V, D) for k in ("cons_split_pos", "cons_time_pos"))
     f["trombador_ok"] = (V.get("perfil") != "Trombador") or (V.get("name") in (ctx or {}).get("top3_ms", set()))
     f["dias_ok"] = (V.get("dias") or 0) <= A["dias_max"]   # ELIMINATÓRIO: vencedor parado há > 14 dias é reprovado
     aprovado, n = _aprova_flags(f)
@@ -1301,7 +1306,7 @@ AVB_META = {}
 
 _FLAGS = [k for k, _ in AVB_CRIT]
 _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
-              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok"] +
+              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok", "princ"] +
              ["ov_V", "ov_D", "cat_V", "cat_D", "split_V", "split_D", "time_V", "time_D", "msplit_V", "msplit_D", "mtime_V", "mtime_D",
               "tadj_V", "tadj_D", "cons_split_V", "cons_split_D", "cons_time_V", "cons_time_D", "rec_V", "rec_D", "conf_V", "conf_D",
               "pos_V", "pos_D", "acertou", "versao"])
@@ -1369,7 +1374,7 @@ def registrar_previsoes(dogs, linhas, ctx):
                 "classe": ctx.get("classe", ""), "dist": ctx.get("dist", ""),
                 "galgo_V": V["name"], "trap_V": V["trap"], "galgo_D": D["name"], "trap_D": D["trap"],
                 "n_crit": n, "prob": round(avb_chance(V, D), 1), "aprovado": int(aprovado), "nivel": 1 if aprovado else 0, "exibido": int(aprovado),
-                "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))), "trombador_ok": int(bool(flags.get("trombador_ok", True))),
+                "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))), "trombador_ok": int(bool(flags.get("trombador_ok", True))), "princ": int(bool(flags.get("princ"))),
                 "pos_V": "", "pos_D": "", "acertou": "", "versao": CFG["VERSAO"]}
         for k in _FLAGS: novo[k] = int(bool(flags.get(k)))
         for k in ("cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf"):
@@ -1567,7 +1572,7 @@ def _wilson(k, n, z=1.96):
 
 
 def avaliar_previsoes(path=None, so_exibidos=False, versao="atual", nivel=None):
-    """Acerto real por nº de critérios cumpridos (com intervalo de 95%). Só os pares aprovados (8/11 ou mais) são exibidos."""
+    """Acerto real por nº de critérios cumpridos (com intervalo de 95%). Só os pares aprovados (6/9 ou mais) são exibidos."""
     df = _df_resolvidos(path, versao)
     if df is None or df.empty: return None, {}
     if so_exibidos:
@@ -1636,7 +1641,7 @@ AVB_DIAG = {}  # diagnóstico da última corrida montada (usado na caixa "AvBs d
 
 
 def montar_avbs(rank, ctx):
-    """AvBs pelos 11 critérios. Cada par é avaliado nas duas orientações (A vence B / B vence A); fica a aprovada com mais critérios.
+    """AvBs pelos 9 critérios. Cada par é avaliado nas duas orientações (A vence B / B vence A); fica a aprovada com mais critérios.
     Retorna lista de (V, D, n_criterios, True), ordenada pela chance do V (avb_chance) e, depois, pelo nº de critérios."""
     AVB_DIAG.clear()
     elig = [d for d in rank if d.get("name") != "vacant" and not d.get("nd")]
@@ -1912,6 +1917,22 @@ def painel_diagnostico_avb(rank, ctx):
             st.dataframe(pd.DataFrame(linhas), hide_index=True)
 
 
+def resumo_tipos(path=None):
+    """Acerto real dos AvBs aprovados: Principal (V e D no top 3 de Cons. Split e Cons. Time) x Alternativo (os demais aprovados) x todos."""
+    df = _df_resolvidos(path, "atual")
+    if df is None or df.empty or "princ" not in df.columns: return None
+    df = df.copy()
+    df["aprovado"] = pd.to_numeric(df["aprovado"], errors="coerce"); df["princ"] = pd.to_numeric(df["princ"], errors="coerce").fillna(0)
+    df = df[df["aprovado"] == 1]
+    out = []
+    for nome, g in (("Principal (top 3 em Cons. Split e Cons. Time)", df[df["princ"] == 1]), ("Alternativo (aprovados sem ser Principal)", df[df["princ"] != 1]), ("Todos os aprovados", df)):
+        n = len(g); k = int(g["acertou"].sum()) if n else 0
+        lo, hi = _wilson(k, n) if n else (0, 0)
+        out.append({"tipo": nome, "n": n, "acertos": k, "acerto_%": round(100 * k / n, 1) if n else None,
+                    "ic95_inf_%": round(100 * lo, 1) if n else None, "ic95_sup_%": round(100 * hi, 1) if n else None})
+    return pd.DataFrame(out)
+
+
 def painel_validacao():
     with st.expander("📊 Validação dos AvBs (acerto real × nº de critérios)"):
         try:
@@ -1924,10 +1945,17 @@ def painel_validacao():
         else:
             st.markdown(f"**{met['n']} confrontos resolvidos em {met['corridas']} corridas** · acerto geral **{100*met['acerto']:.1f}%**")
             st.dataframe(tab, hide_index=True)
-            st.caption("Todos os pares são registrados (inclusive os de 7/11 ou menos): compare 11/11, 10/11, 9/11, 8/11 e os reprovados. A odd_segura usa o limite inferior do intervalo de 95%.")
+            st.caption("Todos os pares são registrados (inclusive os de 5/9 ou menos): compare 9/9, 8/9, 7/9, 6/9 e os reprovados. A odd_segura usa o limite inferior do intervalo de 95%.")
         try:
             pend, resolv = contar_pendentes()
             st.markdown(f"Resultados: **{resolv} confrontos resolvidos** e {pend} pendentes (preenchidos sozinhos quando os galgos aparecem em análises seguintes).")
+        except Exception: pass
+        try:
+            tp = resumo_tipos()
+            if tp is not None and not tp.empty and tp["n"].max() > 0:
+                st.markdown("**Principal × Alternativo** — acerto real dos AvBs aprovados:")
+                st.dataframe(tp, hide_index=True)
+                st.caption("Com poucos confrontos o intervalo de 95% é largo: não conclua antes de ~100 AvBs por tipo.")
         except Exception: pass
         crit = avaliar_criterios()
         if crit is not None and not crit.empty:
