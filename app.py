@@ -184,9 +184,22 @@ class _Http:
         return r
 
 
+class _Roteador:
+    """Duas conexões separadas com o site: uma para você (telas) e outra para a thread de fundo do acompanhamento.
+    Assim uma não derruba a sessão da outra quando o Racing Post limita os pedidos (HTTP 580)."""
+    def __init__(self):
+        self.usuario = _Http()
+        self.fundo = _Http()
+
+    def get(self, url, headers=None, timeout=15):
+        if threading.current_thread().name == "acompanhamento":
+            return self.fundo.get(url, headers=headers, timeout=timeout)
+        return self.usuario.get(url, headers=headers, timeout=timeout)
+
+
 @st.cache_resource
 def http():
-    return _Http()
+    return _Roteador()
 
 
 dib.requests = http()
@@ -759,7 +772,10 @@ def _worker_loop(estado):
     while True:
         espera = 30
         try:
-            if estado.get("ligado", True):
+            if estado.get("ligado", True) and time.time() - estado.get("uso", 0) < 60:
+                estado["msg"] = "Em pausa enquanto você usa o app (volta sozinho 1 minuto depois do último toque)."
+                espera = 15
+            elif estado.get("ligado", True):
                 data_str = agora_uk().strftime("%Y-%m-%d")
                 corridas = buscar_lista(data_str, "")[0] or []
                 ps = estado.get("pistas") or []
@@ -783,7 +799,7 @@ def _worker_loop(estado):
 def worker_acomp():
     """Cria UMA vez por servidor a thread que analisa cada corrida 10 min depois da largada e guarda a análise + resultado.
     Roda enquanto o app estiver ativo (aberto em qualquer aba/aparelho); o Streamlit Cloud hiberna o app depois de muitas horas sem acesso."""
-    estado = {"ligado": True, "pistas": [], "cache": {}, "msg": "Iniciando…", "ts": 0.0, "data": ""}
+    estado = {"ligado": True, "pistas": [], "cache": {}, "msg": "Iniciando…", "ts": 0.0, "data": "", "uso": 0.0}
     threading.Thread(target=_worker_loop, args=(estado,), daemon=True, name="acompanhamento").start()
     return estado
 
@@ -2041,6 +2057,8 @@ def main():
                 else:
                     st.error("Link inválido: precisa ter race_id e r_date.")
 
+    if modo != "aco":
+        worker_acomp()["uso"] = time.time()     # você está usando o app: a thread de fundo espera para não competir pelo site
     if modo != "fil":
         st.session_state["modo_ant"] = modo
     if modo == "aco":
