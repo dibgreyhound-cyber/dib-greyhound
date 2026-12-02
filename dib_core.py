@@ -95,7 +95,6 @@ REMARKS_INFO = {
     "w": ("Curva Ampla", "alerta", None),
     "baulk": ("Bloqueado (Baulk)", "neg", "heavy"),
 }
-DICIONARIO_REMARKS = {k: v[0] for k, v in REMARKS_INFO.items()}
 
 REMARKS_ALIASES = {
     "crowded": "crd", "crwd": "crd", "crowd": "crd", "bumped": "bmp", "bump": "bmp", "bmpd": "bmp",
@@ -167,11 +166,12 @@ CFG = {
             "overall_dif_min": 10.0,  # Overall: V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
             "dias_max": 14,           # ELIMINATÓRIO: V não pode estar há mais de 14 dias sem correr
+            "teste_mtime_dif": 0.10,  # AvB TESTE: Média Time do V pelo menos 0,10 s mais baixa que a do D
             "tempo_dif_min": 0.15,    # Média Time e Tadj: V precisa ser >= 0,15 s mais baixo que o desafiante
             # --- usados só no tempo projetado antigo (mantido apenas como referência técnica; NÃO entra no Overall nem no AvB) ---
             "w_tadj": 0.45, "w_mtime": 0.35, "w_brt": 0.20, "risk_k": 0.5,
             "brt_max_dias": 90, "brt_grade_gap": 2,
-            "sigma0": 0.25, "sigma_k": 2.0, "sigma_min": 0.15, "prob_scale": 1.0,
+            "sigma0": 0.25, "sigma_k": 2.0, "sigma_min": 0.15,
             "start_bonus": 0.04, "postpick_sec": 0.0,
             "trap_sec": {1: -0.02, 2: -0.01, 3: 0.0, 4: 0.0, 5: 0.01, 6: 0.02}},
     "AVB_FILE": "avb_previsoes.csv",
@@ -202,9 +202,6 @@ HEADERS = {
     "Referer": "https://greyhoundbet.racingpost.com/",
 }
 
-# --- Compatibilidade (podem ser importados pelo app.py) ---
-RE_TRAF = re.compile(r"(awk|blk|bmp|crmp|evch|fcd|fell|ko|msdbrk|saw|stmb|struck|vsaw|crd|imp|lame)")
-RE_NOFREE = re.compile(r"(awk|blk|bmp|crmp|evch|fcd|fell|ko|msdbrk|saw|stmb|struck|vsaw|crd|imp|lame|baulk)")
 
 
 def pick(d, keys, default=None):
@@ -261,48 +258,14 @@ def parse_date(s):
     return None
 
 
-def parts_of(rem):
-    for tok in re.split(r"[,\s]+", str(rem or "").lower()):
-        if tok:
-            for p in tok.split("-"):
-                if p: yield p
 
 
-def count_traf(rem):
-    return sum(1 for p in parts_of(rem) if RE_TRAF.search(p))
 
 
-GRAVES_PATTERNS = (
-    r"\bbaulk(?:ed|s|ing)?\d*\b",
-    r"\bfell\d*\b",
-    r"\bko\d*\b|\bknocked\s+out\b",
-    r"\bmsdbrk\d*\b|\bmissed\s+break\b",
-)
-MODERADOS_PATTERNS = (
-    r"\bbmp\d*\b|\bbumped(?:\s+first)?\b",
-    r"\bcrd\d*\b|\bcrowded(?:\s+quarter)?\b",
-    r"\bfcd\d*\b|\bchecked\b",
-    r"\bcrmp\d*\b|\bcramped\b",
-)
 
 
-def traffic_penalty(rem, peso=31.0):
-    s = str(rem or "").lower()
-    pen = 0.0
-    graves = sum(len(re.findall(p, s)) for p in GRAVES_PATTERNS)
-    if graves > 0: pen += graves * 0.30
-    moderados = sum(len(re.findall(p, s)) for p in MODERADOS_PATTERNS)
-    if moderados > 0: pen += moderados * 0.15
-    pen = min(pen, 0.50)
-    if pen == 0: return 0.0
-    if peso > 30.0: fator = 0.8
-    elif peso < 28.0: fator = 1.2
-    else: fator = 1.0
-    return pen * fator
 
 
-def not_free(rem):
-    return bool(RE_NOFREE.search(str(rem or "").lower()))
 
 
 # =====================================================================
@@ -968,24 +931,6 @@ def calibracao_bytes():
     with open(path, "rb") as f: return f.read()
 
 
-def analisar_calibracao(path=None, min_n=5):
-    """Perda média REAL (s) por remark: CalTm com o remark menos a média das corridas limpas do mesmo galgo/pista/distância."""
-    df = pd.read_csv(path or CFG["CALIB_FILE"])
-    df = df[(df["caltm"] > 0)].copy()
-    df["info"] = df["remarks"].fillna("").map(analisar_remarks)
-    df["limpa"] = df["info"].map(lambda i: i["limpa"])
-    base = df[df["limpa"]].groupby(["galgo", "pista", "dist"])["caltm"].mean().rename("base")
-    df = df.join(base, on=["galgo", "pista", "dist"]).dropna(subset=["base"])
-    df = df[~df["limpa"]]
-    df["delta"] = df["caltm"] - df["base"]
-    linhas = []
-    for _, r in df.iterrows():
-        for key in {it["key"] for it in ler_remarks(r["remarks"]) if it["key"] and REMARKS_INFO[it["key"]][2]}:
-            linhas.append((key, r["delta"]))
-    if not linhas: return pd.DataFrame(columns=["remark", "n", "perda_media_s"])
-    out = pd.DataFrame(linhas, columns=["remark", "delta"]).groupby("remark")["delta"].agg(["count", "mean"]).reset_index()
-    out.columns = ["remark", "n", "perda_media_s"]
-    return out[out["n"] >= min_n].sort_values("perda_media_s", ascending=False)
 
 
 # =====================================================================
@@ -1214,36 +1159,10 @@ def projetar_tempo(d, ctx):
     return t, var
 
 
-def _dif_proj(V, D, ctx):
-    tV, vV = projetar_tempo(V, ctx); tD, vD = projetar_tempo(D, ctx)
-    if tV is None or tD is None: return None
-    return tD - tV, math.sqrt(vV + vD), tV, tD
 
 
-def calc_prob(V, D, rank, ctx):
-    """P(V vencer D) BRUTA (%), pela diferença de tempo projetado (s) dividida pela incerteza combinada."""
-    r = _dif_proj(V, D, ctx)
-    if r is None: return 50.0
-    delta, sd_tot, _, _ = r
-    z = CFG["AVB"]["prob_scale"] * delta / sd_tot
-    return 100.0 * 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
-def calcular_prob_vitoria(rank, ctx, n_sim=6000):
-    """Probabilidade (%) de cada galgo vencer a corrida: simula o tempo de cada um como Normal(tempo projetado, variância)
-    e conta quantas vezes cada um fica com o menor tempo. Usa o MESMO tempo projetado do AvB. Grava d["p_vit"]."""
-    pares = []
-    for d in rank:
-        d["p_vit"] = None
-        t, var = projetar_tempo(d, ctx)
-        if t is not None: pares.append((d, t, math.sqrt(var)))
-    if len(pares) < 2: return
-    rng = np.random.default_rng(12345)
-    T = np.array([p[1] for p in pares]); S = np.array([p[2] for p in pares])
-    sims = T[None, :] + S[None, :] * rng.standard_normal((n_sim, len(pares)))
-    win = np.bincount(np.argmin(sims, axis=1), minlength=len(pares)) / float(n_sim) * 100.0
-    for (d, _, _), w in zip(pares, win):
-        d["p_vit"] = float(w)
 
 
 # ---------------------------------------------------------------------
@@ -1270,10 +1189,6 @@ def _le(v, d, margem=0.0):
     return round(float(v), 4) <= round(float(d) - margem, 4) + 1e-9
 
 
-def _lt(v, d):
-    if v is None: return False
-    if d is None: return True
-    return round(float(v), 4) < round(float(d), 4)
 
 
 def avb_chance(V, D):
@@ -1318,12 +1233,34 @@ def _avaliar_confronto(V, D, ctx=None):
     return aprovado, n, f
 
 
+TESTE_CRIT = [("t_ov", "Overall maior"), ("t_cat", "Categoria ≥"), ("t_ms3", "Top 3 Média Split"), ("t_cs", "Cons. Split ≤"),
+              ("t_ct", "Cons. Time ≤"), ("t_mt", "Média Time −0,10 s"), ("t_rec", "Recuperação ≥ 0 e melhor que a do D"),
+              ("t_confv", "Confiança V ≥ 40%"), ("t_trombd", "D não é Trombador"), ("t_confd", "Confiança D ≥ 40%")]
+
+
+def _avaliar_teste(V, D, ctx=None):
+    """AvB TESTE: todos os critérios são eliminatórios (vencedor V x desafiante D). Retorna (aprovado, flags)."""
+    A = CFG["AVB"]
+    le = lambda k: (V.get(k) is not None) and (D.get(k) is None or V[k] <= D[k] + 1e-9)
+    rv, rd = _v4(V.get("rec") or 0.0), _v4(D.get("rec") or 0.0)
+    f = {"t_ov": (V.get("overall") or 0.0) > (D.get("overall") or 0.0),
+         "t_cat": (V.get("cat") is not None and (D.get("cat") is None or _v4(V["cat"]) >= _v4(D["cat"]))),
+         "t_ms3": V.get("name") in (ctx or {}).get("top3_ms", set()),
+         "t_cs": le("cons_split"), "t_ct": le("cons_time"),
+         "t_mt": _le(V.get("mtime"), D.get("mtime"), A["teste_mtime_dif"]),
+         "t_rec": rv >= 0.0 and rv > rd,
+         "t_confv": V.get("conf", 0) >= CFG["CONF_MIN_VENCEDOR"],
+         "t_trombd": D.get("perfil") != "Trombador",
+         "t_confd": D.get("conf", 0) >= CFG["CONF_MIN_VENCEDOR"]}
+    return all(f.values()), f
+
+
 # (nome_V, nome_D) -> ("AVB", nº de critérios 0-9, False, 1, flags)
 AVB_META = {}
 
 _FLAGS = [k for k, _ in AVB_CRIT]
 _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
-              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok", "cons_alt_ok", "c_cat", "princ"] +
+              "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok", "cons_alt_ok", "c_cat", "princ", "teste"] +
              ["ov_V", "ov_D", "cat_V", "cat_D", "split_V", "split_D", "time_V", "time_D", "msplit_V", "msplit_D", "mtime_V", "mtime_D",
               "tadj_V", "tadj_D", "cons_split_V", "cons_split_D", "cons_time_V", "cons_time_D", "rec_V", "rec_D", "conf_V", "conf_D",
               "pos_V", "pos_D", "acertou", "versao"])
@@ -1391,7 +1328,7 @@ def registrar_previsoes(dogs, linhas, ctx):
                 "classe": ctx.get("classe", ""), "dist": ctx.get("dist", ""),
                 "galgo_V": V["name"], "trap_V": V["trap"], "galgo_D": D["name"], "trap_D": D["trap"],
                 "n_crit": n, "prob": round(avb_chance(V, D), 1), "aprovado": int(aprovado), "nivel": 1 if aprovado else 0, "exibido": int(aprovado),
-                "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))), "trombador_ok": int(bool(flags.get("trombador_ok", True))), "cons_alt_ok": int(bool(flags.get("cons_alt_ok", True))), "c_cat": int(bool(flags.get("c_cat"))), "princ": int(bool(flags.get("princ"))),
+                "rec_obrig": int(bool(flags.get("rec_obrig", True))), "rec_min": int(bool(flags.get("rec_min", True))), "dias_ok": int(bool(flags.get("dias_ok", True))), "corpos_ok": int(bool(flags.get("corpos_ok", True))), "trombador_ok": int(bool(flags.get("trombador_ok", True))), "cons_alt_ok": int(bool(flags.get("cons_alt_ok", True))), "c_cat": int(bool(flags.get("c_cat"))), "princ": int(bool(flags.get("princ"))), "teste": int(bool(flags.get("teste"))),
                 "pos_V": "", "pos_D": "", "acertou": "", "versao": CFG["VERSAO"]}
         for k in _FLAGS: novo[k] = int(bool(flags.get(k)))
         for k in ("cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf"):
@@ -1546,15 +1483,6 @@ def resolver_por_resultado(data_str, linhas):
     return n
 
 
-def corridas_pendentes(avb_path=None):
-    """Lista [(race_id, data)] das corridas com confrontos ainda sem resultado (só as que têm race_id gravado)."""
-    rows = _ler_avb_csv(avb_path or CFG["AVB_FILE"])
-    vistos = []
-    for r in rows:
-        if r.get("acertou") in (None, "") and r.get("race_id"):
-            k = (str(r["race_id"]), r.get("data"))
-            if k not in vistos: vistos.append(k)
-    return vistos
 
 
 def contar_pendentes(avb_path=None):
@@ -1668,7 +1596,7 @@ def montar_avbs(rank, ctx):
     except Exception: pass
     s1, linhas_log = [], []
     AVB_META.clear()
-    diag = {"cid": corrida_id(rank, ctx), "pares": 0, "n_p": 0, "n_alt": 0, "motivos": {}, "unico": {},
+    diag = {"cid": corrida_id(rank, ctx), "pares": 0, "n_p": 0, "n_alt": 0, "n_teste": 0, "motivos": {}, "unico": {}, "motivos_teste": {},
             "bloqueados": [d["name"] for d in elig if d.get("bloqueado")], "alvos": [d["name"] for d in elig if d.get("alvo")]}
     rot = dict(AVB_CRIT)
     for i in range(len(elig)):
@@ -1681,6 +1609,23 @@ def montar_avbs(rank, ctx):
                 proibido = bool(V.get("alvo"))            # alvo 🎯 nunca é o escolhido
                 cands.append((V, D, bool(ap and not proibido), n, fl, proibido))
             V, D, aprovado, n, fl, proibido = max(cands, key=lambda c: (c[2], c[3], -(c[0].get("pos") or 99)))
+            # AvB TESTE: avalia o par na orientação escolhida e, se o principal/alternativo não aprovou, na outra também
+            tv, tf = _avaliar_teste(V, D, ctx)
+            if not tv and not aprovado:
+                for c2 in cands:
+                    if c2[0] is not V:
+                        t2, tf2 = _avaliar_teste(c2[0], c2[1], ctx)
+                        if t2:
+                            V, D, aprovado, n, fl, proibido = c2
+                            tv, tf = t2, tf2
+            tv = bool(tv and not V.get("alvo"))
+            fl = dict(fl); fl.update(tf); fl["teste"] = tv; fl["main_ok"] = bool(aprovado)
+            if tv:
+                diag["n_teste"] = diag.get("n_teste", 0) + 1
+            if not tv:
+                for k, nome in TESTE_CRIT:
+                    if not tf.get(k):
+                        diag["motivos_teste"][nome] = diag["motivos_teste"].get(nome, 0) + 1
             if not aprovado:
                 faltam = [k for k, _ in AVB_CRIT if not fl.get(k)]
                 if not fl.get("rec_obrig", True): faltam.append("rec_obrig")
@@ -1708,6 +1653,8 @@ def montar_avbs(rank, ctx):
             else:
                 diag["n_p"] += 1
                 s1.append((V, D, n, True))
+            if tv and not aprovado:
+                s1.append((V, D, n, True))   # só o Teste aprovou: o card aparece com o selo Teste
             linhas_log.append((V, D, aprovado, n, fl))
 
     s1.sort(key=lambda x: (-avb_chance(x[0], x[1]), -x[2], x[0].get("pos") or 99))
@@ -1935,17 +1882,23 @@ def painel_diagnostico_avb(rank, ctx):
             linhas = [{"critério não cumprido": m, "confrontos": n, "aprovaria se fosse cumprido": dg["unico"].get(m, 0)}
                       for m, n in sorted(dg["motivos"].items(), key=lambda x: -x[1])]
             st.dataframe(pd.DataFrame(linhas), hide_index=True)
+        if dg.get("motivos_teste") is not None:
+            st.markdown(f"**AvB Teste:** {dg.get('n_teste', 0)} aprovado(s). Critérios do Teste que reprovaram os confrontos:")
+            if dg["motivos_teste"]:
+                st.dataframe(pd.DataFrame([{"critério do Teste": m, "confrontos reprovados": n} for m, n in sorted(dg["motivos_teste"].items(), key=lambda x: -x[1])]), hide_index=True)
 
 
 def resumo_tipos(path=None):
-    """Acerto real dos AvBs aprovados: Principal (V e D no top 3 de Cons. Split e Cons. Time) x Alternativo (os demais aprovados) x todos."""
+    """Acerto real por tipo de AvB: Principal (V e D no top 3 de Cons. Split e Cons. Time), Alternativo (demais aprovados), Teste (critérios próprios) e todos os aprovados."""
     df = _df_resolvidos(path, "atual")
     if df is None or df.empty or "princ" not in df.columns: return None
     df = df.copy()
-    df["aprovado"] = pd.to_numeric(df["aprovado"], errors="coerce"); df["princ"] = pd.to_numeric(df["princ"], errors="coerce").fillna(0)
-    df = df[df["aprovado"] == 1]
+    for c in ("aprovado", "princ", "teste"):
+        df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0) if c in df.columns else 0
+    ap = df[df["aprovado"] == 1]
     out = []
-    for nome, g in (("Principal (top 3 em Cons. Split e Cons. Time)", df[df["princ"] == 1]), ("Alternativo (aprovados sem ser Principal)", df[df["princ"] != 1]), ("Todos os aprovados", df)):
+    for nome, g in (("Principal (top 3 em Cons. Split e Cons. Time)", ap[ap["princ"] == 1]), ("Alternativo (aprovados sem ser Principal)", ap[ap["princ"] != 1]),
+                    ("Teste (critérios próprios)", df[df["teste"] == 1]), ("Todos os aprovados (Principal + Alternativo)", ap)):
         n = len(g); k = int(g["acertou"].sum()) if n else 0
         lo, hi = _wilson(k, n) if n else (0, 0)
         out.append({"tipo": nome, "n": n, "acertos": k, "acerto_%": round(100 * k / n, 1) if n else None,
@@ -2278,3 +2231,4 @@ def _mostrar_logo(largura=None):
     maxw = f"max-width:{int(largura)}px;" if largura else ""
     st.markdown(f"<div style='margin:-6px 0 -2px 0;line-height:0'><img src='data:image/{mc};base64,{c}' style='display:block;width:100%;{maxw}height:auto'></div>",
                 unsafe_allow_html=True)
+          
