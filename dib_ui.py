@@ -245,7 +245,8 @@ def cards_avb(lista, badge):
         prob = dib.avb_chance(V, D)   # chance do V vencer o D (pontos do Overall)
         fl = meta[4] if len(meta) > 4 else {}
         falhou = [nome for k, nome in crit if not fl.get(k)]
-        txt_falha = ("✅ Todos os critérios cumpridos" if not falhou else "Não cumpriu: " + ", ".join(falhou))
+        _main = fl.get("main_ok", True)
+        txt_falha = ("✅ Todos os critérios cumpridos" if not falhou else "Não cumpriu: " + ", ".join(falhou)) if _main else "✅ Todos os critérios do Teste cumpridos"
         _pf = lambda d: _perfil_chip(d)
         linhas = [f"<tr><td>Perfil</td><td>{_pf(V)}</td><td>{_pf(D)}</td></tr>"]
         for rot, k, nd, suf in (("Overall", "overall", 0, ""), ("Corpos", "corpos", 1, ""), ("Categoria", "cat", 1, ""), ("Melhor Split", "split", 2, ""), ("Melhor Time", "time", 2, ""),
@@ -265,7 +266,12 @@ def cards_avb(lista, badge):
                 hv, hd = _cel(V, k, D, mm, nd, suf, True), _cel(D, k, V, mm, nd, suf)
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
         _princ = bool(fl.get("princ"))
-        _selo = ("<span class='dib-chip acc'>Principal</span>" if _princ else "<span class='dib-chip'>Alternativo</span>")
+        _selo = ""
+        if _main:
+            _selo += ("<span class='dib-chip acc'>Principal</span>" if _princ else "<span class='dib-chip'>Alternativo</span>")
+        if fl.get("teste"):
+            _selo += "<span class='dib-chip' style='border-color:#F59E0B;color:#B45309'>Teste</span>"
+        _selo = f"<span style='display:flex;gap:6px'>{_selo}</span>"
         cards.append(
             f"<div class='dib-card'><div class='dib-avb-h' style='display:flex;justify-content:space-between;align-items:center;gap:8px'>"
             f"<span class='dib-chip mute'>{_e(txt_falha)}</span>{_selo}</div>"
