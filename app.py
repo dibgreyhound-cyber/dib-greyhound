@@ -10,6 +10,7 @@ Novidades desta versao:
 """
 import re
 import time
+import threading
 import json
 import os
 import csv
@@ -676,9 +677,11 @@ def _aco_devida(c, data_str):
     return h * 60 + m + ACOMP_ESPERA <= agora.hour * 60 + agora.minute
 
 
-def _aco_analisar(c, data_str):
+def _aco_analisar(c, data_str, cache=None):
     """Analisa a corrida só com corridas anteriores ao dia (sem enxergar o resultado) e devolve a entrada para guardar."""
-    p = preparar(c["id"], data_str, c, "", "", "", so_antes=True, silencioso=True)
+    p = preparar(c["id"], data_str, c, "", "", "", so_antes=True, silencioso=True, cache=cache)
+    if cache is not None:
+        cache.clear()      # não acumula memória: a análise já foi feita
     if not p or not p["rank"]:
         return None
     rank = [{"trap": d["trap"], "name": d["name"], "overall": d.get("overall") or 0.0, "pos": d.get("pos") or 9,
@@ -708,7 +711,7 @@ def _aco_resultado(c, data_str):
     return real
 
 
-def acomp_passo(corridas, data_str):
+def acomp_passo(corridas, data_str, cache=None):
     """Faz UM passo: analisa uma corrida que já passou da largada + 10 min, ou busca o resultado de uma já analisada.
     Devolve {"msg", "espera" (segundos até o próximo passo; None = tudo concluído)}."""
     dados = _aco_ler()
@@ -730,7 +733,7 @@ def acomp_passo(corridas, data_str):
     e = est.get(c["id"]) or {}
     if not e.get("rank"):
         try:
-            novo = _aco_analisar(c, data_str)
+            novo = _aco_analisar(c, data_str, cache)
         except Exception:
             novo = None
         if not novo:
@@ -748,7 +751,41 @@ def acomp_passo(corridas, data_str):
         e["prox"] = agora + (300 if e["tent"] < 12 else 3600)      # resultado ainda não liberado: tenta de novo em 5 min
     est[c["id"]] = e
     _aco_gravar(dados)
-    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 8}
+    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 12}
+
+
+# ---------------------------------------------------------------- thread de fundo: acompanha o dia sozinha, com ou sem tela aberta
+def _worker_loop(estado):
+    while True:
+        espera = 30
+        try:
+            if estado.get("ligado", True):
+                data_str = agora_uk().strftime("%Y-%m-%d")
+                corridas = buscar_lista(data_str, "")[0] or []
+                ps = estado.get("pistas") or []
+                corridas = [c for c in corridas if not ps or c["pista"] in ps]
+                if corridas:
+                    r = acomp_passo(corridas, data_str, estado["cache"])
+                    estado["msg"] = r["msg"]
+                    espera = r["espera"] or 120      # None = tudo concluído: confere de novo em 2 min
+                else:
+                    estado["msg"] = "Lista de corridas do dia indisponível; tento de novo em 2 minutos."
+                    espera = 120
+                estado["ts"] = time.time()
+                estado["data"] = data_str
+        except Exception as ex:
+            estado["msg"] = f"Erro no acompanhamento: {ex}"
+            espera = 120
+        time.sleep(espera)
+
+
+@st.cache_resource
+def worker_acomp():
+    """Cria UMA vez por servidor a thread que analisa cada corrida 10 min depois da largada e guarda a análise + resultado.
+    Roda enquanto o app estiver ativo (aberto em qualquer aba/aparelho); o Streamlit Cloud hiberna o app depois de muitas horas sem acesso."""
+    estado = {"ligado": True, "pistas": [], "cache": {}, "msg": "Iniciando…", "ts": 0.0, "data": ""}
+    threading.Thread(target=_worker_loop, args=(estado,), daemon=True, name="acompanhamento").start()
+    return estado
 
 
 def _aco_escolher(rid):
@@ -788,8 +825,8 @@ def mostrar_acomp(e):
 
 def painel_acomp(corridas, data_str):
     st.markdown(f"### 📈 Acompanhamento · {data_str}")
-    st.caption("A cada corrida que passou da largada + 10 min, o app analisa (só com corridas anteriores) e busca o resultado, uma por vez. "
-               "Deixe esta tela aberta e a tela do celular ligada. Escolha as pistas no menu para acompanhar menos corridas.")
+    st.caption("O app trabalha sozinho em segundo plano: 10 min depois da largada de cada corrida ele analisa (só com corridas anteriores) e busca o resultado, "
+               "uma por vez, mesmo com esta tela fechada, enquanto o app estiver ativo. Escolha as pistas no menu para acompanhar menos corridas.")
     dados = _aco_ler()
     est = dados.get(data_str, {})
     ids = {c["id"] for c in corridas}
@@ -799,7 +836,14 @@ def painel_acomp(corridas, data_str):
     c1.metric("Corridas", len(corridas))
     c2.metric("Analisadas", len(ana))
     c3.metric("Com resultado", len(com))
-    auto = st.checkbox("Acompanhar automaticamente", value=True, key="aco_auto")
+    w = worker_acomp()
+    cA, cB = st.columns([3, 2])
+    ts = w.get("ts") or 0
+    cA.caption(("🟢 Em segundo plano" if w.get("ligado", True) else "⏸️ Pausado") + (f" · última verificação há {int(time.time() - ts)} s" if ts else "") + f"\n\n{w.get('msg', '')}")
+    if cB.button("⏸️ Pausar" if w.get("ligado", True) else "▶️ Retomar", key="aco_pausa"):
+        w["ligado"] = not w.get("ligado", True)
+        st.rerun()
+    auto = st.checkbox("Atualizar esta tela a cada 30 s", value=True, key="aco_auto")
 
     if st.button("📑 Gerar relatório", help="Monta o relatório com as corridas já finalizadas e com resultado."):
         entradas = sorted(com, key=lambda e: (e.get("hora", ""), e.get("pista", "")))
@@ -837,14 +881,9 @@ def painel_acomp(corridas, data_str):
     if st.session_state.pop("fechar", False):
         fechar_sidebar()
 
-    if auto and corridas:
-        r = acomp_passo(corridas, data_str)
-        st.caption("🔄 " + r["msg"])
-        if r["espera"] is not None:
-            time.sleep(r["espera"])
-            st.rerun()
-    elif corridas:
-        st.caption("⏸️ Acompanhamento automático desligado.")
+    if auto:
+        time.sleep(30)          # só atualiza a tela; quem trabalha é a thread de fundo
+        st.rerun()
 
 
 def _fechar_confrontos(data_str, linhas):
@@ -1363,8 +1402,9 @@ def _fmt_pp(pp):
 
 
 # ---------------------------------------------------------------- analise
-def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, silencioso=False):
-    cache = st.session_state.setdefault("cache_corridas", {})
+def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, silencioso=False, cache=None):
+    if cache is None:     # a thread de fundo (acompanhamento) usa um cache próprio, sem sessão do Streamlit
+        cache = st.session_state.setdefault("cache_corridas", {})
     chave = f"{race_id}|{r_date}"
     if chave not in cache:
         res = dib.extrair_dados_racingpost(f"{BASE}/#card/race_id={race_id}&r_date={r_date}", silencioso=silencioso, tentativas=3 if silencioso else 1)
@@ -1903,6 +1943,7 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
 
 
 def main():
+    worker_acomp()          # inicia o acompanhamento em segundo plano (uma vez por servidor)
     dib_ui.aplicar_tema()
     dib.mostrar_logo()  # logo: fundo branco no tema claro, fundo preto no tema escuro (assets/logo_*.jpg)
 
@@ -1938,6 +1979,7 @@ def main():
             if corridas:
                 _pa = sorted({c["pista"] for c in corridas})
                 _fa = st.multiselect("Pistas a acompanhar (vazio = todas)", _pa, key="pistas_aco")
+                worker_acomp()["pistas"] = list(_fa)
                 lista_aco = [c for c in corridas if not _fa or c["pista"] in _fa]
                 _est = _aco_ler().get(data_str, {})
                 _por = {}
