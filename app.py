@@ -630,17 +630,57 @@ def completar_campo(race_id, data_str, track_id, r_time, vistos):
     return out, rel
 
 
-def _entrada_dia(c, data_str, url_custom):
-    """Analisa a corrida (só com corridas anteriores ao dia), busca o resultado, fecha os confrontos e devolve a entrada do relatório."""
+# ---------------------------------------------------------------- acompanhamento: análise + resultado, corrida a corrida
+ACOMP_ARQ = "acompanhamento.json"
+ACOMP_ESPERA = 10          # minutos depois da largada até o Racing Post liberar o resultado
+
+
+def _aco_ler():
+    try:
+        with open(ACOMP_ARQ, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def _aco_gravar(dados):
+    try:
+        with open(ACOMP_ARQ, "w", encoding="utf-8") as f:
+            json.dump(dados, f, ensure_ascii=False, default=lambda o: float(o) if hasattr(o, "__float__") else str(o))
+    except Exception:
+        pass
+
+
+def _aco_mesclar(dados, novos):
+    """Junta um backup nos dados atuais; uma corrida que já tem resultado não é sobrescrita."""
+    for dia, corr in (novos or {}).items():
+        d = dados.setdefault(dia, {})
+        for rid, e in (corr or {}).items():
+            if rid not in d or (e.get("real") and not d[rid].get("real")) or (e.get("rank") and not d[rid].get("rank")):
+                d[rid] = e
+    return dados
+
+
+def _aco_devida(c, data_str):
+    """True se a corrida já passou da largada + ACOMP_ESPERA minutos (hora do Reino Unido)."""
+    agora = agora_uk()
+    hoje = agora.strftime("%Y-%m-%d")
+    if data_str < hoje:
+        return True
+    if data_str > hoje:
+        return False
+    try:
+        h, m = [int(x) for x in str(c.get("hora", "")).split(":")[:2]]
+    except Exception:
+        return False
+    return h * 60 + m + ACOMP_ESPERA <= agora.hour * 60 + agora.minute
+
+
+def _aco_analisar(c, data_str):
+    """Analisa a corrida só com corridas anteriores ao dia (sem enxergar o resultado) e devolve a entrada para guardar."""
     p = preparar(c["id"], data_str, c, "", "", "", so_antes=True, silencioso=True)
     if not p or not p["rank"]:
         return None
-    try:
-        linhas_, _, _ = buscar_resultado(c["id"], data_str, c.get("tid", ""), c.get("hora", ""))
-    except Exception:
-        linhas_ = []
-    if linhas_:
-        _fechar_confrontos(data_str, linhas_)
     rank = [{"trap": d["trap"], "name": d["name"], "overall": d.get("overall") or 0.0, "pos": d.get("pos") or 9,
              "p_vit": d.get("p_vit"), "perfil": d.get("perfil"), "pts": dict(d.get("pts") or {})}
             for d in p["rank"] if d.get("name") != "vacant"]
@@ -651,55 +691,159 @@ def _entrada_dia(c, data_str, url_custom):
         fl = meta[4] if len(meta) > 4 else {}
         avbs.append({"vt": V["trap"], "vn": V["name"], "dt": D["trap"], "dn": D["name"], "n": n,
                      "tipo": "Principal" if fl.get("princ") else "Alternativo", "chance": dib.avb_chance(V, D)})
+    return {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "num": c.get("num", ""),
+            "grade": c.get("grade", ""), "dist": int(p["dist"]), "rank": rank, "avbs": avbs, "real": []}
+
+
+def _aco_resultado(c, data_str):
+    try:
+        linhas_, _, _ = buscar_resultado(c["id"], data_str, c.get("tid", ""), c.get("hora", ""))
+    except Exception:
+        linhas_ = []
     real = [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
              "margem": l.get("margem"), "coment": l.get("coment")} for l in (linhas_ or []) if l.get("pos")]
-    return {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "num": c.get("num", ""),
-            "grade": c.get("grade", ""), "dist": p["dist"], "rank": rank, "avbs": avbs, "real": real}
+    if real:
+        _fechar_confrontos(data_str, linhas_)     # fecha também os confrontos no log de AvBs e do Overall
+    return real
 
 
-def fechar_o_dia(corridas, data_str, url_custom, limite=240, max_por_toque=25):
-    """Um botão: analisa todas as corridas já disputadas do dia, busca os resultados e monta o relatório (continua de onde parou)."""
-    est = st.session_state.setdefault("rel_dia", {}).setdefault(data_str, {})
-    lista = [c for c in sorted(corridas, key=lambda c: (c["hora"], c["pista"])) if _ja_correu(c, data_str)]
-    faltam = [c for c in lista if not (est.get(c["id"]) or {}).get("real")]
-    t0, barra = time.time(), st.progress(0.0)
-    feitas = 0
-    seguidas, bloqueio, falhas = 0, False, []
-    for i, c in enumerate(faltam[:max_por_toque], 1):
-        if time.time() - t0 > limite:
-            break
-        e = None
-        for tent in range(3):          # recusou (580)? espera o site "esfriar" e tenta a mesma corrida de novo
-            try:
-                e = _entrada_dia(c, data_str, url_custom)
-            except Exception:
-                e = None
-            if e:
-                break
-            if tent < 2 and time.time() - t0 < limite - 40:
-                time.sleep(20)
-        if e:
-            est[c["id"]] = e
-            seguidas = 0
+def acomp_passo(corridas, data_str):
+    """Faz UM passo: analisa uma corrida que já passou da largada + 10 min, ou busca o resultado de uma já analisada.
+    Devolve {"msg", "espera" (segundos até o próximo passo; None = tudo concluído)}."""
+    dados = _aco_ler()
+    est = dados.setdefault(data_str, {})
+    agora = time.time()
+    ordem = sorted(corridas, key=lambda c: (c.get("hora", ""), c.get("pista", "")))
+    devidas = [c for c in ordem if _aco_devida(c, data_str)]
+    pend = [c for c in devidas if not (est.get(c["id"]) or {}).get("real")]
+    futuras = len(ordem) - len(devidas)
+    prontas = [c for c in pend if (est.get(c["id"]) or {}).get("prox", 0) <= agora]
+    if not prontas:
+        if pend:
+            return {"msg": f"{len(pend)} corrida(s) esperando o site liberar o resultado ou a nova tentativa.", "espera": 45}
+        if futuras:
+            return {"msg": f"Tudo em dia. {futuras} corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.", "espera": 60}
+        return {"msg": "✅ Todas as corridas do dia foram analisadas e têm resultado.", "espera": None}
+    c = prontas[0]
+    rot = f"{c.get('hora', '')} {c.get('pista', '')}"
+    e = est.get(c["id"]) or {}
+    if not e.get("rank"):
+        try:
+            novo = _aco_analisar(c, data_str)
+        except Exception:
+            novo = None
+        if not novo:
+            est[c["id"]] = {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "tent": e.get("tent", 0) + 1,
+                            "prox": agora + 180, "falha": getattr(dib, "ULTIMO_ERRO_EXTRAIR", [""])[0] or "sem dados"}
+            _aco_gravar(dados)
+            return {"msg": f"Não consegui analisar {rot} ({est[c['id']]['falha']}). O site pode estar limitando; tento de novo em 3 minutos.", "espera": 120}
+        e = novo
+    real = _aco_resultado(c, data_str)
+    e["tent"] = e.get("tent", 0) + 1
+    if real:
+        e["real"] = real
+        e.pop("prox", None)
+    else:
+        e["prox"] = agora + (300 if e["tent"] < 12 else 3600)      # resultado ainda não liberado: tenta de novo em 5 min
+    est[c["id"]] = e
+    _aco_gravar(dados)
+    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 8}
+
+
+def _aco_escolher(rid):
+    st.session_state["aco_sel"] = rid
+    st.session_state["fechar"] = True
+
+
+def mostrar_acomp(e):
+    from datetime import datetime as _dt
+    st.markdown(f"#### {e.get('pista', '')} {e.get('hora', '')} (BR {hora_br(e['hora'], True) if e.get('hora') else ''}) · R{e.get('num') or '?'} · {e.get('grade') or '?'} · {e.get('dist') or '?'}m")
+    real = {r["trap"]: r for r in (e.get("real") or []) if r.get("trap")}
+    rows = []
+    for d in sorted(e.get("rank") or [], key=lambda d: d["pos"]):
+        r = real.get(d["trap"])
+        rows.append([f"{d['pos']}º", f"{badge(d['trap'])} {d['name']}", f"{d['overall']:.0f}", f"{(d.get('p_vit') or 0):.0f}%",
+                     d.get("perfil") or "-", (f"{r['pos']}º" if r else ("fora do top 3" if real else "—")), ((r.get("sp") or "-") if r else "-")])
+    tabela_html(["Prev.", "Galgo", "Pts", "Chance", "Perfil", "Real", "SP"], rows)
+    if e.get("real"):
+        st.markdown("**Resultado do site (top 3)**")
+        tabela_html(["Pos", "Galgo", "SP", "Tempo", "Margem"],
+                    [[f"{r['pos']}º", f"{badge(r['trap']) if r.get('trap') else ''} {r.get('nome', '')}", r.get("sp") or "-", r.get("tempo") or "-", r.get("margem") or "-"]
+                     for r in e["real"]])
+    else:
+        st.caption("⏳ Resultado ainda não liberado pelo site.")
+    if e.get("avbs"):
+        st.markdown("**AvBs desta corrida**")
+        pos = {t: int(r["pos"]) for t, r in real.items()}
+        rows = []
+        for a_ in e["avbs"]:
+            r_ = dib_rel._res_avb(a_, pos) if real else None
+            rows.append([a_["tipo"], f"{badge(a_['vt'])} {a_['vn']}", f"{badge(a_['dt'])} {a_['dn']}", f"{a_['chance']:.0f}%", f"{a_['n']}/{dib.N_CRIT}",
+                         ("✅ acertou" if r_ == 1 else "❌ errou" if r_ == 0 else ("—" if real else "⏳"))])
+        tabela_html(["Tipo", "Vencedor", "Desafiante", "Chance", "Crit.", "Resultado"], rows)
+    else:
+        st.caption("Nenhum AvB aprovado nesta corrida.")
+
+
+def painel_acomp(corridas, data_str):
+    st.markdown(f"### 📈 Acompanhamento · {data_str}")
+    st.caption("A cada corrida que passou da largada + 10 min, o app analisa (só com corridas anteriores) e busca o resultado, uma por vez. "
+               "Deixe esta tela aberta e a tela do celular ligada. Escolha as pistas no menu para acompanhar menos corridas.")
+    dados = _aco_ler()
+    est = dados.get(data_str, {})
+    ids = {c["id"] for c in corridas}
+    ana = [e for k, e in est.items() if e.get("rank") and (not ids or k in ids)]
+    com = [e for e in ana if e.get("real")]
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Corridas", len(corridas))
+    c2.metric("Analisadas", len(ana))
+    c3.metric("Com resultado", len(com))
+    auto = st.checkbox("Acompanhar automaticamente", value=True, key="aco_auto")
+
+    if st.button("📑 Gerar relatório", help="Monta o relatório com as corridas já finalizadas e com resultado."):
+        entradas = sorted(com, key=lambda e: (e.get("hora", ""), e.get("pista", "")))
+        if not entradas:
+            st.session_state["aco_rel"] = (data_str, "")
         else:
-            seguidas += 1
-            falhas.append(f"{c.get('hora', '')} {c.get('pista', '')} (race_id {c['id']}): {getattr(dib, 'ULTIMO_ERRO_EXTRAIR', [''])[0] or 'sem dados'}")
-            if seguidas >= 2:      # o site está limitando: para em vez de insistir e piorar o bloqueio
-                bloqueio = True
-                break
-        feitas += 1
-        barra.progress(i / max(len(faltam), 1))
-        time.sleep(4.0)            # ritmo calmo entre corridas
-    st.session_state["rel_dia_bloqueio"] = (f"O site recusou {seguidas} corridas seguidas ({getattr(dib, 'ULTIMO_ERRO_EXTRAIR', [''])[0]}). "
-                                            "Isso é limitação temporária do Racing Post: espere uns 5 a 10 minutos e toque no botão de novo; o que já foi analisado fica guardado.") if bloqueio else ""
-    st.session_state["rel_dia_falhas"] = falhas
-    restam = len([c for c in lista if not (est.get(c["id"]) or {}).get("real")])
-    entradas = [est[c["id"]] for c in lista if c["id"] in est]
-    nao_ran = len(corridas) - len(lista)
-    txt = dib_rel.gerar(entradas, data_str, getattr(dib, "CFG", {}).get("VERSAO", ""))
-    if nao_ran:
-        txt += f"\n\n({nao_ran} corridas do dia ainda não foram disputadas e ficaram de fora.)"
-    st.session_state["rel_dia_txt"] = (data_str, txt, restam)
+            st.session_state["aco_rel"] = (data_str, dib_rel.gerar(entradas, data_str, getattr(dib, "CFG", {}).get("VERSAO", "")))
+    rel = st.session_state.get("aco_rel")
+    if rel and rel[0] == data_str:
+        if not rel[1]:
+            st.warning("Ainda não há corridas finalizadas com resultado para gerar o relatório.")
+        else:
+            st.success(f"Relatório com {len(com)} corrida(s) finalizada(s) com resultado.")
+            st.download_button("⬇️ Baixar relatório (.md)", rel[1].encode("utf-8"), file_name=f"relatorio_{data_str}.md", mime="text/markdown", key="dl_aco_rel")
+            with st.expander("Ver relatório"):
+                st.text_area("Copie e cole no chat se preferir:", rel[1], height=300)
+
+    with st.expander("💾 Backup dos dados (o disco do app é apagado quando ele reinicia)"):
+        st.download_button("⬇️ Baixar acompanhamento.json", json.dumps(dados, ensure_ascii=False, default=str).encode("utf-8"),
+                           file_name="acompanhamento.json", mime="application/json", key="dl_aco_json")
+        up = st.file_uploader("Restaurar backup (.json)", type="json", key="aco_up")
+        if up is not None and st.session_state.get("aco_up_feito") != (up.name, up.size):
+            try:
+                _aco_gravar(_aco_mesclar(_aco_ler(), json.loads(up.getvalue().decode("utf-8"))))
+                st.session_state["aco_up_feito"] = (up.name, up.size)
+                st.success("Backup restaurado.")
+                st.rerun()
+            except Exception as ex:
+                st.error(f"Não consegui ler o backup: {ex}")
+
+    sel = st.session_state.get("aco_sel")
+    if sel and sel in est and est[sel].get("rank"):
+        st.markdown("---")
+        mostrar_acomp(est[sel])
+    if st.session_state.pop("fechar", False):
+        fechar_sidebar()
+
+    if auto and corridas:
+        r = acomp_passo(corridas, data_str)
+        st.caption("🔄 " + r["msg"])
+        if r["espera"] is not None:
+            time.sleep(r["espera"])
+            st.rerun()
+    elif corridas:
+        st.caption("⏸️ Acompanhamento automático desligado.")
 
 
 def _fechar_confrontos(data_str, linhas):
@@ -720,187 +864,6 @@ def _fechar_confrontos(data_str, linhas):
     return n
 
 
-# ---------------------------------------------------------------- [NOVO] coleta historica (validar o modelo com dados reais)
-COLETA_ARQ = "historico_corridas.csv"
-_COLS_COLETA = ["race_id", "data", "pista", "tid", "hora", "num", "grade", "dist", "trap", "galgo", "peso_atual",
-                "brt", "brt_txt", "runs_json", "res_pos", "res_by", "res_tempo", "res_origem", "coletado_em"]
-_RUN_KEYS = ["date_str", "track", "dist", "grade", "trap", "split", "bends", "fin", "by", "wntm", "gng", "weight", "remarks", "caltm"]
-
-
-def _ids_coletados():
-    if not os.path.exists(COLETA_ARQ):
-        return set()
-    try:
-        with open(COLETA_ARQ, newline="", encoding="utf-8") as f:
-            return {r["race_id"] for r in csv.DictReader(f)}
-    except Exception:
-        return set()
-
-
-def coletar_corrida(c, data_str):
-    """Baixa o Form de uma corrida e grava UMA LINHA POR GALGO em historico_corridas.csv:
-    o historico completo que o site devolveu (runs_json) + o resultado real dessa corrida (res_*).
-    O resultado vem do proprio Form (a corrida aparece nas corridas do galgo, com a data dela) e, se faltar,
-    do endereco de resultado ja descoberto. Retorna (galgos gravados, galgos com resultado)."""
-    raw = buscar_form_raw(c["id"], data_str)
-    if not raw:
-        return 0, 0
-    resultado = {}
-    if _ler_padrao():
-        try:
-            linhas, _, _ = buscar_resultado(c["id"], data_str, c.get("tid", ""), c.get("hora", ""))
-            resultado = {str(l["nome"]).strip().lower(): l for l in linhas}
-        except Exception:
-            resultado = {}
-    dist_c = float(c.get("dist") or 0)
-    novas, com_res = [], 0
-    for dog in raw:
-        nome = dog.get("dogName", "?")
-        runs = [dib.norm_run(f) for f in dog.get("forms", [])]
-        res = None
-        for r in runs:
-            if r["date_str"] == data_str and r["fin"] and (not dist_c or (r["dist"] and abs(r["dist"] - dist_c) < 1)):
-                res = r
-                break
-        pos = by = tempo = origem = ""
-        if res:
-            pos, by, tempo, origem = res["fin"], ("" if res["by"] is None else res["by"]), (res["caltm"] or ""), "form"
-        else:
-            l = resultado.get(str(nome).strip().lower())
-            if l:
-                pos, by, tempo, origem = l["pos"], l["margem"], l["tempo"], "resultado"
-        if pos != "":
-            com_res += 1
-        runs_json = json.dumps([{k: r.get(k) for k in _RUN_KEYS} for r in runs], ensure_ascii=False)
-        novas.append([c["id"], data_str, c.get("pista", ""), c.get("tid", ""), c.get("hora", ""), c.get("num", ""),
-                      c.get("grade", ""), c.get("dist", ""), dib.fin_num(dog.get("trapNum")) or "", nome,
-                      dib.to_float(dog.get("weight")) or "", dib.extrair_brt(dog) or "", dib.extrair_brt_txt(dog),
-                      runs_json, pos, by, tempo, origem, datetime.now().strftime("%Y-%m-%d %H:%M")])
-    novo = not os.path.exists(COLETA_ARQ)
-    with open(COLETA_ARQ, "a", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        if novo:
-            w.writerow(_COLS_COLETA)
-        w.writerows(novas)
-    return len(novas), com_res
-
-
-def completar_resultados_coleta():
-    """Preenche res_pos/res_by/res_tempo das corridas coletadas SEM precisar do endereço de resultado:
-    o histórico (runs_json) de qualquer galgo coletado depois traz as corridas anteriores dele com posição, margem e tempo.
-    Casa por nome do galgo + data + distância. Retorna (preenchidos_agora, total_de_linhas, com_resultado)."""
-    if not os.path.exists(COLETA_ARQ):
-        return 0, 0, 0
-    df = pd.read_csv(COLETA_ARQ, dtype=str).fillna("")
-    idx = {}
-    for _, r in df.iterrows():
-        try:
-            runs = json.loads(r["runs_json"])
-        except Exception:
-            continue
-        for x in runs:
-            try:
-                if x.get("fin") and x.get("date_str") and x.get("dist"):
-                    idx[(r["galgo"].strip().lower(), x["date_str"], int(round(float(x["dist"]))))] = x
-            except Exception:
-                continue
-    n = 0
-    for i, r in df.iterrows():
-        if r["res_pos"] != "":
-            continue
-        try:
-            chave = (r["galgo"].strip().lower(), r["data"], int(round(float(r["dist"]))))
-        except Exception:
-            continue
-        x = idx.get(chave)
-        if x:
-            df.at[i, "res_pos"] = str(x["fin"])
-            df.at[i, "res_by"] = "" if x.get("by") is None else str(x["by"])
-            df.at[i, "res_tempo"] = "" if not x.get("caltm") else str(x["caltm"])
-            df.at[i, "res_origem"] = "historico"
-            n += 1
-    if n:
-        df.to_csv(COLETA_ARQ, index=False, encoding="utf-8")
-    return n, len(df), int((df["res_pos"] != "").sum())
-
-
-def painel_coleta(url_custom):
-    st.markdown("### 🧪 Coleta histórica (validar o modelo com dados reais)")
-    st.caption("Baixa corridas de dias anteriores com o histórico de cada galgo e o resultado real. Não precisa ficar aberto: "
-               "cada toque coleta um lote e continua de onde parou. Depois baixe o CSV e envie no chat para avaliarmos o modelo.")
-    hoje = agora_uk().date()
-    c1, c2 = st.columns(2)
-    ini = c1.date_input("De", value=hoje - timedelta(days=7), key="col_ini")
-    fim = c2.date_input("Até", value=hoje - timedelta(days=1), key="col_fim")
-    limite = int(st.number_input("Corridas por toque", min_value=10, max_value=300, value=60, step=10))
-    pistas_txt = st.text_input("Só estas pistas (opcional, separadas por vírgula)", value="")
-    pistas = [p.strip().lower() for p in pistas_txt.split(",") if p.strip()]
-    st.caption("O resultado costuma vir do próprio Form (a corrida aparece no histórico do galgo). "
-               "Corridas muito antigas podem sair do Form e ficar sem resultado.")
-    if st.button("▶ Coletar próximo lote"):
-        ja = _ids_coletados()
-        alvo = []
-        dia = fim
-        with st.spinner("Listando corridas..."):
-            while dia >= ini:
-                ds_ = dia.strftime("%Y-%m-%d")
-                try:
-                    corridas = buscar_lista(ds_, url_custom)[0]
-                except Exception:
-                    corridas = []
-                for c in corridas:
-                    if c["id"] in ja:
-                        continue
-                    if pistas and not any(p in c["pista"].lower() for p in pistas):
-                        continue
-                    if dia == hoje and c["hora"] >= agora_uk().strftime("%H:%M"):
-                        continue  # ainda nao correu
-                    alvo.append((c, ds_))
-                dia -= timedelta(days=1)
-        total = len(alvo)
-        alvo = alvo[:limite]
-        if not alvo:
-            st.info("Nada novo para coletar neste período (ou a lista do site não respondeu).")
-        else:
-            barra = st.progress(0.0)
-            gal = res = 0
-            for i, (c, ds_) in enumerate(alvo, 1):
-                try:
-                    g_, r_ = coletar_corrida(c, ds_)
-                except Exception:
-                    g_, r_ = 0, 0
-                gal += g_
-                res += r_
-                barra.progress(i / len(alvo))
-                time.sleep(0.2)
-            try:
-                completar_resultados_coleta()  # resultados vindos do histórico dos galgos coletados depois
-            except Exception:
-                pass
-            st.success(f"{len(alvo)} corridas coletadas ({gal} galgos) · "
-                       f"restam {max(0, total - len(alvo))} no período. Toque de novo para continuar.")
-    if os.path.exists(COLETA_ARQ):
-        if st.button("🧩 Completar resultados pelo histórico dos galgos"):
-            n_, tot_, com_ = completar_resultados_coleta()
-            st.success(f"{n_} galgos preenchidos agora · {com_} de {tot_} com resultado.")
-        st.caption("Os resultados são preenchidos pelo histórico dos galgos que correram de novo depois: "
-                   "colete também os dias seguintes (até hoje) e toque no botão acima. Não depende do endereço de resultado.")
-        try:
-            df = pd.read_csv(COLETA_ARQ, dtype=str)
-            n_c = df["race_id"].nunique()
-            pct = 100.0 * (df["res_pos"].fillna("") != "").mean() if len(df) else 0.0
-            st.markdown(f"**Já coletado:** {n_c} corridas · {len(df)} galgos · {pct:.0f}% com resultado · "
-                        f"de {df['data'].min()} a {df['data'].max()}")
-            if pct < 50:
-                st.warning("Poucos galgos com resultado. Descubra o endereço do resultado (aba 📊 Resultados) "
-                           "ou colete dias mais recentes.")
-            with open(COLETA_ARQ, "rb") as f:
-                st.download_button("⬇️ Baixar historico_corridas.csv", f.read(), file_name="historico_corridas.csv", mime="text/csv")
-        except Exception as e:
-            st.caption(f"Não consegui ler o arquivo de coleta: {e}")
-
-
-# ---------------------------------------------------------------- utilidades
 def hora_br(hhmm, h24=False):
     h, m = [int(x) for x in hhmm.split(":")]
     t = datetime(2000, 1, 1, h, m) - timedelta(hours=3)
@@ -1944,8 +1907,8 @@ def main():
 
     st.markdown(_CSS_SIDEBAR, unsafe_allow_html=True)
     with st.sidebar:
-        modo_txt = st.radio("Ver", ["🏁 Corridas", "📊 Resultados", "🔎 Filtro", "🧪 Coleta"], horizontal=True, label_visibility="collapsed")
-        modo = "col" if "Coleta" in modo_txt else ("res" if "Resultados" in modo_txt else ("fil" if "Filtro" in modo_txt else "ana"))
+        modo_txt = st.radio("Ver", ["🏁 Corridas", "📊 Resultados", "🔎 Filtro", "📈 Acompanhamento"], horizontal=True, label_visibility="collapsed")
+        modo = "aco" if "Acompanhamento" in modo_txt else ("res" if "Resultados" in modo_txt else ("fil" if "Filtro" in modo_txt else "ana"))
         data = st.date_input("Data", value=agora_uk().date())
         data_str = data.strftime("%Y-%m-%d")
         ocultar = st.checkbox("Ocultar corridas já realizadas", value=True) if modo == "ana" else False
@@ -1968,69 +1931,30 @@ def main():
             buscar_lista.clear()
             st.rerun()
 
-        # [NOVO] confere, de uma vez, TODAS as análises registradas com os resultados reais (AvBs e Overall)
-        if hasattr(dib, "corridas_pendentes") and st.button("✅ Verificar todas as análises com os resultados"):
-            pend = dib.corridas_pendentes()
-            if not pend:
-                st.info("Nenhuma análise pendente: todos os confrontos registrados já têm resultado.")
-            else:
-                cmap = {x["id"]: x for lst in memoria.values() for x in lst}
-                for d_ in {d for _, d in pend if d}:
-                    try:
-                        for x in buscar_lista(d_, url_custom)[0]:
-                            cmap[x["id"]] = x
-                    except Exception:
-                        pass
-                fechados = consultadas = sem_res = 0
-                t0, barra = time.time(), st.progress(0.0)
-                for i, (rid, d_) in enumerate(pend, 1):
-                    if time.time() - t0 > 150:       # limite por toque; o que sobrar fica para o próximo
-                        break
-                    cc = cmap.get(rid, {})
-                    try:
-                        linhas_, _, _ = buscar_resultado(rid, d_, cc.get("tid", ""), cc.get("hora", ""))
-                    except Exception:
-                        linhas_ = []
-                    consultadas += 1
-                    if linhas_:
-                        fechados += _fechar_confrontos(d_, linhas_)
-                    else:
-                        sem_res += 1
-                    barra.progress(i / len(pend))
-                try:
-                    pend_n, resolv_n = dib.contar_pendentes()
-                except Exception:
-                    pend_n = resolv_n = None
-                st.success(f"{consultadas} de {len(pend)} corridas consultadas · {fechados} confrontos fechados"
-                           + (f" · {sem_res} corridas sem resultado ainda (não correram ou o site não devolveu)" if sem_res else "")
-                           + (f" · restam {len(pend) - consultadas} para o próximo toque" if len(pend) > consultadas else "."))
-                if pend_n is not None:
-                    st.caption(f"Total na versão atual: {resolv_n} confrontos com resultado · {pend_n} pendentes. "
-                               "A tabela de acerto por nº de critérios está em “Validação dos AvBs”, no fim de qualquer análise. "
-                               "O site só entrega o top 3: confrontos em que os dois galgos ficaram fora do top 3 só fecham depois, "
-                               "pelo histórico dos galgos.")
-
-        # [NOVO] um botão para fechar o dia: analisa tudo, busca os resultados e gera o relatório para enviar ao Claude
-        if corridas and st.button("📑 Fechar o dia: analisar tudo + relatório", help="Analisa as corridas já disputadas da data (use o filtro Pistas abaixo para limitar: com 100+ corridas o site bloqueia). busca os resultados e monta um relatório (vencedor, top 3, AvBs)."):
-            _ps = st.session_state.get("pistas_sel") or []
-            fechar_o_dia([c for c in corridas if not _ps or c["pista"] in _ps], data_str, url_custom)
-        _rd = st.session_state.get("rel_dia_txt")
-        if st.session_state.get("rel_dia_bloqueio"):
-            st.error(st.session_state["rel_dia_bloqueio"])
-        if st.session_state.get("rel_dia_falhas"):
-            with st.expander("Falhas desta tentativa (copie e me envie)"):
-                st.text_area("Falhas:", "\n".join(st.session_state["rel_dia_falhas"]), height=120)
-        if _rd and _rd[0] == data_str:
-            if _rd[2]:
-                st.warning(f"Faltam {_rd[2]} corridas sem resultado (tempo limite ou ainda sem resultado no site). Toque no botão de novo para continuar.")
-            else:
-                st.success("Relatório completo.")
-            st.download_button("⬇️ Baixar relatório do dia (.md)", _rd[1].encode("utf-8"), file_name=f"relatorio_{data_str}.md", mime="text/markdown", key="dl_rel_dia")
-            with st.expander("Ver relatório"):
-                st.text_area("Copie e cole no chat se preferir:", _rd[1], height=300)
-
         sel = st.session_state.get("sel")
-        if corridas:
+        lista_aco = []
+        if modo == "aco":
+            if corridas:
+                _pa = sorted({c["pista"] for c in corridas})
+                _fa = st.multiselect("Pistas a acompanhar (vazio = todas)", _pa, key="pistas_aco")
+                lista_aco = [c for c in corridas if not _fa or c["pista"] in _fa]
+                _est = _aco_ler().get(data_str, {})
+                _por = {}
+                for _e in _est.values():
+                    if _e.get("rank"):
+                        _por.setdefault(_e["pista"], []).append(_e)
+                st.markdown("**Pistas com análise**")
+                if not _por:
+                    st.caption("Ainda sem corridas analisadas neste dia.")
+                for _p, _es in sorted(_por.items()):
+                    _n = sum(1 for _e in _es if _e.get("real"))
+                    with st.expander(f"{_p} · {_n}/{len(_es)} com resultado"):
+                        for _e in sorted(_es, key=lambda x: x.get("hora", "")):
+                            st.button(f"{'✅' if _e.get('real') else '⏳'} {_e['hora']} (BR {hora_br(_e['hora'], True)}) · R{_e.get('num') or '?'} · {_e.get('grade') or '?'} · {_e.get('dist') or '?'}m",
+                                      key=f"aco_{_e['id']}", use_container_width=True, on_click=_aco_escolher, args=(_e["id"],))
+            else:
+                st.warning("Não consegui carregar a lista. Veja o diagnóstico abaixo.")
+        elif corridas:
             pistas = sorted({c["pista"] for c in corridas})
             filtro = st.multiselect("Pistas (vazio = todas)" if modo != "fil" else "Limitar a pistas (opcional)", pistas, key="pistas_sel")
             if modo == "fil":
@@ -2076,8 +2000,8 @@ def main():
 
     if modo != "fil":
         st.session_state["modo_ant"] = modo
-    if modo == "col":
-        painel_coleta(url_custom)
+    if modo == "aco":
+        painel_acomp(lista_aco, data_str)
         return
     if modo == "fil":
         if st.session_state.get("modo_ant") != "fil":
