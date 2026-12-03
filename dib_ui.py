@@ -194,7 +194,7 @@ def cards_top3(rank, badge, n=None):
             f"<div class='dib-name'>{_medalha(i)}{badge(d['trap'])}<span>{dib.nome_marcado(d)}</span></div>"
             f"<div class='dib-brt'>{_e(brt) if brt else '&nbsp;'}</div>"
             f"<div class='dib-nums'><div class='dib-num'><div class='v acc'>{_fmt(pv, 0, '%')}</div><div class='l'>chance de vencer</div></div>"
-            f"<div class='dib-num'><div class='v'>{dib._fmt_ov(d['overall'])}</div><div class='l'>Overall</div></div>"
+            f"<div class='dib-num'><div class='v'>{dib._fmt_ov(d['overall'])}</div><div class='l'>Overall (pts)</div></div>"
             f"<div class='dib-num'><div class='v'>{_fmt(d.get('msplit'), 2)}</div><div class='l'>Média Split</div></div>"
             f"<div class='dib-num'><div class='v'>{_fmt(d.get('mtime'), 2)}</div><div class='l'>Média Time</div></div>"
             f"<div class='dib-num'><div class='v'>{_fmt(d.get('tadj'), 2)}</div><div class='l'>Tadj</div></div></div>"
@@ -203,16 +203,45 @@ def cards_top3(rank, badge, n=None):
     return secao("GALGOS", f"{len(rank)} na corrida · ordem de classificação") + f"<div class='dib-grid'>{''.join(cards)}</div>"
 
 
+# ------------------------------------------------------------------ Leitura da corrida
+def leitura_corrida(lt, rank, badge):
+    """Como a corrida deve acontecer (largada, trilho, ritmo, aperto na 1ª curva) + estilo/saída/risco de cada galgo."""
+    if not lt:
+        return ""
+    linhas = "".join(f"<div style='margin:4px 0'>{_e(t)}</div>" for t in lt["texto"])
+    nomes = {"trilho": "por dentro", "meio": "meio", "aberto": "aberto"}
+    cor = {"baixo": "ok", "médio": "warn", "alto": "bad"}
+    chips = []
+    for d in sorted([x for x in rank if x.get("leit")], key=lambda x: x["leit"]["saida_pos"]):
+        l = d["leit"]
+        chips.append(f"<div class='row' style='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0'>"
+                     f"<span class='dib-pos'>{l['saida_pos']}º</span>{badge(d['trap'])}<span style='font-weight:600'>{_e(d['name'])}</span>"
+                     f"{chip('corre ' + nomes.get(l['estilo'], 'sem marca'), 'mute')}"
+                     f"{chip('lidera ' + format(l.get('p_lider', 0), '.0f') + '%', 'mute')}"
+                     f"{chip('trânsito ' + l['risco_txt'], cor.get(l['risco_txt'], 'mute'))}</div>")
+    return (secao("Leitura da corrida", "largada · trilho · ritmo") + f"<div class='dib-card'>{linhas}"
+            f"<details class='dib-det'><summary>Por galgo (ordem provável de largada)</summary>{''.join(chips)}</details></div>")
+
+
 # ------------------------------------------------------------------ AvB
-def _par(vv, dv, menor_melhor=True, nd=2, suf=""):
-    """Linha de comparação: destaca o melhor e mostra, discreta e entre parênteses, a diferença só no galgo escolhido (V). Retorna (html_V, html_D)."""
-    if vv is None or dv is None:
-        return _fmt(vv, nd, suf), _fmt(dv, nd, suf)
-    v_melhor = (vv < dv) if menor_melhor else (vv > dv)
-    d_melhor = (dv < vv) if menor_melhor else (dv > vv)
-    dif = lambda x, y: f"<small class='df'>({x - y:+.{nd}f}{suf})</small>"
-    return (f"<span class='{'w' if v_melhor else 'l' if d_melhor else ''}'>{vv:.{nd}f}{suf}</span> {dif(vv, dv)}",
-            f"<span class='{'w' if d_melhor else 'l' if v_melhor else ''}'>{dv:.{nd}f}{suf}</span>")
+_SUP = {1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶"}
+
+
+def _cel(d, key, outro, menor_melhor=True, nd=2, suf="", mostrar_dif=False):
+    """Valor como no 'Comparar números' original (melhor do par em verde, pior em vermelho, sem fundo),
+    com a POSIÇÃO NA CORRIDA sobrescrita (¹ = melhor), como na Planilha de Projeção."""
+    v, o = d.get(key), outro.get(key)
+    if v is None: return "-"
+    rk = (d.get("rk") or {}).get(key)
+    txt = f"{v:.{nd}f}{suf}" + (_SUP.get(rk[0], "") if rk else "")
+    cls = ""
+    if o is not None and round(v, 4) != round(o, 4):
+        melhor = (v < o) if menor_melhor else (v > o)
+        cls = "w" if melhor else "l"
+    h = f"<span class='{cls}'>{txt}</span>"
+    if mostrar_dif and o is not None:
+        h += f" <small class='df'>({v - o:+.{nd}f}{suf})</small>"
+    return h
 
 
 def _marcas(d):
@@ -231,26 +260,38 @@ def cards_avb(lista, badge):
     cards = []
     for it in lista:
         V, D, prob = it[0], it[1], it[2]
-        meta = dib.AVB_META.get((V["name"], D["name"])) or ("AVB", 0, False, 1)
-        crit, calib, nivel = meta[1], bool(meta[2]), meta[3]
-        tag = chip("★ Principal", "acc") if nivel == 1 else (chip("🔥 Trombador × Limpo", "acc") if nivel == 3 else chip("🔹 Alternativo", ""))
-        _pf = lambda d: {"Limpo": "✅ Limpo", "Irregular": "⚠️ Irregular", "Trombador": "🔴 Trombador"}.get(d.get("perfil"), "-")
+        meta_dict, crit = dib.AVB_META, dib.AVB_CRIT
+        meta = meta_dict.get((V["name"], D["name"])) or ("AVB", 0, False, 1)
+        nivel, tipo_nome, prob, p_t = dib.avb_info(V, D)   # prob: pontos (Principal/Alternativo) ou tempo projetado (🔥/⏱)
+        fl = meta[4] if len(meta) > 4 else {}
+        falhou = [nome for k, nome in crit if not fl.get(k)]
+        txt_falha = ("✅ Todos os critérios cumpridos" if not falhou else "Não cumpriu: " + ", ".join(falhou))
+        _pf = lambda d: _perfil_chip(d)
         linhas = [f"<tr><td>Perfil</td><td>{_pf(V)}</td><td>{_pf(D)}</td></tr>"]
-        for rot, a, b, menor, nd, suf in (("Overall", V.get("overall"), D.get("overall"), False, 1, ""),
-                                          ("Melhor Split", V.get("split"), D.get("split"), True, 2, ""),
-                                          ("Melhor Time", V.get("time"), D.get("time"), True, 2, ""),
-                                          ("Cons. Split", V.get("cons_split"), D.get("cons_split"), True, 3, ""),
-                                          ("Cons. Time", V.get("cons_time"), D.get("cons_time"), True, 3, ""),
-                                          ("Média Split", V.get("msplit"), D.get("msplit"), True, 2, ""),
-                                          ("Média Time", V.get("mtime"), D.get("mtime"), True, 2, ""),
-                                          ("Tadj", V.get("tadj"), D.get("tadj"), True, 2, ""),
-                                          ("Métrica", V.get("metrica"), D.get("metrica"), True, 2, ""),
-                                          ("Recup.", V.get("rec"), D.get("rec"), False, 0, "%")):
-            hv, hd = _par(a, b, menor, nd, suf)
+        for rot, k, nd, suf in (("Overall", "overall", 0, ""), ("Corpos", "corpos", 1, ""), ("Categoria", "cat", 1, ""), ("Melhor Split", "split", 2, ""), ("Melhor Time", "time", 2, ""),
+                                ("Cons. Split", "cons_split", 3, ""), ("Cons. Time", "cons_time", 3, ""),
+                                ("Média Split", "msplit", 2, ""), ("Média Time", "mtime", 2, ""), ("Tadj", "tadj", 2, ""),
+                                ("Recup.", "rec", 0, "%")):
+            if k in ("overall", "corpos"):
+                a_, b_ = V.get(k), D.get(k)
+                if a_ is None or b_ is None:
+                    hv = hd = "-"
+                else:
+                    fm = "{:.0f}" if k == "overall" else "{:.1f}"
+                    hv = f"<span class='{'w' if a_ > b_ else 'l' if a_ < b_ else ''}'>{fm.format(a_)}</span> <small class='df'>({a_ - b_:+.{0 if k == 'overall' else 1}f})</small>"
+                    hd = f"<span class='{'w' if b_ > a_ else 'l' if b_ < a_ else ''}'>{fm.format(b_)}</span>"
+            else:
+                mm = (k not in ("rec", "cat"))
+                hv, hd = _cel(V, k, D, mm, nd, suf, True), _cel(D, k, V, mm, nd, suf)
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
+        _selo = {1: "<span class='dib-chip acc'>Principal</span>", 2: "<span class='dib-chip'>Alternativo</span>",
+                 3: "<span class='dib-chip acc'>🔥 Trombador × Limpo</span>", 4: "<span class='dib-chip acc'>⏱ Tempo</span>"}.get(nivel, "")
+        if nivel in (1, 2) and p_t is not None and p_t >= 60:
+            _selo += "<span class='dib-chip ok'>⏱ concorda " + f"{p_t:.0f}%" + "</span>"
+        _selo = f"<span style='display:flex;gap:6px'>{_selo}</span>"
         cards.append(
-            f"<div class='dib-card'><div class='dib-avb-h'>{tag}"
-            f"<span class='dib-chip mute'>{crit}/6 crit. · {'calibrada' if calib else 'bruta'}</span></div>"
+            f"<div class='dib-card'><div class='dib-avb-h' style='display:flex;justify-content:space-between;align-items:center;gap:8px'>"
+            f"<span class='dib-chip mute'>{_e(txt_falha)}</span>{_selo}</div>"
             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"
             f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_marcas(V)}</span></div>"
             f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_marcas(D)}</span></div></div>"
