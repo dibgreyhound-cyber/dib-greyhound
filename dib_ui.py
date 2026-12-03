@@ -237,6 +237,10 @@ def cards_avb(lista, badge):
         _pf = lambda d: {"Limpo": "✅ Limpo", "Irregular": "⚠️ Irregular", "Trombador": "🔴 Trombador"}.get(d.get("perfil"), "-")
         linhas = [f"<tr><td>Perfil</td><td>{_pf(V)}</td><td>{_pf(D)}</td></tr>"]
         for rot, a, b, menor, nd, suf in (("Overall", V.get("overall"), D.get("overall"), False, 1, ""),
+                                          ("Melhor Split", V.get("split"), D.get("split"), True, 2, ""),
+                                          ("Melhor Time", V.get("time"), D.get("time"), True, 2, ""),
+                                          ("Cons. Split", V.get("cons_split"), D.get("cons_split"), True, 3, ""),
+                                          ("Cons. Time", V.get("cons_time"), D.get("cons_time"), True, 3, ""),
                                           ("Média Split", V.get("msplit"), D.get("msplit"), True, 2, ""),
                                           ("Média Time", V.get("mtime"), D.get("mtime"), True, 2, ""),
                                           ("Tadj", V.get("tadj"), D.get("tadj"), True, 2, ""),
