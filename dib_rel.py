@@ -19,6 +19,104 @@ def _res_avb(a, pos):
     return 1 if (pv is not None and (pd_ is None or pv < pd_)) else 0
 
 
+def _spearman(xs, ys):
+    n = len(xs)
+    if n < 3:
+        return None
+    def rk(v):
+        o = sorted(range(n), key=lambda i: v[i]); r = [0.0] * n; i = 0
+        while i < n:
+            j = i
+            while j + 1 < n and v[o[j + 1]] == v[o[i]]:
+                j += 1
+            for k in range(i, j + 1):
+                r[o[k]] = (i + j) / 2.0
+            i = j + 1
+        return r
+    a, b = rk(xs), rk(ys)
+    ma, mb = sum(a) / n, sum(b) / n
+    num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    den = math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
+    return None if den == 0 else num / den
+
+
+def _secao_leitura(ok):
+    """Leitura da corrida (largada, trilho, trânsito) × o que realmente aconteceu (bends e remarks da própria corrida)."""
+    import re
+    INT = {"crd", "bmp", "blk", "fcd", "fcdck", "imp", "crmp", "struck", "baulk", "dsp", "chl", "crdrnup"}
+    L = ["## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)"]
+    corr, lider_ok, lider_top2, n_l = [], 0, 0, 0
+    est_ok = est_n = 0
+    cal_l = []
+    risco = defaultdict(lambda: [0, 0])
+    ritmo = defaultdict(lambda: [0, 0])
+    for e in ok:
+        lt = e.get("leitura")
+        if not lt:
+            continue
+        real = {r["trap"]: r for r in e["real"] if r.get("trap")}
+        b1 = {}
+        for t, r in real.items():
+            dg = [int(c) for c in str(r.get("bends") or "") if c.isdigit()]
+            if dg:
+                b1[t] = dg[0]
+        if len(b1) >= 4:
+            n_l += 1
+            prev = lt["ordem"][0]
+            real_lider = [t for t, v in b1.items() if v == 1]
+            lider_ok += 1 if prev in real_lider else 0
+            lider_top2 += 1 if (b1.get(prev) or 9) <= 2 else 0
+            ts = [d["trap"] for d in e["rank"] if d["trap"] in b1 and d.get("leit")]
+            if len(ts) >= 4:
+                sp = _spearman([next(d["leit"]["saida_pos"] for d in e["rank"] if d["trap"] == t) for t in ts], [b1[t] for t in ts])
+                if sp is not None:
+                    corr.append(sp)
+            for d in e["rank"]:
+                if d.get("leit") and d["trap"] in b1 and d["leit"].get("p_lider") is not None:
+                    cal_l.append((d["leit"]["p_lider"], 1 if b1[d["trap"]] == 1 else 0))
+        for d in e["rank"]:
+            l = d.get("leit")
+            r = real.get(d["trap"])
+            if not l or not r:
+                continue
+            ws = {w for w, _ in [(m.group(1), m.group(2)) for m in re.finditer(r"([a-z]+)(\d*)", str(r.get("coment") or "").lower())]}
+            tag = next((k for k, v in (("vw", "aberto"), ("w", "aberto"), ("rls", "trilho"), ("mid", "meio")) if k in ws), None)
+            tag = {"vw": "aberto", "w": "aberto", "rls": "trilho", "mid": "meio"}.get(tag) if tag else None
+            if tag and l.get("estilo"):
+                est_n += 1; est_ok += 1 if tag == l["estilo"] else 0
+            risco[l["risco_txt"]][1] += 1
+            risco[l["risco_txt"]][0] += 1 if (ws & INT) else 0
+        ritmo[lt["ritmo"]][1] += 1
+        ritmo[lt["ritmo"]][0] += sum(1 for t, r in real.items() if "qaw" in str(r.get("coment") or "").lower() or "ep" in str(r.get("coment") or "").lower().split(","))
+    if not (n_l or est_n or risco or cal_l):
+        L.append("Sem dados suficientes (precisa de corridas com resultado lido do Form, que traz as posições nas curvas e os remarks).")
+        L.append("")
+        return L
+    if n_l:
+        L.append(f"- Líder previsto da 1ª curva: estava em 1º na 1ª curva em {lider_ok} de {n_l} corridas ({_pct(lider_ok, n_l)}); em 1º ou 2º em {lider_top2} ({_pct(lider_top2, n_l)}). (Acaso para 6 galgos = 17%.)")
+    if corr:
+        L.append(f"- Correlação média entre a ordem de largada prevista e a posição real na 1ª curva: {sum(corr) / len(corr):+.2f} ({len(corr)} corridas; 0 = sem relação, 1 = perfeita).")
+    if cal_l:
+        L.append("- Chance prevista de LIDERAR a 1ª curva × realidade (galgo em 1º na 1ª curva):")
+        for lo, hi in ((0, 10), (10, 20), (20, 35), (35, 101)):
+            g_ = [x for x in cal_l if lo <= x[0] < hi]
+            if g_:
+                L.append(f"  - previsto {lo}–{min(hi, 100)}%: lideraram {sum(x[1] for x in g_)} de {len(g_)} ({_pct(sum(x[1] for x in g_), len(g_))})")
+        brier = sum((x[0] / 100.0 - x[1]) ** 2 for x in cal_l) / len(cal_l)
+        base = sum((1.0 / 6 - x[1]) ** 2 for x in cal_l) / len(cal_l)
+        L.append(f"  - Brier {brier:.3f} (referência de sorteio puro, 1/6 para todos: {base:.3f}; menor é melhor)")
+    if est_n:
+        L.append(f"- Trilho previsto × trilho que o galgo correu (remark Rls/Mid/W da própria corrida): {est_ok} de {est_n} ({_pct(est_ok, est_n)}).")
+    if risco:
+        L.append("- Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):")
+        for k in ("baixo", "médio", "alto"):
+            if k in risco:
+                a, b = risco[k]
+                L.append(f"  - {k}: {a} de {b} ({_pct(a, b)})")
+    L.append("")
+    return L
+
+
 def gerar(entradas, data_str, versao=""):
     L = []
     ok = [e for e in entradas if e.get("real")]
@@ -199,6 +297,7 @@ def gerar(entradas, data_str, versao=""):
         L.append("")
 
     # ---------- corrida a corrida
+    L += _secao_leitura(ok)
     L.append("## 7. Corrida a corrida")
     L.append("| Corrida | Classe/Dist | Previsto (trap nome pts chance) | Real (trap nome SP) | 1º ok | Vencedor no top 3 |")
     L.append("|---|---|---|---|---|---|")
