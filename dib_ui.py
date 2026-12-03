@@ -242,11 +242,10 @@ def cards_avb(lista, badge):
         V, D, prob = it[0], it[1], it[2]
         meta_dict, crit = dib.AVB_META, dib.AVB_CRIT
         meta = meta_dict.get((V["name"], D["name"])) or ("AVB", 0, False, 1)
-        prob = dib.avb_chance(V, D)   # chance do V vencer o D (pontos do Overall)
+        nivel, tipo_nome, prob, p_t = dib.avb_info(V, D)   # prob: pontos (Principal/Alternativo) ou tempo projetado (🔥/⏱)
         fl = meta[4] if len(meta) > 4 else {}
         falhou = [nome for k, nome in crit if not fl.get(k)]
-        _main = fl.get("main_ok", True)
-        txt_falha = ("✅ Todos os critérios cumpridos" if not falhou else "Não cumpriu: " + ", ".join(falhou)) if _main else "✅ Todos os critérios do Teste cumpridos"
+        txt_falha = ("✅ Todos os critérios cumpridos" if not falhou else "Não cumpriu: " + ", ".join(falhou))
         _pf = lambda d: _perfil_chip(d)
         linhas = [f"<tr><td>Perfil</td><td>{_pf(V)}</td><td>{_pf(D)}</td></tr>"]
         for rot, k, nd, suf in (("Overall", "overall", 0, ""), ("Corpos", "corpos", 1, ""), ("Categoria", "cat", 1, ""), ("Melhor Split", "split", 2, ""), ("Melhor Time", "time", 2, ""),
@@ -265,12 +264,10 @@ def cards_avb(lista, badge):
                 mm = (k not in ("rec", "cat"))
                 hv, hd = _cel(V, k, D, mm, nd, suf, True), _cel(D, k, V, mm, nd, suf)
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
-        _princ = bool(fl.get("princ"))
-        _selo = ""
-        if _main:
-            _selo += ("<span class='dib-chip acc'>Principal</span>" if _princ else "<span class='dib-chip'>Alternativo</span>")
-        if fl.get("teste"):
-            _selo += "<span class='dib-chip' style='border-color:#F59E0B;color:#B45309'>Teste</span>"
+        _selo = {1: "<span class='dib-chip acc'>Principal</span>", 2: "<span class='dib-chip'>Alternativo</span>",
+                 3: "<span class='dib-chip acc'>🔥 Trombador × Limpo</span>", 4: "<span class='dib-chip acc'>⏱ Tempo</span>"}.get(nivel, "")
+        if nivel in (1, 2) and p_t is not None and p_t >= 60:
+            _selo += "<span class='dib-chip ok'>⏱ concorda " + f"{p_t:.0f}%" + "</span>"
         _selo = f"<span style='display:flex;gap:6px'>{_selo}</span>"
         cards.append(
             f"<div class='dib-card'><div class='dib-avb-h' style='display:flex;justify-content:space-between;align-items:center;gap:8px'>"
