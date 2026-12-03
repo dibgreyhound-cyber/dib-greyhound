@@ -145,8 +145,8 @@ def gerar(entradas, data_str, versao=""):
         for a in e["avbs"]:
             r = _res_avb(a, pos)
             chaves = [(a["tipo"], tot), ("Todos", tot), (f"{a['n']}", por_n)]
-            if a.get("teste") and a["tipo"] != "Teste":
-                chaves.append(("Teste", tot))
+            if a["tipo"] in ("Principal", "Alternativo") and (a.get("p_tempo") or 0) >= 60:
+                chaves.append(("Pontos + Tempo concordam", tot))
             for key, dic in chaves:
                 x = dic[key]
                 if r is None: x[2] += 1
@@ -154,7 +154,7 @@ def gerar(entradas, data_str, versao=""):
             det.append((e, a, r, pos))
     L.append("| Tipo | Acertos | Erros | Indefinidos | Acerto |")
     L.append("|---|---|---|---|---|")
-    for k in ("Principal", "Alternativo", "Teste", "Todos"):
+    for k in ("Principal", "Alternativo", "🔥 Trombador × Limpo", "⏱ Tempo", "Pontos + Tempo concordam", "Todos"):
         a, b, c = tot[k]
         L.append(f"| {k} | {a} | {b} | {c} | {_pct(a, a + b)} |")
     L.append("")
@@ -164,14 +164,14 @@ def gerar(entradas, data_str, versao=""):
     for k in sorted(por_n, reverse=True):
         a, b, c = por_n[k]
         L.append(f"| {k} | {a} | {b} | {c} |")
-    L.append("(Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente. Teste = todos os pares aprovados pelos critérios do Teste, mesmo os que também são Principal/Alternativo; Todos = pares distintos.)")
+    L.append("(Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)")
     L.append("")
     if det:
         L.append("| Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |")
         L.append("|---|---|---|---|---|---|---|---|---|")
         for e, a, r, pos in det:
             pv, pd_ = pos.get(a["vt"]), pos.get(a["dt"])
-            L.append(f"| {e['hora']} {e['pista']} | {a['tipo']}{' + Teste' if a.get('teste') and a['tipo'] != 'Teste' else ''} | {a['vt']} {a['vn']} | {a['dt']} {a['dn']} | {a['chance']:.0f}% | {a['n']} | "
+            L.append(f"| {e['hora']} {e['pista']} | {a['tipo']} | {a['vt']} {a['vn']} | {a['dt']} {a['dn']} | {a['chance']:.0f}% | {a['n']} | "
                      f"{str(pv) + 'º' if pv else 'fora top3'} | {str(pd_) + 'º' if pd_ else 'fora top3'} | "
                      f"{'✅ acertou' if r == 1 else '❌ errou' if r == 0 else '—'} |")
         L.append("")
