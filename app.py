@@ -478,11 +478,22 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
 _GRID_TS = {"t": 0.0}
 
 
-def _resultado_do_form(race_id, data_str):
+def _form_fresco(race_id, data_str):
+    """Form sem cache (o resultado só aparece nele depois da corrida; o cache de 5 min poderia devolver a versão antiga)."""
+    try:
+        r = http().get(f"{BASE}/card/blocks.sd?race_id={race_id}&r_date={data_str}&blocks=form", timeout=15)
+        if r is not None and r.status_code == 200:
+            return r.json().get("form", {}).get("dogs", [])
+    except Exception:
+        pass
+    return []
+
+
+def _resultado_do_form(race_id, data_str, fresco=False):
     """Resultado COMPLETO (todos os galgos, com SP, tempo, margem e comentário) lido do Form: depois que a corrida acontece,
     ela aparece nas corridas anteriores de cada galgo, com a data dela."""
     try:
-        raw = buscar_form_raw(race_id, data_str)
+        raw = _form_fresco(race_id, data_str) if fresco else buscar_form_raw(race_id, data_str)
     except Exception:
         raw = None
     linhas = []
@@ -706,17 +717,21 @@ def _aco_analisar(c, data_str, cache=None):
         meta = dib.AVB_META.get((V["name"], D["name"])) or ("AVB", n, False, 1, {})
         fl = meta[4] if len(meta) > 4 else {}
         avbs.append({"vt": V["trap"], "vn": V["name"], "dt": D["trap"], "dn": D["name"], "n": n,
-                     "tipo": ("Principal" if fl.get("princ") else "Alternativo") if fl.get("main_ok", True) else "Teste",
-                     "teste": bool(fl.get("teste")), "chance": dib.avb_chance(V, D)})
+                     "tipo": dib.avb_info(V, D)[1], "chance": dib.avb_info(V, D)[2], "p_tempo": dib.avb_info(V, D)[3]})
     return {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "num": c.get("num", ""),
             "grade": c.get("grade", ""), "dist": int(p["dist"]), "rank": rank, "avbs": avbs, "real": []}
 
 
 def _aco_resultado(c, data_str):
-    try:
-        linhas_, _, _ = buscar_resultado(c["id"], data_str, c.get("tid", ""), c.get("hora", ""))
-    except Exception:
-        linhas_ = []
+    # 1) Form dos galgos (1 requisição, traz os 6); 2) só se vier incompleto, os endereços de resultado (reserva)
+    linhas_ = _resultado_do_form(c["id"], data_str, fresco=True)
+    if len(linhas_) < 4:
+        try:
+            l2, _, _ = buscar_resultado(c["id"], data_str, c.get("tid", ""), c.get("hora", ""))
+            if len(l2 or []) > len(linhas_):
+                linhas_ = l2
+        except Exception:
+            pass
     real = [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
              "margem": l.get("margem"), "coment": l.get("coment")} for l in (linhas_ or []) if l.get("pos")]
     if real:
@@ -839,7 +854,7 @@ def mostrar_acomp(e):
         rows = []
         for a_ in e["avbs"]:
             r_ = dib_rel._res_avb(a_, pos) if real else None
-            rows.append([a_["tipo"] + (" + Teste" if a_.get("teste") and a_["tipo"] != "Teste" else ""), f"{badge(a_['vt'])} {a_['vn']}", f"{badge(a_['dt'])} {a_['dn']}", f"{a_['chance']:.0f}%", f"{a_['n']}/{dib.N_CRIT}",
+            rows.append([a_["tipo"], f"{badge(a_['vt'])} {a_['vn']}", f"{badge(a_['dt'])} {a_['dn']}", f"{a_['chance']:.0f}%", f"{a_['n']}/{dib.N_CRIT}",
                          ("✅ acertou" if r_ == 1 else "❌ errou" if r_ == 0 else ("—" if real else "⏳"))])
         tabela_html(["Tipo", "Vencedor", "Desafiante", "Chance", "Crit.", "Resultado"], rows)
     else:
@@ -1483,7 +1498,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 8 critérios, aprovado com 5/8 ou mais (máx. 3 reprovados); Categoria do V ≥ a do D é eliminatória; AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados (Cons. só aparecem para visualização); AvB Teste = critérios próprios, todos eliminatórios (Overall maior, Cat ≥, top 3 Média Split, Cons. Split/Time ≤, Média Time −0,10 s, Recup. ≥ 0 e melhor que a do D, Conf. ≥ 40%, D não Trombador); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
+    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 8 critérios, aprovado com 5/8 ou mais (máx. 3 reprovados); Categoria do V ≥ a do D é eliminatória; AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados (Cons. só aparecem para visualização); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1535,7 +1550,7 @@ def gerar_texto_analise(c, p):
             fl = (dib.AVB_META.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
             ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
             no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
-            txt.append(f"| {('Principal' if fl.get('princ') else 'Alternativo') if fl.get('main_ok', True) else 'Teste'}{' + Teste' if fl.get('teste') and fl.get('main_ok', True) else ''} | {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_chance(V, D):.0f}% | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
+            txt.append(f"| {dib.avb_info(V, D)[1]} | {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_info(V, D)[2]:.0f}% | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
 
     txt.append("")
 
@@ -1744,7 +1759,7 @@ def _comparar_previsto_real(c, linhas, classe_in, dist_in, pp_in):
             pv, pd_ = real.get(V["trap"]), real.get(D["trap"])
             ok = ("✅" if pv < pd_ else "❌") if (pv and pd_) else ("✅" if pv else ("❌" if pd_ else "—"))
             st.markdown(f"- {ok} {badge(V['trap'])} {V['name']} ({pv or '-'}º) vence "
-                        f"{badge(D['trap'])} {D['name']} ({pd_ or '-'}º) · {dib.avb_chance(V, D):.0f}%", unsafe_allow_html=True)
+                        f"{badge(D['trap'])} {D['name']} ({pd_ or '-'}º) · {dib.avb_info(V, D)[2]:.0f}%", unsafe_allow_html=True)
     else:
         st.markdown("- Nenhum AVB aprovado nesta corrida.")
 
@@ -1982,6 +1997,10 @@ def main():
             dist_in = st.number_input("Distância (m) - 0 = da lista", value=0, step=10)
             pp_in = st.text_input("Post Pick (ex: 1-2-3)", value="")
             url_custom = st.text_input("Endereço da lista (use {data})", value="")
+            _pr = st.radio("Regras numéricas dos AvBs", ["flex", "rigido"], index=0 if dib.CFG.get("AVB_PRESET", "flex") == "flex" else 1,
+                           format_func=lambda x: "Flexível (mais AvBs)" if x == "flex" else "Rígido (anterior)", key="avb_preset")
+            if _pr != dib.CFG.get("AVB_PRESET"):
+                dib.aplicar_preset(_pr)
         corridas, tentativas, primeira = buscar_lista(data_str, url_custom)
         memoria = st.session_state.setdefault("lista_ok", {})
         if corridas:
