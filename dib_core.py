@@ -175,8 +175,8 @@ CFG = {
             "trap_sec": {1: -0.02, 2: -0.01, 3: 0.0, 4: 0.0, 5: 0.01, 6: 0.02}},
     # ---- 2º modelo (tempo projetado, do dib_core antigo): P(V vence D) = Φ(Δt/σ). Gera os tipos 🔥 e ⏱ Tempo ----
     "TEMPO": {"ativo": True, "prob_min": 65.0, "tempo_dif_min": 0.20, "conf_min_v": 60.0, "conf_min_d": 40.0,
-              "overall_dif_min": 0.0, "exige_fator_medido": True},
-    "TROMB_LIMPO": {"ativo": True, "tol_mtime": 0.10, "conf_min": 60.0, "prob_min": 50.0},
+              "overall_dif_min": 5.0, "exige_fator_medido": True},
+    "TROMB_LIMPO": {"ativo": True, "tol_mtime": 0.10, "conf_min": 60.0, "prob_min": 65.0},
     "AVB_FILE": "avb_previsoes.csv",
     "OVERALL_FILE": "overall_previsoes.csv",
     "VERSAO": "pontos-4",   # pontos-4: Categoria eliminatória (V >= D); AvB com 8 critérios (mín. 5); pontos-3 era 9 critérios (mín. 6); Cons. Split/Cons. Time só no Overall e para marcar o AvB Principal
@@ -1203,7 +1203,7 @@ def avb_chance(V, D):
 # Regras numéricas do AvB: "rigido" = como estava antes (poucos AvBs, quase sempre favorito x zebra); "flex" = mais volume.
 # Nas 16 corridas do histórico: rígido 7 AvBs (0,4 por corrida), flex 19 (1,2 por corrida). Categoria, Cons., Confiança, Recuperação e demais eliminatórias continuam iguais nos dois.
 AVB_PRESETS = {"rigido": {"overall_dif_min": 10.0, "tempo_dif_min": 0.15, "corpos_min": 1.0},
-               "flex":   {"overall_dif_min": 0.01, "tempo_dif_min": 0.05, "corpos_min": 0.0}}
+               "flex":   {"overall_dif_min": 5.0, "tempo_dif_min": 0.05, "corpos_min": 0.0}}
 
 
 def aplicar_preset(nome):
@@ -1252,7 +1252,11 @@ def _largada_v(V, D, ctx):
 def _tipo_tempo(V, D, pt, ctx, fl):
     """Tipos do 2º modelo para o par já orientado (V, D). Retorna 3 (🔥), 4 (⏱ Tempo) ou 0. fl = flags do modelo de pontos (dias_ok, c_cat...)."""
     if pt is None or V.get("alvo") or V.get("bloqueado"): return 0
-    if not (fl.get("c_cat") and fl.get("dias_ok", True)): return 0     # Categoria e dias parados valem para todos os tipos
+    # ELIMINATÓRIOS de todos os tipos do 2º modelo (qualidade antes de volume): o V precisa estar À FRENTE na classificação por pontos,
+    # com Categoria >= D, Recuperação >= 0 e >= a do D, Tadj melhor ou igual, sem muitos dias parado e com Confiança mínima
+    if not (fl.get("c_cat") and fl.get("dias_ok", True) and fl.get("rec_min", True) and fl.get("c_rec")): return 0
+    if (V.get("overall") or 0.0) - (D.get("overall") or 0.0) < CFG["TEMPO"]["overall_dif_min"] - 1e-9: return 0
+    if V.get("tadj") is None or (D.get("tadj") is not None and V["tadj"] > D["tadj"] + 1e-9): return 0
     T, L = CFG["TEMPO"], CFG["TROMB_LIMPO"]
     cv, cd = V.get("conf", 0), D.get("conf", 0)
     if V.get("mtime") is None: return 0
@@ -1290,7 +1294,7 @@ def avb_info(V, D):
 
 def _aprova_flags(f):
     n = sum(1 for k, _ in AVB_CRIT if f.get(k))
-    return bool(f.get("c_conf") and f.get("c_cat") and f.get("c_ov") and f.get("c_mtime") and f.get("c_tadj") and f.get("rec_obrig", True) and f.get("rec_min", True) and f.get("dias_ok", True) and f.get("corpos_ok", True) and f.get("trombador_ok", True) and (f.get("princ") or f.get("cons_alt_ok", True)) and f.get("c_rec") and n >= CFG["AVB"]["min_criterios"]), n
+    return bool(f.get("c_conf") and f.get("c_cat") and f.get("c_ov") and f.get("c_mtime") and f.get("c_tadj") and f.get("rec_obrig", True) and f.get("rec_min", True) and f.get("dias_ok", True) and f.get("corpos_ok", True) and f.get("trombador_ok", True) and f.get("tempo_ok", True) and (f.get("princ") or f.get("cons_alt_ok", True)) and f.get("c_rec") and n >= CFG["AVB"]["min_criterios"]), n
 
 
 def _avaliar_confronto(V, D, ctx=None):
@@ -1319,6 +1323,8 @@ def _avaliar_confronto(V, D, ctx=None):
     f["cons_alt_ok"] = _cmp("cons_split") and _cmp("cons_time")   # ELIMINATÓRIO do Alternativo: V com Cons. Split e Cons. Time <= os do D
     f["princ"] = all((d.get(k) is not None and d[k] <= 3) for d in (V, D) for k in ("cons_split_pos", "cons_time_pos"))
     f["trombador_ok"] = (V.get("perfil") != "Trombador") or (V.get("name") in (ctx or {}).get("top3_ms", set()))
+    _pt = prob_tempo(V, D, ctx) if ctx is not None else None
+    f["tempo_ok"] = (_pt is None) or (_pt >= 50.0)   # ELIMINATÓRIO: o 2º modelo (tempo projetado) não pode apontar o D como favorito
     f["dias_ok"] = (V.get("dias") or 0) <= A["dias_max"]   # ELIMINATÓRIO: vencedor parado há > 14 dias é reprovado
     aprovado, n = _aprova_flags(f)
     return aprovado, n, f
@@ -1689,9 +1695,10 @@ def montar_avbs(rank, ctx):
                 if not fl.get("corpos_ok", True): faltam.append("corpos_ok")
                 if not fl.get("trombador_ok", True): faltam.append("trombador_ok")
                 if not fl.get("c_cat"): faltam.append("c_cat")
+                if not fl.get("tempo_ok", True): faltam.append("tempo_ok")
                 if not (fl.get("princ") or fl.get("cons_alt_ok", True)): faltam.append("cons_alt_ok")
                 for k in faltam:
-                    nome = rot.get(k) or {"rec_min": "Recuperação do vencedor negativa (eliminatório)", "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)", "corpos_ok": "Menos de 1 corpo de vantagem (eliminatório)", "trombador_ok": "Vencedor Trombador fora do top 3 Média Split (eliminatório)", "c_cat": "Categoria do vencedor menor que a do desafiante (eliminatório)", "cons_alt_ok": "Alternativo: Cons. Split/Time do vencedor pior que o do desafiante (eliminatório)"}.get(k, "Média Split pior ⇒ Recuperação precisa ser melhor")
+                    nome = rot.get(k) or {"rec_min": "Recuperação do vencedor negativa (eliminatório)", "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)", "corpos_ok": "Menos de 1 corpo de vantagem (eliminatório)", "trombador_ok": "Vencedor Trombador fora do top 3 Média Split (eliminatório)", "tempo_ok": "Modelo de tempo aponta o desafiante como favorito (eliminatório)", "c_cat": "Categoria do vencedor menor que a do desafiante (eliminatório)", "cons_alt_ok": "Alternativo: Cons. Split/Time do vencedor pior que o do desafiante (eliminatório)"}.get(k, "Média Split pior ⇒ Recuperação precisa ser melhor")
                     diag["motivos"][nome] = diag["motivos"].get(nome, 0) + 1
                     f2 = dict(fl); f2[k] = True
                     if k == "c_rec": f2["rec_obrig"] = True
@@ -1701,6 +1708,7 @@ def montar_avbs(rank, ctx):
                     if k == "corpos_ok": f2["corpos_ok"] = True
                     if k == "trombador_ok": f2["trombador_ok"] = True
                     if k == "cons_alt_ok": f2["cons_alt_ok"] = True
+                    if k == "tempo_ok": f2["tempo_ok"] = True
                     if _aprova_flags(f2)[0] and not proibido:
                         diag["unico"][nome] = diag["unico"].get(nome, 0) + 1
                 if proibido and n >= CFG["AVB"]["min_criterios"]:
