@@ -1045,6 +1045,10 @@ def finalizar(ds, ctx):
     try: registrar_calibracao(ds)
     except Exception: pass
     ok = [d for d in ds if not d["nd"]]
+    # Consistência (SÓ EXIBIÇÃO, não entra em nenhum critério): quanto a média fica acima do melhor. Menor = mais consistente.
+    for d in ok:
+        d["cons_split"] = (d["msplit"] - d["split"]) if (d.get("msplit") is not None and d.get("split") is not None) else None
+        d["cons_time"] = (d["mtime"] - d["time"]) if (d.get("mtime") is not None and d.get("time") is not None) else None
 
     ms_rank = sorted([d for d in ok if d.get("msplit") is not None], key=lambda x: x["msplit"])
     top3_ms = {d["name"] for d in ms_rank[:3]}
@@ -1744,12 +1748,12 @@ def montar_avbs(rank, ctx):
 # =====================================================================
 # TABELAS (HTML)
 # =====================================================================
-def get_rank_html(val, rank, max_rank):
+def get_rank_html(val, rank, max_rank, nd=2):
     if val is None or rank is None: return "-"
     sup = {1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶"}.get(rank, "")
     color = ("color:#16A34A;font-weight:800;background:rgba(22,163,74,.14);padding:3px 9px;border-radius:8px" if rank == 1
              else ("color:#E5484D" if rank == max_rank and max_rank > 1 else ""))
-    return f"<span style='{color}'>{val:.2f}{sup}</span>"
+    return f"<span style='{color}'>{val:.{nd}f}{sup}</span>"
 
 
 _TBL_N = 0
@@ -1842,7 +1846,7 @@ def perfil_pilula(p):
 
 
 def tabela_projecao(ds):
-    cols = ["split", "time", "tadj", "metrica", "msplit", "mtime", "rec"]
+    cols = ["split", "time", "cons_split", "cons_time", "tadj", "metrica", "msplit", "mtime", "rec"]
     rk = {c: [None] * len(ds) for c in cols}
     max_rk = {}
     for c in cols:
@@ -1854,7 +1858,7 @@ def tabela_projecao(ds):
     rows = []
     for i, d in enumerate(ds):
         if d["nd"]:
-            rows.append([trap_label(d), nome_marcado(d) + brt_html(d)] + ["-"] * 14); continue
+            rows.append([trap_label(d), nome_marcado(d) + brt_html(d)] + ["-"] * 16); continue
 
         perfil_e = {"Limpo": "✅", "Irregular": "⚠️", "Trombador": "🔴"}[d["perfil"]]
         dias_txt = f"{d['dias']} ⚠️" if d['dias'] > 21 else str(d['dias'])
@@ -1872,11 +1876,12 @@ def tabela_projecao(ds):
             f"{d['cat']:.1f} ({d['cat_mod']:+.0f})", perfil_pilula(d["perfil"]),
             grades_txt(d), peso_txt(d), dias_txt,
             split_display, get_rank_html(d.get("time"), rk["time"][i], max_rk["time"]),
+            get_rank_html(d.get("cons_split"), rk["cons_split"][i], max_rk["cons_split"], 3), get_rank_html(d.get("cons_time"), rk["cons_time"][i], max_rk["cons_time"], 3),
             msplit_display, get_rank_html(d.get("mtime"), rk["mtime"][i], max_rk["mtime"]),
             get_rank_html(d.get("tadj"), rk["tadj"][i], max_rk["tadj"]), get_rank_html(d.get("metrica"), rk["metrica"][i], max_rk["metrica"]),
             rec_cell, f"{d['conf']:.0f}%"
         ])
-    return tbl(["Trap", "Galgo", "Overall", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.<br>Média", "Conf."], rows, sticky=2, w1=64, w2=125)
+    return tbl(["Trap", "Galgo", "Overall", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.<br>Média", "Conf."], rows, sticky=2, w1=64, w2=125)
 
 
 def tabela_avb(lista, titulo):
@@ -1916,6 +1921,8 @@ def tabela_avb(lista, titulo):
         cat_v, cat_d = fmt_pair(V['cat'], D['cat'], False, 1)
         sp_v, sp_d = fmt_pair(V.get('split'), D.get('split'), True, 2)
         t_v, t_d = fmt_pair(V.get('time'), D.get('time'), True, 2)
+        cs_v, cs_d = fmt_pair(V.get('cons_split'), D.get('cons_split'), True, 3)
+        ct_v, ct_d = fmt_pair(V.get('cons_time'), D.get('cons_time'), True, 3)
         ms_v, ms_d = fmt_pair(V.get('msplit'), D.get('msplit'), True, 2)
         mt_v, mt_d = fmt_pair(V.get('mtime'), D.get('mtime'), True, 2)
         ta_v, ta_d = fmt_pair(V.get('tadj'), D.get('tadj'), True, 2)
@@ -1932,17 +1939,17 @@ def tabela_avb(lista, titulo):
         rows.append([
             f"{badge if nivel == 1 else (badge_tl if nivel == 3 else badge_alt)}{trap_label(V)} - {nome_marcado(V)}{brt_html(V)}",
             ov_v, cat_v, V['perfil'], grades_txt(V),
-            peso_txt(V), f"{V['dias']}", sp_v, t_v, ms_v, mt_v, ta_v, me_v, rec_v, f"{V['conf']:.0f}%",
+            peso_txt(V), f"{V['dias']}", sp_v, t_v, cs_v, ct_v, ms_v, mt_v, ta_v, me_v, rec_v, f"{V['conf']:.0f}%",
             prob_cell
         ])
 
         rows.append([
             f"{trap_label(D)} - {nome_marcado(D)}{brt_html(D)}",
             ov_d, cat_d, D['perfil'], grades_txt(D),
-            peso_txt(D), f"{D['dias']}", sp_d, t_d, ms_d, mt_d, ta_d, me_d, rec_d, f"{D['conf']:.0f}%"
+            peso_txt(D), f"{D['dias']}", sp_d, t_d, cs_d, ct_d, ms_d, mt_d, ta_d, me_d, rec_d, f"{D['conf']:.0f}%"
         ])
 
-    heads = ["AvB", "Overall", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.", "Conf.", "Probabilidade"]
+    heads = ["AvB", "Overall", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.", "Conf.", "Probabilidade"]
     st.markdown(tbl(heads, rows, sticky=1, w1=190), unsafe_allow_html=True)
     if any((AVB_META.get((it[0]["name"], it[1]["name"])) or (0, 0, 0, 1))[3] == 2 for it in lista):
         st.caption("★ principal (regras completas) · 🔹 alternativo (regras relaxadas) · 🔥 Trombador × Limpo (tempo parecido), validados à parte")
@@ -1977,344 +1984,4 @@ def painel_validacao():
             st.info(f"Não foi possível ler as previsões: {e}")
             return
         if tab is None or tab.empty:
-            st.info("Ainda não há AvBs exibidos com resultado registrado nesta versão do modelo "
-                    f"(`{CFG['VERSAO']}`). Registre a ordem de chegada de cada corrida.")
-        else:
-            st.markdown(f"**{met['n']} AvBs exibidos resolvidos em {met['corridas']} corridas** · "
-                        f"acerto real **{100*met['acerto']:.1f}%** vs. prob. média {100*met['prob_media']:.1f}% · "
-                        f"Brier {met['brier']:.3f} · log-loss {met['logloss']:.3f}")
-            if met["n"] < 150:
-                st.warning("Amostra pequena: com menos de ~150 confrontos a taxa de acerto tem margem de erro grande "
-                           "(veja ic95_inf/sup). Mantenha stakes baixos até a taxa se sustentar.")
-            st.markdown("Compare **acerto_%** com **prob_media**. A **odd_segura** usa o limite inferior do intervalo: só vale pagar abaixo dela se você aceitar o pior cenário.")
-            st.dataframe(tab, hide_index=True)
-        try:
-            tab2, met2 = avaliar_previsoes(nivel=2)
-        except Exception:
-            tab2, met2 = None, {}
-        if tab2 is not None and not tab2.empty:
-            st.markdown(f"**🔹 AvBs alternativos:** {met2['n']} resolvidos em {met2['corridas']} corridas · "
-                        f"acerto real **{100*met2['acerto']:.1f}%** vs. prob. média {100*met2['prob_media']:.1f}%")
-            st.dataframe(tab2, hide_index=True)
-            st.caption("Compare com os principais. Se o acerto dos 🔹 se sustentar perto do prometido, as regras relaxadas podem virar o padrão.")
-        n_res = 0 if df_all is None else len(df_all)
-        try:
-            pend, resolv = contar_pendentes()
-            st.markdown(f"Resultados: **{resolv} confrontos resolvidos** e {pend} pendentes. "
-                        "Os resultados são preenchidos sozinhos quando os galgos aparecem em análises seguintes; "
-                        "a digitação manual é opcional.")
-        except Exception: pass
-        params = _params_calibracao()
-        if params:
-            st.markdown(f"Calibração **ativa** (n={params['n']}): prob_cal = sigmoid({params['a']:.2f}·logit(prob_bruta) + {params['b']:+.2f})")
-        else:
-            st.markdown(f"Calibração **inativa**: {n_res} de {CFG['AVB']['calib_min_n']} confrontos resolvidos (todos os pares registrados).")
-        crit = avaliar_criterios()
-        if crit is not None and not crit.empty:
-            st.markdown("**Quais critérios realmente separam acerto de erro** (todos os pares registrados):")
-            st.dataframe(crit, hide_index=True)
-
-
-def painel_overall():
-    """Validação do Overall em corpos e da probabilidade de vitória, com as corridas já fechadas."""
-    with st.expander("📐 Overall e probabilidade de vitória (previsto × real)"):
-        try:
-            resumo, tab = avaliar_overall()
-        except Exception as e:
-            st.info(f"Não foi possível ler o log do Overall: {e}")
-            return
-        if not resumo:
-            st.info("Ainda não há corridas fechadas com Overall registrado nesta versão. "
-                    "Abra o Resultado de corridas já disputadas para o app preencher posição real e margem.")
-            return
-        st.markdown(f"**{resumo['galgos']} galgos em {resumo['corridas']} corridas.**")
-        if resumo.get("vencedor_previsto_ok") is not None:
-            st.markdown(f"O 1º do Overall venceu em **{100 * resumo['vencedor_previsto_ok']:.0f}%** das corridas.")
-        if resumo.get("inclinacao_corpos_reais_por_corpo_previsto") is not None:
-            st.markdown(f"Cada corpo de diferença prevista para o líder virou **{resumo['inclinacao_corpos_reais_por_corpo_previsto']:.2f} corpos** reais "
-                        "(1,00 = o Overall está na escala certa; abaixo de 1 = está exagerando as diferenças).")
-        if resumo.get("p_vit_n"):
-            st.markdown(f"Probabilidade de vitória: média prevista **{100 * resumo['p_vit_media']:.1f}%** vs. vitória real **{100 * resumo['p_vit_acerto_medio']:.1f}%** "
-                        f"(Brier {resumo['p_vit_brier']:.3f}, n={resumo['p_vit_n']}).")
-            if resumo.get("p_vit_faixas"):
-                st.dataframe(pd.DataFrame(resumo["p_vit_faixas"]), hide_index=True)
-        st.dataframe(tab, hide_index=True)
-
-
-_DL_N = 0
-
-
-def gerar_observacoes(rank, avbs, ctx):
-    if not rank: return
-    st.markdown("---")
-    with st.expander("🗒️ Remarks traduzidos por galgo"):
-        for d in sorted(rank, key=lambda x: x["trap"]):
-            trad = d.get("remarks_translated") or []
-            if trad:
-                st.markdown(f"{trap_label(d)} **{html.escape(d['name'])}** ({d['perfil']}): " + ", ".join(dict.fromkeys(trad)))
-            else:
-                st.markdown(f"{trap_label(d)} **{html.escape(d['name'])}** ({d['perfil']}): sem remarks reconhecidos.")
-    _leitura_tatica(rank, avbs, ctx)
-    if CFG.get("PAINEL_TECNICO", False):
-        _painel_tecnico(rank, ctx)
-
-
-def _via(t):
-    return "no trilho" if t == 1 else ("por dentro" if t in (2, 3) else ("pelo meio" if t == 4 else "por fora"))
-
-
-def cenario_corrida(rank, avbs, ctx, plano=False):
-    """Cenario narrativo da corrida (largada -> meio -> reta final -> personagens), 100% derivado dos numeros."""
-    ativos = [d for d in rank if not d.get("nd")]
-    if not ativos: return ""
-    R = (lambda d: f"{TRAP_EMOJI.get(d['trap'], '')} {d['trap']} {d['name']}") if plano else (lambda d: f"{trap_label(d)} {d['name']}")
-    D = float(ctx.get("dist") or 0)
-    curto, longo = (0 < D <= 320), D >= 600           # sprint (1 curva) / prova longa
-    a_m, b_m = int(round(0.21 * D, -1)), int(round(0.65 * D, -1))   # limites das fases proporcionais a distancia
-    c1 = "curva" if curto else "1ª curva"
-    eleg = [d for d in ativos if not d.get("bloqueado")]
-    if not eleg: return "**🏁 O Cenário da Corrida**\n\nTodos os cães estão bloqueados ou sem dados suficientes."
-    fav = eleg[0]
-    top3 = [d for d in ativos if d.get("pos") and d["pos"] <= 3]
-    rc = lambda d: (f"{d['rec']:+.1f}%" if d.get("rec") is not None else "sem dado")
-    ms = sorted([d for d in ativos if d.get("msplit") is not None], key=lambda x: x["msplit"])
-    if len(ms) < 3: ms = []                           # split so de 1-2 galgos nao descreve a largada
-    lider = ms[0] if ms else None
-    grupo = [d for d in ms if lider and d["msplit"] - lider["msplit"] <= 0.05]
-    conflito = len(grupo) >= 3
-    com_tadj = sorted([d for d in ativos if d.get("tadj") is not None], key=lambda x: x["tadj"])
-    melhor_t = com_tadj[0] if com_tadj else None
-    gap_fav = (fav["overall"] - eleg[1]["overall"]) if len(eleg) > 1 else 9
-    if conflito: titulo = "O Caos na Largada e a Disputa pelo Trilho"
-    elif curto: titulo = f"Sprint de {int(D)}m: a Trap e a Saída da Curva Decidem"
-    elif longo: titulo = f"Prova Longa de {int(D)}m: Fôlego e Recuperação Decidem"
-    elif gap_fav >= 1.5: titulo = "Favorito com Pista Livre"
-    else: titulo = "Corrida Aberta, Decidida na Reta"
-    L = [f"**🏁 O Cenário da Corrida: {titulo}**", ""]
-
-    # ---------- 1. Largada
-    B = []
-    if lider:
-        if conflito:
-            B.append(f"Largadas muito parecidas: {len(grupo)} cães entre {grupo[0]['msplit']:.2f} e {grupo[-1]['msplit']:.2f} de Média Split. "
-                     f"A briga pela {c1} tende a ser feia, com risco real de contato.")
-        elif len(ms) > 1:
-            B.append(f"Sem briga declarada: {R(lider)} abre {ms[1]['msplit'] - lider['msplit']:.2f}s de Média Split sobre o 2º e deve liderar a {c1}.")
-        B.append(f"{R(lider)} tem a melhor Média Split da prova ({lider['msplit']:.2f}) e sai {_via(lider['trap'])}.")
-        bs = sorted([d for d in ativos if d.get("split")], key=lambda x: x["split"])
-        if bs and bs[0] is not lider and lider.get("split") and lider["split"] - bs[0]["split"] >= 0.05:
-            B.append(f"O melhor Split individual é de {R(bs[0])} ({bs[0]['split']:.2f}).")
-        seg = [d for d in grupo if d is not lider][:3] if conflito else [d for d in ms[1:3] if d["msplit"] - lider["msplit"] <= 0.12]
-        if seg: B.append("Logo atrás: " + ", ".join(f"{R(d)} ({d['msplit']:.2f})" for d in seg) + ".")
-        t1 = next((d for d in ativos if d["trap"] == 1 and d is not lider and d.get("msplit") is not None and d["msplit"] - lider["msplit"] <= 0.08), None)
-        if t1: B.append(f"{R(t1)} tem Split competitivo e larga no trilho (Trap 1): caminho mais curto na curva.")
-    else:
-        B.append(f"Sem Split na distância exata ({int(D)}m) para a maioria: não dá para medir quem sai na frente. A largada se lê pela trap, pelo perfil e pelo ritmo.")
-        dentro = [d for d in ativos if d["trap"] <= 2]
-        if dentro: B.append("Por dentro: " + ", ".join(f"{R(d)} ({d.get('perfil')})" for d in dentro) + f". Quem tiver o trilho livre faz o caminho mais curto até a {c1}.")
-        tr = [d for d in ativos if d.get("perfil") == "Trombador" and d["trap"] <= 4]
-        if len(tr) >= 2: B.append("Risco de contato: " + " e ".join(R(d) for d in tr) + f" são Trombadores e saem das traps internas; a briga pela {c1} pode ser feia.")
-        vel = sorted([d for d in ativos if d.get("mtime") is not None], key=lambda x: x["mtime"])[:2]
-        if vel: B.append("Pelo ritmo (Média Time), os mais rápidos: " + ", ".join(f"{R(d)} ({d['mtime']:.2f})" for d in vel) + ".")
-    pesos = [d["peso"] for d in ativos if d.get("peso")]
-    exp = [d for d in ativos if (d.get("rec") is not None and d["rec"] <= -10) or d.get("alvo")]
-    if exp:
-        v = sorted(exp, key=lambda x: (x.get("rec") if x.get("rec") is not None else 0))[0]
-        pesado = (f", é o mais pesado ({v['peso']:.1f})" if v.get("peso") and pesos and v["peso"] >= max(pesos) and v["peso"] - sorted(pesos)[-2 if len(pesos) > 1 else -1] >= 1.0 else "")
-        B.append(f"{R(v)} é o mais exposto se houver contato: recuperação {rc(v)}{pesado}; se tomar um toque, tende a não se recuperar.")
-    L += [f"**1. A Largada (0 a {a_m}m)**"] + [f"- {x}" for x in B] + [""]
-
-    # ---------- 2. Meio
-    M = []
-    if lider and lider.get("rec") is not None:
-        if lider["rec"] <= 0:
-            if curto: M.append(f"{R(lider)} larga mais rápido; em prova curta há pouca distância para ser ultrapassado, mesmo com recuperação {rc(lider)}.")
-            else: M.append(f"{R(lider)}, que larga mais rápido, tende a perder fôlego na reta (recuperação {rc(lider)}): pode fazer o papel de 'lebre' e ser ultrapassado.")
-        else:
-            M.append(f"{R(lider)} tem recuperação positiva ({rc(lider)}) e pode segurar a ponta depois da curva" + (", e o fôlego pesa nesta distância longa." if longo else "."))
-    if melhor_t and melhor_t is not lider:
-        t = f"{R(melhor_t)} tem o melhor Tadj da prova ({melhor_t['tadj']:.2f}) e tende a assumir a liderança"
-        if melhor_t.get("perfil") != "Limpo": t += f", mas é {melhor_t['perfil']} (recuperação {rc(melhor_t)}): se for trancado na curva, perde o ritmo"
-        M.append(t + ".")
-    elif melhor_t:
-        M.append(f"{R(melhor_t)} junta largada e o melhor Tadj da prova ({melhor_t['tadj']:.2f}): ritmo e tempo a favor.")
-    limpos3 = [d for d in top3 if d.get("perfil") == "Limpo"]
-    if len(limpos3) == 1 and len(top3) >= 2:
-        M.append(f"{R(limpos3[0])} é o único Limpo do Top 3: tende a evitar a confusão e pode vir de trás.")
-    if longo: M.append("Prova longa: o fôlego e a recuperação pesam mais, e quem gastou na largada tende a pagar no fim.")
-    if M: L += [f"**2. O Meio da Prova ({a_m}m a {b_m}m)**"] + [f"- {x}" for x in M] + [""]
-
-    # ---------- 3. Reta final
-    outros = [d for d in eleg[1:3]]
-    cand = max([d for d in outros if d.get("rec") is not None], key=lambda x: x["rec"], default=(outros[0] if outros else None))
-    if cand:
-        F = [f"A decisão tende a ficar entre {R(fav)} e {R(cand)}. Recuperação: {rc(fav)} contra {rc(cand)}."]
-        if fav.get("perfil") != "Limpo" or fav["trap"] >= 5:
-            motivo = f"sendo {fav['perfil']}" if fav.get("perfil") != "Limpo" else f"largando {_via(fav['trap'])}"
-            F.append(f"Se {R(fav)}, {motivo}, for atrapalhado na curva, {R(cand)} ({cand.get('perfil')}, {_via(cand['trap'])}) herda a corrida.")
-        else:
-            F.append(f"Com pista livre, {R(fav)} deve confirmar o favoritismo.")
-        if curto: F.append("Prova curta (uma curva): pouco espaço para recuperar; a trap e a saída da curva pesam mais que a recuperação.")
-        L += [f"**3. A Reta Final ({b_m}m ao fim, {int(D)}m)**"] + [f"- {x}" for x in F] + [""]
-
-    # ---------- Personagens
-    P = []
-    pv = lambda d: (f" ({d['p_vit']:.1f}% de chance)" if d.get("p_vit") is not None else "")
-    cond = (f" Precisa cruzar para o trilho na {c1} sem trombar." if fav["trap"] >= 5 else f" Larga {_via(fav['trap'])}: caminho natural.")
-    P.append(f"**O Favorito Matemático – {R(fav)}:** lidera o Overall ({_fmt_ov(fav['overall'])}){pv(fav)}.{cond}")
-    sombra = next((d for d in eleg[1:3] if d is not cand), None) or (cand if cand else None)
-    if sombra:
-        r_ = f" Perfil {sombra.get('perfil')}, recuperação {rc(sombra)}."
-        P.append(f"**A Sombra – {R(sombra)}:**{pv(sombra)}{r_} Plano B se os favoritos brigarem.".replace(":" + " (", ": (", 1))
-    for a in [d for d in ativos if d.get("alvo")]:
-        f_ = [f"Overall {_fmt_ov(a['overall'])}"]
-        if a.get("rec") is not None: f_.append(f"recuperação {rc(a)}")
-        if a.get("mtime") is not None and a["mtime"] >= max(x["mtime"] for x in ativos if x.get("mtime") is not None) - 1e-9: f_.append("pior Média Time")
-        if a.get("peso") and pesos and a["peso"] >= max(pesos): f_.append(f"mais pesado ({a['peso']:.1f})")
-        P.append(f"**O Alvo 🎯 – {R(a)}:** " + ", ".join(f_) + ". Fora do Top 3 de largada: tende a afundar na corrida.")
-    for b in [d for d in ativos if d.get("bloqueado")]:
-        P.append(f"**Bloqueado 🚫 – {R(b)}:** Overall {_fmt_ov(b['overall'])}, confiança {b['conf']:.0f}% (histórico curto, ruim ou fora da distância). Não entra como vencedor.")
-    zs = [d for d in eleg if d.get("pos", 0) > 3 and not d.get("alvo")]
-    if zs:
-        z = max(zs, key=lambda x: (x.get("p_vit") or 0))
-        raz = []
-        if lider is z: raz.append(f"melhor Média Split ({z['msplit']:.2f})")
-        if z.get("rec") is not None and z["rec"] > 5: raz.append(f"recuperação {rc(z)}")
-        if melhor_t is z: raz.append("melhor Tadj")
-        if z.get("perfil") == "Limpo": raz.append("perfil Limpo")
-        if (z.get("p_vit") or 0) >= 10 or raz:
-            P.append(f"**A Zebra 🦓 – {R(z)}:** {z['pos']}º no App{pv(z)}." + (" " + "; ".join(raz)[0].upper() + "; ".join(raz)[1:] + "." if raz else "") + " Se cruzar na frente e não se desgastar na briga, pode surpreender.")
-    L += ["**🎯 Os Personagens Dessa Corrida:**"] + [f"- {x}" for x in P] + [""]
-
-    # ---------- Notas de dados
-    N = []
-    sp = sorted(d["msplit"] for d in ms)
-    if lider and len(sp) >= 3 and sp[1] - sp[0] > 0.15 and not all(x < 2.0 for x in sp):
-        ref = [r_["split"] for d in ativos for r_ in d.get("runs", [])
-               if r_.get("split") and r_["split"] > 0 and abs((r_.get("dist") or 0) - ctx.get("dist", 0)) < 1]
-        if not (len(ref) >= 8 and lider["msplit"] >= float(np.median(ref)) - 0.20):
-            N.append(f"⚠️ Alerta de Dados: {R(lider)} tem Média Split ({lider['msplit']:.2f}) muito abaixo do resto do campo. Pode ser erro na base.")
-    sem = [R(d) for d in ativos if d.get("msplit") is None]
-    if sem and len(sem) < len(ativos): N.append(f"ℹ️ Sem Split na distância exata (largada neutra): {', '.join(sem)}.")
-    hoje = ctx.get("classe_n")
-    def _ult(d):
-        r0 = (d.get("val") or [None])[0]          # corrida válida mais recente
-        return grade_num(r0["grade"]) if r0 else None
-    queda = [R(d) for d in ativos if hoje and _ult(d) is not None and hoje > _ult(d)]   # classe de hoje pior que a da ÚLTIMA corrida
-    if queda: N.append(f"📉 Queda de Classe (desceu em relação à última corrida): {', '.join(queda)}.")
-    if N: L += ["**Notas:**"] + [f"- {x}" for x in N]
-    return "\n".join(L).rstrip()
-
-
-def _leitura_tatica(rank, avbs, ctx):
-    """Cenario narrativo no final do app."""
-    st.markdown("---")
-    st.markdown(cenario_corrida(rank, avbs, ctx))
-
-
-def _painel_tecnico(rank, ctx):
-    _dados_cal = calibracao_bytes()
-    if _dados_cal:
-        global _DL_N
-        _DL_N += 1
-        with st.expander("🧪 Dados para calibração (CSV)"):
-            st.download_button("Baixar calibracao_corridas.csv", _dados_cal, file_name="calibracao_corridas.csv", mime="text/csv", key=f"dl_calib_{_DL_N}")
-            _ovb = overall_bytes()
-            if _ovb:
-                st.download_button("Baixar overall_previsoes.csv", _ovb, file_name="overall_previsoes.csv", mime="text/csv", key=f"dl_ovr_{_DL_N}")
-    cont, aprox, desc = diagnostico_remarks(rank)
-    with st.expander(f"🔎 Leitura dos remarks ({cont['exato'] + cont['alias'] + cont['aprox']} lidos, {cont['desconhecido']} não reconhecidos)"):
-        if desc: st.markdown("**Não reconhecidos (não afetam o tempo):** " + ", ".join(f"`{k}` ×{v}" for k, v in sorted(desc.items())))
-        if aprox: st.markdown("**Interpretados por aproximação:** " + ", ".join(f"`{k}` → `{v}`" for k, v in sorted(aprox.items())))
-        if not desc and not aprox: st.markdown("Todos os remarks foram reconhecidos exatamente.")
-    # componentes do Overall (em corpos) — o MESMO tempo projetado do AvB e do Predictor
-    with st.expander("🧮 Componentes do Overall (em corpos)"):
-        linhas = []
-        for d in sorted(rank, key=lambda x: x["pos"]):
-            c = d.get("ovr_comp", {})
-            linhas.append({"Trap": d["trap"], "Galgo": d["name"], "Overall": round(d["overall"], 2),
-                           "Tempo": round(c.get("tempo", 0), 2), "Peso": round(c.get("peso", 0), 2),
-                           "Trap (pista)": round(c.get("trap", 0), 2), "Largada": round(c.get("largada", 0), 2),
-                           "Post Pick": round(c.get("postpick", 0), 2),
-                           "Peso do histórico %": (round(100 * d.get("shrink_k", 1.0)) if d.get("t_proj") is not None else None),
-                           "Tempo proj. (s)": (round(d["t_proj"], 2) if d.get("t_proj") is not None else None),
-                           "± (s)": (round(d["t_sd"], 2) if d.get("t_sd") is not None else None),
-                           "Prob. vitória %": (round(d["p_vit"], 1) if d.get("p_vit") is not None else None)})
-        st.dataframe(pd.DataFrame(linhas), hide_index=True)
-        st.caption(f"1 corpo = {CFG['CORPO_S']:.2f} s. Overall = vantagem em corpos sobre {_ref_nome()}: (tempo projetado de referência − tempo "
-                   "projetado do galgo) ÷ 1 corpo. É o mesmo tempo projetado usado no AvB e no Predictor. "
-                   "'Peso do histórico' mostra quanto do tempo do galgo vem do histórico dele (100% = historico confiavel; "
-                   "menos que isso = puxado para a média do campo por ter poucas corridas ou corridas de outra distância). "
-                   "Categoria, Recuperação e Regularidade seguem como critérios do AvB e na incerteza (±).")
-    with st.expander("📏 Fator de distância (velocidade por 100 m)"):
-        try:
-            tabela_f, pares_pista, pares_total = resumo_fator_dist()
-        except Exception:
-            tabela_f, pares_pista, pares_total = [], {}, 0
-        F = CFG["FATOR_DIST"]
-        if tabela_f:
-            st.dataframe(pd.DataFrame(tabela_f), hide_index=True)
-            st.caption("Negativo = o galgo fica mais lento por 100 m a mais de prova. Medido com galgos que correram duas distâncias na mesma pista.")
-        else:
-            st.markdown(f"Nenhum fator medido ainda: são necessários {F['min_pares_pista']} pares por pista "
-                        f"(ou {F['min_pares_global']} no total); há {pares_total} pares no `{CFG['CALIB_FILE']}`. "
-                        "Enquanto isso, corridas de outra distância são convertidas só por proporção (†), com incerteza grande, "
-                        "e o galgo aparece marcado com 📏 e fica fora dos AvBs.")
-        sem = [d["name"] for d in rank if d.get("conv_ok") is False]
-        if sem:
-            st.markdown("Fora dos AvBs por falta de fator medido: " + ", ".join(html.escape(n) for n in sem))
-    cid = corrida_id(rank, ctx)
-    with st.expander("📝 Registrar resultado (calibração dos AvBs)"):
-        ordem = st.text_input("Ordem de chegada (traps do 1º ao 6º, ex.: 3-1-4-5-2-6)", key=f"res_{cid}")
-        if st.button("Salvar resultado", key=f"btn_res_{cid}"):
-            n = registrar_resultado(cid, ordem)
-            if n > 0: st.success(f"Resultado salvo em {n} confrontos.")
-            elif n == -1: st.error("Ordem inválida: use traps de 1 a 6 sem repetir (ex.: 3-1-4-5-2-6).")
-            else: st.warning("Nenhum confronto atualizado. Confira a ordem digitada.")
-        _pv = previsoes_bytes()
-        if _pv: st.download_button("Baixar avb_previsoes.csv", _pv, file_name="avb_previsoes.csv", mime="text/csv", key=f"dl_avb_{cid}")
-    painel_diagnostico_avb(rank, ctx)
-    painel_validacao()
-    painel_overall()
-
-
-# =====================================================================
-# LOGO (tema claro = fundo branco, tema escuro = fundo preto)
-# =====================================================================
-_LOGO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
-
-
-def _achar_logo(chaves):
-    """Procura a imagem na pasta do app e em assets/ (qualquer extensão jpg/jpeg/png/webp; nome com uma das chaves).
-    Retorna (base64, mime) ou (None, None)."""
-    import base64, glob
-    base = os.path.dirname(os.path.abspath(__file__))
-    for pasta in (os.path.join(base, "assets"), base, os.path.join(base, "imagens"), os.path.join(base, "images")):
-        for p in sorted(glob.glob(os.path.join(pasta, "*"))):
-            nome = os.path.basename(p).lower()
-            ext = nome.rsplit(".", 1)[-1] if "." in nome else ""
-            if ext in ("jpg", "jpeg", "png", "webp") and any(k in nome for k in chaves):
-                try:
-                    with open(p, "rb") as f:
-                        return base64.b64encode(f.read()).decode(), ("jpeg" if ext == "jpg" else ext)
-                except Exception: pass
-    return None, None
-
-
-def mostrar_logo(largura=None):
-    try: _mostrar_logo(largura)
-    except Exception as e:
-        st.title("🐾 DIB GREYHOUND")  # nunca derruba o app por causa da logo
-        st.caption(f"(logo não carregou: {type(e).__name__}: {e})")
-
-
-def _mostrar_logo(largura=None):
-    """Logo (PNG sem fundo: serve para qualquer tema) em LARGURA TOTAL. Arquivo: assets/logo.png (ou qualquer imagem com 'logo' no nome)."""
-    c, mc = _achar_logo(("logo",))
-    if not c:
-        st.title("🐾 DIB GREYHOUND")
-        st.caption(f"(logo não encontrada na pasta: {_LOGO_DIR} — precisa de logo.png; pasta do app tem: {', '.join(sorted(os.listdir(os.path.dirname(os.path.abspath(__file__)))))[:300]})")
-        return
-    maxw = f"max-width:{int(largura)}px;" if largura else ""
-    st.markdown(f"<div style='margin:-6px 0 -2px 0;line-height:0'><img src='data:image/{mc};base64,{c}' style='display:block;width:100%;{maxw}height:auto'></div>",
-                unsafe_allow_html=True)
+           
