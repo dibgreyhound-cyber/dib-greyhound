@@ -1093,12 +1093,12 @@ def gerar_texto_analise(c, p):
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
-    txt.append("| Trp | Galgo | Overall | P. Vit. | Cat | Perfil | Grades | Peso | Dias | Split | Time | Méd. Split | Méd. Time | Time Ajust. | Recup. Média | Conf. |")
-    txt.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    txt.append("| Trp | Galgo | Overall | P. Vit. | Cat | Perfil | Grades | Peso | Dias | Split | Time | Cons. Split | Cons. Time | Méd. Split | Méd. Time | Time Ajust. | Recup. Média | Conf. |")
+    txt.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 
     for d in p["ds"]:
         if d["nd"]:
-            txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join(["-"] * 14) + " |")
+            txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join(["-"] * 16) + " |")
             continue
 
         nome = f"{d['name']} {'🚫' if d.get('bloqueado') else ''} {'🎯' if d.get('alvo') else ''}".strip()
@@ -1106,6 +1106,8 @@ def gerar_texto_analise(c, p):
 
         f_split = f"{d['split']:.2f}" if d.get("split") else "-"
         f_time = f"{d['time']:.2f}" if d.get("time") else "-"
+        f_cs = f"{d['cons_split']:.3f}" if d.get("cons_split") is not None else "-"
+        f_ct = f"{d['cons_time']:.3f}" if d.get("cons_time") is not None else "-"
         f_msplit = f"{d['msplit']:.2f}" if d.get("msplit") else "-"
         f_mtime = f"{d['mtime']:.2f}" if d.get("mtime") else "-"
         f_tadj = f"{d['tadj']:.2f}" if d.get("tadj") else "-"
@@ -1113,7 +1115,7 @@ def gerar_texto_analise(c, p):
         f_peso = f"{d['peso']:.1f}" if d.get("peso") else "-"
         f_pv = f"{d['p_vit']:.1f}%" if d.get("p_vit") is not None else "-"
 
-        txt.append(f"| {d['trap']} | {nome} | {_ov(d['overall'])} | {f_pv} | {d['cat']:.1f} | {d['perfil']} | {grades} | {f_peso} | {d['dias']} | {f_split} | {f_time} | {f_msplit} | {f_mtime} | {f_tadj} | {f_rec} | {d['conf']:.0f}% |")
+        txt.append(f"| {d['trap']} | {nome} | {_ov(d['overall'])} | {f_pv} | {d['cat']:.1f} | {d['perfil']} | {grades} | {f_peso} | {d['dias']} | {f_split} | {f_time} | {f_cs} | {f_ct} | {f_msplit} | {f_mtime} | {f_tadj} | {f_rec} | {d['conf']:.0f}% |")
 
     txt.append("")
     txt.append(f"(Overall em corpos: vantagem sobre {_ref_txt()}. * = corrida de outra distância convertida com fator medido; † = convertida só por proporção, sem fator medido.)")
