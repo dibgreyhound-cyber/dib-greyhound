@@ -10,7 +10,6 @@ Novidades desta versao:
 """
 import re
 import time
-import threading
 import json
 import os
 import csv
@@ -64,7 +63,6 @@ st.markdown(
 
 import dib_core as dib
 import dib_ui
-import dib_rel
 
 BASE = "https://greyhoundbet.racingpost.com"
 LISTA_CANDIDATOS = [
@@ -83,30 +81,12 @@ CONJ_PARAMS = (
     ("track_id", "r_date", "r_time"),
 )
 BLOCOS_RES = (
-    "results-dog-header%2Cresults-dog", "results-dog", "results-dog-header", "results-dog-details", "results-dog-list",
-    "result-meeting-result%2Cresult-meeting-header", "race-details", "result-race", "result-dog",
     "result", "results", "meeting-result", "result-meeting-result", "race-result", "result-details", "result-list",
     "list", "header%2Clist", "header%2Cresult", "result-header%2Cresult",
     "result-pager%2Cresult-header%2Cresult-tabs%2Cresult-title%2Cresult",
     "card-pager%2Ccard-header%2Ccard-tabs%2Ccard-title%2Cresult",
 )
 RES_PADRAO_ARQ = "endereco_resultado.json"
-# Endereço descoberto pelo app (28-29/11/2026): o encontro inteiro vem em /results/blocks.sd com track_id + r_date + r_time.
-# Fica fixo aqui porque o arquivo salvo some quando o Streamlit Cloud reinicia.
-PADRAO_FIXO = {"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": "header%2Clist"}
-
-# Blocos da própria ficha da corrida (card/blocks.sd com race_id): depois da corrida podem trazer posição/SP/tempo de todos os galgos.
-_RMR = ["result-meeting-result", "result-meeting-header%2Cresult-meeting-result", "result-meeting-result%2Cresult-meeting-header",
-        "header%2Cresult-meeting-result", "result-meeting-result%2Cheader", "result-meeting"]
-CAND_CARD = (
-    # página real do site: #result-meeting-result/race_id=..&track_id=..&r_date=..&r_time=..  (o endpoint que deu certo só aceita track_id+r_date+r_time)
-    *({"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": b} for b in _RMR),
-    *({"ctrl": "results", "params": ["race_id", "track_id", "r_date", "r_time"], "blocks": b} for b in _RMR[:2]),
-    {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card"},
-    {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card%2Cform"},
-    {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card-header%2Ccard"},
-    {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "form"},
-)
 
 KEYS = {
     "id": ["raceId", "race_id", "rid"],
@@ -123,9 +103,9 @@ RES = {
     "pos": ["finishPos", "finPos", "outcomeDesc", "position", "pos", "fin", "outcome", "result",
             "finishPosition", "place", "placing", "finish", "resultPos"],
     "trap": ["trapNum", "trap", "dogTrap"],
-    "sp": ["SP", "sp", "startingPrice", "fract", "price", "odds"],
-    "tempo": ["calcRTimeS", "calcRTimes", "calTm", "finishTime", "winnersTimeS", "winTime", "time"],
-    "margem": ["rpDistDesc", "distBtn", "by", "beatenDistance"],
+    "sp": ["SP", "sp", "startingPrice", "price", "odds"],
+    "tempo": ["calcRTimes", "calTm", "finishTime", "winTime", "time"],
+    "margem": ["distBtn", "by", "beatenDistance"],
     "coment": ["closeUpCmnt", "comment", "cmnt", "commentary", "description"],
 }
 EXTRA = {"winsec": ["winnerOrSecond", "winSec", "wnSec", "winnerName", "secondName"],
@@ -161,18 +141,6 @@ class _Http:
         except Exception:
             return None
 
-        if r.status_code in (580, 503):
-            # sessão recusada pelo site: abre uma sessão nova (cookies e conexão novos) e tenta de novo uma vez
-            try:
-                self.s = curl_requests.Session(impersonate="chrome120")
-                self.s.headers.update({"Accept": "application/json, text/plain, */*", "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8",
-                                       "Referer": BASE + "/", "Origin": BASE})
-                self.s.get(BASE + "/", timeout=10)
-                time.sleep(1.5)
-                r2 = self.s.get(url, headers=headers, timeout=timeout)
-                r = r2
-            except Exception:
-                pass
         if r.status_code in (403, 406, 429):
             time.sleep(2)
             url_retry = url + ("&" if "?" in url else "?") + f"_={int(time.time()*1000)}"
@@ -184,22 +152,9 @@ class _Http:
         return r
 
 
-class _Roteador:
-    """Duas conexões separadas com o site: uma para você (telas) e outra para a thread de fundo do acompanhamento.
-    Assim uma não derruba a sessão da outra quando o Racing Post limita os pedidos (HTTP 580)."""
-    def __init__(self):
-        self.usuario = _Http()
-        self.fundo = _Http()
-
-    def get(self, url, headers=None, timeout=15):
-        if threading.current_thread().name == "acompanhamento":
-            return self.fundo.get(url, headers=headers, timeout=timeout)
-        return self.usuario.get(url, headers=headers, timeout=timeout)
-
-
 @st.cache_resource
 def http():
-    return _Roteador()
+    return _Http()
 
 
 dib.requests = http()
@@ -325,40 +280,26 @@ def achar_corridas(obj):
     return sorted(achados.values(), key=lambda c: (c["hora"], c["pista"]))
 
 
-def achar_resultados(obj, race_id=None):
-    """Lê as linhas de resultado. Se race_id for dado e o JSON trouxer o encontro inteiro (várias corridas), guarda só as linhas
-    cuja corrida (raceId na própria linha, num dict pai ou numa chave numérica do dict pai) é a pedida."""
+def achar_resultados(obj):
     achados = {}
-    rid_alvo = str(race_id) if race_id else None
 
-    def walk(o, rid):
+    def walk(o):
         if isinstance(o, dict):
-            r_own = o.get("raceId", o.get("race_id"))
-            if r_own not in (None, ""): rid = str(r_own)
             nome = _get(o, "nome", RES)
             m = re.search(r"\d+", str(_get(o, "pos", RES) or ""))
             if isinstance(nome, str) and m and 1 <= int(m.group()) <= 8:
                 t = re.search(r"\d+", str(_get(o, "trap", RES) or ""))
-                achados[(rid, nome)] = {
-                    "pos": int(m.group()), "trap": int(t.group()) if t else None, "nome": nome, "rid": rid,
+                achados[nome] = {
+                    "pos": int(m.group()), "trap": int(t.group()) if t else None, "nome": nome,
                     "sp": str(_get(o, "sp", RES) or ""), "tempo": str(_get(o, "tempo", RES) or ""),
                     "margem": str(_get(o, "margem", RES) or ""), "coment": str(_get(o, "coment", RES) or ""),
-                    "dog_id": str(o.get("dogId", "") or ""),
                 }
-                # winnersTimeS é o tempo do VENCEDOR (vem repetido em todos): só vale para o 1º
-                wt = str(o.get("winnersTimeS", "") or "")
-                if wt and achados[(rid, nome)]["tempo"] == wt and int(m.group()) != 1:
-                    achados[(rid, nome)]["tempo"] = ""
-            for k, v in o.items():
-                walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
+            for v in o.values(): walk(v)
         elif isinstance(o, list):
-            for v in o: walk(v, rid)
+            for v in o: walk(v)
 
-    walk(obj, None)
-    linhas = list(achados.values())
-    if rid_alvo and any(l["rid"] for l in linhas):
-        linhas = [l for l in linhas if l["rid"] == rid_alvo]   # só a corrida pedida (sem misturar o encontro todo)
-    return sorted(linhas, key=lambda x: x["pos"])
+    walk(obj)
+    return sorted(achados.values(), key=lambda x: x["pos"])
 
 
 def _chaves(js):
@@ -435,29 +376,25 @@ def _testar_url(u):
 
 
 def _linhas_da_corrida(js, race_id):
-    """Lê as posições da corrida pedida; se o JSON trouxer o encontro inteiro, filtra pelo race_id."""
-    linhas = achar_resultados(js, race_id)
-    if len(linhas) >= 2:
-        return linhas
+    """Lê as posições; se o JSON trouxer o encontro inteiro, tenta isolar só a corrida pedida."""
     alvo = _corrida_no_json(js, race_id)
-    return achar_resultados(alvo, race_id) if alvo is not None else []
+    linhas = achar_resultados(alvo) if alvo is not None else []
+    return linhas if len(linhas) >= 2 else achar_resultados(js)
 
 
 def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, extras=(), limite_s=120):
-    """Testa combinações de endereço/bloco. Procura o endereço que devolve o campo COMPLETO da corrida (>= 4 galgos, de preferência
-    com tempo/SP); se só achar o top 3 (lista do encontro), devolve esse como reserva.
-    Retorna (testes, padrao, linhas). padrao = {'ctrl','params','blocks'}."""
-    blocos = list(extras) + [b for b in BLOCOS_RES if b not in extras]
+    """Testa combinações de endereço/bloco até achar um que devolva a ordem de chegada.
+    Retorna (testes, padrao, linhas). padrao = {'ctrl','params','blocks'} do endereço que funcionou."""
+    blocos = list(BLOCOS_RES) + [b for b in extras if b not in BLOCOS_RES]
     if completo:
-        combos = [(ctrl, ps) for ps in CONJ_PARAMS for ctrl in CTRLS_RES]
+        combos = [(ctrl, ps) for ctrl in CTRLS_RES for ps in CONJ_PARAMS]
     else:
         combos = [("results", CONJ_PARAMS[0]), ("results", CONJ_PARAMS[2])]
     testes, t0 = [], time.time()
-    melhor = (None, [])  # (padrao, linhas) com mais linhas
     for ctrl, ps in combos:
         for b in blocos:
             if time.time() - t0 > limite_s:
-                return testes, melhor[0], melhor[1]
+                return testes, None, []
             u = _url_res(ctrl, ps, b, race_id, data_str, track_id, r_time)
             if not u:
                 continue
@@ -467,139 +404,37 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
                            "Chaves": _chaves(js) if js is not None else "",
                            "Amostra": (str(js)[:140] if js not in (None, [], {}) else resposta),
                            "Endereço": u.replace(BASE, "")})
-            if len(linhas) > len(melhor[1]):
-                melhor = ({"ctrl": ctrl, "params": list(ps), "blocks": b}, linhas)
-            completo_ok = len(linhas) >= 4 and any(l.get("tempo") or l.get("sp") for l in linhas)
-            if completo_ok:
+            if len(linhas) >= 2:
                 return testes, {"ctrl": ctrl, "params": list(ps), "blocks": b}, linhas
-    return testes, melhor[0], melhor[1]
+    return testes, None, []
 
 
 _GRID_TS = {"t": 0.0}
 
 
-def _form_fresco(race_id, data_str):
-    """Form sem cache (o resultado só aparece nele depois da corrida; o cache de 5 min poderia devolver a versão antiga)."""
-    try:
-        r = http().get(f"{BASE}/card/blocks.sd?race_id={race_id}&r_date={data_str}&blocks=form", timeout=15)
-        if r is not None and r.status_code == 200:
-            return r.json().get("form", {}).get("dogs", [])
-    except Exception:
-        pass
-    return []
-
-
-def _resultado_do_form(race_id, data_str, fresco=False):
-    """Resultado COMPLETO (todos os galgos, com SP, tempo, margem e comentário) lido do Form: depois que a corrida acontece,
-    ela aparece nas corridas anteriores de cada galgo, com a data dela."""
-    try:
-        raw = _form_fresco(race_id, data_str) if fresco else buscar_form_raw(race_id, data_str)
-    except Exception:
-        raw = None
-    linhas = []
-    for dog in raw or []:
-        trap_dog = dib.fin_num(dog.get("trapNum"))
-        for f in dog.get("forms", []):
-            n = dib.norm_run(f)
-            mesma = str(f.get("raceId", f.get("race_id", ""))) == str(race_id)
-            if (n["date_str"] != data_str and not mesma) or not n["fin"]:
-                continue
-            if n["trap"] and trap_dog and int(n["trap"]) != int(trap_dog):
-                continue
-            tempo = n["caltm"] or n["wntm"]
-            linhas.append({"pos": int(n["fin"]), "trap": int(trap_dog) if trap_dog else None, "nome": dog.get("dogName", "?"),
-                           "rid": str(race_id), "sp": str(_get(f, "sp", EXTRA) or ""),
-                           "tempo": f"{tempo:.2f}" if tempo else "", "margem": "" if n["by"] is None else str(n["by"]),
-                           "coment": n["remarks"]})
-            break
-    return sorted(linhas, key=lambda x: x["pos"])
-
-
-def _clip_do_json(js, race_id):
-    """Procura clipId (replay) de uma corrida no JSON (dict com raceId igual ao pedido)."""
-    achado = []
-
-    def walk(o, rid):
-        if achado:
-            return
-        if isinstance(o, dict):
-            r_own = o.get("raceId", o.get("race_id"))
-            if r_own not in (None, ""): rid = str(r_own)
-            if rid == str(race_id):
-                c = _get(o, "clip")
-                if c: achado.append(str(c)); return
-            for k, v in o.items():
-                walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
-        elif isinstance(o, list):
-            for v in o: walk(v, rid)
-
-    walk(js, None)
-    return achado[0] if achado else ""
-
-
-def _fragmento_corrida(js, race_id, limite=3500):
-    """Trecho do JSON que diz respeito a esta corrida (para diagnóstico quando faltam colunas)."""
-    partes = []
-
-    def walk(o, rid):
-        if isinstance(o, dict):
-            r_own = o.get("raceId", o.get("race_id"))
-            if r_own not in (None, ""): rid = str(r_own)
-            if rid == str(race_id) and not any(isinstance(v, (dict, list)) for v in o.values()):
-                partes.append(o)
-            for k, v in o.items():
-                walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
-        elif isinstance(o, list):
-            for v in o: walk(v, rid)
-
-    walk(js, None)
-    txt = json.dumps(partes[:12], ensure_ascii=False)
-    return {"linhas_da_corrida": partes[:12]} if len(txt) < limite else {"(cortado)": txt[:limite]}
-
-
 @st.cache_data(ttl=60, show_spinner=False)
 def buscar_resultado(race_id, data_str, track_id="", r_time=""):
-    """Devolve (linhas, tentativas, extra). extra = {'json': trecho do JSON, 'clip': código do replay}.
-    Usa o endereço descoberto (endereco_resultado.json) e o endereço fixo; fica com o que trouxer mais galgos."""
-    cands = []
-    for pad in (_ler_padrao(), PADRAO_FIXO, *CAND_CARD):
-        if pad and pad not in cands:
-            cands.append(pad)
-    melhor, tent, extra = [], [], {"json": None, "clip": ""}
-    for padrao in cands:
+    """Devolve (linhas, tentativas, primeira). Usa o endereço salvo em endereco_resultado.json; se ainda não existir,
+    faz uma varredura curta (no máximo uma a cada 10 minutos)."""
+    padrao = _ler_padrao()
+    if padrao:
         u = _url_res(padrao["ctrl"], tuple(padrao["params"]), padrao["blocks"], race_id, data_str, track_id, r_time)
-        if not u:
-            continue
-        status, js, resposta = _testar_url(u)
-        linhas = _linhas_da_corrida(js, race_id) if js is not None else []
-        tent.append({"Status": status, "Achados": len(linhas), "Chaves": _chaves(js) if js is not None else "",
-                     "Resposta": resposta, "Endereço": u.replace(BASE, "")})
-        if js is not None:
-            extra["clip"] = extra["clip"] or _clip_do_json(js, race_id)
-            if extra["json"] is None or len(linhas) > len(melhor):
-                extra["json"] = _fragmento_corrida(js, race_id) if linhas else js
-        if len(linhas) > len(melhor):
-            melhor = linhas
-        if len(melhor) >= 4 and any(l.get("tempo") or l.get("sp") for l in melhor):
-            break
-    if len(melhor) < 4 or not any(l.get("tempo") or l.get("sp") for l in melhor):
-        do_form = _resultado_do_form(race_id, data_str)
-        if len(do_form) > len(melhor) or (do_form and not any(l.get("tempo") or l.get("sp") for l in melhor)):
-            tent.append({"Status": 200, "Achados": len(do_form), "Chaves": "", "Resposta": "resultado lido do Form dos galgos",
-                         "Endereço": "(Form)"})
-            melhor = do_form
-    if melhor:
-        return melhor, tent, extra
+        if u:
+            status, js, resposta = _testar_url(u)
+            linhas = _linhas_da_corrida(js, race_id) if js is not None else []
+            tent = [{"Status": status, "Achados": len(linhas), "Chaves": _chaves(js) if js is not None else "",
+                     "Resposta": resposta, "Endereço": u.replace(BASE, "")}]
+            return linhas, tent, (js if (js is not None and not linhas) else None)
     if time.time() - _GRID_TS["t"] < 600:
-        return [], tent + [{"Status": "-", "Achados": 0, "Chaves": "", "Resposta": "Varredura recente sem sucesso; use o botão de descoberta abaixo.",
-                            "Endereço": ""}], extra
+        return [], [{"Status": "-", "Achados": 0, "Chaves": "", "Resposta": "Varredura recente sem sucesso; use o botão de descoberta abaixo.",
+                     "Endereço": ""}], None
     _GRID_TS["t"] = time.time()
     testes, padrao, linhas = varredura_resultado(race_id, data_str, track_id, r_time, completo=False)
-    if padrao and linhas:
+    if padrao:
         _gravar_padrao(padrao)
-    tent += [{"Status": t["Status"], "Achados": t["Galgos"], "Chaves": t["Chaves"], "Resposta": t["Amostra"][:60],
-              "Endereço": t["Endereço"]} for t in testes[-12:]]
-    return linhas, tent, extra
+    tent = [{"Status": t["Status"], "Achados": t["Galgos"], "Chaves": t["Chaves"], "Resposta": t["Amostra"][:60],
+             "Endereço": t["Endereço"]} for t in testes[-12:]]
+    return linhas, tent, None
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -612,316 +447,6 @@ def buscar_form_raw(race_id, data_str):
     except Exception:
         pass
     return []
-
-
-def _dogs_da_corrida(race_id, data_str):
-    out = []
-    for dog in buscar_form_raw(race_id, data_str) or []:
-        t = dib.fin_num(dog.get("trapNum"))
-        out.append({"trap": int(t) if t else None, "nome": dog.get("dogName", "?"),
-                    "dog_id": str(dog.get("dogId", dog.get("dog_id", "")) or "")})
-    return out
-
-
-@st.cache_data(ttl=300, show_spinner=False)
-def completar_campo(race_id, data_str, track_id, r_time, vistos):
-    """Galgos da corrida que o resultado do site não trouxe (só vem o top 3). Tenta buscar a linha de cada um pelo dogId;
-    se não achar, devolve o galgo sem posição. Retorna (linhas, relatorio)."""
-    vistos = set(vistos)
-    falta = [d for d in _dogs_da_corrida(race_id, data_str) if d["nome"] not in vistos]
-    rel, out, t0 = [], [], time.time()
-    for d in falta:
-        achada = None
-        if d["dog_id"]:
-            for ctrl, qs, blocos in (("results", "race_id={r}&dog_id={d}&r_date={dt}", "results-dog-header%2Cresults-dog"),
-                                     ("results", "dog_id={d}&race_id={r}", "results-dog-header"),
-                                     ("dog", "dog_id={d}", "dog-header"), ("dog", "dog_id={d}", "header"),
-                                     ("dog", "dog_id={d}", "form"), ("dog", "dog_id={d}", "dog-form"),
-                                     ("dog", "dog_id={d}", "results"), ("dog", "dog_id={d}", "profile"),
-                                     ("dog", "dog_id={d}", "dog-details"), ("dog", "dog_id={d}", "details")):
-                if time.time() - t0 > 25:
-                    break
-                u = f"{BASE}/{ctrl}/blocks.sd?" + qs.format(r=race_id, d=d["dog_id"], dt=data_str) + f"&blocks={blocos}"
-                status, js, resposta = _testar_url(u)
-                achou = [l for l in (_linhas_da_corrida(js, race_id) if js is not None else []) if l["nome"] == d["nome"]]
-                rel.append(f"{status} | {d['nome']} | {'achou' if achou else (str(js)[:120] if js not in (None, [], {}) else resposta or 'vazio')} | {u.replace(BASE, '')}")
-                if achou:
-                    achada = achou[0]
-                    break
-                if js not in (None, [], {}) and not (isinstance(js, dict) and any(isinstance(v, dict) and "errorCode" in v for v in js.values())):
-                    rel.append("    RESPOSTA: " + json.dumps(js, ensure_ascii=False)[:700])
-        out.append(achada or {"pos": None, "trap": d["trap"], "nome": d["nome"], "rid": str(race_id), "sp": "", "tempo": "",
-                              "margem": "", "coment": "", "dog_id": d["dog_id"]})
-    return out, rel
-
-
-# ---------------------------------------------------------------- acompanhamento: análise + resultado, corrida a corrida
-ACOMP_ARQ = "acompanhamento.json"
-ACOMP_ESPERA = 10          # minutos depois da largada até o Racing Post liberar o resultado
-
-
-def _aco_ler():
-    try:
-        with open(ACOMP_ARQ, encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
-
-
-def _aco_gravar(dados):
-    try:
-        with open(ACOMP_ARQ, "w", encoding="utf-8") as f:
-            json.dump(dados, f, ensure_ascii=False, default=lambda o: float(o) if hasattr(o, "__float__") else str(o))
-    except Exception:
-        pass
-
-
-def _aco_mesclar(dados, novos):
-    """Junta um backup nos dados atuais; uma corrida que já tem resultado não é sobrescrita."""
-    for dia, corr in (novos or {}).items():
-        d = dados.setdefault(dia, {})
-        for rid, e in (corr or {}).items():
-            if rid not in d or (e.get("real") and not d[rid].get("real")) or (e.get("rank") and not d[rid].get("rank")):
-                d[rid] = e
-    return dados
-
-
-def _aco_devida(c, data_str):
-    """True se a corrida já passou da largada + ACOMP_ESPERA minutos (hora do Reino Unido)."""
-    agora = agora_uk()
-    hoje = agora.strftime("%Y-%m-%d")
-    if data_str < hoje:
-        return True
-    if data_str > hoje:
-        return False
-    try:
-        h, m = [int(x) for x in str(c.get("hora", "")).split(":")[:2]]
-    except Exception:
-        return False
-    return h * 60 + m + ACOMP_ESPERA <= agora.hour * 60 + agora.minute
-
-
-def _aco_analisar(c, data_str, cache=None):
-    """Analisa a corrida só com corridas anteriores ao dia (sem enxergar o resultado) e devolve a entrada para guardar."""
-    p = preparar(c["id"], data_str, c, "", "", "", so_antes=True, silencioso=True, cache=cache)
-    if cache is not None:
-        cache.clear()      # não acumula memória: a análise já foi feita
-    if not p or not p["rank"]:
-        return None
-    rank = [{"trap": d["trap"], "name": d["name"], "overall": d.get("overall") or 0.0, "pos": d.get("pos") or 9,
-             "p_vit": d.get("p_vit"), "perfil": d.get("perfil"), "pts": dict(d.get("pts") or {})}
-            for d in p["rank"] if d.get("name") != "vacant"]
-    avbs = []
-    for it in (p["s1"] or []):
-        V, D, n = it[0], it[1], it[2]
-        meta = dib.AVB_META.get((V["name"], D["name"])) or ("AVB", n, False, 1, {})
-        fl = meta[4] if len(meta) > 4 else {}
-        avbs.append({"vt": V["trap"], "vn": V["name"], "dt": D["trap"], "dn": D["name"], "n": n,
-                     "tipo": dib.avb_info(V, D)[1], "chance": dib.avb_info(V, D)[2], "p_tempo": dib.avb_info(V, D)[3]})
-    return {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "num": c.get("num", ""),
-            "grade": c.get("grade", ""), "dist": int(p["dist"]), "rank": rank, "avbs": avbs, "real": []}
-
-
-def _aco_resultado(c, data_str):
-    # 1) Form dos galgos (1 requisição, traz os 6); 2) só se vier incompleto, os endereços de resultado (reserva)
-    linhas_ = _resultado_do_form(c["id"], data_str, fresco=True)
-    if len(linhas_) < 4:
-        try:
-            l2, _, _ = buscar_resultado(c["id"], data_str, c.get("tid", ""), c.get("hora", ""))
-            if len(l2 or []) > len(linhas_):
-                linhas_ = l2
-        except Exception:
-            pass
-    real = [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
-             "margem": l.get("margem"), "coment": l.get("coment")} for l in (linhas_ or []) if l.get("pos")]
-    if real:
-        _fechar_confrontos(data_str, linhas_)     # fecha também os confrontos no log de AvBs e do Overall
-    return real
-
-
-def acomp_passo(corridas, data_str, cache=None):
-    """Faz UM passo: analisa uma corrida que já passou da largada + 10 min, ou busca o resultado de uma já analisada.
-    Devolve {"msg", "espera" (segundos até o próximo passo; None = tudo concluído)}."""
-    dados = _aco_ler()
-    est = dados.setdefault(data_str, {})
-    agora = time.time()
-    ordem = sorted(corridas, key=lambda c: (c.get("hora", ""), c.get("pista", "")))
-    devidas = [c for c in ordem if _aco_devida(c, data_str)]
-    pend = [c for c in devidas if not (est.get(c["id"]) or {}).get("real")]
-    futuras = len(ordem) - len(devidas)
-    prontas = [c for c in pend if (est.get(c["id"]) or {}).get("prox", 0) <= agora]
-    if not prontas:
-        if pend:
-            return {"msg": f"{len(pend)} corrida(s) esperando o site liberar o resultado ou a nova tentativa.", "espera": 45}
-        if futuras:
-            return {"msg": f"Tudo em dia. {futuras} corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.", "espera": 60}
-        return {"msg": "✅ Todas as corridas do dia foram analisadas e têm resultado.", "espera": None}
-    c = prontas[0]
-    rot = f"{c.get('hora', '')} {c.get('pista', '')}"
-    e = est.get(c["id"]) or {}
-    if not e.get("rank"):
-        try:
-            novo = _aco_analisar(c, data_str, cache)
-        except Exception:
-            novo = None
-        if not novo:
-            est[c["id"]] = {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "tent": e.get("tent", 0) + 1,
-                            "prox": agora + 180, "falha": getattr(dib, "ULTIMO_ERRO_EXTRAIR", [""])[0] or "sem dados"}
-            _aco_gravar(dados)
-            return {"msg": f"Não consegui analisar {rot} ({est[c['id']]['falha']}). O site pode estar limitando; tento de novo em 3 minutos.", "espera": 120, "falha": True}
-        e = novo
-    real = _aco_resultado(c, data_str)
-    e["tent"] = e.get("tent", 0) + 1
-    if real:
-        e["real"] = real
-        e.pop("prox", None)
-    else:
-        e["prox"] = agora + (300 if e["tent"] < 12 else 3600)      # resultado ainda não liberado: tenta de novo em 5 min
-    est[c["id"]] = e
-    _aco_gravar(dados)
-    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 12}
-
-
-# ---------------------------------------------------------------- thread de fundo: acompanha o dia sozinha, com ou sem tela aberta
-def _worker_loop(estado):
-    while True:
-        espera = 30
-        try:
-            if estado.get("ligado", True) and time.time() - estado.get("uso", 0) < 60:
-                estado["msg"] = "Em pausa enquanto você usa o app (volta sozinho 1 minuto depois do último toque)."
-                espera = 15
-            elif estado.get("ligado", True) and time.time() < estado.get("ate", 0):
-                estado["msg"] = f"Freio ativo: o site recusou várias vezes seguidas; volto às {datetime.fromtimestamp(estado['ate']).strftime('%H:%M')} (hora do servidor)."
-                espera = 60
-            elif estado.get("ligado", True):
-                data_str = agora_uk().strftime("%Y-%m-%d")
-                corridas = buscar_lista(data_str, "")[0] or []
-                ps = estado.get("pistas") or []
-                corridas = [c for c in corridas if not ps or c["pista"] in ps]
-                if corridas:
-                    r = acomp_passo(corridas, data_str, estado["cache"])
-                    estado["msg"] = r["msg"]
-                    estado["falhas"] = estado.get("falhas", 0) + 1 if r.get("falha") else 0
-                    if estado["falhas"] >= 4:           # o site está recusando: para por 60 min em vez de insistir
-                        estado["ate"] = time.time() + 3600
-                        estado["falhas"] = 0
-                    espera = r["espera"] or 120      # None = tudo concluído: confere de novo em 2 min
-                else:
-                    estado["msg"] = "Lista de corridas do dia indisponível; tento de novo em 2 minutos."
-                    espera = 120
-                estado["ts"] = time.time()
-                estado["data"] = data_str
-        except Exception as ex:
-            estado["msg"] = f"Erro no acompanhamento: {ex}"
-            espera = 120
-        time.sleep(espera)
-
-
-@st.cache_resource
-def worker_acomp():
-    """Cria UMA vez por servidor a thread que analisa cada corrida 10 min depois da largada e guarda a análise + resultado.
-    Roda enquanto o app estiver ativo (aberto em qualquer aba/aparelho); o Streamlit Cloud hiberna o app depois de muitas horas sem acesso."""
-    estado = {"ligado": False, "pistas": [], "cache": {}, "msg": "Desligado (use ▶️ Retomar no Acompanhamento para ligar).", "ts": 0.0, "data": "", "uso": 0.0, "falhas": 0, "ate": 0.0}
-    threading.Thread(target=_worker_loop, args=(estado,), daemon=True, name="acompanhamento").start()
-    return estado
-
-
-def _aco_escolher(rid):
-    st.session_state["aco_sel"] = rid
-    st.session_state["fechar"] = True
-
-
-def mostrar_acomp(e):
-    from datetime import datetime as _dt
-    st.markdown(f"#### {e.get('pista', '')} {e.get('hora', '')} (BR {hora_br(e['hora'], True) if e.get('hora') else ''}) · R{e.get('num') or '?'} · {e.get('grade') or '?'} · {e.get('dist') or '?'}m")
-    real = {r["trap"]: r for r in (e.get("real") or []) if r.get("trap")}
-    rows = []
-    for d in sorted(e.get("rank") or [], key=lambda d: d["pos"]):
-        r = real.get(d["trap"])
-        rows.append([f"{d['pos']}º", f"{badge(d['trap'])} {d['name']}", f"{d['overall']:.0f}", f"{(d.get('p_vit') or 0):.0f}%",
-                     d.get("perfil") or "-", (f"{r['pos']}º" if r else ("fora do top 3" if real else "—")), ((r.get("sp") or "-") if r else "-")])
-    tabela_html(["Prev.", "Galgo", "Pts", "Chance", "Perfil", "Real", "SP"], rows)
-    if e.get("real"):
-        st.markdown("**Resultado do site (top 3)**")
-        tabela_html(["Pos", "Galgo", "SP", "Tempo", "Margem"],
-                    [[f"{r['pos']}º", f"{badge(r['trap']) if r.get('trap') else ''} {r.get('nome', '')}", r.get("sp") or "-", r.get("tempo") or "-", r.get("margem") or "-"]
-                     for r in e["real"]])
-    else:
-        st.caption("⏳ Resultado ainda não liberado pelo site.")
-    if e.get("avbs"):
-        st.markdown("**AvBs desta corrida**")
-        pos = {t: int(r["pos"]) for t, r in real.items()}
-        rows = []
-        for a_ in e["avbs"]:
-            r_ = dib_rel._res_avb(a_, pos) if real else None
-            rows.append([a_["tipo"], f"{badge(a_['vt'])} {a_['vn']}", f"{badge(a_['dt'])} {a_['dn']}", f"{a_['chance']:.0f}%", f"{a_['n']}/{dib.N_CRIT}",
-                         ("✅ acertou" if r_ == 1 else "❌ errou" if r_ == 0 else ("—" if real else "⏳"))])
-        tabela_html(["Tipo", "Vencedor", "Desafiante", "Chance", "Crit.", "Resultado"], rows)
-    else:
-        st.caption("Nenhum AvB aprovado nesta corrida.")
-
-
-def painel_acomp(corridas, data_str):
-    st.markdown(f"### 📈 Acompanhamento · {data_str}")
-    st.caption("O app trabalha sozinho em segundo plano: 10 min depois da largada de cada corrida ele analisa (só com corridas anteriores) e busca o resultado, "
-               "uma por vez, mesmo com esta tela fechada, enquanto o app estiver ativo. Escolha as pistas no menu para acompanhar menos corridas.")
-    dados = _aco_ler()
-    est = dados.get(data_str, {})
-    ids = {c["id"] for c in corridas}
-    ana = [e for k, e in est.items() if e.get("rank") and (not ids or k in ids)]
-    com = [e for e in ana if e.get("real")]
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Corridas", len(corridas))
-    c2.metric("Analisadas", len(ana))
-    c3.metric("Com resultado", len(com))
-    w = worker_acomp()
-    cA, cB = st.columns([3, 2])
-    ts = w.get("ts") or 0
-    cA.caption(("🟢 Em segundo plano" if w.get("ligado", True) else "⏸️ Pausado") + (f" · última verificação há {int(time.time() - ts)} s" if ts else "") + f"\n\n{w.get('msg', '')}")
-    if cB.button("⏸️ Pausar" if w.get("ligado", True) else "▶️ Retomar", key="aco_pausa"):
-        w["ligado"] = not w.get("ligado", True)
-        st.rerun()
-    auto = st.checkbox("Atualizar esta tela a cada 30 s", value=True, key="aco_auto")
-
-    if st.button("📑 Gerar relatório", help="Monta o relatório com as corridas já finalizadas e com resultado."):
-        entradas = sorted(com, key=lambda e: (e.get("hora", ""), e.get("pista", "")))
-        if not entradas:
-            st.session_state["aco_rel"] = (data_str, "")
-        else:
-            st.session_state["aco_rel"] = (data_str, dib_rel.gerar(entradas, data_str, getattr(dib, "CFG", {}).get("VERSAO", "")))
-    rel = st.session_state.get("aco_rel")
-    if rel and rel[0] == data_str:
-        if not rel[1]:
-            st.warning("Ainda não há corridas finalizadas com resultado para gerar o relatório.")
-        else:
-            st.success(f"Relatório com {len(com)} corrida(s) finalizada(s) com resultado.")
-            st.download_button("⬇️ Baixar relatório (.md)", rel[1].encode("utf-8"), file_name=f"relatorio_{data_str}.md", mime="text/markdown", key="dl_aco_rel")
-            with st.expander("Ver relatório"):
-                st.text_area("Copie e cole no chat se preferir:", rel[1], height=300)
-
-    with st.expander("💾 Backup dos dados (o disco do app é apagado quando ele reinicia)"):
-        st.download_button("⬇️ Baixar acompanhamento.json", json.dumps(dados, ensure_ascii=False, default=str).encode("utf-8"),
-                           file_name="acompanhamento.json", mime="application/json", key="dl_aco_json")
-        up = st.file_uploader("Restaurar backup (.json)", type="json", key="aco_up")
-        if up is not None and st.session_state.get("aco_up_feito") != (up.name, up.size):
-            try:
-                _aco_gravar(_aco_mesclar(_aco_ler(), json.loads(up.getvalue().decode("utf-8"))))
-                st.session_state["aco_up_feito"] = (up.name, up.size)
-                st.success("Backup restaurado.")
-                st.rerun()
-            except Exception as ex:
-                st.error(f"Não consegui ler o backup: {ex}")
-
-    sel = st.session_state.get("aco_sel")
-    if sel and sel in est and est[sel].get("rank"):
-        st.markdown("---")
-        mostrar_acomp(est[sel])
-    if st.session_state.pop("fechar", False):
-        fechar_sidebar()
-
-    if auto:
-        time.sleep(30)          # só atualiza a tela; quem trabalha é a thread de fundo
-        st.rerun()
 
 
 def _fechar_confrontos(data_str, linhas):
@@ -942,6 +467,187 @@ def _fechar_confrontos(data_str, linhas):
     return n
 
 
+# ---------------------------------------------------------------- [NOVO] coleta historica (validar o modelo com dados reais)
+COLETA_ARQ = "historico_corridas.csv"
+_COLS_COLETA = ["race_id", "data", "pista", "tid", "hora", "num", "grade", "dist", "trap", "galgo", "peso_atual",
+                "brt", "brt_txt", "runs_json", "res_pos", "res_by", "res_tempo", "res_origem", "coletado_em"]
+_RUN_KEYS = ["date_str", "track", "dist", "grade", "trap", "split", "bends", "fin", "by", "wntm", "gng", "weight", "remarks", "caltm"]
+
+
+def _ids_coletados():
+    if not os.path.exists(COLETA_ARQ):
+        return set()
+    try:
+        with open(COLETA_ARQ, newline="", encoding="utf-8") as f:
+            return {r["race_id"] for r in csv.DictReader(f)}
+    except Exception:
+        return set()
+
+
+def coletar_corrida(c, data_str):
+    """Baixa o Form de uma corrida e grava UMA LINHA POR GALGO em historico_corridas.csv:
+    o historico completo que o site devolveu (runs_json) + o resultado real dessa corrida (res_*).
+    O resultado vem do proprio Form (a corrida aparece nas corridas do galgo, com a data dela) e, se faltar,
+    do endereco de resultado ja descoberto. Retorna (galgos gravados, galgos com resultado)."""
+    raw = buscar_form_raw(c["id"], data_str)
+    if not raw:
+        return 0, 0
+    resultado = {}
+    if _ler_padrao():
+        try:
+            linhas, _, _ = buscar_resultado(c["id"], data_str, c.get("tid", ""), c.get("hora", ""))
+            resultado = {str(l["nome"]).strip().lower(): l for l in linhas}
+        except Exception:
+            resultado = {}
+    dist_c = float(c.get("dist") or 0)
+    novas, com_res = [], 0
+    for dog in raw:
+        nome = dog.get("dogName", "?")
+        runs = [dib.norm_run(f) for f in dog.get("forms", [])]
+        res = None
+        for r in runs:
+            if r["date_str"] == data_str and r["fin"] and (not dist_c or (r["dist"] and abs(r["dist"] - dist_c) < 1)):
+                res = r
+                break
+        pos = by = tempo = origem = ""
+        if res:
+            pos, by, tempo, origem = res["fin"], ("" if res["by"] is None else res["by"]), (res["caltm"] or ""), "form"
+        else:
+            l = resultado.get(str(nome).strip().lower())
+            if l:
+                pos, by, tempo, origem = l["pos"], l["margem"], l["tempo"], "resultado"
+        if pos != "":
+            com_res += 1
+        runs_json = json.dumps([{k: r.get(k) for k in _RUN_KEYS} for r in runs], ensure_ascii=False)
+        novas.append([c["id"], data_str, c.get("pista", ""), c.get("tid", ""), c.get("hora", ""), c.get("num", ""),
+                      c.get("grade", ""), c.get("dist", ""), dib.fin_num(dog.get("trapNum")) or "", nome,
+                      dib.to_float(dog.get("weight")) or "", dib.extrair_brt(dog) or "", dib.extrair_brt_txt(dog),
+                      runs_json, pos, by, tempo, origem, datetime.now().strftime("%Y-%m-%d %H:%M")])
+    novo = not os.path.exists(COLETA_ARQ)
+    with open(COLETA_ARQ, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if novo:
+            w.writerow(_COLS_COLETA)
+        w.writerows(novas)
+    return len(novas), com_res
+
+
+def completar_resultados_coleta():
+    """Preenche res_pos/res_by/res_tempo das corridas coletadas SEM precisar do endereço de resultado:
+    o histórico (runs_json) de qualquer galgo coletado depois traz as corridas anteriores dele com posição, margem e tempo.
+    Casa por nome do galgo + data + distância. Retorna (preenchidos_agora, total_de_linhas, com_resultado)."""
+    if not os.path.exists(COLETA_ARQ):
+        return 0, 0, 0
+    df = pd.read_csv(COLETA_ARQ, dtype=str).fillna("")
+    idx = {}
+    for _, r in df.iterrows():
+        try:
+            runs = json.loads(r["runs_json"])
+        except Exception:
+            continue
+        for x in runs:
+            try:
+                if x.get("fin") and x.get("date_str") and x.get("dist"):
+                    idx[(r["galgo"].strip().lower(), x["date_str"], int(round(float(x["dist"]))))] = x
+            except Exception:
+                continue
+    n = 0
+    for i, r in df.iterrows():
+        if r["res_pos"] != "":
+            continue
+        try:
+            chave = (r["galgo"].strip().lower(), r["data"], int(round(float(r["dist"]))))
+        except Exception:
+            continue
+        x = idx.get(chave)
+        if x:
+            df.at[i, "res_pos"] = str(x["fin"])
+            df.at[i, "res_by"] = "" if x.get("by") is None else str(x["by"])
+            df.at[i, "res_tempo"] = "" if not x.get("caltm") else str(x["caltm"])
+            df.at[i, "res_origem"] = "historico"
+            n += 1
+    if n:
+        df.to_csv(COLETA_ARQ, index=False, encoding="utf-8")
+    return n, len(df), int((df["res_pos"] != "").sum())
+
+
+def painel_coleta(url_custom):
+    st.markdown("### 🧪 Coleta histórica (validar o modelo com dados reais)")
+    st.caption("Baixa corridas de dias anteriores com o histórico de cada galgo e o resultado real. Não precisa ficar aberto: "
+               "cada toque coleta um lote e continua de onde parou. Depois baixe o CSV e envie no chat para avaliarmos o modelo.")
+    hoje = agora_uk().date()
+    c1, c2 = st.columns(2)
+    ini = c1.date_input("De", value=hoje - timedelta(days=7), key="col_ini")
+    fim = c2.date_input("Até", value=hoje - timedelta(days=1), key="col_fim")
+    limite = int(st.number_input("Corridas por toque", min_value=10, max_value=300, value=60, step=10))
+    pistas_txt = st.text_input("Só estas pistas (opcional, separadas por vírgula)", value="")
+    pistas = [p.strip().lower() for p in pistas_txt.split(",") if p.strip()]
+    st.caption("O resultado costuma vir do próprio Form (a corrida aparece no histórico do galgo). "
+               "Corridas muito antigas podem sair do Form e ficar sem resultado.")
+    if st.button("▶ Coletar próximo lote"):
+        ja = _ids_coletados()
+        alvo = []
+        dia = fim
+        with st.spinner("Listando corridas..."):
+            while dia >= ini:
+                ds_ = dia.strftime("%Y-%m-%d")
+                try:
+                    corridas = buscar_lista(ds_, url_custom)[0]
+                except Exception:
+                    corridas = []
+                for c in corridas:
+                    if c["id"] in ja:
+                        continue
+                    if pistas and not any(p in c["pista"].lower() for p in pistas):
+                        continue
+                    if dia == hoje and c["hora"] >= agora_uk().strftime("%H:%M"):
+                        continue  # ainda nao correu
+                    alvo.append((c, ds_))
+                dia -= timedelta(days=1)
+        total = len(alvo)
+        alvo = alvo[:limite]
+        if not alvo:
+            st.info("Nada novo para coletar neste período (ou a lista do site não respondeu).")
+        else:
+            barra = st.progress(0.0)
+            gal = res = 0
+            for i, (c, ds_) in enumerate(alvo, 1):
+                try:
+                    g_, r_ = coletar_corrida(c, ds_)
+                except Exception:
+                    g_, r_ = 0, 0
+                gal += g_
+                res += r_
+                barra.progress(i / len(alvo))
+                time.sleep(0.2)
+            try:
+                completar_resultados_coleta()  # resultados vindos do histórico dos galgos coletados depois
+            except Exception:
+                pass
+            st.success(f"{len(alvo)} corridas coletadas ({gal} galgos) · "
+                       f"restam {max(0, total - len(alvo))} no período. Toque de novo para continuar.")
+    if os.path.exists(COLETA_ARQ):
+        if st.button("🧩 Completar resultados pelo histórico dos galgos"):
+            n_, tot_, com_ = completar_resultados_coleta()
+            st.success(f"{n_} galgos preenchidos agora · {com_} de {tot_} com resultado.")
+        st.caption("Os resultados são preenchidos pelo histórico dos galgos que correram de novo depois: "
+                   "colete também os dias seguintes (até hoje) e toque no botão acima. Não depende do endereço de resultado.")
+        try:
+            df = pd.read_csv(COLETA_ARQ, dtype=str)
+            n_c = df["race_id"].nunique()
+            pct = 100.0 * (df["res_pos"].fillna("") != "").mean() if len(df) else 0.0
+            st.markdown(f"**Já coletado:** {n_c} corridas · {len(df)} galgos · {pct:.0f}% com resultado · "
+                        f"de {df['data'].min()} a {df['data'].max()}")
+            if pct < 50:
+                st.warning("Poucos galgos com resultado. Descubra o endereço do resultado (aba 📊 Resultados) "
+                           "ou colete dias mais recentes.")
+            with open(COLETA_ARQ, "rb") as f:
+                st.download_button("⬇️ Baixar historico_corridas.csv", f.read(), file_name="historico_corridas.csv", mime="text/csv")
+        except Exception as e:
+            st.caption(f"Não consegui ler o arquivo de coleta: {e}")
+
+
+# ---------------------------------------------------------------- utilidades
 def hora_br(hhmm, h24=False):
     h, m = [int(x) for x in hhmm.split(":")]
     t = datetime(2000, 1, 1, h, m) - timedelta(hours=3)
@@ -990,107 +696,21 @@ def _link(url, rotulo):
 
 
 # ---------------------------------------------------------------- replay
-_RE_VIDEO = re.compile(r"""https?:\\?/\\?/[^\s"'\\]+?\.(?:m3u8|mp4)[^\s"'\\]*|https?:\\?/\\?/(?:www\.)?(?:youtube\.com|youtu\.be|player\.vimeo\.com)[^\s"'\\]+""")
-
-
-def _url_video_no_json(js):
-    """Procura o endereço do vídeo no JSON do /video/blocks.sd. O site guarda em ['video-urls']['hlsUrl'] (HLS .m3u8)."""
-    achado = []
-
-    def walk(o):
-        if achado:
-            return
-        if isinstance(o, dict):
-            for k, v in o.items():
-                if str(k).lower() in ("hlsurl", "hls_url", "hls", "videourl", "video_url", "mp4url", "url") \
-                        and isinstance(v, str) and v.startswith(("http", "//")):
-                    achado.append("https:" + v if v.startswith("//") else v)
-                    return
-            for v in o.values(): walk(v)
-        elif isinstance(o, list):
-            for v in o: walk(v)
-
-    walk(js)
-    if achado:
-        return achado[0]
-    txt = json.dumps(js, ensure_ascii=False) if js not in (None, [], {}) else ""
-    m = _RE_VIDEO.search(txt.replace("\\/", "/")) if txt else None
-    return m.group(0) if m else ""
-
-
-@st.cache_data(ttl=600, show_spinner=False)
-def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
-    """Pede o endereço do vídeo ao site (/video/blocks.sd, blocos 'video-urls,content', cacheBy race_id).
-    Retorna (url_do_video, testes)."""
-    testes = []
-    conj = [("race_id", "clip_id", "r_date"), ("race_id", "clip_id"), ("clip_id",), ("race_id",),
-            ("race_id", "clip_id", "r_date", "track_id", "r_time")]
-    vals = {"race_id": race_id, "clip_id": clip, "r_date": data_str, "track_id": track_id,
-            "r_time": (r_time or "").replace(":", "%3A")}
-    t0 = time.time()
-    for ps in conj:
-        if "track_id" in ps and not track_id:
-            continue
-        for b in ("video-urls%2Ccontent", "video-urls", "header%2Cvideo-urls", "video-urls%2Cheader"):
-            if time.time() - t0 > 20:
-                return "", testes
-            u = f"{BASE}/video/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={b}"
-            status, js, resposta = _testar_url(u)
-            url = _url_video_no_json(js) if js is not None else ""
-            amostra = json.dumps(js, ensure_ascii=False)[:2500] if js not in (None, [], {}) else resposta
-            testes.append({"Status": status, "Amostra": amostra, "Endereço": u.replace(BASE, "")})
-            if url:
-                return url, testes
-    return "", testes
-
-
-def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_video=()):
-    url, testes = buscar_replay(clip, race_id, data_str, track_id, r_time)
-    return testes, url
-
-
-def _player_hls(url, altura=300):
-    """Toca o vídeo HLS (.m3u8) com hls.js; no Chrome do Android/Safari o player nativo também funciona."""
-    html = f"""<video id="v" controls playsinline style="width:100%;max-height:{altura}px;background:#000"></video>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
-<script>
-var url = {json.dumps(url)}; var v = document.getElementById('v');
-if (v.canPlayType('application/vnd.apple.mpegurl')) {{ v.src = url; }}
-else if (window.Hls && Hls.isSupported()) {{ var h = new Hls(); h.loadSource(url); h.attachMedia(v); }}
-else {{ v.outerHTML = '<p>Seu navegador não toca este vídeo aqui. Use o botão para abrir em outra aba.</p>'; }}
-</script>"""
-    components.html(html, height=altura + 20)
-
-
 def mostrar_replay(c):
     clip = str(c.get("clip") or "").strip()
-    url_ok = ""
     if clip:
-        try:
-            url_ok, _ = buscar_replay(clip, str(c["id"]), c["data"], c.get("tid", ""), c.get("hora", ""))
-        except Exception:
-            url_ok = ""
-    if clip and url_ok:
-        with st.expander("▶ Replay da corrida", expanded=True):
-            if ".m3u8" in url_ok:
-                _player_hls(url_ok)
-            else:
-                try:
-                    st.video(url_ok)
-                except Exception:
-                    st.write("Não consegui incorporar o vídeo aqui.")
-            _link(url_ok, "Abrir o vídeo em outra aba")
-            st.caption(f"Código do replay: {clip}")
-    elif clip:
-        # O site NÃO entrega o link do vídeo (hlsUrl) para o app: a resposta de /video/blocks.sd vem sem ele
-        # (provavelmente exige a sessão/assinatura do navegador). Então abrimos o replay no próprio site.
-        st.caption(f"▶ Replay (código {clip}): o site não libera o vídeo para o app. Use o botão abaixo e toque em “Watch Replay” na página da corrida.")
+        url = f"https://www.youtube.com/watch?v={clip}"
+        with st.expander("▶ Replay da corrida (tentativa)", expanded=False):
+            try:
+                st.video(url)
+            except Exception:
+                st.write("Não consegui incorporar o vídeo aqui.")
+            _link(url, "Abrir o vídeo em outra aba")
+            st.caption(f"Código do replay recebido da lista: {clip}")
     else:
         st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
                    "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
-    # único endereço que o usuário confirmou funcionar (abre a corrida; lá ficam o resultado completo e o Watch Replay)
-    _link(f"{BASE}/#result-meeting-result/race_id={c['id']}&track_id={c.get('tid', '')}&r_date={c['data']}&r_time={c.get('hora', '')}",
-          "Abrir o resultado desta corrida no site")
+    _link(f"{BASE}/#card/race_id={c['id']}&r_date={c['data']}", "Abrir esta corrida no site")
 
 
 # ---------------------------------------------------------------- descobrir enderecos
@@ -1120,22 +740,16 @@ def _contextos(texto, padrao, n=70, limite=20):
 
 
 def _extrair_blocos_ctrl(txt):
-    """Procura nomes de blocos declarados no arquivo de controladores (ex.: 'results-dog-header', 'card-pager')."""
+    """Procura nomes de blocos declarados no arquivo de controladores (ex.: 'card-pager,card-header,...')."""
     achados = []
-
-    def add(enc):
-        if enc not in achados and len(enc) < 120:
-            achados.append(enc)
-
     for m in re.finditer(r"blocks[^;\n]{0,200}", txt, flags=re.I):
-        for s_ in re.findall(r"""['"]([a-z][\w\-]*(?:\s*,\s*[a-z][\w\-]*)*)['"]""", m.group(0), flags=re.I):
-            s_ = re.sub(r"\s+", "", s_)
-            if any(x in s_.lower() for x in ("result", "card", "header", "list", "dog", "race")):
-                add(s_.replace(",", "%2C"))
-    # nomes de blocos citados em qualquer lugar (ex.: 'results-dog-header', 'result-meeting-header')
-    for nome in re.findall(r"""['"]((?:results?|race|video|clip|replay)[\w\-]{2,40})['"]""", txt, flags=re.I):
-        add(nome)
-    return achados[:40]
+        for s in re.findall(r"""['"]([a-z][\w\-]*(?:\s*,\s*[a-z][\w\-]*)*)['"]""", m.group(0), flags=re.I):
+            s = re.sub(r"\s+", "", s)
+            if len(s) < 120 and any(x in s.lower() for x in ("result", "card", "header", "list")):
+                enc = s.replace(",", "%2C")
+                if enc not in achados:
+                    achados.append(enc)
+    return achados[:12]
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -1159,8 +773,7 @@ def varrer_site():
         "ctrl_blocks": _contextos(ctrl, r"blocks", 90, 40),
         "blocos_ctrl": _extrair_blocos_ctrl(ctrl),
         "result": _contextos(ctrl, r"result", 70, 15),
-        "replay": _contextos("\n".join(t for t in textos.values() if "MediaElement.js" not in t[:3000] and "jQuery" not in t[:3000]),
-                             r"clip_?id|clip-id|replay|video[_-]?url|\.mp4|m3u8|rtmp", 110, 25),
+        "replay": _contextos(tudo, r"replay|clipId|youtube|\.mp4|m3u8|video", 80, 12),
     }
 
 
@@ -1178,14 +791,11 @@ def painel_descobrir(c):
     with st.spinner("Testando endereços (até ~2 minutos)..."):
         testes, padrao, linhas = varredura_resultado(race_id, data_str, track_id, r_time, completo=True,
                                                      extras=tuple(v["blocos_ctrl"]))
-    completo_ok = bool(padrao) and len(linhas) >= 4 and any(l.get("tempo") or l.get("sp") for l in linhas)
-    if completo_ok:
+    if padrao:
         _gravar_padrao(padrao)
         buscar_resultado.clear()
-        st.success("Achei o resultado completo! O endereço foi salvo e o app já vai usá-lo. Reabra o resultado desta corrida.")
+        st.success("Achei! O endereço foi salvo e o app já vai usá-lo. Reabra o resultado desta corrida.")
         st.code(json.dumps(padrao))
-    elif padrao:
-        st.warning(f"Só achei o top {len(linhas)} (lista do encontro), sem SP/tempo/margem. Toque em copiar e cole o relatório no chat que eu ajusto.")
     else:
         st.warning("Ainda não achei. Toque em copiar e cole o relatório no chat que eu ajusto.")
     nao_vazios = [t for t in testes if t["Status"] == 200 and t["Amostra"]]
@@ -1198,22 +808,6 @@ def painel_descobrir(c):
                   *[f"{t['Status']} | {t['Chaves']} | {t['Amostra']} | {t['Endereço']}" for t in nao_vazios[:15]],
                   f"TESTES ({len(testes)}):",
                   *[f"{t['Status']} | galgos={t['Galgos']} | {t['Chaves']} | {t['Endereço']}" for t in testes[:60]]]
-    clip = str(c.get("clip") or "").strip()
-    if clip:
-        with st.spinner("Procurando o endereço do replay..."):
-            t_rep, url_rep = descobrir_replay(clip, race_id, data_str, track_id, r_time,
-                                              tuple(b for b in v["blocos_ctrl"] if re.match(r"(video|clip|replay)", b, flags=re.I)))
-        if url_rep:
-            st.session_state["replay_url_" + str(race_id)] = url_rep
-            st.success(f"Achei um link de vídeo: {url_rep}")
-        # testes ANTES do contexto do JS (que é longo), para o relatório não cortar o que importa
-        linhas_rel.insert(1, "VERSAO replay-v3 (video-urls,content)")
-        linhas_rel.insert(2, f"REPLAY clip={clip} url_achada={url_rep or '-'}")
-        linhas_rel.insert(3, "REPLAY TESTES (todos):")
-        ordem = sorted(t_rep[:24], key=lambda t: 0 if t["Amostra"] else 1)   # respostas com conteúdo primeiro (completas)
-        for k_, t in enumerate(ordem):
-            linhas_rel.insert(4 + k_, f"{t['Status']} | {t['Endereço']} | {t['Amostra'] if t['Amostra'] else '(vazio)'}")
-        linhas_rel += ["REPLAY (contexto no JS):", *v["replay"][:8]]
     relatorio = "\n".join(linhas_rel)
     botao_copiar(relatorio)
     st.text_area("Relatório (se o botão não copiar, selecione e copie daqui):", relatorio, height=220)
@@ -1440,12 +1034,11 @@ def _fmt_pp(pp):
 
 
 # ---------------------------------------------------------------- analise
-def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, silencioso=False, cache=None):
-    if cache is None:     # a thread de fundo (acompanhamento) usa um cache próprio, sem sessão do Streamlit
-        cache = st.session_state.setdefault("cache_corridas", {})
+def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False):
+    cache = st.session_state.setdefault("cache_corridas", {})
     chave = f"{race_id}|{r_date}"
     if chave not in cache:
-        res = dib.extrair_dados_racingpost(f"{BASE}/#card/race_id={race_id}&r_date={r_date}", silencioso=silencioso, tentativas=3 if silencioso else 1)
+        res = dib.extrair_dados_racingpost(f"{BASE}/#card/race_id={race_id}&r_date={r_date}")
         if not res or not res[0]:
             return None
         cache[chave] = res
@@ -1458,7 +1051,7 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
         ds_all = [r["dist"] for d in dogs for r in d["runs"] if r["dist"]]
         dist = float(pd.Series(ds_all).mode().iloc[0]) if ds_all else 480.0
     pp = _fmt_pp(pp_in) or _fmt_pp((meta_info or {}).get("post_pick", ""))
-    if not pp and not silencioso:   # no relatório em lote não busca o Post Pick (8 pedidos extras por corrida; só afeta o texto do cenário)
+    if not pp:
         pp = _fmt_pp(buscar_post_pick(race_id, r_date)[0])
     ctx = {"dist": dist, "today": dib.parse_date(meta["r_date"]), "classe_n": dib.grade_num(classe),
            "post_pick": [int(x) for x in re.findall(r"\d", pp)],
@@ -1498,59 +1091,46 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 8 critérios, aprovado com 5/8 ou mais (máx. 3 reprovados); Categoria do V ≥ a do D é eliminatória; AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados (Cons. só aparecem para visualização); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
-    txt.append("")
 
     txt.append("**Planilha de Projeção**")
-    txt.append("| Trp | Galgo | Overall (pts) | Chance Vit. | Corpos | Cat | Perfil | Grades | Peso | Dias | Melhor Split | Melhor Time | Cons. Split | Cons. Time | Méd. Split | Méd. Time | Tadj | Recup. Média | Conf. |")
-    txt.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    txt.append("| Trp | Galgo | Overall | P. Vit. | Cat | Perfil | Grades | Peso | Dias | Split | Time | Méd. Split | Méd. Time | Time Ajust. | Recup. Média | Conf. |")
+    txt.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 
-    fx = lambda v, f="{:.2f}": f.format(v) if v is not None else "-"
-    marca = lambda d: " ".join(x for x in (d["name"], "🚫" if d.get("bloqueado") else "", "🎯" if d.get("alvo") else "") if x)
-    for d in sorted(p["ds"], key=lambda x: x["trap"]):
+    for d in p["ds"]:
         if d["nd"]:
-            if d["name"] == "vacant":
-                txt.append(f"| {d['trap']} | vacant | " + " | ".join(["-"] * 16) + " |")
-            else:
-                txt.append(f"| {d['trap']} | {d['name']} 🚫 | {d['overall']:.0f} | - | " + " | ".join(["-"] * 15) + " |")
+            txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join(["-"] * 14) + " |")
             continue
-        f_pv = f"{d['p_vit']:.1f}%" if d.get("p_vit") is not None else "-"
+
+        nome = f"{d['name']} {'🚫' if d.get('bloqueado') else ''} {'🎯' if d.get('alvo') else ''}".strip()
+        grades = dib.grades_txt(d)
+
+        f_split = f"{d['split']:.2f}" if d.get("split") else "-"
+        f_time = f"{d['time']:.2f}" if d.get("time") else "-"
+        f_msplit = f"{d['msplit']:.2f}" if d.get("msplit") else "-"
+        f_mtime = f"{d['mtime']:.2f}" if d.get("mtime") else "-"
+        f_tadj = f"{d['tadj']:.2f}" if d.get("tadj") else "-"
         f_rec = f"{d['rec']:+.2f}%" if d.get("rec") is not None else "-"
         f_peso = f"{d['peso']:.1f}" if d.get("peso") else "-"
-        txt.append(f"| {d['trap']} | {marca(d)} | {_ov(d['overall'])} | {f_pv} | {fx(d.get('corpos'), '{:.1f}')} | {d['cat']:.1f} | {d['perfil']} | {dib.grades_txt(d)} | {f_peso} | {d['dias']} | "
-                   f"{fx(d.get('split'))} | {fx(d.get('time'))} | {fx(d.get('cons_split'), '{:.3f}')} | {fx(d.get('cons_time'), '{:.3f}')} | {fx(d.get('msplit'))} | {fx(d.get('mtime'))} | {fx(d.get('tadj'))} | {f_rec} | {d['conf']:.0f}% |")
+        f_pv = f"{d['p_vit']:.1f}%" if d.get("p_vit") is not None else "-"
+
+        txt.append(f"| {d['trap']} | {nome} | {_ov(d['overall'])} | {f_pv} | {d['cat']:.1f} | {d['perfil']} | {grades} | {f_peso} | {d['dias']} | {f_split} | {f_time} | {f_msplit} | {f_mtime} | {f_tadj} | {f_rec} | {d['conf']:.0f}% |")
 
     txt.append("")
-    txt.append("**Pontos por critério** (10 ao melhor, -1 por galgo; sem dado = 5; Cons. Split/Cons. Time: 5 ao melhor, -1 por galgo, sem dado = 0; empate = valor mais alto)")
-    heads = ["Trp", "Galgo"] + [c_[2] for c_ in dib.PONTOS_CRIT] + ["Total"]
-    txt.append("| " + " | ".join(heads) + " |")
-    txt.append("|" + "---|" * len(heads))
-    for d in sorted(p["rank"], key=lambda x: x["pos"]):
-        pts = d.get("pts") or {}
-        txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join(str(pts.get(c_[0], "-")) for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
-    txt.append("")
-    txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Split suspeito (muito mais rápido que o campo ou que o próprio galgo) é ignorado = sem dado, 5 pts (0 nas consistências). Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Média Time e Tadj usam corridas convertidas com fator medido; † ignoradas. "
-               "* = convertida com fator medido. Sem recência: todas as corridas pesam igual. Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados.)")
-    if any(d.get("split_pos") for d in p["ds"]):
-        txt.append("(CORRIDA CURTA, sem split: Melhor Split = melhor posição na 1ª curva e Média Split = média das posições na 1ª curva, nas corridas válidas da mesma distância; menor = melhor.)")
+    txt.append(f"(Overall em corpos: vantagem sobre {_ref_txt()}. * = corrida de outra distância convertida com fator medido; † = convertida só por proporção, sem fator medido.)")
     txt.append("")
 
-    classif = " > ".join(f"{d['pos']}º [T{d['trap']}] {d['overall']:.0f}pts" for d in p["rank"])
+    classif = " > ".join(f"{d['pos']}º [T{d['trap']}]" for d in p["rank"])
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (≥ 5/8 critérios)**")
+    txt.append("**AVBs Principais (≥ 60%)**")
     if not p["s1"]:
-        txt.append("Nenhum confronto atingiu 5/8 critérios.")
+        txt.append("Nenhum confronto atingiu os critérios do AvB.")
     else:
-        rot = {k: v for k, v in dib.AVB_CRIT}
-        txt.append("| Tipo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
-        txt.append("|---|---|---|---|---|---|---|")
-        for (V, D, n, _star) in p["s1"]:
-            fl = (dib.AVB_META.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
-            ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
-            no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
-            txt.append(f"| {dib.avb_info(V, D)[1]} | {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_info(V, D)[2]:.0f}% | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
+        txt.append("| Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Probabilidade |")
+        txt.append("|---|---|---|")
+        for (V, D, prob, star) in p["s1"]:
+            txt.append(f"| {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {prob:.1f}% |")
 
     txt.append("")
 
@@ -1655,17 +1235,8 @@ def fixar_colunas():
     components.html(_JS_TRAVAR + f"<!-- {time.time()} -->", height=0)
 
 
-def _ja_correu(c, data_str):
-    """True se a corrida já aconteceu. Nesse caso a análise só pode usar corridas ANTERIORES ao dia (senão o Form do galgo já
-    traz a própria corrida e a análise 'enxerga' o resultado)."""
-    hoje = agora_uk()
-    if data_str < hoje.strftime("%Y-%m-%d"):
-        return True
-    return data_str == hoje.strftime("%Y-%m-%d") and str(c.get("hora", "99:99")) <= hoje.strftime("%H:%M")
-
-
 def analisar(c, classe_in, dist_in, pp_in):
-    p = preparar(c["id"], c["data"], c, classe_in, dist_in, pp_in, so_antes=_ja_correu(c, c["data"]))
+    p = preparar(c["id"], c["data"], c, classe_in, dist_in, pp_in)
     if not p:
         return
     st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
@@ -1689,7 +1260,7 @@ def analisar(c, classe_in, dist_in, pp_in):
             st.dataframe(pd.DataFrame([{k: v for k, v in d_.items() if k != "Pistas"} for d_ in diag]),
                          use_container_width=True, hide_index=True)
     with st.expander("⚔️ Planilha de AvB (completa)"):
-        dib.tabela_avb(p["s1"], "AvBs — 8 critérios (aprovado com 5/8 ou mais, máx. 3 reprovados; Categoria V ≥ D eliminatória)")
+        dib.tabela_avb(p["s1"], "AvBs — ★ principal · 🔹 alternativo · 🔥 Trombador × Limpo")
     if hasattr(dib, "gerar_observacoes"):
         dib.gerar_observacoes(p["rank"], p["s1"], p["ctx"])
 
@@ -1759,16 +1330,13 @@ def _comparar_previsto_real(c, linhas, classe_in, dist_in, pp_in):
             pv, pd_ = real.get(V["trap"]), real.get(D["trap"])
             ok = ("✅" if pv < pd_ else "❌") if (pv and pd_) else ("✅" if pv else ("❌" if pd_ else "—"))
             st.markdown(f"- {ok} {badge(V['trap'])} {V['name']} ({pv or '-'}º) vence "
-                        f"{badge(D['trap'])} {D['name']} ({pd_ or '-'}º) · {dib.avb_info(V, D)[2]:.0f}%", unsafe_allow_html=True)
+                        f"{badge(D['trap'])} {D['name']} ({pd_ or '-'}º) · {prob:.1f}%", unsafe_allow_html=True)
     else:
         st.markdown("- Nenhum AVB aprovado nesta corrida.")
 
 
 def mostrar_resultado(c, classe_in, dist_in, pp_in):
-    linhas, tent, extra = buscar_resultado(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""))
-    primeira = (extra or {}).get("json")
-    if not c.get("clip") and (extra or {}).get("clip"):
-        c = {**c, "clip": extra["clip"]}      # replay vindo do JSON do resultado
+    linhas, tent, primeira = buscar_resultado(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""))
     st.markdown(titulo_corrida(c, None, "📊 Resultado · "))
     mostrar_replay(c)
     if not linhas:
@@ -1780,29 +1348,9 @@ def mostrar_resultado(c, classe_in, dist_in, pp_in):
             st.json(primeira if len(str(primeira)) < 6000 else {"(cortado)": str(primeira)[:6000]})
         painel_descobrir(c)
         return
-    try:
-        resto, rel_campo = completar_campo(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""),
-                                           tuple(sorted(l["nome"] for l in linhas)))
-    except Exception:
-        resto, rel_campo = [], []
-    todas = list(linhas) + sorted(resto, key=lambda x: (x["pos"] is None, x["pos"] or 0, x["trap"] or 0))
     tabela_html(["Pos", "Trap", "Galgo", "SP", "Tempo", "Margem", "Comentário"],
-                [[f"{l['pos']}º" if l["pos"] else "—", badge(l["trap"]), l["nome"], l["sp"], l["tempo"], l["margem"], l["coment"]]
-                 for l in todas])
-    if any(l["pos"] is None for l in resto):
-        st.caption("— = galgo que correu mas o site não entregou a linha dele (fora do top 3). Veja o relatório abaixo.")
-        with st.expander("🔎 Relatório dos galgos que faltaram (copie e cole no chat)"):
-            texto_rel = "\n".join(f"{t.get('Status')} | achou {t.get('Achados')} | {t.get('Chaves')} | {t.get('Endereço')}" for t in (tent or [])
-                                  if t.get("Achados", 0) or t.get("Chaves")) + "\n" + "\n".join(rel_campo)
-            botao_copiar(texto_rel)
-            st.text_area("Relatório:", texto_rel, height=220)
-    if len(linhas) < 4 or not any(l.get("tempo") or l.get("sp") for l in linhas):
-        st.caption("⚠️ Só vieram os primeiros colocados, sem SP/tempo/margem: o endereço ainda é o da lista do encontro, "
-                   "não o do resultado completo. Use o botão abaixo para procurar o endereço do resultado completo.")
-        with st.expander("🧬 O que o site devolveu para esta corrida"):
-            if primeira is not None:
-                st.json(primeira)
-        painel_descobrir(c)
+                [[f"{l['pos']}º", badge(l["trap"]), l["nome"], l["sp"], l["tempo"], l["margem"], l["coment"]]
+                 for l in linhas])
     # [NOVO] fecha os AvBs desta corrida sem digitar nada (antes e depois da comparacao, que tambem registra previsoes)
     fechados = _fechar_confrontos(c["data"], linhas)
     try:
@@ -1826,9 +1374,8 @@ section[data-testid="stSidebar"] .stButton > button p{font-size:.95rem;line-heig
 
 # ---------------------------------------------------------------- filtro de galgos
 _FIL_METRICAS = [("overall", "Overall"), ("split", "Melhor Split"), ("time", "Melhor Time"),
-                 ("cons_split", "Cons. Split"), ("cons_time", "Cons. Time"),
                  ("msplit", "Média Split"), ("mtime", "Média Time"), ("tadj", "Tadj"),
-                 ("rec", "Recup. média")]
+                 ("metrica", "Métrica"), ("rec", "Recup. média")]
 
 
 def _ranks_corrida(ds):
@@ -1933,7 +1480,7 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
         barra = st.progress(0.0, text="Analisando corridas...")
         for i, c in enumerate(lista):
             try:
-                p = preparar(c["id"], data_str, c, classe_in, dist_in, pp_in, so_antes=_ja_correu(c, data_str))
+                p = preparar(c["id"], data_str, c, classe_in, dist_in, pp_in)
             except Exception:
                 p = None
             if p:
@@ -1965,11 +1512,11 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
             linhas.append([dib.trap_label(d), dib.nome_marcado(d) + dib.brt_html(d),
                            f"{r.get('overall', '-')}º", dib.perfil_pilula(d["perfil"]),
                            (f"{pp_l.index(d['trap']) + 1}º" if d["trap"] in pp_l else ("fora" if pp_l else "-")), dib.peso_txt(d),
-                           *[(f"{r[k]}º · {d[k]:.{3 if k.startswith('cons') else 2}f}" if r.get(k) and d.get(k) is not None else "-")
-                             for k in ("split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec")],
+                           *[(f"{r[k]}º · {d[k]:.2f}" if r.get(k) and d.get(k) is not None else "-")
+                             for k in ("split", "time", "msplit", "mtime", "tadj", "metrica", "rec")],
                            f"{d['conf']:.0f}%"])
         tab = dib.tbl(["Trap", "Galgo", "Overall", "Perfil", "Post<br>Pick", "Peso", "Melhor<br>Split", "Melhor<br>Time",
-                       "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Recup.<br>Média", "Conf."],
+                       "Média<br>Split", "Média<br>Time", "Tadj", "Métrica", "Recup.<br>Média", "Conf."],
                       linhas, sticky=2, w1=64, w2=125)
         blocos.append((c, p, tab))
     st.success(f"{total} galgos em {achadas} corridas (de {len(dados)} analisadas).")
@@ -1981,14 +1528,13 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
 
 
 def main():
-    worker_acomp()          # inicia o acompanhamento em segundo plano (uma vez por servidor)
     dib_ui.aplicar_tema()
     dib.mostrar_logo()  # logo: fundo branco no tema claro, fundo preto no tema escuro (assets/logo_*.jpg)
 
     st.markdown(_CSS_SIDEBAR, unsafe_allow_html=True)
     with st.sidebar:
-        modo_txt = st.radio("Ver", ["🏁 Corridas", "📊 Resultados", "🔎 Filtro", "📈 Acompanhamento"], horizontal=True, label_visibility="collapsed")
-        modo = "aco" if "Acompanhamento" in modo_txt else ("res" if "Resultados" in modo_txt else ("fil" if "Filtro" in modo_txt else "ana"))
+        modo_txt = st.radio("Ver", ["🏁 Corridas", "📊 Resultados", "🔎 Filtro", "🧪 Coleta"], horizontal=True, label_visibility="collapsed")
+        modo = "col" if "Coleta" in modo_txt else ("res" if "Resultados" in modo_txt else ("fil" if "Filtro" in modo_txt else "ana"))
         data = st.date_input("Data", value=agora_uk().date())
         data_str = data.strftime("%Y-%m-%d")
         ocultar = st.checkbox("Ocultar corridas já realizadas", value=True) if modo == "ana" else False
@@ -1997,10 +1543,6 @@ def main():
             dist_in = st.number_input("Distância (m) - 0 = da lista", value=0, step=10)
             pp_in = st.text_input("Post Pick (ex: 1-2-3)", value="")
             url_custom = st.text_input("Endereço da lista (use {data})", value="")
-            _pr = st.radio("Regras numéricas dos AvBs", ["flex", "rigido"], index=0 if dib.CFG.get("AVB_PRESET", "flex") == "flex" else 1,
-                           format_func=lambda x: "Flexível (mais AvBs)" if x == "flex" else "Rígido (anterior)", key="avb_preset")
-            if _pr != dib.CFG.get("AVB_PRESET"):
-                dib.aplicar_preset(_pr)
         corridas, tentativas, primeira = buscar_lista(data_str, url_custom)
         memoria = st.session_state.setdefault("lista_ok", {})
         if corridas:
@@ -2015,33 +1557,33 @@ def main():
             buscar_lista.clear()
             st.rerun()
 
+        # [NOVO] fecha, de uma vez, os resultados dos AvBs que ficaram pendentes
+        if hasattr(dib, "corridas_pendentes") and st.button("🔁 Fechar resultados pendentes"):
+            pend = dib.corridas_pendentes()
+            cmap = {x["id"]: x for lst in memoria.values() for x in lst}
+            for d_ in {d for _, d in pend if d}:
+                try:
+                    for x in buscar_lista(d, url_custom)[0]:
+                        cmap[x["id"]] = x
+                except Exception:
+                    pass
+            fechados, consultadas = 0, 0
+            with st.spinner("Buscando resultados..."):
+                for rid, d_ in pend[:25]:
+                    cc = cmap.get(rid, {})
+                    linhas_, _, _ = buscar_resultado(rid, d_, cc.get("tid", ""), cc.get("hora", ""))
+                    consultadas += 1
+                    if linhas_:
+                        fechados += _fechar_confrontos(d_, linhas_)
+            st.success(f"{fechados} confrontos fechados · {consultadas} corridas consultadas"
+                       + (f" · {len(pend) - consultadas} ficaram para a próxima vez." if len(pend) > consultadas else "."))
+            if consultadas and not fechados:
+                st.caption("Nenhum resultado lido. Abra uma corrida em 📊 Resultados para descobrir o endereço do resultado.")
+
         sel = st.session_state.get("sel")
-        lista_aco = []
-        if modo == "aco":
-            if corridas:
-                _pa = sorted({c["pista"] for c in corridas})
-                _fa = st.multiselect("Pistas a acompanhar (vazio = todas)", _pa, key="pistas_aco")
-                worker_acomp()["pistas"] = list(_fa)
-                lista_aco = [c for c in corridas if not _fa or c["pista"] in _fa]
-                _est = _aco_ler().get(data_str, {})
-                _por = {}
-                for _e in _est.values():
-                    if _e.get("rank"):
-                        _por.setdefault(_e["pista"], []).append(_e)
-                st.markdown("**Pistas com análise**")
-                if not _por:
-                    st.caption("Ainda sem corridas analisadas neste dia.")
-                for _p, _es in sorted(_por.items()):
-                    _n = sum(1 for _e in _es if _e.get("real"))
-                    with st.expander(f"{_p} · {_n}/{len(_es)} com resultado"):
-                        for _e in sorted(_es, key=lambda x: x.get("hora", "")):
-                            st.button(f"{'✅' if _e.get('real') else '⏳'} {_e['hora']} (BR {hora_br(_e['hora'], True)}) · R{_e.get('num') or '?'} · {_e.get('grade') or '?'} · {_e.get('dist') or '?'}m",
-                                      key=f"aco_{_e['id']}", use_container_width=True, on_click=_aco_escolher, args=(_e["id"],))
-            else:
-                st.warning("Não consegui carregar a lista. Veja o diagnóstico abaixo.")
-        elif corridas:
+        if corridas:
             pistas = sorted({c["pista"] for c in corridas})
-            filtro = st.multiselect("Pistas (vazio = todas)" if modo != "fil" else "Limitar a pistas (opcional)", pistas, key="pistas_sel")
+            filtro = st.multiselect("Pistas (vazio = todas)" if modo != "fil" else "Limitar a pistas (opcional)", pistas)
             if modo == "fil":
                 st.caption("👉 Os filtros de galgos ficam na tela principal. Feche este menu (setas «) para vê-los.")
             lista = [c for c in corridas if not filtro or c["pista"] in filtro]
@@ -2083,12 +1625,10 @@ def main():
                 else:
                     st.error("Link inválido: precisa ter race_id e r_date.")
 
-    if modo != "aco":
-        worker_acomp()["uso"] = time.time()     # você está usando o app: a thread de fundo espera para não competir pelo site
     if modo != "fil":
         st.session_state["modo_ant"] = modo
-    if modo == "aco":
-        painel_acomp(lista_aco, data_str)
+    if modo == "col":
+        painel_coleta(url_custom)
         return
     if modo == "fil":
         if st.session_state.get("modo_ant") != "fil":
