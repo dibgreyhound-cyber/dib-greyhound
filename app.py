@@ -2197,4 +2197,3 @@ def main():
 
 if not _HEADLESS:
     main()
-  
