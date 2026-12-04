@@ -243,7 +243,7 @@ def gerar(entradas, data_str, versao=""):
         for a in e["avbs"]:
             r = _res_avb(a, pos)
             chaves = [(a["tipo"], tot), ("Todos", tot), (f"{a['n']}", por_n)]
-            if a["tipo"] in ("Principal", "Alternativo") and (a.get("p_tempo") or 0) >= 60:
+            if a["tipo"] in ("Principal", "Alternativo", "⭐ Forte", "Padrão") and (a.get("p_tempo") or 0) >= 60:
                 chaves.append(("Pontos + Tempo concordam", tot))
             for key, dic in chaves:
                 x = dic[key]
@@ -252,7 +252,7 @@ def gerar(entradas, data_str, versao=""):
             det.append((e, a, r, pos))
     L.append("| Tipo | Acertos | Erros | Indefinidos | Acerto |")
     L.append("|---|---|---|---|---|")
-    for k in ("Principal", "Alternativo", "🔥 Trombador × Limpo", "⏱ Tempo", "Pontos + Tempo concordam", "Todos"):
+    for k in ("⭐ Forte", "Padrão", "Pontos + Tempo concordam", "Todos"):
         a, b, c = tot[k]
         L.append(f"| {k} | {a} | {b} | {c} | {_pct(a, a + b)} |")
     L.append("")
