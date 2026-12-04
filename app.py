@@ -1671,7 +1671,6 @@ def analisar(c, classe_in, dist_in, pp_in):
         return
     st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
     st.markdown(dib_ui.cards_top3(p["rank"], badge), unsafe_allow_html=True)
-    st.markdown(dib_ui.leitura_corrida(p["ctx"].get("leitura"), p["rank"], badge), unsafe_allow_html=True)
     st.markdown(dib_ui.cabecalho_curto(c, p, hora_br), unsafe_allow_html=True)
     st.markdown(dib_ui.cards_avb(p["s1"], badge), unsafe_allow_html=True)
     st.markdown(grafico_predictor(p["ds"]), unsafe_allow_html=True)
@@ -1694,6 +1693,7 @@ def analisar(c, classe_in, dist_in, pp_in):
         dib.tabela_avb(p["s1"], "AvBs — 9 critérios (aprovado com 6/9 ou mais, máx. 3 reprovados; Categoria V ≥ D eliminatória)")
     if hasattr(dib, "gerar_observacoes"):
         dib.gerar_observacoes(p["rank"], p["s1"], p["ctx"])
+    st.markdown(dib_ui.leitura_galgos(p["ctx"].get("leitura"), p["rank"], badge), unsafe_allow_html=True)
 
     st.markdown("---")
     with st.expander("📋 Exportar Análise (Copiar e Colar para o Chat)"):
