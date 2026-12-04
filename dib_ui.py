@@ -324,3 +324,11 @@ def predictor(ds, badge):
         linhas.append(f"<div class='row'>{badge(d['trap'])}<span class='nm'>{_e(d['name'])}</span>"
                       f"<div class='bar dib-bar'><i style='width:{w:.0f}%'></i></div><span class='pc'>{d['p_vit']:.0f}%</span></div>")
     return secao("Predictor", "chance de vencer") + f"<div class='dib-card dib-pred'>{''.join(linhas)}</div>"
+
+
+def leitura_galgos(lt, rank, badge):
+    """Detalhe por galgo da leitura (ordem provável de largada, trilho, chance de liderar, trânsito). A narrativa fica no Cenário da Corrida."""
+    if not lt:
+        return ""
+    html = leitura_corrida({"texto": []}, rank, badge)
+    return html.replace(secao("Leitura da corrida", "largada · trilho · ritmo"), secao("Largada por galgo", "ordem provável · trilho · trânsito"))
