@@ -76,7 +76,7 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-bar{height:9px;border-radius:999px;background:var(--dib-track);overflow:hidden}
 .dib-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--dib-acc),var(--dib-acc2))}
 .dib-card .dib-chips{margin:10px 0 0}
-.dib-sel .dib-chip{font-size:.8rem;padding:3px 9px}
+.dib-sel .dib-chip{font-size:.72rem;padding:2px 8px;white-space:nowrap}
 .dib-avb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .dib-nm{font-size:0.806rem;font-weight:600;color:var(--dib-mute);margin-top:3px;line-height:1.15}
 .dib-vs{display:flex;flex-direction:column;gap:6px}
@@ -292,12 +292,12 @@ def cards_avb(lista, badge):
         if fl.get("princ"):
             _selo += "<span class='dib-chip ok'>Cons. top 3</span>"
         if fl.get("c_larg"):
-            _selo += "<span class='dib-chip ok'>sai à frente</span>"
+            _selo += "<span class='dib-chip ok'>à frente</span>"
         if p_t is not None and p_t >= 60:
-            _selo += "<span class='dib-chip ok'>⏱ concorda " + f"{p_t:.0f}%" + "</span>"
+            _selo += "<span class='dib-chip ok'>⏱ " + f"{p_t:.0f}%" + "</span>"
         _nsel = _selo.count("<span")
-        _selo = (f"<span style='position:absolute;right:0;top:2px;max-width:60%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px'>{_selo}</span>")
-        _minh = 36 * max(1, (_nsel + 1) // 2)
+        _selo = (f"<span style='position:absolute;right:0;top:2px;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:5px'>{_selo}</span>")
+        _minh = 34
         cards.append(
             f"<div class='dib-card'><div class='dib-avb-h' style='display:flex;justify-content:space-between;align-items:center;gap:8px'>"
             f"<span class='dib-chip mute'>{_e(txt_falha)}</span></div>"
