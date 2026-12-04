@@ -134,6 +134,9 @@ EXTRA = {"winsec": ["winnerOrSecond", "winSec", "wnSec", "winnerName", "secondNa
 
 
 # ---------------------------------------------------------------- conexao com o site (CURL_CFFI LIMPO)
+_HTTP_LOG = []   # últimas respostas do site para a thread de fundo (diagnóstico do Acompanhamento)
+
+
 class _Http:
     def __init__(self):
         # O impersonate="chrome120" já cuida de todo o disfarce de TLS e User-Agent perfeitamente
@@ -158,7 +161,10 @@ class _Http:
 
         try:
             r = self.s.get(url, headers=headers, timeout=timeout)
-        except Exception:
+        except Exception as ex_:
+            if threading.current_thread().name == "acompanhamento":
+                _HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], "erro: " + str(ex_)[:60]))
+                del _HTTP_LOG[:-25]
             return None
 
         if r.status_code in (580, 503):
@@ -181,6 +187,12 @@ class _Http:
             except Exception:
                 pass
         
+        try:
+            if threading.current_thread().name == "acompanhamento":
+                _HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], getattr(r, "status_code", "sem resposta")))
+                del _HTTP_LOG[:-25]
+        except Exception:
+            pass
         return r
 
 
@@ -780,7 +792,7 @@ def acomp_passo(corridas, data_str, cache=None):
         e["prox"] = agora + (300 if e["tent"] < 12 else 3600)      # resultado ainda não liberado: tenta de novo em 5 min
     est[c["id"]] = e
     _aco_gravar(dados)
-    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 12}
+    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 25}
 
 
 # ---------------------------------------------------------------- thread de fundo: acompanha o dia sozinha, com ou sem tela aberta
@@ -802,9 +814,11 @@ def _worker_loop(estado):
                 if corridas:
                     r = acomp_passo(corridas, data_str, estado["cache"])
                     estado["msg"] = r["msg"]
+                    estado.setdefault("log", []).append((time.time(), r["msg"]))
+                    del estado["log"][:-20]
                     estado["falhas"] = estado.get("falhas", 0) + 1 if r.get("falha") else 0
-                    if estado["falhas"] >= 4:           # o site está recusando: para por 60 min em vez de insistir
-                        estado["ate"] = time.time() + 3600
+                    if estado["falhas"] >= 4:           # o site está recusando: para por 15 min em vez de insistir
+                        estado["ate"] = time.time() + 900
                         estado["falhas"] = 0
                     espera = r["espera"] or 120      # None = tudo concluído: confere de novo em 2 min
                 else:
@@ -883,6 +897,27 @@ def painel_acomp(corridas, data_str):
         w["ligado"] = not w.get("ligado", True)
         st.rerun()
     auto = st.checkbox("Atualizar esta tela a cada 30 s", value=True, key="aco_auto")
+    with st.expander("🔧 Diagnóstico do acompanhamento (copie e cole no chat se travar)"):
+        _hh = lambda t: datetime.fromtimestamp(t).strftime("%H:%M:%S")
+        vivo = any(t.name == "acompanhamento" and t.is_alive() for t in threading.enumerate())
+        st.write(f"Thread de fundo viva: {'sim' if vivo else 'NÃO'} · ligado: {w.get('ligado', True)} · falhas seguidas: {w.get('falhas', 0)} · "
+                 + (f"freio até {_hh(w['ate'])}" if time.time() < w.get("ate", 0) else "sem freio"))
+        if st.button("🔓 Liberar freio e tentar agora", key="aco_libera"):
+            w["ate"] = 0.0; w["falhas"] = 0
+            _d = _aco_ler()
+            for _e in _d.get(data_str, {}).values():
+                _e.pop("prox", None)
+            _aco_gravar(_d)
+            st.rerun()
+        linhas_d = ["Últimos passos:"] + [f"{_hh(t)} {m}" for t, m in (w.get("log") or [])[-10:]]
+        linhas_d += ["", "Últimas respostas do site (fundo):"] + [f"{_hh(t)} {u} → {c_}" for t, u, c_ in _HTTP_LOG[-12:]]
+        linhas_d += ["", "Corridas:"]
+        for k_, e_ in sorted(est.items(), key=lambda kv: (kv[1].get("hora", ""), kv[1].get("pista", ""))):
+            linhas_d.append(f"{e_.get('hora', '')} {e_.get('pista', '')}: " + ("analisada" if e_.get("rank") else "NÃO analisada")
+                            + (" · com resultado" if e_.get("real") else "") + f" · tentativas {e_.get('tent', 0)}"
+                            + (f" · falha: {e_['falha']}" if e_.get("falha") else "")
+                            + (f" · próxima tentativa em {max(0, int((e_['prox'] - time.time()) / 60))} min" if e_.get("prox") else ""))
+        st.text_area("Diagnóstico:", "\n".join(linhas_d), height=260)
 
     if st.button("📑 Gerar relatório", help="Monta o relatório com as corridas já finalizadas e com resultado."):
         entradas = sorted(com, key=lambda e: (e.get("hora", ""), e.get("pista", "")))
@@ -1522,19 +1557,33 @@ def gerar_texto_analise(c, p):
                    f"{fx(d.get('split'))} | {fx(d.get('time'))} | {fx(d.get('cons_split'), '{:.3f}')} | {fx(d.get('cons_time'), '{:.3f}')} | {fx(d.get('msplit'))} | {fx(d.get('mtime'))} | {fx(d.get('tadj'))} | {f_rec} | {d['conf']:.0f}% |")
 
     txt.append("")
-    txt.append("**Pontos por critério** (10 ao melhor, -1 por galgo; sem dado = 5; Cons. Split/Cons. Time: 5 ao melhor, -1 por galgo, sem dado = 0; empate = valor mais alto)")
+    txt.append("**Pontos por critério** (contribuição de cada critério no Overall 0-100 = peso × nota da magnitude dentro da corrida; Trânsito = desconto pelo trânsito previsto hoje; a trava de Recuperação já está aplicada em Largada/Splits)")
     heads = ["Trp", "Galgo"] + [c_[2] for c_ in dib.PONTOS_CRIT] + ["Total"]
     txt.append("| " + " | ".join(heads) + " |")
     txt.append("|" + "---|" * len(heads))
     for d in sorted(p["rank"], key=lambda x: x["pos"]):
         pts = d.get("pts") or {}
-        txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join((f"{pts[c_[0]]:.1f}" if c_[0] in pts else "-") for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
+        txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join((f"{pts[c_[0]] + 0.0:.1f}" if c_[0] in pts else "-") for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
     txt.append("")
-    txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Split suspeito (muito mais rápido que o campo ou que o próprio galgo) é ignorado = sem dado, 5 pts (0 nas consistências). Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Média Time e Tadj usam corridas convertidas com fator medido; † ignoradas. "
+    txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Split suspeito (muito mais rápido que o campo ou que o próprio galgo) é ignorado = sem dado (pior nota do critério). Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Média Time e Tadj usam corridas convertidas com fator medido; † ignoradas. "
                "* = convertida com fator medido. Sem recência: todas as corridas pesam igual. Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados.)")
     if any(d.get("split_pos") for d in p["ds"]):
         txt.append("(CORRIDA CURTA, sem split: Melhor Split = melhor posição na 1ª curva e Média Split = média das posições na 1ª curva, nas corridas válidas da mesma distância; menor = melhor.)")
     txt.append("")
+
+    lt = p["ctx"].get("leitura")
+    if lt:
+        txt.append("**Leitura da corrida (largada)**")
+        txt.append("| Largada | Trp | Galgo | Estilo | Nota de saída | Lidera 1ª curva | Trânsito | Chance Overall | Chance ponte | Chance final |")
+        txt.append("|---|---|---|---|---|---|---|---|---|---|")
+        _en = {"trilho": "por dentro", "meio": "pelo meio", "aberto": "por fora"}
+        _f1 = lambda v: f"{v:.0f}%" if v is not None else "-"
+        for d in sorted([x for x in p["rank"] if x.get("leit")], key=lambda x: x["leit"]["saida_pos"]):
+            l = d["leit"]
+            txt.append(f"| {l['saida_pos']}º | {d['trap']} | {d['name']} | {_en.get(l.get('estilo'), 'sem marca')} | {l['saida']:.2f} | {l.get('p_lider', 0):.0f}% | {l['risco_txt']} | "
+                       f"{_f1(d.get('p_vit_ov'))} | {_f1(d.get('p_vit_ponte'))} | {_f1(d.get('p_vit'))} |")
+        txt.append("(Chance final = 70% Overall + 30% ponte de largada, reordenada pela ordem do Overall.)")
+        txt.append("")
 
     classif = " > ".join(f"{d['pos']}º [T{d['trap']}] {d['overall']:.0f}pts" for d in p["rank"])
     txt.append(f"**Classificação:** {classif}")
@@ -1545,13 +1594,18 @@ def gerar_texto_analise(c, p):
         txt.append("Nenhum confronto atingiu 6/9 critérios.")
     else:
         rot = {k: v for k, v in dib.AVB_CRIT}
-        txt.append("| Tipo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
-        txt.append("|---|---|---|---|---|---|---|")
+        txt.append("| Tipo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Tempo concorda | Selos | Critérios | Cumpridos | Não cumpridos |")
+        txt.append("|---|---|---|---|---|---|---|---|---|")
         for (V, D, n, _star) in p["s1"]:
             fl = (dib.AVB_META.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
             ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
             no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
-            txt.append(f"| {dib.avb_info(V, D)[1]} | {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {dib.avb_info(V, D)[2]:.0f}% | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
+            _info = dib.avb_info(V, D)
+            _selos = ", ".join(x for x in ("Cons. top 3" if fl.get("princ") else "", "sai à frente" if fl.get("c_larg") else "") if x) or "-"
+            _tv, _td = (V.get("leit") or {}).get("risco_txt"), (D.get("leit") or {}).get("risco_txt")
+            if _tv: _selos += f"; trânsito V {_tv} / D {_td or '-'}"
+            _pt = f"{_info[3]:.0f}%" if _info[3] is not None else "-"
+            txt.append(f"| {_info[1]} | {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {_info[2]:.0f}% | {_pt} | {_selos} | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
 
     txt.append("")
 
