@@ -1284,13 +1284,13 @@ def avb_chance(V, D):
 
 # MODELO ÚNICO de AvB (flexível com qualidade): Overall do V >= D+5, 6 de 9 critérios, chance >= 65%, cortes de qualidade
 # (Confiança, dias, Recuperação, Tadj, Média Time, tempo projetado, leitura). Cons. Split/Time, Corpos e Trombador não são mais eliminatórios.
-AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.05, "corpos_min": 0.0}}
+AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.10, "corpos_min": 0.0}}
 
 
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "unico-7"
+    CFG["VERSAO"] = "unico-8"
 
 
 aplicar_preset("flex")
