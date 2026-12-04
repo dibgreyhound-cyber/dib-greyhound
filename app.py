@@ -1499,7 +1499,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por magnitude: 10 critérios com pesos (Largada 14, Méd. Split 12, Melhor Split 8, Cons. Split 4, Recuperação 14, Tadj 16, Méd. Time 12, Melhor Time 4, Cons. Time 4, Categoria 12 = 100), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 70% softmax do Overall + 30% ponte de largada, alinhada à ordem do Overall · AvB = 9 critérios (inclui Largada da leitura), aprovado com 6/9 ou mais (máx. 3 reprovados); Categoria do V ≥ a do D é eliminatória; AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados; Overall (V ≥ D+5 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj, Confiança, Dias sem correr do V ≤ 14, Corpos e V não ser cortado pelo D na 1ª curva (leitura) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
+    txt.append("(Modelo por magnitude: 10 critérios com pesos (Largada 14, Méd. Split 12, Melhor Split 8, Cons. Split 4, Recuperação 14, Tadj 16, Méd. Time 12, Melhor Time 4, Cons. Time 4, Categoria 12 = 100), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 70% softmax do Overall + 30% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO = 9 critérios (inclui Largada da leitura), aprovado com 6/9 ou mais; eliminatórios: Overall V ≥ D+5, chance do V ≥ 65%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time, Tadj, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); ⭐ Forte = chance ≥ 75% com modelo de tempo ≥ 60%; selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1999,10 +1999,6 @@ def main():
             dist_in = st.number_input("Distância (m) - 0 = da lista", value=0, step=10)
             pp_in = st.text_input("Post Pick (ex: 1-2-3)", value="")
             url_custom = st.text_input("Endereço da lista (use {data})", value="")
-            _pr = st.radio("Regras numéricas dos AvBs", ["flex", "rigido"], index=0 if dib.CFG.get("AVB_PRESET", "flex") == "flex" else 1,
-                           format_func=lambda x: "Flexível (mais AvBs)" if x == "flex" else "Rígido (anterior)", key="avb_preset")
-            if _pr != dib.CFG.get("AVB_PRESET"):
-                dib.aplicar_preset(_pr)
         corridas, tentativas, primeira = buscar_lista(data_str, url_custom)
         memoria = st.session_state.setdefault("lista_ok", {})
         if corridas:
