@@ -23,43 +23,45 @@ from curl_cffi import requests as curl_requests
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="DIB GREYHOUND", layout="wide", initial_sidebar_state="auto")
+_HEADLESS = bool(os.environ.get("DIB_HEADLESS"))   # coletor.py (GitHub Actions) importa este arquivo sem a tela
+if not _HEADLESS:
+    st.set_page_config(page_title="DIB GREYHOUND", layout="wide", initial_sidebar_state="auto")
 
-# --- BLOCO PARA O GALGO CORRENDO NO STATUS DO STREAMLIT ---
-st.markdown(
-    """
-    <style>
-    /* 1. Força a esconder qualquer ícone de esporte original */
-    [data-testid="stStatusWidget"] svg {
-        display: none !important;
-    }
+    # --- BLOCO PARA O GALGO CORRENDO NO STATUS DO STREAMLIT ---
+    st.markdown(
+        """
+        <style>
+        /* 1. Força a esconder qualquer ícone de esporte original */
+        [data-testid="stStatusWidget"] svg {
+            display: none !important;
+        }
 
-    /* 2. Adiciona o Galgo no lugar */
-    [data-testid="stStatusWidget"] > div::before {
-        content: "";
-        display: inline-block;
-        width: 32px;
-        height: 32px;
-        /* Silhueta de Galgo em SVG na cor cinza escuro (#31333F) */
-        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 42"><g fill="%2331333F" stroke="%2331333F" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="0.4" d="M24 13 C32 9.6 44 8.8 54 8.6 C62 8.4 68 7.2 74 6 C78 5 81 4.2 84 3.8 C87 3.4 89 4 91 5 L99 9 C100.4 9.8 100.4 11 99 11.6 L94 12.4 C91 12.6 89.4 11.4 87 11.2 C83 11.6 80 13 78.4 15.6 C77.4 19.2 75 22.6 70 22.6 C65 22.6 60 20 55 18.4 C50 16.8 44 15.8 38 16 C32 16 27 16.6 24 14.8 Z"/><path stroke-width="0.3" d="M85.4 3.8 L86.4 0.6 L88.8 3.4 Z"/><path fill="none" stroke-width="2.6" d="M77 15.4 L88 18"/><path fill="none" stroke-width="1.6" d="M88 18 L98 18.6"/><path fill="none" stroke-width="2.4" d="M76 17 L85 21.6"/><path fill="none" stroke-width="1.6" d="M85 21.6 L94 22.4"/><path fill="none" stroke-width="5" d="M29 13.6 L19 19.4"/><path fill="none" stroke-width="2.4" d="M19 19.4 L10 24.6"/><path fill="none" stroke-width="1.7" d="M10 24.6 L4 26.4"/><path fill="none" stroke-width="3.8" d="M30 15.6 L23 24"/><path fill="none" stroke-width="2.2" d="M23 24 L15 30.4"/><path fill="none" stroke-width="1.7" d="M15 30.4 L8.4 32.6"/><path fill="none" stroke-width="1.2" d="M24 12.6 C18 14.2 12 15 5 13.4"/></g></svg>');
-        background-size: contain;
-        background-repeat: no-repeat;
-        background-position: center;
-        margin-right: 8px;
-        vertical-align: middle;
+        /* 2. Adiciona o Galgo no lugar */
+        [data-testid="stStatusWidget"] > div::before {
+            content: "";
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            /* Silhueta de Galgo em SVG na cor cinza escuro (#31333F) */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 42"><g fill="%2331333F" stroke="%2331333F" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="0.4" d="M24 13 C32 9.6 44 8.8 54 8.6 C62 8.4 68 7.2 74 6 C78 5 81 4.2 84 3.8 C87 3.4 89 4 91 5 L99 9 C100.4 9.8 100.4 11 99 11.6 L94 12.4 C91 12.6 89.4 11.4 87 11.2 C83 11.6 80 13 78.4 15.6 C77.4 19.2 75 22.6 70 22.6 C65 22.6 60 20 55 18.4 C50 16.8 44 15.8 38 16 C32 16 27 16.6 24 14.8 Z"/><path stroke-width="0.3" d="M85.4 3.8 L86.4 0.6 L88.8 3.4 Z"/><path fill="none" stroke-width="2.6" d="M77 15.4 L88 18"/><path fill="none" stroke-width="1.6" d="M88 18 L98 18.6"/><path fill="none" stroke-width="2.4" d="M76 17 L85 21.6"/><path fill="none" stroke-width="1.6" d="M85 21.6 L94 22.4"/><path fill="none" stroke-width="5" d="M29 13.6 L19 19.4"/><path fill="none" stroke-width="2.4" d="M19 19.4 L10 24.6"/><path fill="none" stroke-width="1.7" d="M10 24.6 L4 26.4"/><path fill="none" stroke-width="3.8" d="M30 15.6 L23 24"/><path fill="none" stroke-width="2.2" d="M23 24 L15 30.4"/><path fill="none" stroke-width="1.7" d="M15 30.4 L8.4 32.6"/><path fill="none" stroke-width="1.2" d="M24 12.6 C18 14.2 12 15 5 13.4"/></g></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            margin-right: 8px;
+            vertical-align: middle;
         
-        /* Animação do galgo correndo */
-        animation: runDog 0.4s infinite alternate;
-    }
+            /* Animação do galgo correndo */
+            animation: runDog 0.4s infinite alternate;
+        }
 
-    @keyframes runDog {
-        from { transform: translateX(-3px); }
-        to { transform: translateX(3px); }
-    }
-    </style>
-    """,
-    unsafe_allow_html=True
-)
+        @keyframes runDog {
+            from { transform: translateX(-3px); }
+            to { transform: translateX(3px); }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 # --- FIM DO BLOCO DO GALGO ---
 
 import dib_core as dib
@@ -134,7 +136,7 @@ EXTRA = {"winsec": ["winnerOrSecond", "winSec", "wnSec", "winnerName", "secondNa
 
 
 # ---------------------------------------------------------------- conexao com o site (CURL_CFFI LIMPO)
-_HTTP_LOG = []   # últimas respostas do site para a thread de fundo (diagnóstico do Acompanhamento)
+if not hasattr(dib, "HTTP_LOG"): dib.HTTP_LOG = []   # últimas respostas do site para a thread de fundo (diagnóstico do Acompanhamento)
 
 
 class _Http:
@@ -163,8 +165,8 @@ class _Http:
             r = self.s.get(url, headers=headers, timeout=timeout)
         except Exception as ex_:
             if threading.current_thread().name == "acompanhamento":
-                _HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], "erro: " + str(ex_)[:60]))
-                del _HTTP_LOG[:-25]
+                dib.HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], "erro: " + str(ex_)[:60]))
+                del dib.HTTP_LOG[:-25]
             return None
 
         if r.status_code in (580, 503):
@@ -189,8 +191,8 @@ class _Http:
         
         try:
             if threading.current_thread().name == "acompanhamento":
-                _HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], getattr(r, "status_code", "sem resposta")))
-                del _HTTP_LOG[:-25]
+                dib.HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], getattr(r, "status_code", "sem resposta")))
+                del dib.HTTP_LOG[:-25]
         except Exception:
             pass
         return r
@@ -779,9 +781,9 @@ def acomp_passo(corridas, data_str, cache=None):
             novo = None
         if not novo:
             est[c["id"]] = {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "tent": e.get("tent", 0) + 1,
-                            "prox": agora + 180, "falha": getattr(dib, "ULTIMO_ERRO_EXTRAIR", [""])[0] or "sem dados"}
+                            "prox": agora + min(1800, 300 * (e.get("tent", 0) + 1)), "falha": getattr(dib, "ULTIMO_ERRO_EXTRAIR", [""])[0] or "sem dados"}
             _aco_gravar(dados)
-            return {"msg": f"Não consegui analisar {rot} ({est[c['id']]['falha']}). O site pode estar limitando; tento de novo em 3 minutos.", "espera": 120, "falha": True}
+            return {"msg": f"Não consegui analisar {rot} ({est[c['id']]['falha']}). O site está limitando (580); espero mais tempo antes de tentar de novo.", "espera": 180, "falha": True}
         e = novo
     real = _aco_resultado(c, data_str)
     e["tent"] = e.get("tent", 0) + 1
@@ -792,7 +794,7 @@ def acomp_passo(corridas, data_str, cache=None):
         e["prox"] = agora + (300 if e["tent"] < 12 else 3600)      # resultado ainda não liberado: tenta de novo em 5 min
     est[c["id"]] = e
     _aco_gravar(dados)
-    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 25}
+    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 60}
 
 
 # ---------------------------------------------------------------- thread de fundo: acompanha o dia sozinha, com ou sem tela aberta
@@ -808,7 +810,13 @@ def _worker_loop(estado):
                 espera = 60
             elif estado.get("ligado", True):
                 data_str = agora_uk().strftime("%Y-%m-%d")
-                corridas = buscar_lista(data_str, "")[0] or []
+                lc = estado.get("lista_cache") or {}
+                if lc.get("data") == data_str and lc.get("corridas") and time.time() - lc.get("ts", 0) < 1800:
+                    corridas = lc["corridas"]          # a lista do dia não muda: busca no máximo a cada 30 min (menos pedidos ao site)
+                else:
+                    corridas = buscar_lista(data_str, "")[0] or []
+                    if corridas:
+                        estado["lista_cache"] = {"data": data_str, "corridas": corridas, "ts": time.time()}
                 ps = estado.get("pistas") or []
                 corridas = [c for c in corridas if not ps or c["pista"] in ps]
                 if corridas:
@@ -818,7 +826,7 @@ def _worker_loop(estado):
                     del estado["log"][:-20]
                     estado["falhas"] = estado.get("falhas", 0) + 1 if r.get("falha") else 0
                     if estado["falhas"] >= 4:           # o site está recusando: para por 15 min em vez de insistir
-                        estado["ate"] = time.time() + 900
+                        estado["ate"] = time.time() + 600
                         estado["falhas"] = 0
                     espera = r["espera"] or 120      # None = tudo concluído: confere de novo em 2 min
                 else:
@@ -910,7 +918,7 @@ def painel_acomp(corridas, data_str):
             _aco_gravar(_d)
             st.rerun()
         linhas_d = ["Últimos passos:"] + [f"{_hh(t)} {m}" for t, m in (w.get("log") or [])[-10:]]
-        linhas_d += ["", "Últimas respostas do site (fundo):"] + [f"{_hh(t)} {u} → {c_}" for t, u, c_ in _HTTP_LOG[-12:]]
+        linhas_d += ["", "Últimas respostas do site (fundo):"] + [f"{_hh(t)} {u} → {c_}" for t, u, c_ in dib.HTTP_LOG[-12:]]
         linhas_d += ["", "Corridas:"]
         for k_, e_ in sorted(est.items(), key=lambda kv: (kv[1].get("hora", ""), kv[1].get("pista", ""))):
             linhas_d.append(f"{e_.get('hora', '')} {e_.get('pista', '')}: " + ("analisada" if e_.get("rank") else "NÃO analisada")
@@ -1481,7 +1489,7 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
         cache = st.session_state.setdefault("cache_corridas", {})
     chave = f"{race_id}|{r_date}"
     if chave not in cache:
-        res = dib.extrair_dados_racingpost(f"{BASE}/#card/race_id={race_id}&r_date={r_date}", silencioso=silencioso, tentativas=3 if silencioso else 1)
+        res = dib.extrair_dados_racingpost(f"{BASE}/#card/race_id={race_id}&r_date={r_date}", silencioso=silencioso, tentativas=1)
         if not res or not res[0]:
             return None
         cache[chave] = res
@@ -2163,4 +2171,6 @@ def main():
             fechar_sidebar()
 
 
-main()
+if not _HEADLESS:
+    main()
+  
