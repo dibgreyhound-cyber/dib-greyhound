@@ -76,6 +76,7 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-bar{height:9px;border-radius:999px;background:var(--dib-track);overflow:hidden}
 .dib-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--dib-acc),var(--dib-acc2))}
 .dib-card .dib-chips{margin:10px 0 0}
+.dib-sel .dib-chip{font-size:.8rem;padding:3px 9px}
 .dib-avb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .dib-nm{font-size:0.806rem;font-weight:600;color:var(--dib-mute);margin-top:3px;line-height:1.15}
 .dib-vs{display:flex;flex-direction:column;gap:6px}
@@ -291,10 +292,12 @@ def cards_avb(lista, badge):
             _selo += "<span class='dib-chip ok'>sai à frente</span>"
         if p_t is not None and p_t >= 60:
             _selo += "<span class='dib-chip ok'>⏱ concorda " + f"{p_t:.0f}%" + "</span>"
-        _selo = f"<span style='display:flex;gap:6px'>{_selo}</span>"
+        _nsel = _selo.count("<span")
+        _selo = (f"<span style='position:absolute;right:0;top:2px;max-width:60%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px'>{_selo}</span>")
+        _minh = 36 * max(1, (_nsel + 1) // 2)
         cards.append(
             f"<div class='dib-card'><div class='dib-avb-h' style='display:flex;justify-content:space-between;align-items:center;gap:8px'>"
-            f"<span class='dib-chip mute'>{_e(txt_falha)}</span>{_selo}</div>"
+            f"<span class='dib-chip mute'>{_e(txt_falha)}</span></div>"
             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"
             f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_marcas(V)}</span></div>"
             f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_marcas(D)}</span></div></div>"
@@ -302,7 +305,7 @@ def cards_avb(lista, badge):
             f"<div class='dib-num'><div class='l'>probabilidade</div></div></div></div>"
             f"<div class='dib-bar' style='margin-top:10px'><i style='width:{max(4.0, min(100.0, prob)):.0f}%;"
             f"background:linear-gradient(90deg,var(--dib-ok),#5BD68A)'></i></div>"
-            f"<details class='dib-det'><summary>Comparar números</summary><table class='dib-mini'><tr><td></td><td>{badge(V['trap'])}<div class='dib-nm'>{_e(V['name'])}</div></td><td>{badge(D['trap'])}<div class='dib-nm'>{_e(D['name'])}</div></td></tr>{''.join(linhas)}</table></details></div>")
+            f"<div style='position:relative' class='dib-sel'>{_selo}<details class='dib-det'><summary style='min-height:{_minh}px'>Comparar números</summary><table class='dib-mini'><tr><td></td><td>{badge(V['trap'])}<div class='dib-nm'>{_e(V['name'])}</div></td><td>{badge(D['trap'])}<div class='dib-nm'>{_e(D['name'])}</div></td></tr>{''.join(linhas)}</table></details></div></div>")
     return secao("AvBs", f"{len(lista)} confronto(s) · maior probabilidade primeiro") + f"<div class='dib-grid'>{''.join(cards)}</div>"
 
 
