@@ -150,7 +150,7 @@ def analisar_corrida(ok, ctx=None):
         txt = "alto" if r >= C["risco_alto"] else ("médio" if r >= C["risco_medio"] else "baixo")
         d["leit"] = {"estilo": p["estilo"], "estilo_v": p["estilo_v"], "n_estilo": p["n_estilo"], "saida": round(saida[id(d)], 3),
                      "saida_pos": d["_saida_pos"], "risco": round(r, 3), "risco_txt": txt, "interf_hist": round(p["interf"], 3),
-                     "p_lider": round(100.0 * ex[id(d)] / tot_ex, 1), "ganho": p["ganho"], "pos1": p["pos1"], "led": p["led"], "vantagem": round(vant[id(d)], 2)}
+                     "p_lider": round(100.0 * ex[id(d)] / tot_ex, 1), "risco_hoje": round(min(1.0, risco_c[id(d)]), 3), "ganho": p["ganho"], "pos1": p["pos1"], "led": p["led"], "vantagem": round(vant[id(d)], 2)}
     rapidos = [d for d in ordem if saida[id(d)] >= C["rapido_min"]]
     ritmo = "forte" if len(rapidos) >= 3 else ("médio" if len(rapidos) == 2 else "lento")
     # --- texto ---
