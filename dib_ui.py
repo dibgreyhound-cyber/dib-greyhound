@@ -284,9 +284,12 @@ def cards_avb(lista, badge):
                 mm = (k not in ("rec", "cat"))
                 hv, hd = _cel(V, k, D, mm, nd, suf, True), _cel(D, k, V, mm, nd, suf)
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
-        _selo = {1: "<span class='dib-chip acc'>Principal</span>", 2: "<span class='dib-chip'>Alternativo</span>",
-                 3: "<span class='dib-chip acc'>🔥 Trombador × Limpo</span>", 4: "<span class='dib-chip acc'>⏱ Tempo</span>"}.get(nivel, "")
-        if nivel in (1, 2) and p_t is not None and p_t >= 60:
+        _selo = {1: "<span class='dib-chip acc'>⭐ Forte</span>", 2: "<span class='dib-chip'>Padrão</span>"}.get(nivel, "")
+        if fl.get("princ"):
+            _selo += "<span class='dib-chip ok'>Cons. top 3</span>"
+        if fl.get("c_larg"):
+            _selo += "<span class='dib-chip ok'>sai à frente</span>"
+        if p_t is not None and p_t >= 60:
             _selo += "<span class='dib-chip ok'>⏱ concorda " + f"{p_t:.0f}%" + "</span>"
         _selo = f"<span style='display:flex;gap:6px'>{_selo}</span>"
         cards.append(
