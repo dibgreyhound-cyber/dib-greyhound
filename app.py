@@ -1499,7 +1499,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por pontos: 7 critérios x 10..5 pts + Cons. Split e Cons. Time x 5..0 pts = máx. 80 · AvB = 8 critérios, aprovado com 5/8 ou mais (máx. 3 reprovados); Categoria do V ≥ a do D é eliminatória; AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados (Cons. só aparecem para visualização); Overall (V ≥ D+10 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj (≥0,15 s), Confiança e Dias sem correr do V ≤ 14 e Corpos (V ≥ D + 1 corpo) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
+    txt.append("(Modelo por magnitude: 10 critérios com pesos (Largada 14, Méd. Split 12, Melhor Split 8, Cons. Split 4, Recuperação 14, Tadj 16, Méd. Time 12, Melhor Time 4, Cons. Time 4, Categoria 12 = 100), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 70% softmax do Overall + 30% ponte de largada, alinhada à ordem do Overall · AvB = 9 critérios (inclui Largada da leitura), aprovado com 6/9 ou mais (máx. 3 reprovados); Categoria do V ≥ a do D é eliminatória; AvB Principal = V e D ambos no top 3 de Cons. Split e Cons. Time, Alternativo = demais aprovados; Overall (V ≥ D+5 pts), Recuperação do V ≥ 0% e ≥ a do desafiante, Média Time, Tadj, Confiança, Dias sem correr do V ≤ 14, Corpos e V não ser cortado pelo D na 1ª curva (leitura) são eliminatórios; vencedor Trombador precisa estar no top 3 Média Split)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1528,7 +1528,7 @@ def gerar_texto_analise(c, p):
     txt.append("|" + "---|" * len(heads))
     for d in sorted(p["rank"], key=lambda x: x["pos"]):
         pts = d.get("pts") or {}
-        txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join(str(pts.get(c_[0], "-")) for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
+        txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join((f"{pts[c_[0]]:.1f}" if c_[0] in pts else "-") for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
     txt.append("")
     txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Split suspeito (muito mais rápido que o campo ou que o próprio galgo) é ignorado = sem dado, 5 pts (0 nas consistências). Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Média Time e Tadj usam corridas convertidas com fator medido; † ignoradas. "
                "* = convertida com fator medido. Sem recência: todas as corridas pesam igual. Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados.)")
@@ -1540,9 +1540,9 @@ def gerar_texto_analise(c, p):
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (≥ 5/8 critérios)**")
+    txt.append("**AVBs (≥ 6/9 critérios)**")
     if not p["s1"]:
-        txt.append("Nenhum confronto atingiu 5/8 critérios.")
+        txt.append("Nenhum confronto atingiu 6/9 critérios.")
     else:
         rot = {k: v for k, v in dib.AVB_CRIT}
         txt.append("| Tipo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Critérios | Cumpridos | Não cumpridos |")
@@ -1691,7 +1691,7 @@ def analisar(c, classe_in, dist_in, pp_in):
             st.dataframe(pd.DataFrame([{k: v for k, v in d_.items() if k != "Pistas"} for d_ in diag]),
                          use_container_width=True, hide_index=True)
     with st.expander("⚔️ Planilha de AvB (completa)"):
-        dib.tabela_avb(p["s1"], "AvBs — 8 critérios (aprovado com 5/8 ou mais, máx. 3 reprovados; Categoria V ≥ D eliminatória)")
+        dib.tabela_avb(p["s1"], "AvBs — 9 critérios (aprovado com 6/9 ou mais, máx. 3 reprovados; Categoria V ≥ D eliminatória)")
     if hasattr(dib, "gerar_observacoes"):
         dib.gerar_observacoes(p["rank"], p["s1"], p["ctx"])
 
