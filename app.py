@@ -809,29 +809,47 @@ def _worker_loop(estado):
                 estado["msg"] = f"Freio ativo: o site recusou várias vezes seguidas; volto às {datetime.fromtimestamp(estado['ate']).strftime('%H:%M')} (hora do servidor)."
                 espera = 60
             elif estado.get("ligado", True):
-                data_str = agora_uk().strftime("%Y-%m-%d")
-                lc = estado.get("lista_cache") or {}
-                if lc.get("data") == data_str and lc.get("corridas") and time.time() - lc.get("ts", 0) < 1800:
-                    corridas = lc["corridas"]          # a lista do dia não muda: busca no máximo a cada 30 min (menos pedidos ao site)
-                else:
-                    corridas = buscar_lista(data_str, "")[0] or []
-                    if corridas:
-                        estado["lista_cache"] = {"data": data_str, "corridas": corridas, "ts": time.time()}
+                hoje = agora_uk()
+                data_str = hoje.strftime("%Y-%m-%d")
+                # hoje primeiro; quando não há nada pronto hoje, recupera ontem e os dias pedidos em "Coletar este dia também"
+                datas = [data_str, (hoje - timedelta(days=1)).strftime("%Y-%m-%d")] + sorted(estado.get("extras", []), reverse=True)
+                datas = list(dict.fromkeys(datas))
                 ps = estado.get("pistas") or []
-                corridas = [c for c in corridas if not ps or c["pista"] in ps]
-                if corridas:
-                    r = acomp_passo(corridas, data_str, estado["cache"])
-                    estado["msg"] = r["msg"]
-                    estado.setdefault("log", []).append((time.time(), r["msg"]))
-                    del estado["log"][:-20]
-                    estado["falhas"] = estado.get("falhas", 0) + 1 if r.get("falha") else 0
-                    if estado["falhas"] >= 4:           # o site está recusando: para por 15 min em vez de insistir
-                        estado["ate"] = time.time() + 600
-                        estado["falhas"] = 0
-                    espera = r["espera"] or 120      # None = tudo concluído: confere de novo em 2 min
-                else:
-                    estado["msg"] = "Lista de corridas do dia indisponível; tento de novo em 2 minutos."
-                    espera = 120
+                espera, r_hoje, fez = 120, None, False
+                for d_ in datas:
+                    lcs = estado.setdefault("lista_cache", {})
+                    lc = lcs.get(d_) or {}
+                    if lc.get("corridas") and time.time() - lc.get("ts", 0) < 1800:
+                        corridas = lc["corridas"]          # a lista do dia não muda: busca no máximo a cada 30 min (menos pedidos ao site)
+                    else:
+                        corridas = buscar_lista(d_, "")[0] or []
+                        if corridas:
+                            lcs[d_] = {"corridas": corridas, "ts": time.time()}
+                    corridas = [c for c in corridas if not ps or c["pista"] in ps]
+                    if not corridas:
+                        if d_ == data_str:
+                            estado["msg"] = "Lista de corridas do dia indisponível; tento de novo em 2 minutos."
+                        continue
+                    r = acomp_passo(corridas, d_, estado["cache"])
+                    if d_ == data_str:
+                        r_hoje = r
+                    if ": analisada" in r["msg"] or r.get("falha"):      # houve trabalho real neste dia: usa este passo
+                        estado["msg"] = (f"[{d_}] " if d_ != data_str else "") + r["msg"]
+                        estado.setdefault("log", []).append((time.time(), f"[{d_}] " + r["msg"]))
+                        del estado["log"][:-20]
+                        estado["falhas"] = estado.get("falhas", 0) + 1 if r.get("falha") else 0
+                        if estado["falhas"] >= 4:           # o site está recusando: para por 10 min em vez de insistir
+                            estado["ate"] = time.time() + 600
+                            estado["falhas"] = 0
+                        espera = r["espera"] or 120
+                        if d_ != data_str and not r.get("falha"):
+                            espera = min(espera, 30)        # dias passados não esperam resultado: ritmo um pouco mais rápido
+                        fez = True
+                        break
+                if not fez:
+                    if r_hoje:
+                        estado["msg"] = r_hoje["msg"]
+                        espera = r_hoje["espera"] or 120
                 estado["ts"] = time.time()
                 estado["data"] = data_str
         except Exception as ex:
@@ -904,6 +922,12 @@ def painel_acomp(corridas, data_str):
     if cB.button("⏸️ Pausar" if w.get("ligado", True) else "▶️ Retomar", key="aco_pausa"):
         w["ligado"] = not w.get("ligado", True)
         st.rerun()
+    if data_str != agora_uk().strftime("%Y-%m-%d"):
+        if data_str in w.get("extras", []):
+            st.info(f"📥 {data_str} está na fila de recuperação: o app analisa e busca o resultado dessas corridas (uma a cada ~30 s) quando não há nada para fazer hoje.")
+        elif st.button(f"📥 Coletar este dia também ({data_str})", key="aco_extra"):
+            w.setdefault("extras", []).append(data_str)
+            st.rerun()
     auto = st.checkbox("Atualizar esta tela a cada 30 s", value=True, key="aco_auto")
     with st.expander("🔧 Diagnóstico do acompanhamento (copie e cole no chat se travar)"):
         _hh = lambda t: datetime.fromtimestamp(t).strftime("%H:%M:%S")
@@ -1542,7 +1566,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por magnitude: 10 critérios com pesos (Largada 14, Méd. Split 12, Melhor Split 8, Cons. Split 4, Recuperação 14, Tadj 16, Méd. Time 12, Melhor Time 4, Cons. Time 4, Categoria 12 = 100), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 70% softmax do Overall + 30% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO = 9 critérios (inclui Largada da leitura), aprovado com 6/9 ou mais; eliminatórios: Overall V ≥ D+5, chance do V ≥ 65%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time, Tadj, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); ⭐ Forte = chance ≥ 75% com modelo de tempo ≥ 60%; selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
+    txt.append("(Modelo por magnitude: 10 critérios com pesos (Largada 14, Méd. Split 12, Melhor Split 8, Cons. Split 4, Recuperação 14, Tadj 16, Méd. Time 12, Melhor Time 4, Cons. Time 4, Categoria 12 = 100), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 70% softmax do Overall + 30% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO = 9 critérios (inclui Largada da leitura), aprovado com 6/9 ou mais; eliminatórios: Overall V ≥ D+5, chance do V ≥ 65%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time e Tadj do V pelo menos 0,10 s mais rápidos que os do D, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); ⭐ Forte = chance ≥ 75% com modelo de tempo ≥ 60%; selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
