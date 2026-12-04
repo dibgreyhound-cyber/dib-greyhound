@@ -2156,8 +2156,18 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
     ms = sorted([d for d in ativos if d.get("msplit") is not None and not d.get("split_pos")], key=lambda x: x["msplit"])
     if len(ms) < 3: ms = []                           # split so de 1-2 galgos nao descreve a largada
     lider = ms[0] if ms else None
+    lider_ms = lider
     grupo = [d for d in ms if lider and d["msplit"] - lider["msplit"] <= 0.05]
     conflito = len(grupo) >= 3
+    # LEITURA DA CORRIDA = fonte única da largada: o líder, a ordem e os conflitos vêm dela (mesma conta do Overall/AvB)
+    lt = ctx.get("leitura")
+    por_trap = {d["trap"]: d for d in ativos}
+    ordem_l = [por_trap[t] for t in (lt or {}).get("ordem", []) if t in por_trap and por_trap[t].get("leit")]
+    if lt and len(ordem_l) >= 3:
+        lider = ordem_l[0]
+        conflito = bool(lt.get("conflitos")) or lt.get("ritmo") == "forte"
+    else:
+        lt = None
     com_tadj = sorted([d for d in ativos if d.get("tadj") is not None], key=lambda x: x["tadj"])
     melhor_t = com_tadj[0] if com_tadj else None
     gap_fav = (fav["overall"] - eleg[1]["overall"]) if len(eleg) > 1 else 99   # em pontos do Overall
@@ -2170,7 +2180,36 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
 
     # ---------- 1. Largada
     B = []
-    if lider:
+    if lt:
+        NOME_E = {"trilho": "por dentro", "meio": "pelo meio", "aberto": "por fora"}
+        pl = lambda d: d["leit"].get("p_lider", 0)
+        B.append(f"Largada provável ({c1}): " + " → ".join(R(d) for d in ordem_l) + ".")
+        a_, b_ = ordem_l[0], ordem_l[1]
+        if a_["leit"]["saida"] - b_["leit"]["saida"] < 0.08:
+            B.append(f"Disputa pela liderança entre {R(a_)} ({pl(a_):.0f}%) e {R(b_)} ({pl(b_):.0f}%).")
+        else:
+            B.append(f"{R(a_)} é o líder provável da {c1} ({pl(a_):.0f}% de chance de liderar).")
+        mot = []
+        if a_.get("msplit") is not None and ms and a_ is ms[0]: mot.append(f"melhor Média Split ({a_['msplit']:.2f})")
+        elif a_.get("msplit") is not None: mot.append(f"Média Split {a_['msplit']:.2f}")
+        if a_["leit"].get("estilo"): mot.append(f"corre {NOME_E.get(a_['leit']['estilo'], '')}".strip())
+        if mot: B.append(f"Por quê: " + ", ".join(mot) + ".")
+        rap = [por_trap[t] for t in lt.get("rapidos", []) if t in por_trap]
+        B.append(f"Ritmo {lt.get('ritmo')}" + (f": {len(rap)} galgo(s) de saída rápida ({', '.join(str(d['trap']) for d in rap)})." if rap else ": nenhum galgo de saída claramente rápida."))
+        grp = {}
+        for d in sorted(ativos, key=lambda x: x["trap"]):
+            if d.get("leit") and d["leit"].get("estilo"): grp.setdefault(NOME_E.get(d["leit"]["estilo"], ""), []).append(str(d["trap"]))
+        if grp: B.append("Trilho preferido: " + " · ".join(f"{k} {', '.join(v)}" for k, v in grp.items()) + ".")
+        for tp, ti, tj, _p in lt.get("conflitos", []):
+            di, dj = por_trap.get(ti), por_trap.get(tj)
+            if not di or not dj: continue
+            if tp == "cruza":
+                B.append(f"⚠️ Cruzamento na {c1}: {R(di)} (corre {NOME_E.get(di['leit'].get('estilo'), '')}) e {R(dj)} (corre {NOME_E.get(dj['leit'].get('estilo'), '')}) tendem a se cruzar.")
+            else:
+                B.append(f"⚠️ {R(dj)} sai rápido e corre por dentro: tende a cortar na frente de {R(di)}.")
+        altos = [d for d in ativos if d.get("leit") and d["leit"].get("risco_txt") == "alto"]
+        if altos: B.append("Risco de trânsito alto: " + ", ".join(R(d) for d in altos) + ".")
+    elif lider:
         if conflito:
             B.append(f"Largadas muito parecidas: {len(grupo)} cães entre {grupo[0]['msplit']:.2f} e {grupo[-1]['msplit']:.2f} de Média Split. "
                      f"A briga pela {c1} tende a ser feia, com risco real de contato.")
@@ -2254,7 +2293,7 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
     if zs:
         z = max(zs, key=lambda x: (x.get("p_vit") or 0))
         raz = []
-        if lider is z: raz.append(f"melhor Média Split ({z['msplit']:.2f})")
+        if lider is z: raz.append("sai na frente (leitura da corrida)" if lt else f"melhor Média Split ({z['msplit']:.2f})")
         if z.get("rec") is not None and z["rec"] > 5: raz.append(f"recuperação {rc(z)}")
         if melhor_t is z: raz.append("melhor Tadj")
         if z.get("perfil") == "Limpo": raz.append("perfil Limpo")
@@ -2265,6 +2304,7 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
     # ---------- Notas de dados
     N = []
     sp = sorted(d["msplit"] for d in ms)
+    lider = lider_ms
     if lider and len(sp) >= 3 and sp[1] - sp[0] > 0.15 and not all(x < 2.0 for x in sp):
         ref = [r_["split"] for d in ativos for r_ in d.get("runs", [])
                if r_.get("split") and r_["split"] > 0 and abs((r_.get("dist") or 0) - ctx.get("dist", 0)) < 1]
