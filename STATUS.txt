@@ -1,4 +1,4 @@
-Última atualização: 2026-12-05 21:57:25 UTC
+Última atualização: 2026-12-05 21:58:30 UTC
 108 analisadas · 106 com resultado
 
 21:07:38 2026-12-04: 232 corridas na lista.
@@ -11,10 +11,10 @@
 21:17:20 Não consegui analisar 15:32 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 21:17:20 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 21:57:25 Não consegui analisar 15:38 Towcester (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+21:58:30 Não consegui analisar 15:41 Star Pelaw (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+21:58:30 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-21:13:09 /results/blocks.sd?race_id=2238547&r_date=2026-12-04&blocks=result-pag -> 200
-21:13:11 /results/blocks.sd?race_id=2238547&r_date=2026-12-04&blocks=card-pager -> 200
 21:14:26 /card/race.sd?race_id=2238663&r_date=2026-12-05 -> 404
 21:14:27 /card/blocks.sd?race_id=2238663&r_date=2026-12-05&blocks=form -> 200
 21:14:28 /card/blocks.sd?race_id=2238663&r_date=2026-12-05&blocks=form -> 200
@@ -38,3 +38,5 @@
 21:17:20 /card/blocks.sd?race_id=2238230&r_date=2026-12-04&blocks=form -> 580
 21:57:23 /card/race.sd?race_id=2238536&r_date=2026-12-04 -> 580
 21:57:25 /card/blocks.sd?race_id=2238536&r_date=2026-12-04&blocks=form -> 580
+21:58:28 /card/race.sd?race_id=2238548&r_date=2026-12-04 -> 580
+21:58:30 /card/blocks.sd?race_id=2238548&r_date=2026-12-04&blocks=form -> 580
