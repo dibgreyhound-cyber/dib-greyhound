@@ -112,15 +112,15 @@ def rodar(datas, t_fim):
             if ": analisada" in r["msg"]:
                 falhas = 0
                 fez = True
-                time.sleep(20)                 # ritmo gentil com o site
+                time.sleep(75)                 # ritmo bem gentil: em rajada o site bloqueia por ~1 hora
         if all(v["fim"] for v in est.values()):
             break
         if time.time() - t_status > 600:
             status(); enviar(); t_status = time.time()
-        if falhas >= 3:
-            log("O site está limitando (580): pauso 15 minutos e tento de novo.")
+        if falhas >= 2:
+            log("O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.")
             status(); enviar(); t_status = time.time()
-            time.sleep(min(900, max(0, t_fim - time.time())))
+            time.sleep(min(2400, max(0, t_fim - time.time())))
             falhas = 0
             for v in est.values():
                 if v["corridas"] is None:
