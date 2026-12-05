@@ -765,6 +765,7 @@ def acomp_passo(corridas, data_str, cache=None):
     pend = [c for c in devidas if not (est.get(c["id"]) or {}).get("real")]
     futuras = len(ordem) - len(devidas)
     prontas = [c for c in pend if (est.get(c["id"]) or {}).get("prox", 0) <= agora]
+    prontas.sort(key=lambda c: (est.get(c["id"]) or {}).get("tent", 0))      # quem já falhou várias vezes vai para o fim da fila (não trava as outras)
     if not prontas:
         if pend:
             return {"msg": f"{len(pend)} corrida(s) esperando o site liberar o resultado ou a nova tentativa.", "espera": 45}
@@ -781,7 +782,7 @@ def acomp_passo(corridas, data_str, cache=None):
             novo = None
         if not novo:
             est[c["id"]] = {"id": c["id"], "hora": c.get("hora", ""), "pista": c.get("pista", ""), "tent": e.get("tent", 0) + 1,
-                            "prox": agora + min(1800, 300 * (e.get("tent", 0) + 1)), "falha": getattr(dib, "ULTIMO_ERRO_EXTRAIR", [""])[0] or "sem dados"}
+                            "prox": agora + min(14400, 600 * (e.get("tent", 0) + 1) ** 2), "falha": getattr(dib, "ULTIMO_ERRO_EXTRAIR", [""])[0] or "sem dados"}
             _aco_gravar(dados)
             return {"msg": f"Não consegui analisar {rot} ({est[c['id']]['falha']}). O site está limitando (580); espero mais tempo antes de tentar de novo.", "espera": 180, "falha": True}
         e = novo
@@ -791,7 +792,7 @@ def acomp_passo(corridas, data_str, cache=None):
         e["real"] = real
         e.pop("prox", None)
     else:
-        e["prox"] = agora + (300 if e["tent"] < 12 else 3600)      # resultado ainda não liberado: tenta de novo em 5 min
+        e["prox"] = agora + (300 if e["tent"] < 4 else (1800 if e["tent"] < 8 else 10800))      # resultado ainda não liberado: tenta de novo em 5 min
     est[c["id"]] = e
     _aco_gravar(dados)
     return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 30}
@@ -2199,3 +2200,4 @@ def main():
 
 if not _HEADLESS:
     main()
+  
