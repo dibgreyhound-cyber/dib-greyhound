@@ -1,0 +1,40 @@
+Última rodada: 2026-12-05 10:45:56 UTC
+2 analisadas · 2 com resultado
+
+10:41:53 2026-12-04: 232 corridas na lista.
+10:42:26 10:32 Harlow: analisada e com resultado.
+10:43:07 10:48 Harlow: analisada e com resultado.
+10:43:16 Não consegui analisar 11:01 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+10:44:05 Não consegui analisar 11:04 Harlow (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+10:44:54 Não consegui analisar 11:09 Central Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+10:45:42 Não consegui analisar 11:13 Mullingar (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+10:45:42 O site recusou 4 vezes seguidas: encerro esta rodada (a próxima tenta de novo).
+10:45:56 2026-12-05: lista de corridas indisponível (veja as respostas do site no status).
+10:45:56 Total guardado: 2 corridas analisadas, 2 com resultado.
+
+Últimas respostas do site:
+10:42:42 /results/blocks.sd?track_id=69&r_date=2026-12-04&r_time=10%3A48&blocks -> 200
+10:42:43 /results/blocks.sd?track_id=69&r_date=2026-12-04&r_time=10%3A48&blocks -> 200
+10:42:45 /results/blocks.sd?track_id=69&r_date=2026-12-04&r_time=10%3A48&blocks -> 200
+10:42:47 /results/blocks.sd?track_id=69&r_date=2026-12-04&r_time=10%3A48&blocks -> 200
+10:42:50 /results/blocks.sd?track_id=69&r_date=2026-12-04&r_time=10%3A48&blocks -> 200
+10:42:51 /results/blocks.sd?track_id=69&r_date=2026-12-04&r_time=10%3A48&blocks -> 200
+10:42:54 /results/blocks.sd?race_id=2238170&track_id=69&r_date=2026-12-04&r_tim -> 200
+10:42:55 /results/blocks.sd?race_id=2238170&track_id=69&r_date=2026-12-04&r_tim -> 200
+10:42:58 /card/blocks.sd?race_id=2238170&r_date=2026-12-04&blocks=card -> 580
+10:43:01 /card/blocks.sd?race_id=2238170&r_date=2026-12-04&blocks=card%2Cform -> 580
+10:43:05 /card/blocks.sd?race_id=2238170&r_date=2026-12-04&blocks=card-header%2 -> 580
+10:43:06 /card/blocks.sd?race_id=2238170&r_date=2026-12-04&blocks=form -> 200
+10:43:07 /card/blocks.sd?race_id=2238170&r_date=2026-12-04&blocks=form -> 200
+10:43:15 /card/race.sd?race_id=2238508&r_date=2026-12-04 -> 580
+10:43:16 /card/blocks.sd?race_id=2238508&r_date=2026-12-04&blocks=form -> 580
+10:44:03 /card/race.sd?race_id=2238171&r_date=2026-12-04 -> 580
+10:44:05 /card/blocks.sd?race_id=2238171&r_date=2026-12-04&blocks=form -> 580
+10:44:52 /card/race.sd?race_id=2238251&r_date=2026-12-04 -> 580
+10:44:54 /card/blocks.sd?race_id=2238251&r_date=2026-12-04&blocks=form -> 580
+10:45:41 /card/race.sd?race_id=2238371&r_date=2026-12-04 -> 580
+10:45:42 /card/blocks.sd?race_id=2238371&r_date=2026-12-04&blocks=form -> 580
+10:45:46 /meeting/blocks.sd?r_date=2026-12-05&blocks=header%2Clist -> 580
+10:45:49 /meeting/blocks.sd?r_date=2026-12-05&blocks=list -> 580
+10:45:52 /meeting-list/blocks.sd?r_date=2026-12-05&blocks=list -> 580
+10:45:56 /meeting/list.sd?r_date=2026-12-05 -> 580
