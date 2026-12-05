@@ -1,61 +1,62 @@
 # Relatório do dia 2026-12-04 — modelo unico-8
-Corridas analisadas: 16 · com resultado: 16 · sem resultado: 0
+Corridas analisadas: 31 · com resultado: 31 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **5/16 (31%)**
-- Vencedor real estava no nosso top 3: **8/16 (50%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.88 de 3**
-- Chance média que demos ao vencedor real: 17.7% (ao acaso seria ~17%) · log-loss 2.379 · Brier 0.930 (por corrida)
-- Posição prevista do vencedor real: 1º: 5 · 2º: 2 · 3º: 1 · 4º: 4 · 5º: 1 · 6º: 3
+- Nosso 1º colocado venceu: **11/31 (35%)**
+- Vencedor real estava no nosso top 3: **17/31 (55%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.87 de 3**
+- Chance média que demos ao vencedor real: 17.5% (ao acaso seria ~17%) · log-loss 2.562 · Brier 0.942 (por corrida)
+- Posição prevista do vencedor real: 1º: 11 · 2º: 4 · 3º: 2 · 4º: 8 · 5º: 2 · 6º: 4
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 22 | 7.9% | 3 | 14% |
-| 10–15% | 17 | 12.9% | 3 | 18% |
-| 15–20% | 15 | 17.0% | 0 | 0% |
-| 20–30% | 25 | 25.5% | 6 | 24% |
-| 30–100% | 9 | 35.0% | 2 | 22% |
+| 0–10% | 37 | 8.0% | 6 | 16% |
+| 10–15% | 34 | 12.7% | 5 | 15% |
+| 15–20% | 19 | 17.2% | 1 | 5% |
+| 20–30% | 37 | 25.0% | 8 | 22% |
+| 30–100% | 23 | 35.7% | 6 | 26% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| tadj | 8.07 | 7.82 | +0.25 | 8.46 | 7.09 |
-| time | 2.11 | 1.94 | +0.17 | 2.05 | 1.81 |
-| mtime | 6.03 | 5.87 | +0.16 | 6.32 | 5.35 |
-| transito | 0.00 | -0.09 | +0.09 | -0.10 | -0.07 |
-| cons_split | 1.81 | 1.95 | -0.14 | 2.06 | 1.82 |
-| cons_time | 1.73 | 1.95 | -0.22 | 1.94 | 1.96 |
-| rec | 6.56 | 6.84 | -0.28 | 6.89 | 6.79 |
-| split | 3.46 | 3.83 | -0.37 | 3.60 | 4.09 |
-| msplit | 5.05 | 5.74 | -0.69 | 5.61 | 5.88 |
-| largada | 5.94 | 6.69 | -0.75 | 6.41 | 7.01 |
-| cat | 4.68 | 5.87 | -1.18 | 6.14 | 5.55 |
+| time | 1.85 | 1.75 | +0.11 | 1.82 | 1.66 |
+| tadj | 7.06 | 7.02 | +0.04 | 7.41 | 6.55 |
+| msplit | 5.18 | 5.16 | +0.02 | 5.09 | 5.24 |
+| transito | -0.04 | -0.05 | +0.01 | -0.06 | -0.04 |
+| mtime | 5.27 | 5.26 | +0.01 | 5.55 | 4.92 |
+| cons_split | 1.76 | 1.75 | +0.01 | 1.81 | 1.68 |
+| split | 3.42 | 3.45 | -0.03 | 3.34 | 3.57 |
+| largada | 5.95 | 6.01 | -0.06 | 5.78 | 6.30 |
+| cons_time | 1.61 | 1.75 | -0.14 | 1.78 | 1.71 |
+| rec | 5.92 | 6.14 | -0.22 | 6.37 | 5.87 |
+| cat | 4.83 | 5.26 | -0.44 | 5.38 | 5.13 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 8 | 2 (25%) | 5 (62%) |
-| Irregular | 4 | 1 (25%) | 3 (75%) |
-| Trombador | 4 | 2 (50%) | 2 (50%) |
+| Limpo | 12 | 4 (33%) | 8 (67%) |
+| Irregular | 10 | 2 (20%) | 5 (50%) |
+| Trombador | 6 | 3 (50%) | 4 (67%) |
+| ? | 3 | 2 (67%) | 2 (67%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
-| ⭐ Forte | 5 | 4 | 2 | 56% |
-| Padrão | 4 | 2 | 3 | 67% |
-| Pontos + Tempo concordam | 6 | 6 | 3 | 50% |
-| Todos | 9 | 6 | 5 | 60% |
+| ⭐ Forte | 6 | 6 | 2 | 50% |
+| Padrão | 12 | 5 | 5 | 71% |
+| Pontos + Tempo concordam | 7 | 8 | 3 | 47% |
+| Todos | 18 | 11 | 7 | 62% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
-| 9 | 1 | 1 | 2 |
-| 8 | 1 | 2 | 2 |
-| 7 | 2 | 2 | 0 |
-| 6 | 5 | 1 | 1 |
+| 9 | 2 | 3 | 3 |
+| 8 | 2 | 3 | 2 |
+| 7 | 4 | 3 | 0 |
+| 6 | 10 | 2 | 2 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -80,33 +81,49 @@ Por nº de critérios cumpridos:
 | 11:45 Mullingar | ⭐ Forte | 5 Lahinch Toby | 4 Knockmant Twirl | 88% | 6 | 3º | fora top3 | ✅ acertou |
 | 11:45 Mullingar | ⭐ Forte | 1 Nuns Beach | 4 Knockmant Twirl | 78% | 6 | 2º | fora top3 | ✅ acertou |
 | 11:45 Mullingar | Padrão | 6 Trapper Suzie | 4 Knockmant Twirl | 72% | 6 | 1º | fora top3 | ✅ acertou |
+| 12:12 Harlow | Padrão | 2 Marys Glen | 3 Stuckonthepuzzle | 83% | 6 | 1º | fora top3 | ✅ acertou |
+| 12:12 Harlow | Padrão | 2 Marys Glen | 5 Catunda Harrison | 80% | 6 | 1º | 2º | ✅ acertou |
+| 12:12 Harlow | Padrão | 2 Marys Glen | 1 Moaning Franklyn | 72% | 6 | 1º | fora top3 | ✅ acertou |
+| 12:34 Central Park | ⭐ Forte | 5 Sterling Lady | 1 Abbodabbo Emma | 92% | 9 | fora top3 | 1º | ❌ errou |
+| 12:34 Central Park | ⭐ Forte | 4 Super Cooper | 1 Abbodabbo Emma | 91% | 9 | 3º | 1º | ❌ errou |
+| 12:46 Harlow | Padrão | 3 Moaning Tini | 5 Jumbos Toffee | 84% | 8 | 3º | 2º | ❌ errou |
+| 12:46 Harlow | Padrão | 1 Havana Kaci | 5 Jumbos Toffee | 76% | 7 | fora top3 | 2º | ❌ errou |
+| 12:51 Central Park | ⭐ Forte | 2 Drumdoit Dorgu | 6 Imokilly King | 84% | 6 | 2º | fora top3 | ✅ acertou |
+| 12:51 Central Park | Padrão | 2 Drumdoit Dorgu | 3 Stophers Witch | 73% | 7 | 2º | fora top3 | ✅ acertou |
+| 12:51 Central Park | Padrão | 1 Scilly Grace | 6 Imokilly King | 70% | 6 | 3º | fora top3 | ✅ acertou |
+| 12:51 Central Park | Padrão | 2 Drumdoit Dorgu | 1 Scilly Grace | 69% | 7 | 2º | 3º | ✅ acertou |
+| 12:51 Central Park | Padrão | 4 Anglesey West | 5 Stophers Spirit | 68% | 6 | fora top3 | 1º | ❌ errou |
+| 12:51 Central Park | Padrão | 3 Stophers Witch | 6 Imokilly King | 66% | 6 | fora top3 | fora top3 | — |
+| 12:59 Hove | Padrão | 1 Romantic Richy | 3 Courancove Cat | 96% | 9 | fora top3 | fora top3 | — |
+| 12:59 Hove | Padrão | 6 Rifle Bullet | 3 Courancove Cat | 86% | 8 | 2º | fora top3 | ✅ acertou |
+| 12:59 Hove | Padrão | 2 Milltown Goldie | 3 Courancove Cat | 85% | 9 | 1º | fora top3 | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 5/16
+Corridas com resultado e sem nenhum AvB aprovado: 15/31
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
-| Central Park | 3 | 2 (67%) | 3 (100%) |
-| Harlow | 6 | 2 (33%) | 3 (50%) |
-| Hove | 4 | 1 (25%) | 2 (50%) |
-| Mullingar | 3 | 0 (0%) | 0 (0%) |
+| Central Park | 7 | 2 (29%) | 5 (71%) |
+| Harlow | 9 | 4 (44%) | 6 (67%) |
+| Hove | 8 | 2 (25%) | 3 (38%) |
+| Mullingar | 7 | 3 (43%) | 3 (43%) |
 
 ## 6b. Por distância
 | Distância | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
-| 238 | 2 | 0 (0%) | 1 (50%) |
-| 277 | 2 | 2 (100%) | 2 (100%) |
+| 238 | 3 | 1 (33%) | 2 (67%) |
+| 277 | 5 | 2 (40%) | 4 (80%) |
 | 285 | 1 | 0 (0%) | 0 (0%) |
-| 415 | 4 | 2 (50%) | 2 (50%) |
-| 480 | 3 | 0 (0%) | 0 (0%) |
-| 491 | 1 | 0 (0%) | 1 (100%) |
-| 500 | 3 | 1 (33%) | 2 (67%) |
+| 415 | 6 | 3 (50%) | 4 (67%) |
+| 480 | 7 | 3 (43%) | 3 (43%) |
+| 491 | 2 | 0 (0%) | 1 (50%) |
+| 500 | 7 | 2 (29%) | 3 (43%) |
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 18 (0%)
-  - médio: 0 de 26 (0%)
-  - alto: 0 de 2 (0%)
+  - baixo: 0 de 35 (0%)
+  - médio: 0 de 40 (0%)
+  - alto: 0 de 6 (0%)
 
 ## 7. Corrida a corrida
 | Corrida | Classe/Dist | Previsto (trap nome pts chance) | Real (trap nome SP) | 1º ok | Vencedor no top 3 |
@@ -127,6 +144,21 @@ Corridas com resultado e sem nenhum AvB aprovado: 5/16
 | 11:45 Mullingar R3 | A4 480m | 5 Lahinch Toby 60p 31% > 2 Cushie Spitfire 54p 22% > 1 Nuns Beach 51p 19% | 6 Trapper Suzie 100/30 > 1 Nuns Beach 15/8 > 5 Lahinch Toby 11/4 | ❌ | ❌ |
 | 11:52 Hove R4 | D1 285m | 1 Why So Blue 66p 44% > 2 Bengals Champ 57p 26% > 4 Emers Dex 44p 13% | 6 Elite Liberty 2/1 > 5 Breakout Bullet 7/2 > 1 Why So Blue 4/1 | ❌ | ❌ |
 | 11:54 Harlow R6 | D4 238m | 6 A Pet 60p 32% > 1 Black Len 59p 31% > 5 Jamaica Smiles 53p 21% | 5 Jamaica Smiles 9/2 > 3 Moaning Taylor 5/2 > 1 Black Len 3/1 | ❌ | ✅ |
+| 12:01 Central Park R4 | D5 277m | 3 Townsend Jill 61p 30% > 5 Kajoruns Bert 54p 22% > 4 Ebony Trend 54p 17% | 5 Kajoruns Bert 12/1 > 3 Townsend Jill 15/8 > 1 Popper Pixie 11/1 | ❌ | ✅ |
+| 12:04 Mullingar R4 | A4 480m | 2 Lahinch Molly 60p 35% > 3 Coonough Dreamer 60p 33% > 6 No Comet 45p 13% | 2 Lahinch Molly 6/5 > 3 Coonough Dreamer 13/8 > 6 No Comet 9/2 | ✅ | ✅ |
+| 12:09 Hove R5 | A9 500m | 4 Cloheena Rodney 60p 35% > 6 Chisem Izzie 57p 31% > 3 Droopys Givitago 47p 13% | 1 Mob De Souza 10/3 > 3 Droopys Givitago 6/4 > 4 Cloheena Rodney 11/4 | ❌ | ❌ |
+| 12:12 Harlow R7 | A7 415m | 2 Marys Glen 63p 38% > 1 Moaning Franklyn 52p 22% > 5 Catunda Harrison 46p 18% | 2 Marys Glen 7/2 > 5 Catunda Harrison 3/1 > 4 Tiermana Sally 10/1 | ✅ | ✅ |
+| 12:18 Central Park R5 | D1 277m | 5 Angels Goold 63p 34% > 6 Pearces Magic 59p 27% > 1 Honey Cash 51p 13% | 2 Dark Rosa 5/1 > 6 Pearces Magic 10/1 > 5 Angels Goold 6/4 | ❌ | ❌ |
+| 12:21 Mullingar R5 | A5 480m | 1 Killeshil Oak 0p 0% > 2 Hawkfield Risk 0p 0% > 3 Slippy Crystal 0p 0% | 1 Killeshil Oak 8/1 > 2 Hawkfield Risk 13/8 > 5 Scary Journey 5/2 | ✅ | ✅ |
+| 12:26 Hove RChristmas Sweepstake - Heat 1 | A4 500m | 6 Razldazl Royco 61p 38% > 1 Westwind Ace 54p 21% > 3 Boomtown Buster 51p 20% | 4 Fastlane Reg 15/8 > 3 Boomtown Buster 11/4 > 2 Ballydarley Jack 13/2 | ❌ | ❌ |
+| 12:29 Harlow R8 | A7 415m | 6 Valley Rockstar 61p 39% > 4 Moaning Gamble 60p 39% > 3 Ruadhans Boy 42p 12% | 4 Moaning Gamble 5/4 > 3 Ruadhans Boy 5/2 > 2 Blue Gemstone 9/2 | ❌ | ✅ |
+| 12:34 Central Park R6 | HP 491m | 6 Beach Time 62p 42% > 5 Sterling Lady 56p 28% > 4 Super Cooper 54p 23% | 1 Abbodabbo Emma 13/8 > 3 Hollyoakachilles 4/1 > 4 Super Cooper 9/2 | ❌ | ❌ |
+| 12:38 Mullingar R6 | A6 480m | 1 Tibbermore 0p 0% > 3 Bobby Bay 0p 0% > 4 Cranley Barney 0p 0% | 5 Bonnie Jo Evs > 4 Cranley Barney 6/4 > 6 Feohanagh Fancy 10/1 | ❌ | ❌ |
+| 12:42 Hove R7 | A2 500m | 5 Clonkeen Jim 56p 30% > 4 Punk Rock Rose 55p 30% > 1 Rebel Charles 47p 14% | 5 Clonkeen Jim 7/2 > 1 Rebel Charles 5/2 > 3 Montalto Glory 17/2 | ✅ | ✅ |
+| 12:46 Harlow R9 | D5 238m | 6 Raytown Diogo 58p 28% > 2 Moaning Mccoist 56p 23% > 3 Moaning Tini 56p 21% | 6 Raytown Diogo 10/3 > 5 Jumbos Toffee 10/1 > 3 Moaning Tini 2/1 | ✅ | ✅ |
+| 12:51 Central Park R7 | D1 277m | 4 Anglesey West 63p 34% > 2 Drumdoit Dorgu 56p 18% > 5 Stophers Spirit 53p 18% | 5 Stophers Spirit 11/4 > 2 Drumdoit Dorgu 5/2 > 1 Scilly Grace 4/1 | ❌ | ✅ |
+| 12:54 Mullingar R7 | A5 480m | 1 Lightfoot Vine 0p 0% > 2 Salsa Dream 0p 0% > 3 Lahinch Ayda 0p 0% | 1 Lightfoot Vine 11/2 > 6 Clodcar Lilly 13/2 > 3 Lahinch Ayda 5/2 | ✅ | ✅ |
+| 12:59 Hove R8 | A8 500m | 1 Romantic Richy 66p 46% > 5 Adalida 56p 22% > 6 Rifle Bullet 50p 14% | 2 Milltown Goldie 11/10 > 6 Rifle Bullet 13/2 > 5 Adalida 3/1 | ❌ | ❌ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:48 Harlow: previsto 1 Harriestown Kate (61p, perfil Irregular) · venceu 2 Fenview Luca · ""
@@ -135,3 +167,9 @@ Corridas com resultado e sem nenhum AvB aprovado: 5/16
 - 11:34 Hove: previsto 1 Chisem Naynay (57p, perfil Limpo) · venceu 3 Ifs And Buts · ""
 - 11:43 Central Park: previsto 1 Swift Paxton (59p, perfil Limpo) · venceu 3 Dapper Beth · ""
 - 11:54 Harlow: previsto 6 A Pet (60p, perfil Trombador) · venceu 5 Jamaica Smiles · ""
+- 12:26 Hove: previsto 6 Razldazl Royco (61p, perfil Limpo) · venceu 4 Fastlane Reg · ""
+- 12:29 Harlow: previsto 6 Valley Rockstar (61p, perfil Irregular) · venceu 4 Moaning Gamble · ""
+- 12:34 Central Park: previsto 6 Beach Time (62p, perfil Irregular) · venceu 1 Abbodabbo Emma · ""
+- 12:38 Mullingar: previsto 1 Tibbermore (0p, perfil None) · venceu 5 Bonnie Jo · ""
+- 12:51 Central Park: previsto 4 Anglesey West (63p, perfil Irregular) · venceu 5 Stophers Spirit · ""
+- 12:59 Hove: previsto 1 Romantic Richy (66p, perfil Irregular) · venceu 2 Milltown Goldie · ""

@@ -1,4 +1,4 @@
-Última atualização: 2026-12-05 17:15:08 UTC
+Última atualização: 2026-12-05 17:24:12 UTC
 59 analisadas · 58 com resultado
 
 15:34:17 2026-12-04: 232 corridas na lista.
@@ -41,6 +41,7 @@
 17:15:02 Não consegui analisar 13:26 Romford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 17:15:08 Não consegui analisar 13:08 Central Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 17:15:08 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+17:24:12 Total guardado: 59 corridas analisadas, 58 com resultado.
 
 Últimas respostas do site:
 17:13:16 /results/blocks.sd?race_id=2238178&r_date=2026-12-04&blocks=results-do -> 200
