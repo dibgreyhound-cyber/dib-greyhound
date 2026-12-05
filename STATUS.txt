@@ -1,4 +1,4 @@
-Última atualização: 2026-12-05 13:11:51 UTC
+Última atualização: 2026-12-05 13:26:56 UTC
 13 analisadas · 13 com resultado
 
 11:53:07 2026-12-04: 232 corridas na lista.
@@ -34,10 +34,9 @@
 13:10:48 Não consegui analisar 11:21 Harlow (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 13:11:51 Não consegui analisar 11:34 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 13:11:51 O site está limitando (580): pauso 15 minutos e tento de novo.
+13:26:56 Não consegui analisar 11:34 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
-13:08:35 /card/blocks.sd?race_id=2238372&r_date=2026-12-04&blocks=form -> 200
-13:08:37 /card/blocks.sd?race_id=2238372&r_date=2026-12-04&blocks=form -> 200
 13:08:57 /card/race.sd?race_id=2238587&r_date=2026-12-05 -> 404
 13:08:58 /card/blocks.sd?race_id=2238587&r_date=2026-12-05&blocks=form -> 200
 13:08:59 /card/blocks.sd?race_id=2238587&r_date=2026-12-05&blocks=form -> 200
@@ -61,3 +60,5 @@
 13:10:48 /card/blocks.sd?race_id=2238172&r_date=2026-12-04&blocks=form -> 580
 13:11:49 /card/race.sd?race_id=2238510&r_date=2026-12-04 -> 580
 13:11:51 /card/blocks.sd?race_id=2238510&r_date=2026-12-04&blocks=form -> 580
+13:26:54 /card/race.sd?race_id=2238510&r_date=2026-12-04 -> 580
+13:26:56 /card/blocks.sd?race_id=2238510&r_date=2026-12-04&blocks=form -> 580
