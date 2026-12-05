@@ -57,29 +57,76 @@ def log(msg):
     LOG.append(linha)
 
 
-def processar(data_str, t_fim):
-    corridas = app.buscar_lista(data_str, "")[0] or []
-    if not corridas:
-        log(f"{data_str}: lista de corridas indisponível (veja as respostas do site no status).")
+def status(n_an=None, n_re=None):
+    if n_an is None:
+        dados = app._aco_ler()
+        n_an = sum(1 for d in dados.values() for e in d.values() if e.get("rank"))
+        n_re = sum(1 for d in dados.values() for e in d.values() if e.get("real"))
+    with open(P("STATUS.txt"), "w", encoding="utf-8") as f:
+        f.write(f"Última atualização: {time.strftime('%Y-%m-%d %H:%M:%S')} UTC\n{n_an} analisadas · {n_re} com resultado\n\n")
+        f.write("\n".join(LOG[-60:]) + "\n\nÚltimas respostas do site:\n")
+        f.write("\n".join(f"{time.strftime('%H:%M:%S', time.localtime(t))} {u} -> {c}" for t, u, c in getattr(dib, "HTTP_LOG", [])[-25:]))
+
+
+def enviar():
+    """No GitHub Actions: salva os dados na branch já durante a rodada (assim o STATUS aparece sem esperar o fim)."""
+    if not os.environ.get("GITHUB_ACTIONS"):
         return
-    log(f"{data_str}: {len(corridas)} corridas na lista.")
-    cache, falhas = {}, 0
+    import subprocess
+    try:
+        for cmd in (["git", "add", "-A"], ["git", "commit", "-qm", "Dados parciais " + time.strftime("%Y-%m-%d %H:%M") + " UTC"],
+                    ["git", "push", "-q", "origin", "dados"]):
+            subprocess.run(cmd, cwd=pasta, timeout=120, capture_output=True)
+    except Exception:
+        pass
+
+
+def rodar(datas, t_fim):
+    """Fica no ar até acabar o tempo: alterna entre os dias, espera o site liberar depois de um 580 e tenta de novo."""
+    est = {d: {"corridas": None, "cache": {}, "fim": False} for d in datas}
+    falhas, t_status = 0, time.time()
     while time.time() < t_fim:
-        r = app.acomp_passo(corridas, data_str, cache)
-        log(r["msg"])
-        if r.get("espera") is None:
+        fez = False
+        for d in datas:
+            e = est[d]
+            if e["fim"] or time.time() >= t_fim:
+                continue
+            if e["corridas"] is None:
+                try:
+                    e["corridas"] = app.buscar_lista(d, "")[0] or None
+                except Exception:
+                    e["corridas"] = None
+                if e["corridas"] is None:
+                    log(f"{d}: lista de corridas indisponível; tento de novo mais tarde.")
+                    falhas += 1
+                    continue
+                log(f"{d}: {len(e['corridas'])} corridas na lista.")
+            r = app.acomp_passo(e["corridas"], d, e["cache"])
+            log(r["msg"])
+            if r.get("espera") is None:
+                e["fim"] = True
+                continue
+            if r.get("falha"):
+                falhas += 1
+                break                          # a pausa vem logo abaixo
+            if ": analisada" in r["msg"]:
+                falhas = 0
+                fez = True
+                time.sleep(20)                 # ritmo gentil com o site
+        if all(v["fim"] for v in est.values()):
             break
-        if r.get("falha"):
-            falhas += 1
-            if falhas >= 4:
-                log("O site recusou 4 vezes seguidas: encerro esta rodada (a próxima tenta de novo).")
-                break
-            time.sleep(45)
-            continue
-        falhas = 0
-        if ": analisada" not in r["msg"]:
-            break                      # nada pronto agora (corridas futuras ou esperando o resultado)
-        time.sleep(6)                  # ritmo gentil com o site
+        if time.time() - t_status > 600:
+            status(); enviar(); t_status = time.time()
+        if falhas >= 3:
+            log("O site está limitando (580): pauso 15 minutos e tento de novo.")
+            status(); enviar(); t_status = time.time()
+            time.sleep(min(900, max(0, t_fim - time.time())))
+            falhas = 0
+            for v in est.values():
+                if v["corridas"] is None:
+                    pass
+        elif not fez:
+            time.sleep(60)
 
 
 def relatorios(datas):
@@ -105,18 +152,13 @@ def main():
     t_fim = time.time() + orcamento * 60
     hoje = app.agora_uk()
     datas = [(hoje - timedelta(days=1)).strftime("%Y-%m-%d"), hoje.strftime("%Y-%m-%d")]
-    for d in datas:
-        try:
-            processar(d, t_fim)
-        except Exception as ex:
-            log(f"{d}: erro inesperado: {ex}")
+    try:
+        rodar(datas, t_fim)
+    except Exception as ex:
+        log(f"erro inesperado: {ex}")
     n_an, n_re = relatorios(datas)
     log(f"Total guardado: {n_an} corridas analisadas, {n_re} com resultado.")
-    with open(P("STATUS.txt"), "w", encoding="utf-8") as f:
-        f.write(f"Última rodada: {time.strftime('%Y-%m-%d %H:%M:%S')} UTC\n{n_an} analisadas · {n_re} com resultado\n\n")
-        f.write("\n".join(LOG[-60:]) + "\n\nÚltimas respostas do site:\n")
-        f.write("\n".join(f"{time.strftime('%H:%M:%S', time.localtime(t))} {u} -> {c}" for t, u, c in getattr(dib, "HTTP_LOG", [])[-25:]))
-
+    status(n_an, n_re)
 
 if __name__ == "__main__":
     main()
