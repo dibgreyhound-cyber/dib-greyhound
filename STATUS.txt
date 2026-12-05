@@ -1,4 +1,4 @@
-Última atualização: 2026-12-05 20:42:49 UTC
+Última atualização: 2026-12-05 21:07:10 UTC
 104 analisadas · 103 com resultado
 
 19:17:15 2026-12-04: 232 corridas na lista.
@@ -52,6 +52,7 @@
 20:42:24 Não consegui analisar 15:48 Newcastle ('NoneType' object has no attribute 'status_code'). O site está limitando (580); espero mais tempo antes de tentar de novo.
 20:42:49 Não consegui analisar 15:13 Newcastle ('NoneType' object has no attribute 'status_code'). O site está limitando (580); espero mais tempo antes de tentar de novo.
 20:42:49 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+21:07:10 Total guardado: 104 corridas analisadas, 103 com resultado.
 
 Últimas respostas do site:
 20:36:28 /card/blocks.sd?race_id=2238795&r_date=2026-12-05&blocks=form -> 200
