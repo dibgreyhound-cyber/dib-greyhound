@@ -794,7 +794,7 @@ def acomp_passo(corridas, data_str, cache=None):
         e["prox"] = agora + (300 if e["tent"] < 12 else 3600)      # resultado ainda não liberado: tenta de novo em 5 min
     est[c["id"]] = e
     _aco_gravar(dados)
-    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 60}
+    return {"msg": f"{rot}: analisada" + (" e com resultado." if real else "; resultado ainda não liberado (tento de novo em 5 min)."), "espera": 30}
 
 
 # ---------------------------------------------------------------- thread de fundo: acompanha o dia sozinha, com ou sem tela aberta
@@ -837,13 +837,15 @@ def _worker_loop(estado):
                         estado["msg"] = (f"[{d_}] " if d_ != data_str else "") + r["msg"]
                         estado.setdefault("log", []).append((time.time(), f"[{d_}] " + r["msg"]))
                         del estado["log"][:-20]
+                        # ritmo adaptativo: cada recusa do site dobra a espera entre corridas (até 4 min); cada sucesso a reduz aos poucos (mínimo 30 s)
+                        estado["ritmo"] = min(240.0, estado.get("ritmo", 40.0) * 2) if r.get("falha") else max(30.0, estado.get("ritmo", 40.0) * 0.92)
                         estado["falhas"] = estado.get("falhas", 0) + 1 if r.get("falha") else 0
                         if estado["falhas"] >= 4:           # o site está recusando: para por 10 min em vez de insistir
                             estado["ate"] = time.time() + 600
                             estado["falhas"] = 0
                         espera = r["espera"] or 120
-                        if d_ != data_str and not r.get("falha"):
-                            espera = min(espera, 30)        # dias passados não esperam resultado: ritmo um pouco mais rápido
+                        if not r.get("falha"):
+                            espera = max(30.0, estado["ritmo"])
                         fez = True
                         break
                 if not fez:
