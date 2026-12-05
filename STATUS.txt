@@ -1,4 +1,4 @@
-Última atualização: 2026-12-05 13:29:04 UTC
+Última atualização: 2026-12-05 13:43:04 UTC
 13 analisadas · 13 com resultado
 
 11:53:07 2026-12-04: 232 corridas na lista.
@@ -38,6 +38,7 @@
 13:28:01 Não consegui analisar 11:38 Harlow (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 13:29:04 Não consegui analisar 11:43 Central Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 13:29:04 O site está limitando (580): pauso 15 minutos e tento de novo.
+13:43:04 Total guardado: 13 corridas analisadas, 13 com resultado.
 
 Últimas respostas do site:
 13:09:02 /results/blocks.sd?track_id=11&r_date=2026-12-05&r_time=11%3A09&blocks -> 200
