@@ -1,4 +1,4 @@
-Última atualização: 2026-12-05 12:32:07 UTC
+Última atualização: 2026-12-05 12:34:16 UTC
 9 analisadas · 9 com resultado
 
 11:53:07 2026-12-04: 232 corridas na lista.
@@ -19,12 +19,11 @@
 12:17:03 Não consegui analisar 11:27 Central Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 12:17:03 O site está limitando (580): pauso 15 minutos e tento de novo.
 12:32:07 Não consegui analisar 11:18 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+12:33:12 Não consegui analisar 11:21 Harlow (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+12:34:16 Não consegui analisar 11:27 Central Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+12:34:16 O site está limitando (580): pauso 15 minutos e tento de novo.
 
 Últimas respostas do site:
-11:58:01 /results/blocks.sd?track_id=53&r_date=2026-12-04&r_time=11%3A13&blocks -> 200
-11:58:03 /results/blocks.sd?track_id=53&r_date=2026-12-04&r_time=11%3A13&blocks -> 200
-11:58:04 /results/blocks.sd?track_id=53&r_date=2026-12-04&r_time=11%3A13&blocks -> 200
-11:58:05 /results/blocks.sd?track_id=53&r_date=2026-12-04&r_time=11%3A13&blocks -> 200
 11:58:07 /results/blocks.sd?race_id=2238371&track_id=53&r_date=2026-12-04&r_tim -> 200
 11:58:08 /results/blocks.sd?race_id=2238371&track_id=53&r_date=2026-12-04&r_tim -> 200
 11:58:11 /card/blocks.sd?race_id=2238371&r_date=2026-12-04&blocks=card -> 580
@@ -46,3 +45,7 @@
 12:17:03 /card/blocks.sd?race_id=2238252&r_date=2026-12-04&blocks=form -> 580
 12:32:06 /card/race.sd?race_id=2238509&r_date=2026-12-04 -> 580
 12:32:07 /card/blocks.sd?race_id=2238509&r_date=2026-12-04&blocks=form -> 580
+12:33:11 /card/race.sd?race_id=2238172&r_date=2026-12-04 -> 580
+12:33:12 /card/blocks.sd?race_id=2238172&r_date=2026-12-04&blocks=form -> 580
+12:34:14 /card/race.sd?race_id=2238252&r_date=2026-12-04 -> 580
+12:34:16 /card/blocks.sd?race_id=2238252&r_date=2026-12-04&blocks=form -> 580
