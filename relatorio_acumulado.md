@@ -1,62 +1,62 @@
 # Relatório do dia acumulado — modelo unico-8
-Corridas analisadas: 103 · com resultado: 103 · sem resultado: 0
+Corridas analisadas: 112 · com resultado: 112 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **32/103 (31%)**
-- Vencedor real estava no nosso top 3: **61/103 (59%)**
+- Nosso 1º colocado venceu: **36/112 (32%)**
+- Vencedor real estava no nosso top 3: **69/112 (62%)**
 - Média de galgos do nosso top 3 que ficaram no top 3 real: **1.88 de 3**
-- Chance média que demos ao vencedor real: 20.5% (ao acaso seria ~17%) · log-loss 2.010 · Brier 0.901 (por corrida)
-- Posição prevista do vencedor real: 1º: 32 · 2º: 21 · 3º: 8 · 4º: 22 · 5º: 9 · 6º: 11
+- Chance média que demos ao vencedor real: 20.6% (ao acaso seria ~17%) · log-loss 1.975 · Brier 0.891 (por corrida)
+- Posição prevista do vencedor real: 1º: 36 · 2º: 23 · 3º: 10 · 4º: 22 · 5º: 10 · 6º: 11
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 122 | 7.8% | 20 | 16% |
-| 10–15% | 121 | 12.5% | 18 | 15% |
-| 15–20% | 102 | 17.3% | 13 | 13% |
-| 20–30% | 116 | 24.8% | 26 | 22% |
-| 30–100% | 72 | 38.9% | 20 | 28% |
+| 0–10% | 134 | 7.7% | 20 | 15% |
+| 10–15% | 135 | 12.5% | 20 | 15% |
+| 15–20% | 114 | 17.3% | 15 | 13% |
+| 20–30% | 125 | 24.9% | 29 | 23% |
+| 30–100% | 78 | 38.6% | 22 | 28% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| tadj | 8.10 | 7.48 | +0.62 | 8.02 | 6.84 |
-| mtime | 6.10 | 5.61 | +0.49 | 6.07 | 5.06 |
-| rec | 6.71 | 6.56 | +0.16 | 6.70 | 6.39 |
-| time | 2.00 | 1.87 | +0.13 | 1.94 | 1.78 |
-| msplit | 5.64 | 5.53 | +0.11 | 5.53 | 5.53 |
-| cons_time | 1.97 | 1.87 | +0.09 | 1.96 | 1.77 |
-| cons_split | 1.95 | 1.87 | +0.09 | 1.93 | 1.79 |
-| transito | -0.04 | -0.06 | +0.02 | -0.04 | -0.08 |
-| cat | 5.64 | 5.63 | +0.01 | 5.55 | 5.73 |
-| split | 3.70 | 3.69 | +0.01 | 3.60 | 3.80 |
-| largada | 6.31 | 6.40 | -0.10 | 6.34 | 6.48 |
+| tadj | 8.25 | 7.52 | +0.73 | 8.06 | 6.89 |
+| mtime | 6.21 | 5.64 | +0.57 | 6.10 | 5.11 |
+| rec | 6.81 | 6.59 | +0.21 | 6.73 | 6.43 |
+| time | 2.02 | 1.88 | +0.14 | 1.96 | 1.78 |
+| msplit | 5.71 | 5.57 | +0.14 | 5.58 | 5.55 |
+| cons_time | 1.98 | 1.88 | +0.10 | 1.95 | 1.80 |
+| cons_split | 1.93 | 1.88 | +0.05 | 1.93 | 1.81 |
+| cat | 5.71 | 5.66 | +0.04 | 5.58 | 5.76 |
+| split | 3.75 | 3.72 | +0.03 | 3.64 | 3.81 |
+| transito | -0.04 | -0.07 | +0.03 | -0.05 | -0.10 |
+| largada | 6.35 | 6.45 | -0.10 | 6.39 | 6.52 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 53 | 19 (36%) | 38 (72%) |
-| Irregular | 25 | 5 (20%) | 16 (64%) |
+| Limpo | 61 | 22 (36%) | 44 (72%) |
+| Irregular | 26 | 6 (23%) | 17 (65%) |
 | Trombador | 21 | 6 (29%) | 14 (67%) |
 | ? | 4 | 2 (50%) | 2 (50%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
-| ⭐ Forte | 28 | 19 | 7 | 60% |
-| Padrão | 29 | 14 | 11 | 67% |
-| Pontos + Tempo concordam | 33 | 21 | 8 | 61% |
-| Todos | 57 | 33 | 18 | 63% |
+| ⭐ Forte | 35 | 21 | 7 | 62% |
+| Padrão | 32 | 16 | 12 | 67% |
+| Pontos + Tempo concordam | 41 | 24 | 8 | 63% |
+| Todos | 67 | 37 | 19 | 64% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
-| 9 | 13 | 16 | 6 |
-| 8 | 13 | 4 | 4 |
-| 7 | 10 | 5 | 4 |
-| 6 | 21 | 8 | 4 |
+| 9 | 16 | 16 | 6 |
+| 8 | 16 | 5 | 4 |
+| 7 | 12 | 7 | 4 |
+| 6 | 23 | 9 | 5 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -118,6 +118,9 @@ Por nº de critérios cumpridos:
 | 14:54 Newcastle | ⭐ Forte | 2 Santas Uso | 3 Fabulous Adriana | 85% | 8 | 1º | fora top3 | ✅ acertou |
 | 14:54 Newcastle | Padrão | 1 Highview Joey | 3 Fabulous Adriana | 79% | 6 | 3º | fora top3 | ✅ acertou |
 | 14:54 Newcastle | Padrão | 2 Santas Uso | 4 Fooled Again | 69% | 6 | 1º | fora top3 | ✅ acertou |
+| 15:19 Towcester | Padrão | 5 Swift One | 4 Pavilion Luveen | 67% | 7 | fora top3 | 2º | ❌ errou |
+| 15:57 Towcester | ⭐ Forte | 1 Miss Monaco | 3 Unknown Alpha | 93% | 9 | 3º | fora top3 | ✅ acertou |
+| 15:57 Towcester | ⭐ Forte | 1 Miss Monaco | 5 Swift Porter | 86% | 8 | 3º | 2º | ❌ errou |
 | 10:32 Doncaster | ⭐ Forte | 2 Abigails Marina | 6 Keefill Bandit | 80% | 6 | 1º | 3º | ✅ acertou |
 | 10:32 Doncaster | Padrão | 4 Busy Cailin | 6 Keefill Bandit | 70% | 6 | fora top3 | 3º | ❌ errou |
 | 11:27 Romford | Padrão | 1 College Twain | 4 My Sweet Boy | 67% | 6 | 2º | 3º | ✅ acertou |
@@ -169,8 +172,20 @@ Por nº de critérios cumpridos:
 | 15:38 Towcester | Padrão | 6 Dublin Jimmy | 1 Trapstyle Marvel | 84% | 7 | 1º | fora top3 | ✅ acertou |
 | 15:38 Towcester | Padrão | 6 Dublin Jimmy | 4 Ballycleary Bell | 79% | 7 | 1º | 3º | ✅ acertou |
 | 15:41 Youghal | ⭐ Forte | 1 Dellser Sunshine | 2 Whitty Island | 85% | 6 | 3º | fora top3 | ✅ acertou |
+| 15:53 Youghal | ⭐ Forte | 6 Blanc | 2 Seaview Sally | 84% | 9 | 2º | 3º | ✅ acertou |
+| 15:53 Youghal | ⭐ Forte | 6 Blanc | 5 Cavies Ella | 79% | 6 | 2º | fora top3 | ✅ acertou |
+| 15:58 Towcester | Padrão | 5 Mums Image | 3 Frankton Dan | 70% | 6 | 1º | 2º | ✅ acertou |
+| 16:08 Newcastle | Padrão | 5 Charlies Top Gun | 6 Droopys Blondie | 79% | 6 | fora top3 | fora top3 | — |
+| 16:18 Towcester | ⭐ Forte | 4 Lion King | 3 Choices Range | 87% | 6 | fora top3 | 2º | ❌ errou |
+| 16:18 Towcester | Padrão | 4 Lion King | 2 Monroe Bess | 69% | 7 | fora top3 | 3º | ❌ errou |
+| 16:28 Newcastle | ⭐ Forte | 1 Brickkiln Matty | 4 Wraysbury Opal | 92% | 8 | 2º | fora top3 | ✅ acertou |
+| 16:28 Newcastle | ⭐ Forte | 6 Wraysbury Sunset | 4 Wraysbury Opal | 88% | 9 | 1º | fora top3 | ✅ acertou |
+| 16:28 Newcastle | ⭐ Forte | 1 Brickkiln Matty | 3 Blackhouse Fox | 81% | 7 | 2º | fora top3 | ✅ acertou |
+| 16:28 Newcastle | ⭐ Forte | 1 Brickkiln Matty | 5 Swift Alma | 76% | 7 | 2º | fora top3 | ✅ acertou |
+| 16:28 Newcastle | Padrão | 6 Wraysbury Sunset | 3 Blackhouse Fox | 72% | 8 | 1º | fora top3 | ✅ acertou |
+| 16:28 Newcastle | Padrão | 6 Wraysbury Sunset | 5 Swift Alma | 65% | 8 | 1º | fora top3 | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 52/103
+Corridas com resultado e sem nenhum AvB aprovado: 54/112
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
@@ -179,14 +194,14 @@ Corridas com resultado e sem nenhum AvB aprovado: 52/103
 | Doncaster | 10 | 4 (40%) | 8 (80%) |
 | Harlow | 13 | 4 (31%) | 7 (54%) |
 | Hove | 12 | 4 (33%) | 6 (50%) |
-| Kinsley | 3 | 0 (0%) | 1 (33%) |
+| Kinsley | 4 | 1 (25%) | 2 (50%) |
 | Monmore | 12 | 1 (8%) | 5 (42%) |
 | Mullingar | 8 | 4 (50%) | 4 (50%) |
-| Newcastle | 6 | 1 (17%) | 4 (67%) |
+| Newcastle | 9 | 1 (11%) | 6 (67%) |
 | Romford | 11 | 4 (36%) | 7 (64%) |
 | Star Pelaw | 2 | 0 (0%) | 2 (100%) |
-| Towcester | 8 | 4 (50%) | 7 (88%) |
-| Youghal | 7 | 4 (57%) | 5 (71%) |
+| Towcester | 12 | 7 (58%) | 11 (92%) |
+| Youghal | 8 | 4 (50%) | 6 (75%) |
 
 ## 6b. Por distância
 | Distância | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
@@ -195,27 +210,27 @@ Corridas com resultado e sem nenhum AvB aprovado: 52/103
 | 245 | 1 | 0 (0%) | 1 (100%) |
 | 264 | 4 | 1 (25%) | 2 (50%) |
 | 268 | 1 | 0 (0%) | 0 (0%) |
-| 270 | 2 | 2 (100%) | 2 (100%) |
+| 270 | 5 | 4 (80%) | 5 (100%) |
 | 275 | 6 | 3 (50%) | 5 (83%) |
 | 277 | 8 | 2 (25%) | 4 (50%) |
 | 285 | 2 | 0 (0%) | 1 (50%) |
-| 297 | 1 | 1 (100%) | 1 (100%) |
+| 297 | 2 | 1 (50%) | 2 (100%) |
 | 400 | 10 | 4 (40%) | 6 (60%) |
 | 415 | 8 | 3 (38%) | 4 (50%) |
 | 435 | 1 | 0 (0%) | 1 (100%) |
 | 450 | 4 | 1 (25%) | 3 (75%) |
 | 460 | 3 | 1 (33%) | 2 (67%) |
-| 462 | 2 | 0 (0%) | 1 (50%) |
-| 480 | 28 | 8 (29%) | 15 (54%) |
+| 462 | 3 | 1 (33%) | 2 (67%) |
+| 480 | 31 | 8 (26%) | 17 (55%) |
 | 491 | 3 | 0 (0%) | 1 (33%) |
-| 500 | 13 | 5 (38%) | 8 (62%) |
+| 500 | 14 | 6 (43%) | 9 (64%) |
 | 575 | 1 | 0 (0%) | 1 (100%) |
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 177 (0%)
-  - médio: 0 de 94 (0%)
-  - alto: 0 de 15 (0%)
+  - baixo: 0 de 199 (0%)
+  - médio: 0 de 98 (0%)
+  - alto: 0 de 16 (0%)
 
 ## 7. Corrida a corrida
 | Corrida | Classe/Dist | Previsto (trap nome pts chance) | Real (trap nome SP) | 1º ok | Vencedor no top 3 |
@@ -274,6 +289,10 @@ Corridas com resultado e sem nenhum AvB aprovado: 52/103
 | 14:54 Newcastle R2 | A3 480m | 2 Santas Uso 60p 30% > 1 Highview Joey 55p 19% > 4 Fooled Again 50p 18% | 2 Santas Uso 11/8 > 5 Greenwell Genuis 10/1 > 1 Highview Joey 3/1 | ✅ | ✅ |
 | 15:01 Towcester R3 | A7 500m | 5 Bellicus Breeze 55p 24% > 4 Miss Akindamagic 55p 22% > 3 Melbury Galaxy 55p 20% | 4 Miss Akindamagic 10/11 > 5 Bellicus Breeze 5/2 > 6 Amka Phantom 16/1 | ❌ | ✅ |
 | 15:07 Kinsley R3 | A4 462m | 6 Lundhill Alfie 59p 36% > 4 Knotmor Ace 52p 23% > 3 Critical Katie 51p 17% | 1 Crossfield Reba 9/4 > 3 Critical Katie 10/3 > 4 Knotmor Ace 3/1 | ❌ | ❌ |
+| 15:19 Towcester R4 | D4 270m | 6 Amka Jax 62p 32% > 3 Swift Isla 51p 17% > 5 Swift One 48p 17% | 6 Amka Jax 5/6 > 4 Pavilion Luveen 7/1 > 3 Swift Isla 11/2 | ✅ | ✅ |
+| 15:44 Kinsley R5 | A8 462m | 6 Bells Meadow 63p 36% > 5 Coolavanny Nano 58p 29% > 3 Pennys Hiro 48p 15% | 6 Bells Meadow 3/1 > 5 Coolavanny Nano 7/2 > 1 Caras Silverlady 9/4 | ✅ | ✅ |
+| 15:51 Newcastle R5 | A4 480m | 4 Fabulous Kimiko 62p 32% > 2 Highmeadow Mover 61p 29% > 6 Blackhouse Flock 49p 12% | 6 Blackhouse Flock 4/1 > 5 Coolemount Raid 8/1 > 4 Fabulous Kimiko 5/2 | ❌ | ✅ |
+| 15:57 Towcester R6 | D4 270m | 1 Miss Monaco 67p 38% > 4 Sonic Angel 61p 26% > 2 Jimmy The Master 52p 16% | 2 Jimmy The Master 11/10 > 5 Swift Porter 4/1 > 1 Miss Monaco 3/1 | ❌ | ✅ |
 | 10:32 Doncaster R1 | B2 450m | 2 Abigails Marina 61p 37% > 4 Busy Cailin 54p 20% > 1 Redbrick Iceman 47p 17% | 2 Abigails Marina 15/8 > 1 Redbrick Iceman 7/2 > 6 Keefill Bandit 7/4 | ✅ | ✅ |
 | 10:48 Doncaster R2 | B3 450m | 3 Redbrick Beyonce 60p 37% > 6 Redbrick Nuke 54p 20% > 4 Zari Hunter 47p 16% | 6 Redbrick Nuke 7/4 > 1 Droopys Trendy 7/1 > 2 Water Diviner 4/1 | ❌ | ✅ |
 | 11:01 Monmore R1 | A7 480m | 2 Aero Crumpet 59p 28% > 4 Bloos Ladysandra 55p 22% > 3 Afternoondelight 51p 18% | 1 Shes Back 7/2 > 3 Afternoondelight 4/1 > 2 Aero Crumpet 6/4 | ❌ | ❌ |
@@ -323,6 +342,11 @@ Corridas com resultado e sem nenhum AvB aprovado: 52/103
 | 15:28 Newcastle R4 | HP 480m | 6 Slingshot Nessy 66p 38% > 4 Emers Tyson 55p 18% > 5 Blackhouseharper 51p 15% | 3 Abit Of Parker 7/4 > 1 Be Here Now 3/1 > 5 Blackhouseharper 9/1 | ❌ | ❌ |
 | 15:38 Towcester R5 | D5 270m | 6 Dublin Jimmy 65p 37% > 3 Klassical Hoffa 51p 16% > 4 Ballycleary Bell 49p 14% | 6 Dublin Jimmy 6/4 > 2 Jimmyintheboot 6/4 > 4 Ballycleary Bell 14/1 | ✅ | ✅ |
 | 15:41 Youghal R7 | A6 480m | 1 Dellser Sunshine 58p 23% > 4 Dower Hurricane 54p 22% > 3 Sirius Gal 54p 20% | 3 Sirius Gal 9/2 > 6 Joyces Melody 4/1 > 1 Dellser Sunshine 9/4 | ❌ | ✅ |
+| 15:53 Youghal R1 | S1 297m | 3 Marys Wisdom 61p 29% > 4 Inniskeen Denis 58p 24% > 1 Seaview Hoffa 56p 21% | 4 Inniskeen Denis - > 6 Blanc - > 2 Seaview Sally - | ❌ | ✅ |
+| 15:58 Towcester R6 | A7 500m | 5 Mums Image 55p 20% > 1 Trapstyle Hope 53p 19% > 6 Fierceness 51p 17% | 5 Mums Image 17/2 > 3 Frankton Dan 11/8 > 6 Fierceness 7/2 | ✅ | ✅ |
+| 16:08 Newcastle R6 | A2 480m | 5 Charlies Top Gun 63p 34% > 4 Wipe The Slate 54p 20% > 1 Blackhouse Lewi 49p 16% | 3 Slingshot Louie 3/1 > 2 Greenwell Crazy 11/2 > 4 Wipe The Slate 9/2 | ❌ | ❌ |
+| 16:18 Towcester R7 | D3 270m | 5 Frankton Poppy 61p 29% > 1 Cootehill 58p 26% > 4 Lion King 56p 18% | 5 Frankton Poppy 7/2 > 3 Choices Range 16/1 > 2 Monroe Bess 11/2 | ✅ | ✅ |
+| 16:28 Newcastle R7 | A8 480m | 1 Brickkiln Matty 62p 31% > 6 Wraysbury Sunset 56p 20% > 2 Alnwick Jess 52p 15% | 6 Wraysbury Sunset 7/2 > 1 Brickkiln Matty 13/8 > 2 Alnwick Jess 7/4 | ❌ | ✅ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:48 Harlow: previsto 1 Harriestown Kate (61p, perfil Irregular) · venceu 2 Fenview Luca · ""
@@ -358,3 +382,5 @@ Corridas com resultado e sem nenhum AvB aprovado: 52/103
 - 14:48 Newcastle: previsto 2 Vixons Eggshell (72p, perfil Trombador) · venceu 6 Alright Alright · ""
 - 15:08 Newcastle: previsto 4 Amigan Nina (64p, perfil Trombador) · venceu 1 Tinnock Sheba · ""
 - 15:28 Newcastle: previsto 6 Slingshot Nessy (66p, perfil Irregular) · venceu 3 Abit Of Parker · ""
+- 15:53 Youghal: previsto 3 Marys Wisdom (61p, perfil Limpo) · venceu 4 Inniskeen Denis · ""
+- 16:08 Newcastle: previsto 5 Charlies Top Gun (63p, perfil Limpo) · venceu 3 Slingshot Louie · ""

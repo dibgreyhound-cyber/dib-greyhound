@@ -1,4 +1,4 @@
-Última atualização: 2026-12-05 22:52:02 UTC
+Última atualização: 2026-12-05 22:57:32 UTC
 115 analisadas · 112 com resultado
 
 21:07:38 2026-12-04: 232 corridas na lista.
@@ -23,6 +23,7 @@
 22:52:00 Não consegui analisar 16:38 Towcester (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 22:52:02 Não consegui analisar 16:03 Kinsley (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 22:52:02 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+22:57:32 Total guardado: 115 corridas analisadas, 112 com resultado.
 
 Últimas respostas do site:
 22:50:11 /results/blocks.sd?race_id=2238549&r_date=2026-12-04&blocks=results-do -> 200

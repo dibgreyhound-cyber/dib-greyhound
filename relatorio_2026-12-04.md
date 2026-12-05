@@ -1,61 +1,61 @@
 # Relatório do dia 2026-12-04 — modelo unico-8
-Corridas analisadas: 54 · com resultado: 54 · sem resultado: 0
+Corridas analisadas: 58 · com resultado: 58 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **16/54 (30%)**
-- Vencedor real estava no nosso top 3: **29/54 (54%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.85 de 3**
-- Chance média que demos ao vencedor real: 18.3% (ao acaso seria ~17%) · log-loss 2.243 · Brier 0.930 (por corrida)
-- Posição prevista do vencedor real: 1º: 16 · 2º: 9 · 3º: 4 · 4º: 13 · 5º: 5 · 6º: 7
+- Nosso 1º colocado venceu: **18/58 (31%)**
+- Vencedor real estava no nosso top 3: **33/58 (57%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.86 de 3**
+- Chance média que demos ao vencedor real: 18.7% (ao acaso seria ~17%) · log-loss 2.194 · Brier 0.920 (por corrida)
+- Posição prevista do vencedor real: 1º: 18 · 2º: 9 · 3º: 6 · 4º: 13 · 5º: 5 · 6º: 7
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 61 | 7.8% | 10 | 16% |
-| 10–15% | 73 | 12.5% | 13 | 18% |
-| 15–20% | 40 | 17.4% | 2 | 5% |
-| 20–30% | 66 | 24.8% | 15 | 23% |
-| 30–100% | 37 | 37.3% | 9 | 24% |
+| 0–10% | 67 | 7.7% | 10 | 15% |
+| 10–15% | 79 | 12.4% | 14 | 18% |
+| 15–20% | 44 | 17.3% | 3 | 7% |
+| 20–30% | 69 | 25.0% | 15 | 22% |
+| 30–100% | 41 | 37.0% | 11 | 27% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| tadj | 7.82 | 7.41 | +0.41 | 7.94 | 6.78 |
-| mtime | 5.86 | 5.56 | +0.31 | 6.03 | 5.01 |
-| time | 2.00 | 1.85 | +0.15 | 1.92 | 1.77 |
-| cons_split | 1.98 | 1.85 | +0.13 | 1.94 | 1.74 |
-| rec | 6.54 | 6.48 | +0.06 | 6.69 | 6.24 |
-| transito | -0.02 | -0.05 | +0.03 | -0.04 | -0.06 |
-| cons_time | 1.75 | 1.85 | -0.10 | 1.92 | 1.77 |
-| msplit | 5.31 | 5.45 | -0.14 | 5.43 | 5.47 |
-| largada | 6.18 | 6.35 | -0.18 | 6.20 | 6.54 |
-| cat | 5.34 | 5.56 | -0.22 | 5.55 | 5.57 |
-| split | 3.39 | 3.64 | -0.25 | 3.48 | 3.83 |
+| tadj | 7.99 | 7.45 | +0.54 | 8.02 | 6.79 |
+| mtime | 5.97 | 5.59 | +0.38 | 6.07 | 5.02 |
+| rec | 6.79 | 6.52 | +0.27 | 6.72 | 6.29 |
+| time | 2.02 | 1.86 | +0.16 | 1.94 | 1.76 |
+| cons_split | 1.98 | 1.86 | +0.12 | 1.94 | 1.77 |
+| transito | -0.02 | -0.06 | +0.04 | -0.03 | -0.09 |
+| cons_time | 1.78 | 1.86 | -0.08 | 1.91 | 1.80 |
+| msplit | 5.39 | 5.49 | -0.10 | 5.51 | 5.46 |
+| largada | 6.20 | 6.39 | -0.19 | 6.31 | 6.49 |
+| split | 3.41 | 3.66 | -0.25 | 3.53 | 3.82 |
+| cat | 5.34 | 5.59 | -0.25 | 5.54 | 5.65 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 23 | 7 (30%) | 18 (78%) |
-| Irregular | 17 | 3 (18%) | 10 (59%) |
+| Limpo | 26 | 8 (31%) | 21 (81%) |
+| Irregular | 18 | 4 (22%) | 11 (61%) |
 | Trombador | 11 | 4 (36%) | 8 (73%) |
 | ? | 3 | 2 (67%) | 2 (67%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
-| ⭐ Forte | 11 | 8 | 3 | 58% |
-| Padrão | 19 | 9 | 7 | 68% |
-| Pontos + Tempo concordam | 15 | 10 | 4 | 60% |
-| Todos | 30 | 17 | 10 | 64% |
+| ⭐ Forte | 12 | 9 | 3 | 57% |
+| Padrão | 19 | 10 | 7 | 66% |
+| Pontos + Tempo concordam | 16 | 11 | 4 | 59% |
+| Todos | 31 | 19 | 10 | 62% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
-| 9 | 6 | 7 | 4 |
-| 8 | 7 | 3 | 3 |
-| 7 | 4 | 3 | 1 |
+| 9 | 7 | 7 | 4 |
+| 8 | 7 | 4 | 3 |
+| 7 | 4 | 4 | 1 |
 | 6 | 13 | 4 | 2 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
@@ -118,8 +118,11 @@ Por nº de critérios cumpridos:
 | 14:54 Newcastle | ⭐ Forte | 2 Santas Uso | 3 Fabulous Adriana | 85% | 8 | 1º | fora top3 | ✅ acertou |
 | 14:54 Newcastle | Padrão | 1 Highview Joey | 3 Fabulous Adriana | 79% | 6 | 3º | fora top3 | ✅ acertou |
 | 14:54 Newcastle | Padrão | 2 Santas Uso | 4 Fooled Again | 69% | 6 | 1º | fora top3 | ✅ acertou |
+| 15:19 Towcester | Padrão | 5 Swift One | 4 Pavilion Luveen | 67% | 7 | fora top3 | 2º | ❌ errou |
+| 15:57 Towcester | ⭐ Forte | 1 Miss Monaco | 3 Unknown Alpha | 93% | 9 | 3º | fora top3 | ✅ acertou |
+| 15:57 Towcester | ⭐ Forte | 1 Miss Monaco | 5 Swift Porter | 86% | 8 | 3º | 2º | ❌ errou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 24/54
+Corridas com resultado e sem nenhum AvB aprovado: 26/58
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
@@ -127,11 +130,11 @@ Corridas com resultado e sem nenhum AvB aprovado: 24/54
 | Central Park | 11 | 2 (18%) | 5 (45%) |
 | Harlow | 13 | 4 (31%) | 7 (54%) |
 | Hove | 12 | 4 (33%) | 6 (50%) |
-| Kinsley | 3 | 0 (0%) | 1 (33%) |
+| Kinsley | 4 | 1 (25%) | 2 (50%) |
 | Mullingar | 8 | 4 (50%) | 4 (50%) |
-| Newcastle | 2 | 1 (50%) | 2 (100%) |
+| Newcastle | 3 | 1 (33%) | 3 (100%) |
 | Star Pelaw | 2 | 0 (0%) | 2 (100%) |
-| Towcester | 3 | 1 (33%) | 2 (67%) |
+| Towcester | 5 | 2 (40%) | 4 (80%) |
 
 ## 6b. Por distância
 | Distância | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
@@ -139,21 +142,21 @@ Corridas com resultado e sem nenhum AvB aprovado: 24/54
 | 238 | 5 | 1 (20%) | 3 (60%) |
 | 245 | 1 | 0 (0%) | 1 (100%) |
 | 268 | 1 | 0 (0%) | 0 (0%) |
-| 270 | 1 | 1 (100%) | 1 (100%) |
+| 270 | 3 | 2 (67%) | 3 (100%) |
 | 277 | 8 | 2 (25%) | 4 (50%) |
 | 285 | 2 | 0 (0%) | 1 (50%) |
 | 415 | 8 | 3 (38%) | 4 (50%) |
 | 435 | 1 | 0 (0%) | 1 (100%) |
 | 460 | 1 | 0 (0%) | 0 (0%) |
-| 462 | 2 | 0 (0%) | 1 (50%) |
-| 480 | 10 | 5 (50%) | 6 (60%) |
+| 462 | 3 | 1 (33%) | 2 (67%) |
+| 480 | 11 | 5 (45%) | 7 (64%) |
 | 491 | 3 | 0 (0%) | 1 (33%) |
 | 500 | 11 | 4 (36%) | 6 (55%) |
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 84 (0%)
-  - médio: 0 de 58 (0%)
+  - baixo: 0 de 94 (0%)
+  - médio: 0 de 60 (0%)
   - alto: 0 de 7 (0%)
 
 ## 7. Corrida a corrida
@@ -213,6 +216,10 @@ Corridas com resultado e sem nenhum AvB aprovado: 24/54
 | 14:54 Newcastle R2 | A3 480m | 2 Santas Uso 60p 30% > 1 Highview Joey 55p 19% > 4 Fooled Again 50p 18% | 2 Santas Uso 11/8 > 5 Greenwell Genuis 10/1 > 1 Highview Joey 3/1 | ✅ | ✅ |
 | 15:01 Towcester R3 | A7 500m | 5 Bellicus Breeze 55p 24% > 4 Miss Akindamagic 55p 22% > 3 Melbury Galaxy 55p 20% | 4 Miss Akindamagic 10/11 > 5 Bellicus Breeze 5/2 > 6 Amka Phantom 16/1 | ❌ | ✅ |
 | 15:07 Kinsley R3 | A4 462m | 6 Lundhill Alfie 59p 36% > 4 Knotmor Ace 52p 23% > 3 Critical Katie 51p 17% | 1 Crossfield Reba 9/4 > 3 Critical Katie 10/3 > 4 Knotmor Ace 3/1 | ❌ | ❌ |
+| 15:19 Towcester R4 | D4 270m | 6 Amka Jax 62p 32% > 3 Swift Isla 51p 17% > 5 Swift One 48p 17% | 6 Amka Jax 5/6 > 4 Pavilion Luveen 7/1 > 3 Swift Isla 11/2 | ✅ | ✅ |
+| 15:44 Kinsley R5 | A8 462m | 6 Bells Meadow 63p 36% > 5 Coolavanny Nano 58p 29% > 3 Pennys Hiro 48p 15% | 6 Bells Meadow 3/1 > 5 Coolavanny Nano 7/2 > 1 Caras Silverlady 9/4 | ✅ | ✅ |
+| 15:51 Newcastle R5 | A4 480m | 4 Fabulous Kimiko 62p 32% > 2 Highmeadow Mover 61p 29% > 6 Blackhouse Flock 49p 12% | 6 Blackhouse Flock 4/1 > 5 Coolemount Raid 8/1 > 4 Fabulous Kimiko 5/2 | ❌ | ✅ |
+| 15:57 Towcester R6 | D4 270m | 1 Miss Monaco 67p 38% > 4 Sonic Angel 61p 26% > 2 Jimmy The Master 52p 16% | 2 Jimmy The Master 11/10 > 5 Swift Porter 4/1 > 1 Miss Monaco 3/1 | ❌ | ✅ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:48 Harlow: previsto 1 Harriestown Kate (61p, perfil Irregular) · venceu 2 Fenview Luca · ""
