@@ -1,4 +1,4 @@
-Última atualização: 2026-12-06 12:21:06 UTC
+Última atualização: 2026-12-06 12:54:37 UTC
 329 analisadas · 325 com resultado
 
 10:04:48 2026-12-05: 265 corridas na lista.
@@ -56,6 +56,7 @@
 12:21:02 Não consegui analisar 11:04 Doncaster (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 12:21:06 Não consegui analisar 19:48 Lifford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 12:21:06 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+12:54:37 Total guardado: 329 corridas analisadas, 325 com resultado.
 
 Últimas respostas do site:
 12:19:13 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=results-do -> 200
