@@ -165,12 +165,12 @@ CFG = {
     "PESO_PENALTY_KG": 0.05, "PESO_ADJ_MAX": 0.15,
 
     "ADJ": {"light": 0.05, "medium": 0.15, "heavy": 0.30, "saw": 0.15, "vsaw": 0.15,
-            "first_bend_mult": 1.5, "cap_total": 99.0, "tol_limpo": 0.05, "split_loss_cap": 0.35,
+            "first_bend_mult": 1.0, "cap_total": 99.0, "tol_limpo": 0.05, "split_loss_cap": 0.35,
             # CUSTO por tipo de remark (s), medido em 444 corridas: corrida com o remark - mediana das corridas limpas do mesmo galgo/pista/distância.
             # Medido: Blk +0,44 (n=9) | Bmp +0,23 (n=52) | Fcd +0,18 (n=38) | Crd +0,13 (n=67) | Saw +0,19 (n=40).
             # Vale em qualquer curva; na 1ª curva (num 1 ou crdrnup) multiplica por first_bend_mult. Remarks sem medição usam light/medium/heavy.
-            "custo_remark": {"bmp": 0.23, "crd": 0.14, "fcd": 0.19, "blk": 0.40},   # medidos nos dados (corrida com o remark - mediana das limpas do mesmo galgo, pista e distância)
-            "interf_resto": 0.25},   # várias interferências na mesma corrida: a maior + 25% das demais (medido: 1 remark +0,19 s, 2 remarks +0,21 s, 3 remarks +0,23 s; teto = cap_total, hoje sem teto)
+            "custo_remark": {"bmp": 0.23, "crd": 0.22, "fcd": 0.33, "blk": 0.43, "imp": 0.38, "stmb": 0.43, "baulk": 0.43, "fcdck": 0.33},   # unico-11: recalibrado em ~7.300 corridas (1.603 com remarks): custo = corrida com o remark - mediana das limpas do mesmo galgo/pista/distancia; 1a curva NAO custa mais (mult 1.0); varias interferencias somam 75% das demais (medido: 2 remarks +0,46 s; teste de previsao: 0,75 e 1,0 empatam)   # medidos nos dados (corrida com o remark - mediana das limpas do mesmo galgo, pista e distância)
+            "interf_resto": 0.75},   # várias interferências na mesma corrida: a maior + 25% das demais (medido: 1 remark +0,19 s, 2 remarks +0,21 s, 3 remarks +0,23 s; teto = cap_total, hoje sem teto)
     "CALIB_FILE": "calibracao_corridas.csv",
 
     "AVB": {"min_criterios": 6,       # V cumpre TODOS os 6 critérios de número/tempo (a largada não conta: nos dados os critérios de Split/largada não previram o vencedor)
@@ -1298,7 +1298,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.15, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "unico-10"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "unico-11"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
