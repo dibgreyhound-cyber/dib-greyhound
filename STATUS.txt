@@ -1,7 +1,6 @@
-Última atualização: 2026-12-06 03:02:11 UTC
+Última atualização: 2026-12-06 03:02:13 UTC
 165 analisadas · 161 com resultado
 
-02:10:16 Tudo em dia. 129 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 02:10:48 18:39 Star Pelaw: analisada e com resultado.
 02:12:03 Tudo em dia. 129 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 02:12:29 18:42 Romford: analisada e com resultado.
@@ -61,6 +60,7 @@
 02:59:16 19:41 Yarmouth: analisada e com resultado.
 03:00:31 Tudo em dia. 129 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 03:00:56 19:42 Doncaster: analisada e com resultado.
+03:02:13 Total guardado: 165 corridas analisadas, 161 com resultado.
 
 Últimas respostas do site:
 02:59:05 /results/blocks.sd?track_id=16&r_date=2026-12-05&r_time=19%3A41&blocks -> 200
