@@ -1,4 +1,4 @@
-Última atualização: 2026-12-06 10:38:43 UTC
+Última atualização: 2026-12-06 10:38:49 UTC
 320 analisadas · 315 com resultado
 
 10:04:48 2026-12-05: 265 corridas na lista.
@@ -37,10 +37,10 @@
 10:35:38 Tudo em dia. 128 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 10:37:24 19:47 Sheffield: analisada; resultado ainda não liberado (tento de novo em 5 min).
 10:38:43 Não consegui analisar 10:26 Valley (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+10:38:49 Não consegui analisar 19:48 Lifford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+10:38:49 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-10:36:49 /results/blocks.sd?race_id=2238626&track_id=34&r_date=2026-12-05&r_tim -> 200
-10:36:51 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=results-do -> 200
 10:36:52 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=results-do -> 200
 10:36:54 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=results-do -> 200
 10:36:56 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=results-do -> 200
@@ -64,3 +64,5 @@
 10:37:24 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=card-pager -> 200
 10:38:41 /card/race.sd?race_id=2238891&r_date=2026-12-06 -> 580
 10:38:43 /card/blocks.sd?race_id=2238891&r_date=2026-12-06&blocks=form -> 580
+10:38:47 /card/race.sd?race_id=2237907&r_date=2026-12-05 -> 580
+10:38:49 /card/blocks.sd?race_id=2237907&r_date=2026-12-05&blocks=form -> 580
