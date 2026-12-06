@@ -1,4 +1,4 @@
-Última atualização: 2026-12-06 16:36:28 UTC
+Última atualização: 2026-12-06 16:37:34 UTC
 355 analisadas · 351 com resultado
 
 15:50:21 2026-12-05: 265 corridas na lista.
@@ -12,10 +12,11 @@
 15:56:22 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 16:36:24 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 16:36:28 Não consegui analisar 13:19 Doncaster (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+16:37:30 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+16:37:34 Não consegui analisar 13:26 Sunderland (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+16:37:34 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-15:51:59 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=card-pager -> 200
-15:53:18 /meeting/blocks.sd?r_date=2026-12-06&blocks=header%2Clist -> 200
 15:53:20 /card/race.sd?race_id=2238642&r_date=2026-12-06 -> 404
 15:53:21 /card/blocks.sd?race_id=2238642&r_date=2026-12-06&blocks=form -> 200
 15:53:23 /card/blocks.sd?race_id=2238642&r_date=2026-12-06&blocks=form -> 200
@@ -39,3 +40,5 @@
 15:56:22 /card/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=form -> 580
 16:36:26 /card/race.sd?race_id=2238706&r_date=2026-12-06 -> 580
 16:36:28 /card/blocks.sd?race_id=2238706&r_date=2026-12-06&blocks=form -> 580
+16:37:32 /card/race.sd?race_id=2238643&r_date=2026-12-06 -> 580
+16:37:34 /card/blocks.sd?race_id=2238643&r_date=2026-12-06&blocks=form -> 580
