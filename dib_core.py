@@ -134,7 +134,7 @@ CFG = {
     },
 
     # ---- Overall por MAGNITUDE (10 critérios ponderados, 0-100; trava de recuperação; trânsito de hoje) ----
-    "PONTOS": {"tau": 12.0,      # suavidade do softmax Overall -> chance de vitória (menor = favorito mais forte). CALIBRAR com resultados
+    "PONTOS": {"tau": 30.0,      # suavidade do softmax Overall -> chance de vitória (menor = favorito mais forte). Medido em 105 corridas / 1.090 pares: o tau ótimo é 30-35 (com 12 a chance ficava pior que cara ou coroa)
                "z_cap": 2.5,     # cada critério: z-score dentro da corrida limitado a ±2,5
                # pesos do Overall (soma 100). "largada" = nota de saída da leitura da corrida; sem leitura, o peso vai para os Splits
                "pesos": {"largada": 14, "msplit": 12, "split": 8, "cons_split": 4, "rec": 14, "tadj": 16,
@@ -146,7 +146,7 @@ CFG = {
                "trava": {"criterios": ("largada", "msplit", "split"), "r1": -25.0, "f1": 0.75, "r2": -50.0, "f2": 0.50},
                "transito_pts": 3.0,   # desconto máx. (pontos) por trânsito PREVISTO HOJE (conflitos da leitura); o histórico já está no Tadj
                # chance por ponte de largada: P(vence | posição na 1ª curva) 1º..6º (empírico) misturada com o softmax do Overall
-               "p_vence_pos": (0.42, 0.27, 0.14, 0.11, 0.04, 0.06), "peso_ponte": 0.30, "k_ponte": 3.0},
+               "p_vence_pos": (0.42, 0.27, 0.14, 0.11, 0.04, 0.06), "peso_ponte": 0.15, "k_ponte": 3.0},   # peso_ponte: com tau 30 a ponte não melhora o log-loss (0 = 1,676; 0,30 = 1,686); mantida em 15%
     "CORPO_S": 0.08,
     "SPLIT_OUTLIER_PROPRIO": 0.40,   # split individual > 0,40 s da mediana do próprio galgo = dado errado (descartado)
     "SPLIT_OUTLIER_CAMPO": 0.30,     # Média Split > 0,30 s mais rápida que a mediana dos outros galgos = suspeito (ignorado)
@@ -173,8 +173,8 @@ CFG = {
             "interf_resto": 0.25},   # várias interferências na mesma corrida: a maior + 25% das demais (medido: 1 remark +0,19 s, 2 remarks +0,21 s, 3 remarks +0,23 s; teto = cap_total, hoje sem teto)
     "CALIB_FILE": "calibracao_corridas.csv",
 
-    "AVB": {"min_criterios": 6,       # no máximo 3 critérios reprovados: V cumpre 6 (ou mais) dos 9 critérios (Confiança >= 40% é eliminatória)
-            "prob_min": 65.0, "forte_prob": 75.0, "forte_tempo": 60.0,   # AvB único: chance mínima; Forte = chance >= 75 e modelo de tempo >= 60
+    "AVB": {"min_criterios": 6,       # V cumpre TODOS os 6 critérios de número/tempo (a largada não conta: nos dados os critérios de Split/largada não previram o vencedor)
+            "prob_min": 58.0, "forte_prob": 101.0, "forte_tempo": 60.0,   # AvB único: chance mínima (tau 30: 58% = ~9,5 pts de Overall). Nível Forte DESATIVADO (forte_prob > 100): nos dados o Forte não acertou mais que o Padrão
             "overall_dif_min": 10.0,  # Overall (0-100): V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
             "dias_max": 14,           # ELIMINATÓRIO: V não pode estar há mais de 14 dias sem correr
@@ -1250,7 +1250,7 @@ def projetar_tempo(d, ctx):
 
 
 # ---------------------------------------------------------------------
-# AVB POR 9 CRITÉRIOS
+# AVB POR 6 CRITÉRIOS (unico-9; os de largada continuam calculados e gravados, mas não contam)
 #   V (vencedor) x D (desafiante). V precisa cumprir >= AVB["min_criterios"] (6) de 9 (máx. 3 reprovados):
 #   1 Overall V >= D + 10 pontos | 1b Categoria V >= D | 2 Melhor Split V <= D | 3 Melhor Time V <= D | 4 Média Split V <= D |
 #   5 Média Time V >= 0,15 s mais baixa | 6 Tadj V >= 0,15 s mais baixo | 8 Recuperação V >= D | (Cons. Split e Cons. Time NÃO são critérios: só definem o AvB PRINCIPAL) |
@@ -1260,11 +1260,16 @@ def projetar_tempo(d, ctx):
 #   Dado ausente: no V = critério não cumprido; só no D = V cumpre. Recuperação ausente = 0%.
 #   Alvo 🎯 nunca é o escolhido (V).
 # ---------------------------------------------------------------------
-AVB_CRIT = [("c_ov", "Overall"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
-            ("c_msplit", "Média Split"),
-            ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança"),
-            ("c_larg", "Largada (leitura)")]
-N_CRIT = len(AVB_CRIT)   # 9 (Categoria virou eliminatória)
+# TODOS os critérios calculados (todos continuam sendo gravados no CSV para estudo); só AVB_CRIT conta para aprovar o AvB.
+AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
+                  ("c_msplit", "Média Split"),
+                  ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança"),
+                  ("c_larg", "Largada (leitura)")]
+# unico-9: a largada (Melhor Split, Média Split, Largada da leitura) saiu da contagem. Em 1.090 pares reais, o V que cumpria esses critérios
+# acertou MENOS (55% contra 64-70% quando não cumpria), nos dois dias. Média Time e Tadj, ao contrário, separam bem (V >= 0,2 s melhor: 67%).
+AVB_CRIT = [("c_ov", "Overall"), ("c_time", "Melhor Time"),
+            ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança")]
+N_CRIT = len(AVB_CRIT)   # 6 (Categoria é eliminatória)
 
 
 def _le(v, d, margem=0.0):
@@ -1282,15 +1287,15 @@ def avb_chance(V, D):
     return 100.0 / (1.0 + math.exp(-dif / CFG["PONTOS"]["tau"]))
 
 
-# MODELO ÚNICO de AvB (flexível com qualidade): Overall do V >= D+5, 6 de 9 critérios, chance >= 65%, cortes de qualidade
+# MODELO ÚNICO de AvB (unico-9): Overall do V >= D+5, 6 de 6 critérios de número/tempo, chance >= 58% (tau 30), cortes de qualidade
 # (Confiança, dias, Recuperação, Tadj, Média Time, tempo projetado, leitura). Cons. Split/Time, Corpos e Trombador não são mais eliminatórios.
-AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.10, "corpos_min": 0.0}}
+AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.15, "corpos_min": 0.0}}
 
 
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "unico-8"
+    CFG["VERSAO"] = "unico-9"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1419,7 +1424,7 @@ def _avaliar_confronto(V, D, ctx=None):
 # (nome_V, nome_D) -> ("AVB", nº de critérios 0-9, False, 1, flags)
 AVB_META = {}
 
-_FLAGS = [k for k, _ in AVB_CRIT]
+_FLAGS = [k for k, _ in AVB_CRIT_TODOS]
 _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
               "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido", "p_tempo", "frente", "saida_V", "saida_D", "risco_V", "risco_D", "estilo_V", "estilo_D"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok", "cons_alt_ok", "c_cat", "princ", "leit_ok", "prob_ok"] +
              ["ov_V", "ov_D", "cat_V", "cat_D", "split_V", "split_D", "time_V", "time_D", "msplit_V", "msplit_D", "mtime_V", "mtime_D",
@@ -1692,7 +1697,7 @@ def _wilson(k, n, z=1.96):
 
 
 def avaliar_previsoes(path=None, so_exibidos=False, versao="atual", nivel=None):
-    """Acerto real por nº de critérios cumpridos (com intervalo de 95%). Só os pares aprovados (5/8 ou mais) são exibidos."""
+    """Acerto real por nº de critérios cumpridos (com intervalo de 95%). Só os pares aprovados são exibidos."""
     df = _df_resolvidos(path, versao)
     if df is None or df.empty: return None, {}
     if so_exibidos:
@@ -1717,7 +1722,7 @@ def avaliar_criterios(path=None, versao="atual"):
     df = _df_resolvidos(path, versao)
     if df is None or df.empty: return None
     linhas = []
-    rotulo = dict(AVB_CRIT)
+    rotulo = dict(AVB_CRIT_TODOS)
     for c in _FLAGS:
         if c not in df.columns: continue
         col = pd.to_numeric(df[c], errors="coerce")
@@ -1761,7 +1766,7 @@ AVB_DIAG = {}  # diagnóstico da última corrida montada (usado na caixa "AvBs d
 
 
 def montar_avbs(rank, ctx):
-    """AvBs pelos 9 critérios. Cada par é avaliado nas duas orientações (A vence B / B vence A); fica a aprovada com mais critérios.
+    """AvBs pelos 6 critérios de número/tempo (unico-9). Cada par é avaliado nas duas orientações (A vence B / B vence A); fica a aprovada com mais critérios.
     Retorna lista de (V, D, n_criterios, True), ordenada pela chance do V (avb_chance) e, depois, pelo nº de critérios."""
     AVB_DIAG.clear()
     elig = [d for d in rank if d.get("name") != "vacant" and not d.get("nd")]
@@ -1796,7 +1801,7 @@ def montar_avbs(rank, ctx):
                 if not fl.get("leit_ok", True): faltam.append("leit_ok")
                 if not fl.get("prob_ok", True): faltam.append("prob_ok")
                 for k in faltam:
-                    nome = rot.get(k) or {"rec_min": "Recuperação do vencedor negativa (eliminatório)", "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)", "corpos_ok": "Menos de 1 corpo de vantagem (eliminatório)", "trombador_ok": "Vencedor Trombador fora do top 3 Média Split (eliminatório)", "tempo_ok": "Modelo de tempo aponta o desafiante como favorito (eliminatório)", "c_cat": "Categoria do vencedor menor que a do desafiante (eliminatório)", "leit_ok": "Desafiante tende a cortar o vencedor na 1ª curva (eliminatório)", "prob_ok": "Chance do vencedor abaixo de 65% (eliminatório)"}.get(k, "Média Split pior ⇒ Recuperação precisa ser melhor")
+                    nome = rot.get(k) or {"rec_min": "Recuperação do vencedor negativa (eliminatório)", "dias_ok": "Vencedor parado há mais de 14 dias (eliminatório)", "corpos_ok": "Menos de 1 corpo de vantagem (eliminatório)", "trombador_ok": "Vencedor Trombador fora do top 3 Média Split (eliminatório)", "tempo_ok": "Modelo de tempo aponta o desafiante como favorito (eliminatório)", "c_cat": "Categoria do vencedor menor que a do desafiante (eliminatório)", "leit_ok": "Desafiante tende a cortar o vencedor na 1ª curva (eliminatório)", "prob_ok": f"Chance do vencedor abaixo de {CFG['AVB']['prob_min']:.0f}% (eliminatório)"}.get(k, "Média Split pior ⇒ Recuperação precisa ser melhor")
                     diag["motivos"][nome] = diag["motivos"].get(nome, 0) + 1
                     f2 = dict(fl); f2[k] = True
                     if k == "c_rec": f2["rec_obrig"] = True
@@ -2076,7 +2081,7 @@ def painel_validacao():
         else:
             st.markdown(f"**{met['n']} confrontos resolvidos em {met['corridas']} corridas** · acerto geral **{100*met['acerto']:.1f}%**")
             st.dataframe(tab, hide_index=True)
-            st.caption("Todos os pares são registrados (inclusive os de 4/8 ou menos): compare 8/8, 7/8, 6/8, 5/8 e os reprovados. A odd_segura usa o limite inferior do intervalo de 95%.")
+            st.caption("Todos os pares são registrados (inclusive os reprovados), com todos os critérios, inclusive os de largada que já não contam: dá para reavaliar qualquer regra depois. A odd_segura usa o limite inferior do intervalo de 95%.")
         try:
             pend, resolv = contar_pendentes()
             st.markdown(f"Resultados: **{resolv} confrontos resolvidos** e {pend} pendentes (preenchidos sozinhos quando os galgos aparecem em análises seguintes).")
@@ -2356,7 +2361,7 @@ def _painel_tecnico(rank, ctx):
             linhas.append(r)
         st.dataframe(pd.DataFrame(linhas), hide_index=True)
         st.caption("10 pontos ao melhor de cada critério, descendo 1 por galgo; sem dado = 5; empate = o valor mais alto para os dois. "
-                   "Chance = 70% softmax do Overall (tau em CFG['PONTOS']) + 30% ponte de largada, alinhada à ordem do Overall.")
+                   "Chance = 85% softmax do Overall (tau em CFG['PONTOS'], hoje 30) + 15% ponte de largada, alinhada à ordem do Overall.")
     with st.expander("📏 Fator de distância (velocidade por 100 m)"):
         try:
             tabela_f, pares_pista, pares_total = resumo_fator_dist()
