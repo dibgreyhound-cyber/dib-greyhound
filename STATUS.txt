@@ -1,7 +1,6 @@
-Última atualização: 2026-12-06 06:37:32 UTC
+Última atualização: 2026-12-06 06:49:15 UTC
 206 analisadas · 200 com resultado
 
-05:46:08 Tudo em dia. 129 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 05:46:45 19:58 Dunstall Park: analisada e com resultado.
 05:48:00 Tudo em dia. 129 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 05:48:29 19:59 Yarmouth: analisada e com resultado.
@@ -61,6 +60,7 @@
 06:36:29 Não consegui analisar 20:22 Waterford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 06:37:32 Não consegui analisar 20:26 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 06:37:32 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+06:49:15 Total guardado: 206 corridas analisadas, 200 com resultado.
 
 Últimas respostas do site:
 06:33:13 /results/blocks.sd?race_id=2238628&r_date=2026-12-05&blocks=header%2Cr -> 200
