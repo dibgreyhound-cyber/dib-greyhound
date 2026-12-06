@@ -1,12 +1,10 @@
 name: Coletar acompanhamento
 
 # Analisa cada corrida (só com dados anteriores ao dia), busca o resultado e guarda tudo na branch "dados".
-# Roda 3 vezes por dia (UTC) e também manualmente (aba Actions > Coletar acompanhamento > Run workflow).
+# Roda a cada 3 horas (UTC) e também manualmente (aba Actions > Coletar acompanhamento > Run workflow).
 on:
   schedule:
-    - cron: "20 14 * * *"
-    - cron: "20 19 * * *"
-    - cron: "40 23 * * *"
+    - cron: "7 */3 * * *"      # a cada 3 horas; cada rodada dura até 170 min, então a coleta fica quase contínua
   workflow_dispatch:
 
 permissions:
@@ -19,7 +17,7 @@ concurrency:
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
 
@@ -46,7 +44,7 @@ jobs:
       - name: Coletar
         env:
           DIB_HEADLESS: "1"
-        run: python coletor.py dados_wt 110
+        run: python coletor.py dados_wt 170
 
       - name: Guardar os dados
         if: always()
