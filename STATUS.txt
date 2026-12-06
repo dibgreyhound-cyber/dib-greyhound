@@ -1,7 +1,6 @@
-Última atualização: 2026-12-06 15:13:45 UTC
+Última atualização: 2026-12-06 15:49:15 UTC
 354 analisadas · 350 com resultado
 
-12:59:48 19:50 Central Park: analisada e com resultado.
 13:01:06 2026-12-06: 129 corridas na lista.
 13:01:30 11:09 Sunderland: analisada e com resultado.
 13:03:09 19:50 Cork: analisada e com resultado.
@@ -61,6 +60,7 @@
 15:13:41 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 15:13:45 Não consegui analisar 13:03 Doncaster (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 15:13:45 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+15:49:15 Total guardado: 354 corridas analisadas, 350 com resultado.
 
 Últimas respostas do site:
 15:09:38 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=header%2Cr -> 200

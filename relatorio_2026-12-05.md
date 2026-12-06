@@ -1,54 +1,54 @@
-# Relatório do dia 2026-12-05 — modelo unico-8
-Corridas analisadas: 261 · com resultado: 261 · sem resultado: 0
+# Relatório do dia 2026-12-05 — modelo unico-10
+Corridas analisadas: 264 · com resultado: 264 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **85/261 (33%)**
-- Vencedor real estava no nosso top 3: **181/261 (69%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.84 de 3**
-- Chance média que demos ao vencedor real: 22.6% (ao acaso seria ~17%) · log-loss 1.704 · Brier 0.828 (por corrida)
-- Posição prevista do vencedor real: 1º: 85 · 2º: 70 · 3º: 26 · 4º: 38 · 5º: 27 · 6º: 15
+- Nosso 1º colocado venceu: **87/264 (33%)**
+- Vencedor real estava no nosso top 3: **183/264 (69%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.83 de 3**
+- Chance média que demos ao vencedor real: 22.6% (ao acaso seria ~17%) · log-loss 1.703 · Brier 0.827 (por corrida)
+- Posição prevista do vencedor real: 1º: 87 · 2º: 70 · 3º: 26 · 4º: 39 · 5º: 27 · 6º: 15
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 317 | 7.5% | 28 | 9% |
-| 10–15% | 349 | 12.5% | 47 | 13% |
-| 15–20% | 304 | 17.4% | 47 | 15% |
-| 20–30% | 290 | 24.4% | 71 | 24% |
+| 0–10% | 318 | 7.5% | 28 | 9% |
+| 10–15% | 355 | 12.5% | 47 | 13% |
+| 15–20% | 310 | 17.4% | 48 | 15% |
+| 20–30% | 295 | 24.3% | 73 | 25% |
 | 30–100% | 181 | 38.2% | 63 | 35% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| tadj | 9.14 | 7.75 | +1.39 | 8.44 | 6.99 |
-| mtime | 6.95 | 5.81 | +1.13 | 6.35 | 5.22 |
-| msplit | 5.64 | 5.29 | +0.35 | 5.37 | 5.20 |
-| largada | 7.01 | 6.67 | +0.34 | 6.72 | 6.62 |
-| rec | 7.07 | 6.79 | +0.28 | 6.93 | 6.62 |
-| time | 2.14 | 1.87 | +0.27 | 2.02 | 1.72 |
-| split | 3.78 | 3.52 | +0.25 | 3.59 | 3.46 |
-| cat | 6.05 | 5.82 | +0.23 | 5.95 | 5.68 |
+| tadj | 9.16 | 7.76 | +1.40 | 8.44 | 7.00 |
+| mtime | 6.96 | 5.82 | +1.14 | 6.35 | 5.22 |
+| msplit | 5.63 | 5.27 | +0.36 | 5.35 | 5.18 |
+| largada | 7.03 | 6.68 | +0.36 | 6.74 | 6.60 |
+| rec | 7.08 | 6.79 | +0.29 | 6.93 | 6.63 |
+| time | 2.15 | 1.88 | +0.27 | 2.02 | 1.72 |
+| split | 3.77 | 3.51 | +0.26 | 3.58 | 3.44 |
+| cat | 6.03 | 5.82 | +0.20 | 5.95 | 5.69 |
 | cons_time | 2.10 | 1.91 | +0.20 | 1.97 | 1.84 |
-| cons_split | 1.84 | 1.83 | +0.01 | 1.84 | 1.81 |
-| transito | -0.15 | -0.15 | +0.01 | -0.16 | -0.14 |
+| cons_split | 1.84 | 1.83 | +0.02 | 1.85 | 1.81 |
+| transito | -0.14 | -0.15 | +0.01 | -0.16 | -0.14 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 148 | 50 (34%) | 99 (67%) |
-| Irregular | 65 | 21 (32%) | 47 (72%) |
-| Trombador | 47 | 14 (30%) | 28 (60%) |
+| Limpo | 149 | 50 (34%) | 100 (67%) |
+| Irregular | 66 | 22 (33%) | 48 (73%) |
+| Trombador | 48 | 15 (31%) | 29 (60%) |
 | ? | 1 | 0 (0%) | 0 (0%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 159 | 66 | 39 | 71% |
-| Padrão | 90 | 36 | 34 | 71% |
-| Pontos + Tempo concordam | 199 | 77 | 51 | 72% |
-| Todos | 249 | 102 | 73 | 71% |
+| Padrão | 91 | 36 | 35 | 72% |
+| Pontos + Tempo concordam | 200 | 77 | 52 | 72% |
+| Todos | 250 | 102 | 74 | 71% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
@@ -56,7 +56,7 @@ Por nº de critérios cumpridos:
 | 9 | 79 | 32 | 25 |
 | 8 | 64 | 25 | 23 |
 | 7 | 39 | 15 | 12 |
-| 6 | 67 | 30 | 13 |
+| 6 | 68 | 30 | 14 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -225,6 +225,8 @@ Por nº de critérios cumpridos:
 | 19:46 Tralee | Padrão | 2 Bellamac Queen | 4 Ardrahan Savvy | 70% | 9 | fora top3 | fora top3 | — |
 | 19:46 Tralee | Padrão | 6 Court Pennie | 2 Bellamac Queen | 67% | 6 | 1º | fora top3 | ✅ acertou |
 | 19:46 Tralee | Padrão | 5 Rude Rebel | 2 Bellamac Queen | 66% | 8 | 2º | fora top3 | ✅ acertou |
+| 19:50 Central Park | Padrão | 1 Hands Of Stone | 2 Headford Wayne | 73% | 6 | fora top3 | fora top3 | — |
+| 19:50 Central Park | Padrão | 5 Cronody Zuma | 2 Headford Wayne | 62% | 6 | 2º | fora top3 | ✅ acertou |
 | 19:50 Dundalk | Padrão | 5 China Bluey | 2 Cullmac Roney | 71% | 7 | fora top3 | fora top3 | — |
 | 19:50 Galway | ⭐ Forte | 3 Millbank Nala | 5 Scheffler | 86% | 9 | 1º | fora top3 | ✅ acertou |
 | 19:50 Galway | ⭐ Forte | 2 Ruffian Emma | 5 Scheffler | 83% | 9 | 2º | fora top3 | ✅ acertou |
@@ -486,19 +488,19 @@ Por nº de critérios cumpridos:
 | 22:20 Romford | Padrão | 6 Droopys Peru | 4 You Kidding Me | 73% | 7 | fora top3 | 2º | ❌ errou |
 | 22:20 Romford | Padrão | 4 You Kidding Me | 3 Swabys Romily | 73% | 6 | 2º | 3º | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 106/261
+Corridas com resultado e sem nenhum AvB aprovado: 108/264
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
-| Central Park | 12 | 3 (25%) | 7 (58%) |
-| Cork | 8 | 3 (38%) | 6 (75%) |
+| Central Park | 13 | 4 (31%) | 8 (62%) |
+| Cork | 9 | 3 (33%) | 6 (67%) |
 | Doncaster | 18 | 7 (39%) | 14 (78%) |
 | Dundalk | 10 | 2 (20%) | 7 (70%) |
 | Dunstall Park | 12 | 1 (8%) | 6 (50%) |
 | Galway | 8 | 3 (38%) | 7 (88%) |
 | Hove | 12 | 6 (50%) | 10 (83%) |
-| Lifford | 11 | 5 (45%) | 9 (82%) |
+| Lifford | 12 | 6 (50%) | 10 (83%) |
 | Limerick | 10 | 2 (20%) | 6 (60%) |
 | Monmore | 24 | 4 (17%) | 15 (62%) |
 | Mullingar | 8 | 3 (38%) | 6 (75%) |
@@ -521,7 +523,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 106/261
 | 264 | 4 | 1 (25%) | 2 (50%) |
 | 270 | 8 | 4 (50%) | 5 (62%) |
 | 275 | 7 | 3 (43%) | 6 (86%) |
-| 277 | 4 | 2 (50%) | 3 (75%) |
+| 277 | 5 | 3 (60%) | 4 (80%) |
 | 280 | 4 | 3 (75%) | 4 (100%) |
 | 285 | 1 | 1 (100%) | 1 (100%) |
 | 290 | 1 | 1 (100%) | 1 (100%) |
@@ -533,7 +535,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 106/261
 | 450 | 7 | 2 (29%) | 5 (71%) |
 | 460 | 3 | 2 (67%) | 3 (100%) |
 | 462 | 8 | 1 (12%) | 2 (25%) |
-| 480 | 120 | 31 (26%) | 75 (62%) |
+| 480 | 122 | 32 (26%) | 76 (62%) |
 | 483 | 4 | 2 (50%) | 3 (75%) |
 | 491 | 9 | 2 (22%) | 5 (56%) |
 | 500 | 15 | 7 (47%) | 13 (87%) |
@@ -549,7 +551,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 106/261
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 511 (0%)
+  - baixo: 0 de 520 (0%)
   - médio: 0 de 217 (0%)
   - alto: 0 de 33 (0%)
 
@@ -672,6 +674,9 @@ Corridas com resultado e sem nenhum AvB aprovado: 106/261
 | 19:45 Thurles R2 | A3 480m | 4 Kevinsfort Rusty 65p 35% > 2 Memories Lineout 59p 22% > 5 Rathfalla Salah 46p 13% | 6 Gunters Charlie - > 3 Try Again Ruby - > 5 Rathfalla Salah - | ❌ | ❌ |
 | 19:46 Hove RCoral Christmas 695 Stayers Trophy - Heat 2 | OR3 695m | 5 Frankys Bullet 62p 40% > 6 Bubbly Evie 50p 22% > 4 Bella Bullet 49p 18% | 6 Bubbly Evie 11/10 > 5 Frankys Bullet 13/2 > 3 Sussex Villan 10/1 | ❌ | ✅ |
 | 19:46 Tralee RKingdom Stadium Novice Stakes Round 2 Heat 1 | ON3 480m | 6 Court Pennie 59p 27% > 5 Rude Rebel 59p 23% > 3 Sir Jamie 53p 18% | 6 Court Pennie 2/1 > 5 Rude Rebel 2/1 > 3 Sir Jamie 1/2 | ✅ | ✅ |
+| 19:48 Lifford R1 | ON2 480m | 1 Neon Storm 51p 22% > 3 Mineola Mover 47p 20% > 4 Elles Besties 40p 16% | 1 Neon Storm 6/4 > 2 Brazillan Rose Evs > 3 Mineola Mover 2/1 | ✅ | ✅ |
+| 19:50 Central Park RJenningsbet Sprint Trophy | OR 277m | 6 Swithins Woolie 62p 25% > 3 Crossbar 60p 23% > 1 Hands Of Stone 55p 18% | 6 Swithins Woolie 10/11 > 5 Cronody Zuma 9/2 > 3 Crossbar 3/1 | ✅ | ✅ |
+| 19:50 Cork R1 | A2 480m | 5 Ballymoon Rose 59p 22% > 2 Quivers Ringo 56p 19% > 6 Ballycowen Leah 52p 16% | 4 Pitch Cindy 4/1 > 1 Kilgarran Ram 5/2 > 5 Ballymoon Rose 5/1 | ❌ | ❌ |
 | 19:50 Dundalk R1 | S2 366m | 5 China Bluey 61p 30% > 3 Bonnie Bill 50p 18% > 2 Cullmac Roney 50p 16% | 3 Bonnie Bill - > 1 Hearsay - > 4 Kilcarn Scobie - | ❌ | ✅ |
 | 19:50 Galway RChristmas Nights @ Galway On2/on3 350 Semi-Final | ON2 320m | 3 Millbank Nala 61p 30% > 2 Ruffian Emma 58p 22% > 4 Astro Missile 56p 19% | 3 Millbank Nala 5/2 > 2 Ruffian Emma 3/1 > 1 Brickhill Paidi 4/5 | ✅ | ✅ |
 | 19:50 Mullingar R1 | A7 480m | 5 Arty Mary 62p 29% > 6 Road West 61p 25% > 2 Autumn Prince 54p 19% | 1 Wicked Zoey 4/5 > 6 Road West 3/1 > 3 Killeshil Birch 5/4 | ❌ | ❌ |
