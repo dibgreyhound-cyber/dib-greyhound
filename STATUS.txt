@@ -1,11 +1,6 @@
-Última atualização: 2026-12-06 18:34:38 UTC
+Última atualização: 2026-12-06 18:35:48 UTC
 396 analisadas · 391 com resultado
 
-17:39:16 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
-17:39:48 14:41 Hove: analisada e com resultado.
-17:41:05 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
-17:41:53 14:44 Lifford: analisada e com resultado.
-17:43:08 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 17:43:38 14:48 Sheffield: analisada e com resultado.
 17:44:53 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 17:45:24 14:54 Towcester: analisada e com resultado.
@@ -61,12 +56,13 @@
 18:30:24 16:45 Limerick: analisada e com resultado.
 18:31:39 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 18:33:23 16:47 Towcester: analisada; resultado ainda não liberado (tento de novo em 5 min).
+18:34:40 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+18:34:44 Não consegui analisar 16:53 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+18:35:44 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+18:35:48 Não consegui analisar 16:56 Lifford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+18:35:48 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-18:32:42 /results/blocks.sd?race_id=2238312&track_id=98&r_date=2026-12-06&r_tim -> 200
-18:32:44 /results/blocks.sd?race_id=2238312&track_id=98&r_date=2026-12-06&r_tim -> 200
-18:32:46 /results/blocks.sd?race_id=2238312&track_id=98&r_date=2026-12-06&r_tim -> 200
-18:32:48 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
 18:32:50 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
 18:32:52 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
 18:32:53 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
@@ -88,3 +84,7 @@
 18:33:20 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=result-hea -> 200
 18:33:21 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=result-pag -> 200
 18:33:23 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=card-pager -> 200
+18:34:42 /card/race.sd?race_id=2238913&r_date=2026-12-06 -> 580
+18:34:44 /card/blocks.sd?race_id=2238913&r_date=2026-12-06&blocks=form -> 580
+18:35:46 /card/race.sd?race_id=2238806&r_date=2026-12-06 -> 580
+18:35:48 /card/blocks.sd?race_id=2238806&r_date=2026-12-06&blocks=form -> 580
