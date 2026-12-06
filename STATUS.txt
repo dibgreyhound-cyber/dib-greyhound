@@ -1,4 +1,4 @@
-Última atualização: 2026-12-06 11:18:54 UTC
+Última atualização: 2026-12-06 11:19:59 UTC
 320 analisadas · 315 com resultado
 
 10:04:48 2026-12-05: 265 corridas na lista.
@@ -40,10 +40,10 @@
 10:38:49 Não consegui analisar 19:48 Lifford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 10:38:49 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 11:18:54 Não consegui analisar 19:50 Central Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+11:19:59 Não consegui analisar 19:50 Cork (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+11:19:59 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-10:36:56 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=results-do -> 200
-10:36:58 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=results-do -> 200
 10:37:00 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=result-mee -> 200
 10:37:01 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=race-detai -> 200
 10:37:02 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=result-rac -> 200
@@ -67,3 +67,5 @@
 10:38:49 /card/blocks.sd?race_id=2237907&r_date=2026-12-05&blocks=form -> 580
 11:18:52 /card/race.sd?race_id=2238331&r_date=2026-12-05 -> 580
 11:18:54 /card/blocks.sd?race_id=2238331&r_date=2026-12-05&blocks=form -> 580
+11:19:58 /card/race.sd?race_id=2237770&r_date=2026-12-05 -> 580
+11:19:59 /card/blocks.sd?race_id=2237770&r_date=2026-12-05&blocks=form -> 580
