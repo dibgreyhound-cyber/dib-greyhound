@@ -757,9 +757,12 @@ def extrair_brt_txt(dog):
 # ANÁLISE DE CADA GALGO
 # =====================================================================
 def oficial(r, ctx):
-    """Corrida valida: distancia dentro da janela (+-JANELA_M), com CalTm. Trials contam; so HP fica de fora."""
+    """Corrida valida: distancia dentro da janela (+-JANELA_M), com CalTm. Trials so contam se tiveram adversarios (com chegada); HP fica de fora."""
     g = str(r["grade"] or "").strip().upper()
     if g.startswith("HP"):
+        return False
+    # Trial so e oficial se teve adversarios: trial SEM posicao de chegada = correu sozinho
+    if is_trial_grade(g) and not r.get("fin"):
         return False
     return (_dist_na_janela(r, ctx)
             and r["caltm"] is not None and r["caltm"] > 0)
@@ -1295,7 +1298,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.15, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "unico-9"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "unico-10"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
