@@ -1,7 +1,6 @@
-Última atualização: 2026-12-06 15:12:36 UTC
+Última atualização: 2026-12-06 15:13:45 UTC
 354 analisadas · 350 com resultado
 
-12:59:18 2026-12-05: 265 corridas na lista.
 12:59:48 19:50 Central Park: analisada e com resultado.
 13:01:06 2026-12-06: 129 corridas na lista.
 13:01:30 11:09 Sunderland: analisada e com resultado.
@@ -57,12 +56,13 @@
 14:28:13 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 15:09:42 19:47 Sheffield: analisada; resultado ainda não liberado (tento de novo em 5 min).
 15:11:21 12:54 Valley: analisada e com resultado.
+15:12:38 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+15:12:41 Não consegui analisar 12:59 Yarmouth (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+15:13:41 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+15:13:45 Não consegui analisar 13:03 Doncaster (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+15:13:45 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-15:09:32 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=result-det -> 200
-15:09:33 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=result-lis -> 200
-15:09:34 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=list -> 200
-15:09:36 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=header%2Cl -> 200
 15:09:38 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=header%2Cr -> 200
 15:09:39 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=result-hea -> 200
 15:09:40 /results/blocks.sd?race_id=2238626&r_date=2026-12-05&blocks=result-pag -> 200
@@ -84,3 +84,7 @@
 15:11:18 /card/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=card-header%2 -> 580
 15:11:19 /card/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=form -> 200
 15:11:20 /card/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=form -> 200
+15:12:40 /card/race.sd?race_id=2238527&r_date=2026-12-06 -> 580
+15:12:41 /card/blocks.sd?race_id=2238527&r_date=2026-12-06&blocks=form -> 580
+15:13:43 /card/race.sd?race_id=2238705&r_date=2026-12-06 -> 580
+15:13:45 /card/blocks.sd?race_id=2238705&r_date=2026-12-06&blocks=form -> 580
