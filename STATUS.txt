@@ -1,7 +1,6 @@
-Última atualização: 2026-12-06 21:45:01 UTC
+Última atualização: 2026-12-06 21:45:03 UTC
 396 analisadas · 391 com resultado
 
-20:45:08 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
 20:45:40 16:08 Newcastle: analisada (remarks ainda não publicados).
 20:47:08 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
 20:47:39 16:18 Towcester: analisada (remarks ainda não publicados).
@@ -61,6 +60,7 @@
 21:41:45 18:39 Star Pelaw: analisada (remarks ainda não publicados).
 21:43:13 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
 21:43:46 18:42 Romford: analisada (remarks ainda não publicados).
+21:45:03 Total guardado: 396 corridas analisadas, 391 com resultado.
 
 Últimas respostas do site:
 21:41:29 /results/blocks.sd?race_id=2238614&track_id=86&r_date=2026-12-05&r_tim -> 200
