@@ -1569,7 +1569,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por magnitude: 10 critérios com pesos (Largada 14, Méd. Split 12, Melhor Split 8, Cons. Split 4, Recuperação 14, Tadj 16, Méd. Time 12, Melhor Time 4, Cons. Time 4, Categoria 12 = 100), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 70% softmax do Overall + 30% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO = 9 critérios (inclui Largada da leitura), aprovado com 6/9 ou mais; eliminatórios: Overall V ≥ D+5, chance do V ≥ 65%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time e Tadj do V pelo menos 0,10 s mais rápidos que os do D, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); ⭐ Forte = chance ≥ 75% com modelo de tempo ≥ 60%; selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
+    txt.append("(Modelo por magnitude: 10 critérios com pesos (Largada 14, Méd. Split 12, Melhor Split 8, Cons. Split 4, Recuperação 14, Tadj 16, Méd. Time 12, Melhor Time 4, Cons. Time 4, Categoria 12 = 100), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 85% softmax do Overall (tau 30, calibrado com 105 corridas) + 15% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO (unico-9) = 6 critérios de número/tempo, todos cumpridos: Overall, Melhor Time, Média Time, Tadj, Recuperação e Confiança; a largada (Melhor Split, Média Split, Largada da leitura) aparece como informação, mas não conta, porque nos dados reais não previu o vencedor; eliminatórios: Overall V ≥ D+5, chance do V ≥ 58%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time e Tadj do V pelo menos 0,15 s mais rápidos que os do D, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); sem nível Forte (não validado); selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1624,9 +1624,9 @@ def gerar_texto_analise(c, p):
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (≥ 6/9 critérios)**")
+    txt.append("**AVBs (6 de 6 critérios)**")
     if not p["s1"]:
-        txt.append("Nenhum confronto atingiu 6/9 critérios.")
+        txt.append("Nenhum confronto cumpriu os 6 critérios.")
     else:
         rot = {k: v for k, v in dib.AVB_CRIT}
         txt.append("| Tipo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Tempo concorda | Selos | Critérios | Cumpridos | Não cumpridos |")
@@ -1779,7 +1779,7 @@ def analisar(c, classe_in, dist_in, pp_in):
             st.dataframe(pd.DataFrame([{k: v for k, v in d_.items() if k != "Pistas"} for d_ in diag]),
                          use_container_width=True, hide_index=True)
     with st.expander("⚔️ Planilha de AvB (completa)"):
-        dib.tabela_avb(p["s1"], "AvBs — 9 critérios (aprovado com 6/9 ou mais, máx. 3 reprovados; Categoria V ≥ D eliminatória)")
+        dib.tabela_avb(p["s1"], "AvBs — 6 critérios de número/tempo (todos cumpridos; largada não conta; Categoria V ≥ D eliminatória)")
     if hasattr(dib, "gerar_observacoes"):
         dib.gerar_observacoes(p["rank"], p["s1"], p["ctx"])
     st.markdown(dib_ui.leitura_galgos(p["ctx"].get("leitura"), p["rank"], badge), unsafe_allow_html=True)
