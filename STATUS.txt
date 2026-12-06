@@ -1,18 +1,6 @@
-Última atualização: 2026-12-06 20:39:13 UTC
+Última atualização: 2026-12-06 20:51:05 UTC
 396 analisadas · 391 com resultado
 
-19:37:58 12:42 Monmore: analisada (remarks ainda não publicados).
-19:39:26 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
-19:39:57 12:46 Doncaster: analisada (remarks ainda não publicados).
-19:41:26 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
-19:41:57 12:51 Romford: analisada (remarks ainda não publicados).
-19:43:26 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
-19:44:00 12:59 Monmore: analisada (remarks ainda não publicados).
-19:45:28 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
-19:46:00 13:03 Doncaster: analisada (remarks ainda não publicados).
-19:47:28 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
-19:48:02 13:08 Romford: analisada (remarks ainda não publicados).
-19:49:30 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
 19:50:01 13:17 Monmore: analisada (remarks ainda não publicados).
 19:51:30 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
 19:52:01 13:26 Romford: analisada (remarks ainda não publicados).
@@ -61,30 +49,42 @@
 20:37:15 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
 20:37:45 15:41 Youghal: analisada (remarks ainda não publicados).
 20:39:13 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
+20:39:44 15:48 Newcastle: analisada (remarks ainda não publicados).
+20:41:13 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
+20:41:43 15:53 Youghal: analisada (remarks ainda não publicados).
+20:43:10 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
+20:43:40 15:58 Towcester: analisada (remarks ainda não publicados).
+20:45:08 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
+20:45:40 16:08 Newcastle: analisada (remarks ainda não publicados).
+20:47:08 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
+20:47:39 16:18 Towcester: analisada (remarks ainda não publicados).
+20:49:07 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
+20:49:36 16:28 Newcastle: analisada (remarks ainda não publicados).
+20:51:05 2026-12-06: lista de corridas indisponível; tento de novo mais tarde.
 
 Últimas respostas do site:
-20:35:44 /card/blocks.sd?race_id=2238662&r_date=2026-12-05&blocks=form -> 580
-20:35:47 /card/blocks.sd?race_id=2238662&r_date=2026-12-05&blocks=form -> 580
-20:37:05 /meeting/blocks.sd?r_date=2026-12-06&blocks=header%2Clist -> 580
-20:37:09 /meeting/blocks.sd?r_date=2026-12-06&blocks=list -> 580
-20:37:12 /meeting-list/blocks.sd?r_date=2026-12-06&blocks=list -> 580
-20:37:15 /meeting/list.sd?r_date=2026-12-06 -> 580
-20:37:18 /card/blocks.sd?race_id=2238795&r_date=2026-12-05&blocks=form -> 580
-20:37:19 /results/blocks.sd?track_id=59&r_date=2026-12-05&r_time=15%3A41&blocks -> 200
-20:37:21 /results/blocks.sd?track_id=59&r_date=2026-12-05&r_time=15%3A41&blocks -> 200
-20:37:22 /results/blocks.sd?track_id=59&r_date=2026-12-05&r_time=15%3A41&blocks -> 200
-20:37:23 /results/blocks.sd?track_id=59&r_date=2026-12-05&r_time=15%3A41&blocks -> 200
-20:37:25 /results/blocks.sd?track_id=59&r_date=2026-12-05&r_time=15%3A41&blocks -> 200
-20:37:26 /results/blocks.sd?track_id=59&r_date=2026-12-05&r_time=15%3A41&blocks -> 200
-20:37:28 /results/blocks.sd?track_id=59&r_date=2026-12-05&r_time=15%3A41&blocks -> 200
-20:37:29 /results/blocks.sd?race_id=2238795&track_id=59&r_date=2026-12-05&r_tim -> 200
-20:37:31 /results/blocks.sd?race_id=2238795&track_id=59&r_date=2026-12-05&r_tim -> 200
-20:37:33 /card/blocks.sd?race_id=2238795&r_date=2026-12-05&blocks=card -> 580
-20:37:36 /card/blocks.sd?race_id=2238795&r_date=2026-12-05&blocks=card%2Cform -> 580
-20:37:39 /card/blocks.sd?race_id=2238795&r_date=2026-12-05&blocks=card-header%2 -> 580
-20:37:42 /card/blocks.sd?race_id=2238795&r_date=2026-12-05&blocks=form -> 580
-20:37:45 /card/blocks.sd?race_id=2238795&r_date=2026-12-05&blocks=form -> 580
-20:39:03 /meeting/blocks.sd?r_date=2026-12-06&blocks=header%2Clist -> 580
-20:39:06 /meeting/blocks.sd?r_date=2026-12-06&blocks=list -> 580
-20:39:09 /meeting-list/blocks.sd?r_date=2026-12-06&blocks=list -> 580
-20:39:13 /meeting/list.sd?r_date=2026-12-06 -> 580
+20:47:36 /card/blocks.sd?race_id=2238664&r_date=2026-12-05&blocks=form -> 580
+20:47:38 /card/blocks.sd?race_id=2238664&r_date=2026-12-05&blocks=form -> 580
+20:48:57 /meeting/blocks.sd?r_date=2026-12-06&blocks=header%2Clist -> 580
+20:49:00 /meeting/blocks.sd?r_date=2026-12-06&blocks=list -> 580
+20:49:04 /meeting-list/blocks.sd?r_date=2026-12-06&blocks=list -> 580
+20:49:07 /meeting/list.sd?r_date=2026-12-06 -> 580
+20:49:10 /card/blocks.sd?race_id=2238883&r_date=2026-12-05&blocks=form -> 580
+20:49:12 /results/blocks.sd?track_id=6&r_date=2026-12-05&r_time=16%3A28&blocks= -> 200
+20:49:13 /results/blocks.sd?track_id=6&r_date=2026-12-05&r_time=16%3A28&blocks= -> 200
+20:49:15 /results/blocks.sd?track_id=6&r_date=2026-12-05&r_time=16%3A28&blocks= -> 200
+20:49:16 /results/blocks.sd?track_id=6&r_date=2026-12-05&r_time=16%3A28&blocks= -> 200
+20:49:18 /results/blocks.sd?track_id=6&r_date=2026-12-05&r_time=16%3A28&blocks= -> 200
+20:49:19 /results/blocks.sd?track_id=6&r_date=2026-12-05&r_time=16%3A28&blocks= -> 200
+20:49:20 /results/blocks.sd?track_id=6&r_date=2026-12-05&r_time=16%3A28&blocks= -> 200
+20:49:22 /results/blocks.sd?race_id=2238883&track_id=6&r_date=2026-12-05&r_time -> 200
+20:49:24 /results/blocks.sd?race_id=2238883&track_id=6&r_date=2026-12-05&r_time -> 200
+20:49:27 /card/blocks.sd?race_id=2238883&r_date=2026-12-05&blocks=card -> 580
+20:49:30 /card/blocks.sd?race_id=2238883&r_date=2026-12-05&blocks=card%2Cform -> 580
+20:49:33 /card/blocks.sd?race_id=2238883&r_date=2026-12-05&blocks=card-header%2 -> 580
+20:49:35 /card/blocks.sd?race_id=2238883&r_date=2026-12-05&blocks=form -> 200
+20:49:36 /card/blocks.sd?race_id=2238883&r_date=2026-12-05&blocks=form -> 200
+20:50:54 /meeting/blocks.sd?r_date=2026-12-06&blocks=header%2Clist -> 580
+20:50:58 /meeting/blocks.sd?r_date=2026-12-06&blocks=list -> 580
+20:51:01 /meeting-list/blocks.sd?r_date=2026-12-06&blocks=list -> 580
+20:51:05 /meeting/list.sd?r_date=2026-12-06 -> 580
