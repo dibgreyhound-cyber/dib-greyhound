@@ -767,6 +767,35 @@ def acomp_passo(corridas, data_str, cache=None):
     prontas = [c for c in pend if (est.get(c["id"]) or {}).get("prox", 0) <= agora]
     prontas.sort(key=lambda c: (est.get(c["id"]) or {}).get("tent", 0))      # quem já falhou várias vezes vai para o fim da fila (não trava as outras)
     if not prontas:
+        # Complemento: o site so publica remarks/bends da corrida horas depois. Volta 1x (ate 2x) em corridas ja com resultado,
+        # com 3 h ou mais desde a largada, para preencher comentario e curvas reais (leitura de transito/largada).
+        for c in ordem:
+            e = est.get(c["id"]) or {}
+            if not e.get("real") or any(l.get("coment") or l.get("bends") for l in e["real"]):
+                continue
+            if e.get("comp_tent", 0) >= 2 or e.get("comp_prox", 0) > agora:
+                continue
+            try:
+                h_, m_ = [int(x) for x in str(c.get("hora", "")).split(":")[:2]]
+            except Exception:
+                continue
+            if data_str >= agora_uk().strftime("%Y-%m-%d") and (h_ * 60 + m_ + 180 > agora_uk().hour * 60 + agora_uk().minute):
+                continue
+            e["comp_tent"] = e.get("comp_tent", 0) + 1
+            e["comp_prox"] = agora + 4 * 3600
+            try:
+                novo = _aco_resultado(c, data_str)
+            except Exception:
+                novo = []
+            por_trap = {l.get("trap"): l for l in novo or []}
+            for l in e["real"]:
+                n_ = por_trap.get(l.get("trap")) or {}
+                if n_.get("coment") and not l.get("coment"): l["coment"] = n_["coment"]
+                if n_.get("bends") and not l.get("bends"): l["bends"] = n_["bends"]
+            est[c["id"]] = e
+            _aco_gravar(dados)
+            ok_ = any(l.get("coment") or l.get("bends") for l in e["real"])
+            return {"msg": f"{c.get('hora', '')} {c.get('pista', '')}: analisada (remarks " + ("completados)." if ok_ else "ainda não publicados)."), "espera": 30}
         if pend:
             return {"msg": f"{len(pend)} corrida(s) esperando o site liberar o resultado ou a nova tentativa.", "espera": 45}
         if futuras:
