@@ -137,8 +137,9 @@ CFG = {
     "PONTOS": {"tau": 30.0,      # suavidade do softmax Overall -> chance de vitória (menor = favorito mais forte). Medido em 105 corridas / 1.090 pares: o tau ótimo é 30-35 (com 12 a chance ficava pior que cara ou coroa)
                "z_cap": 2.5,     # cada critério: z-score dentro da corrida limitado a ±2,5
                # pesos do Overall (soma 100). "largada" = nota de saída da leitura da corrida; sem leitura, o peso vai para os Splits
-               "pesos": {"largada": 14, "msplit": 12, "split": 8, "cons_split": 4, "rec": 14, "tadj": 16,
-                         "mtime": 12, "time": 4, "cons_time": 4, "cat": 12},
+               # unico-12: pesos reajustados por maxima verossimilhanca (Plackett-Luce, top 3 real, 365 corridas, validacao cruzada): menos largada/Splits, mais Tadj/Media Time
+               "pesos": {"largada": 8, "msplit": 9, "split": 7, "cons_split": 4, "rec": 15, "tadj": 21,
+                         "mtime": 16, "time": 4, "cons_time": 4, "cat": 12},
                "sd_min": {"largada": 0.10, "msplit": 0.08, "split": 0.08, "cons_split": 0.04, "rec": 8.0, "tadj": 0.10,
                           "mtime": 0.10, "time": 0.10, "cons_time": 0.05, "cat": 0.30},   # dispersão mínima do critério (evita inflar diferenças ínfimas)
                # TRAVA DE SUSTENTAÇÃO: o ganho (z positivo) dos critérios de largada é multiplicado por este fator conforme a Recuperação (%):
@@ -1094,6 +1095,18 @@ def calcular_chance(ok):
     for d, b in zip(ok, base):
         d["p_vit_ov"] = 100.0 * b
         d["p_vit_ponte"] = None if not ponte else 100.0 * ponte[id(d)]
+    # Chance de TOP 3 (Harville): P(i no top 3) = P(1o) + P(2o) + P(3o), com a chance de vitoria de cada galgo
+    pv = [max(1e-9, (d.get("p_vit") or 0.0) / 100.0) for d in ok]
+    n_ = len(ok)
+    for d in ok: d["p_top3"] = None
+    # enumera as tres primeiras posicoes (Harville)
+    import itertools
+    if 3 <= n_ <= 8:
+        top = [0.0] * n_
+        for a_, b_, c_ in itertools.permutations(range(n_), 3):
+            pr = pv[a_] * (pv[b_] / max(1e-12, 1.0 - pv[a_])) * (pv[c_] / max(1e-12, 1.0 - pv[a_] - pv[b_]))
+            top[a_] += pr; top[b_] += pr; top[c_] += pr
+        for i_, d in enumerate(ok): d["p_top3"] = 100.0 * min(1.0, top[i_])
 
 
 def finalizar(ds, ctx):
@@ -1298,7 +1311,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.15, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "unico-11"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "unico-12"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1435,7 +1448,7 @@ _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "r
               "pos_V", "pos_D", "acertou", "versao"])
 
 _OVR_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
-              "galgo", "trap", "overall", "pos_prev", "p_vit"] + ["pt_" + k for k, _, _, _ in PONTOS_CRIT] +
+              "galgo", "trap", "overall", "pos_prev", "p_vit", "p_top3"] + ["pt_" + k for k, _, _, _ in PONTOS_CRIT] +
              ["cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf",
               "estilo", "saida", "saida_pos", "risco", "pos1_real", "pos_real", "margem_corpos", "tempo_real", "versao"])
 
@@ -1537,7 +1550,7 @@ def registrar_overall(rank, ctx):
         novo = {"corrida_id": cid, "registrado_em": datetime.now().strftime("%Y-%m-%d %H:%M"), "data": str(ctx.get("today"))[:10],
                 "pista": ctx.get("pista", ""), "hora": ctx.get("hora", ""), "race": ctx.get("race", ""), "race_id": ctx.get("race_id", ""),
                 "classe": ctx.get("classe", ""), "dist": ctx.get("dist", ""), "galgo": d["name"], "trap": d["trap"],
-                "overall": fmt(d.get("overall")), "pos_prev": d.get("pos", ""), "p_vit": fmt(d.get("p_vit")),
+                "overall": fmt(d.get("overall")), "pos_prev": d.get("pos", ""), "p_vit": fmt(d.get("p_vit")), "p_top3": fmt(d.get("p_top3")),
                 "pos_real": "", "margem_corpos": "", "tempo_real": "", "versao": CFG["VERSAO"]}
         for k, _, _, _ in PONTOS_CRIT: novo["pt_" + k] = (d.get("pts") or {}).get(k, "")
         for k in ("cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf"): novo[k] = fmt(d.get(k))
