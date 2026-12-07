@@ -1,4 +1,4 @@
-Última atualização: 2026-12-07 22:26:41 UTC
+Última atualização: 2026-12-07 22:37:20 UTC
 501 analisadas · 496 com resultado
 
 22:02:47 2026-12-06: 129 corridas na lista.
@@ -21,30 +21,38 @@
 22:22:30 Não consegui analisar 19:24 Harlow (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
 22:25:22 14:36 Towcester: analisada (remarks ainda não publicados; 3 posições)
 22:26:41 Não consegui analisar 19:27 Nottingham (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
+22:27:33 14:41 Hove: analisada (remarks ainda não publicados; 3 posições)
+22:28:52 Não consegui analisar 19:33 Towcester (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
+22:29:42 14:44 Lifford: analisada (remarks ainda não publicados; 3 posições)
+22:31:01 Não consegui analisar 19:39 Yarmouth (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
+22:31:50 14:48 Sheffield: analisada (remarks ainda não publicados; 3 posições)
+22:33:10 Não consegui analisar 19:42 Harlow (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
+22:36:01 14:54 Towcester: analisada (remarks ainda não publicados; 3 posições)
+22:37:20 Não consegui analisar 19:44 Nottingham (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
-22:24:09 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 403
-22:24:12 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 403
-22:24:16 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 403
-22:24:19 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 403
-22:24:22 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 403
-22:24:26 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 403
-22:24:29 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 403
-22:24:32 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 403
-22:24:36 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=results-do -> 403
-22:24:39 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=results-do -> 403
-22:24:42 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=results-do -> 403
-22:24:46 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=results-do -> 403
-22:24:49 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=results-do -> 403
-22:24:52 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=result-mee -> 403
-22:24:56 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=race-detai -> 403
-22:24:59 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=result-rac -> 403
-22:25:02 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=result-dog -> 403
-22:25:05 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=result -> 403
-22:25:09 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=results -> 403
-22:25:12 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=meeting-re -> 403
-22:25:15 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=result-mee -> 403
-22:25:19 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=race-resul -> 403
-22:25:22 /results/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=result-det -> 403
-22:26:39 /card/race.sd?race_id=2238981&r_date=2026-12-07 -> 403
-22:26:41 /card/blocks.sd?race_id=2238981&r_date=2026-12-07&blocks=form -> 403
+22:34:48 /results/blocks.sd?race_id=2238309&track_id=98&r_date=2026-12-06&r_tim -> 403
+22:34:51 /results/blocks.sd?race_id=2238309&track_id=98&r_date=2026-12-06&r_tim -> 403
+22:34:55 /results/blocks.sd?race_id=2238309&track_id=98&r_date=2026-12-06&r_tim -> 403
+22:34:58 /results/blocks.sd?race_id=2238309&track_id=98&r_date=2026-12-06&r_tim -> 403
+22:35:01 /results/blocks.sd?race_id=2238309&track_id=98&r_date=2026-12-06&r_tim -> 403
+22:35:05 /results/blocks.sd?race_id=2238309&track_id=98&r_date=2026-12-06&r_tim -> 403
+22:35:08 /results/blocks.sd?race_id=2238309&track_id=98&r_date=2026-12-06&r_tim -> 403
+22:35:11 /results/blocks.sd?race_id=2238309&track_id=98&r_date=2026-12-06&r_tim -> 403
+22:35:15 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=results-do -> 403
+22:35:18 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=results-do -> 403
+22:35:21 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=results-do -> 403
+22:35:24 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=results-do -> 403
+22:35:28 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=results-do -> 403
+22:35:31 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=result-mee -> 403
+22:35:35 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=race-detai -> 403
+22:35:38 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=result-rac -> 403
+22:35:41 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=result-dog -> 403
+22:35:44 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=result -> 403
+22:35:48 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=results -> 403
+22:35:51 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=meeting-re -> 403
+22:35:54 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=result-mee -> 403
+22:35:57 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=race-resul -> 403
+22:36:01 /results/blocks.sd?race_id=2238309&r_date=2026-12-06&blocks=result-det -> 403
+22:37:18 /card/race.sd?race_id=2238982&r_date=2026-12-07 -> 403
+22:37:20 /card/blocks.sd?race_id=2238982&r_date=2026-12-07&blocks=form -> 403
