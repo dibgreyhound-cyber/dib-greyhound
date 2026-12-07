@@ -1,16 +1,6 @@
-Última atualização: 2026-12-07 09:58:10 UTC
+Última atualização: 2026-12-07 10:09:53 UTC
 453 analisadas · 448 com resultado
 
-08:59:29 13:42 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-09:00:44 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-09:01:18 13:47 Valley: analisada (remarks ainda não publicados; 3 posições)
-09:02:33 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-09:03:08 13:51 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
-09:04:23 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-09:04:57 13:59 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-09:06:12 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-09:06:45 14:07 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
-09:08:00 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 09:08:35 14:14 Sunderland: analisada (remarks ainda não publicados; 3 posições)
 09:09:50 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 09:10:25 14:23 Hove: analisada (remarks ainda não publicados; 3 posições)
@@ -61,30 +51,40 @@
 09:56:14 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 09:56:55 12:01 Sunderland: analisada (remarks ainda não publicados; 3 posições)
 09:58:10 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+09:58:44 12:04 Valley: analisada (remarks ainda não publicados; 3 posições)
+09:59:59 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+10:02:40 12:09 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
+10:03:55 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+10:04:35 12:12 Doncaster: analisada (remarks ainda não publicados; 3 posições)
+10:05:50 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+10:06:42 12:18 Sunderland: analisada (remarks ainda não publicados; 3 posições)
+10:07:57 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+10:08:38 12:21 Valley: analisada (remarks ainda não publicados; 3 posições)
+10:09:53 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 
 Últimas respostas do site:
-09:54:24 /results/blocks.sd?track_id=66&r_date=2026-12-06&r_time=11%3A54&blocks -> 200
-09:54:25 /results/blocks.sd?track_id=66&r_date=2026-12-06&r_time=11%3A54&blocks -> 200
-09:54:31 /results/blocks.sd?track_id=66&r_date=2026-12-06&r_time=11%3A54&blocks -> 200
-09:54:42 /results/blocks.sd?race_id=2238701&track_id=66&r_date=2026-12-06&r_tim -> erro: Failed to perform, curl: (28) Operation timed out after 1000
-09:54:44 /results/blocks.sd?race_id=2238701&track_id=66&r_date=2026-12-06&r_tim -> 200
-09:54:47 /card/blocks.sd?race_id=2238701&r_date=2026-12-06&blocks=card -> 580
-09:54:50 /card/blocks.sd?race_id=2238701&r_date=2026-12-06&blocks=card%2Cform -> 580
-09:54:53 /card/blocks.sd?race_id=2238701&r_date=2026-12-06&blocks=card-header%2 -> 580
-09:54:56 /card/blocks.sd?race_id=2238701&r_date=2026-12-06&blocks=form -> 580
-09:54:59 /card/blocks.sd?race_id=2238701&r_date=2026-12-06&blocks=form -> 580
-09:56:17 /card/blocks.sd?race_id=2238638&r_date=2026-12-06&blocks=form -> 580
-09:56:28 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A01&blocks -> erro: Failed to perform, curl: (28) Operation timed out after 1000
-09:56:29 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A01&blocks -> 200
-09:56:31 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A01&blocks -> 200
-09:56:32 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A01&blocks -> 200
-09:56:34 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A01&blocks -> 200
-09:56:35 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A01&blocks -> 200
-09:56:37 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A01&blocks -> 200
-09:56:38 /results/blocks.sd?race_id=2238638&track_id=61&r_date=2026-12-06&r_tim -> 200
-09:56:40 /results/blocks.sd?race_id=2238638&track_id=61&r_date=2026-12-06&r_tim -> 200
-09:56:43 /card/blocks.sd?race_id=2238638&r_date=2026-12-06&blocks=card -> 580
-09:56:46 /card/blocks.sd?race_id=2238638&r_date=2026-12-06&blocks=card%2Cform -> 580
-09:56:49 /card/blocks.sd?race_id=2238638&r_date=2026-12-06&blocks=card-header%2 -> 580
-09:56:52 /card/blocks.sd?race_id=2238638&r_date=2026-12-06&blocks=form -> 580
-09:56:55 /card/blocks.sd?race_id=2238638&r_date=2026-12-06&blocks=form -> 580
+10:06:12 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A18&blocks -> 200
+10:06:13 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A18&blocks -> 200
+10:06:14 /results/blocks.sd?track_id=61&r_date=2026-12-06&r_time=12%3A18&blocks -> 200
+10:06:26 /results/blocks.sd?race_id=2238639&track_id=61&r_date=2026-12-06&r_tim -> erro: Failed to perform, curl: (28) Operation timed out after 1000
+10:06:27 /results/blocks.sd?race_id=2238639&track_id=61&r_date=2026-12-06&r_tim -> 200
+10:06:30 /card/blocks.sd?race_id=2238639&r_date=2026-12-06&blocks=card -> 580
+10:06:33 /card/blocks.sd?race_id=2238639&r_date=2026-12-06&blocks=card%2Cform -> 580
+10:06:36 /card/blocks.sd?race_id=2238639&r_date=2026-12-06&blocks=card-header%2 -> 580
+10:06:39 /card/blocks.sd?race_id=2238639&r_date=2026-12-06&blocks=form -> 580
+10:06:42 /card/blocks.sd?race_id=2238639&r_date=2026-12-06&blocks=form -> 580
+10:08:00 /card/blocks.sd?race_id=2238898&r_date=2026-12-06&blocks=form -> 580
+10:08:11 /results/blocks.sd?track_id=73&r_date=2026-12-06&r_time=12%3A21&blocks -> erro: Failed to perform, curl: (28) Operation timed out after 1000
+10:08:13 /results/blocks.sd?track_id=73&r_date=2026-12-06&r_time=12%3A21&blocks -> 200
+10:08:14 /results/blocks.sd?track_id=73&r_date=2026-12-06&r_time=12%3A21&blocks -> 200
+10:08:16 /results/blocks.sd?track_id=73&r_date=2026-12-06&r_time=12%3A21&blocks -> 200
+10:08:17 /results/blocks.sd?track_id=73&r_date=2026-12-06&r_time=12%3A21&blocks -> 200
+10:08:18 /results/blocks.sd?track_id=73&r_date=2026-12-06&r_time=12%3A21&blocks -> 200
+10:08:20 /results/blocks.sd?track_id=73&r_date=2026-12-06&r_time=12%3A21&blocks -> 200
+10:08:22 /results/blocks.sd?race_id=2238898&track_id=73&r_date=2026-12-06&r_tim -> 200
+10:08:23 /results/blocks.sd?race_id=2238898&track_id=73&r_date=2026-12-06&r_tim -> 200
+10:08:26 /card/blocks.sd?race_id=2238898&r_date=2026-12-06&blocks=card -> 580
+10:08:29 /card/blocks.sd?race_id=2238898&r_date=2026-12-06&blocks=card%2Cform -> 580
+10:08:32 /card/blocks.sd?race_id=2238898&r_date=2026-12-06&blocks=card-header%2 -> 580
+10:08:35 /card/blocks.sd?race_id=2238898&r_date=2026-12-06&blocks=form -> 580
+10:08:38 /card/blocks.sd?race_id=2238898&r_date=2026-12-06&blocks=form -> 580
