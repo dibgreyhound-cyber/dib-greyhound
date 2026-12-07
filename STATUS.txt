@@ -1,5 +1,5 @@
-Última atualização: 2026-12-07 14:16:46 UTC
-464 analisadas · 459 com resultado
+Última atualização: 2026-12-07 14:27:28 UTC
+465 analisadas · 460 com resultado
 
 13:22:15 2026-12-06: 129 corridas na lista.
 13:23:03 11:38 Doncaster: analisada (remarks ainda não publicados; 3 posições)
@@ -43,30 +43,38 @@
 14:14:55 Não consegui analisar 12:01 Romford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 14:15:27 12:59 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
 14:16:46 Não consegui analisar 12:09 Dunstall Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:17:20 13:03 Doncaster: analisada (remarks ainda não publicados; 3 posições)
+14:18:38 Não consegui analisar 14:07 Dunstall Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:19:19 13:08 Sunderland: analisada (remarks ainda não publicados; 3 posições)
+14:20:37 Não consegui analisar 12:12 Harlow (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:21:19 13:12 Valley: analisada (remarks ainda não publicados; 3 posições)
+14:22:37 Não consegui analisar 14:11 Harlow (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:24:28 13:17 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
+14:26:13 14:14 Romford: analisada e com resultado.
 
 Últimas respostas do site:
-14:13:29 /results/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=list -> 200
-14:13:30 /results/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=header%2Cl -> 200
-14:13:32 /results/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=header%2Cr -> 200
-14:13:33 /results/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=result-hea -> 200
-14:13:35 /results/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=result-pag -> 200
-14:13:36 /results/blocks.sd?race_id=2238900&r_date=2026-12-06&blocks=card-pager -> 200
-14:14:53 /card/race.sd?race_id=2239054&r_date=2026-12-07 -> 580
-14:14:55 /card/blocks.sd?race_id=2239054&r_date=2026-12-07&blocks=form -> 580
-14:14:58 /card/blocks.sd?race_id=2238527&r_date=2026-12-06&blocks=form -> 580
-14:15:00 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=12%3A59&blocks -> 200
-14:15:02 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=12%3A59&blocks -> 200
-14:15:03 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=12%3A59&blocks -> 200
-14:15:05 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=12%3A59&blocks -> 200
-14:15:06 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=12%3A59&blocks -> 200
-14:15:08 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=12%3A59&blocks -> 200
-14:15:09 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=12%3A59&blocks -> 200
-14:15:11 /results/blocks.sd?race_id=2238527&track_id=16&r_date=2026-12-06&r_tim -> 200
-14:15:12 /results/blocks.sd?race_id=2238527&track_id=16&r_date=2026-12-06&r_tim -> 200
-14:15:15 /card/blocks.sd?race_id=2238527&r_date=2026-12-06&blocks=card -> 580
-14:15:18 /card/blocks.sd?race_id=2238527&r_date=2026-12-06&blocks=card%2Cform -> 580
-14:15:21 /card/blocks.sd?race_id=2238527&r_date=2026-12-06&blocks=card-header%2 -> 580
-14:15:24 /card/blocks.sd?race_id=2238527&r_date=2026-12-06&blocks=form -> 580
-14:15:27 /card/blocks.sd?race_id=2238527&r_date=2026-12-06&blocks=form -> 580
-14:16:44 /card/race.sd?race_id=2238933&r_date=2026-12-07 -> 580
-14:16:46 /card/blocks.sd?race_id=2238933&r_date=2026-12-07&blocks=form -> 580
+14:24:17 /results/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=result-det -> 200
+14:24:19 /results/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=result-lis -> 200
+14:24:20 /results/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=list -> 200
+14:24:22 /results/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=header%2Cl -> 200
+14:24:23 /results/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=header%2Cr -> 200
+14:24:25 /results/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=result-hea -> 200
+14:24:26 /results/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=result-pag -> 200
+14:24:28 /results/blocks.sd?race_id=2238528&r_date=2026-12-06&blocks=card-pager -> 200
+14:25:43 /card/race.sd?race_id=2239062&r_date=2026-12-07 -> 404
+14:25:43 /card/blocks.sd?race_id=2239062&r_date=2026-12-07&blocks=form -> 200
+14:25:44 /card/blocks.sd?race_id=2239062&r_date=2026-12-07&blocks=form -> 200
+14:25:50 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=14%3A14&blocks -> 200
+14:25:51 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=14%3A14&blocks -> 200
+14:25:53 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=14%3A14&blocks -> 200
+14:25:54 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=14%3A14&blocks -> 200
+14:25:56 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=14%3A14&blocks -> 200
+14:25:57 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=14%3A14&blocks -> 200
+14:25:59 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=14%3A14&blocks -> 200
+14:26:00 /results/blocks.sd?race_id=2239062&track_id=11&r_date=2026-12-07&r_tim -> 200
+14:26:02 /results/blocks.sd?race_id=2239062&track_id=11&r_date=2026-12-07&r_tim -> 200
+14:26:05 /card/blocks.sd?race_id=2239062&r_date=2026-12-07&blocks=card -> 580
+14:26:08 /card/blocks.sd?race_id=2239062&r_date=2026-12-07&blocks=card%2Cform -> 580
+14:26:11 /card/blocks.sd?race_id=2239062&r_date=2026-12-07&blocks=card-header%2 -> 580
+14:26:12 /card/blocks.sd?race_id=2239062&r_date=2026-12-07&blocks=form -> 200
+14:26:13 /card/blocks.sd?race_id=2239062&r_date=2026-12-07&blocks=form -> 200
