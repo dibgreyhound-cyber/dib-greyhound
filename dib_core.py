@@ -179,7 +179,7 @@ CFG = {
             "overall_dif_min": 10.0,  # Overall (0-100): V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
             "dias_max": 14,           # ELIMINATÓRIO: V não pode estar há mais de 14 dias sem correr
-            "tempo_dif_min": 0.15,    # Média Time e Tadj: V precisa ser >= 0,15 s mais baixo que o desafiante
+            "tempo_dif_min": 0.25,    # Média Time e Tadj: V precisa ser >= 0,25 s mais baixo que o desafiante (unico-13: com 0,15 s o acerto era 66%, com 0,25 s ~71%; testado em 448 corridas, nas duas metades)
             # --- usados só no tempo projetado antigo (mantido apenas como referência técnica; NÃO entra no Overall nem no AvB) ---
             "w_tadj": 0.45, "w_mtime": 0.35, "w_brt": 0.20, "risk_k": 0.5,
             "brt_max_dias": 90, "brt_grade_gap": 2,
@@ -1305,13 +1305,13 @@ def avb_chance(V, D):
 
 # MODELO ÚNICO de AvB (unico-9): Overall do V >= D+5, 6 de 6 critérios de número/tempo, chance >= 58% (tau 30), cortes de qualidade
 # (Confiança, dias, Recuperação, Tadj, Média Time, tempo projetado, leitura). Cons. Split/Time, Corpos e Trombador não são mais eliminatórios.
-AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.15, "corpos_min": 0.0}}
+AVB_PRESETS = {"flex": {"overall_dif_min": 5.0, "tempo_dif_min": 0.25, "corpos_min": 0.0}}
 
 
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "unico-12"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "unico-13"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1441,13 +1441,13 @@ def _avaliar_confronto(V, D, ctx=None):
 AVB_META = {}
 
 _FLAGS = [k for k, _ in AVB_CRIT_TODOS]
-_AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
+_AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "pais", "hora", "race", "race_id", "classe", "dist",
               "galgo_V", "trap_V", "galgo_D", "trap_D", "n_crit", "prob", "aprovado", "nivel", "exibido", "p_tempo", "frente", "saida_V", "saida_D", "risco_V", "risco_D", "estilo_V", "estilo_D"] + _FLAGS + ["rec_obrig", "rec_min", "dias_ok", "corpos_ok", "trombador_ok", "cons_alt_ok", "c_cat", "princ", "leit_ok", "prob_ok"] +
              ["ov_V", "ov_D", "cat_V", "cat_D", "split_V", "split_D", "time_V", "time_D", "msplit_V", "msplit_D", "mtime_V", "mtime_D",
               "tadj_V", "tadj_D", "cons_split_V", "cons_split_D", "cons_time_V", "cons_time_D", "rec_V", "rec_D", "conf_V", "conf_D",
               "pos_V", "pos_D", "acertou", "versao"])
 
-_OVR_COLS = (["corrida_id", "registrado_em", "data", "pista", "hora", "race", "race_id", "classe", "dist",
+_OVR_COLS = (["corrida_id", "registrado_em", "data", "pista", "pais", "hora", "race", "race_id", "classe", "dist",
               "galgo", "trap", "overall", "pos_prev", "p_vit", "p_top3"] + ["pt_" + k for k, _, _, _ in PONTOS_CRIT] +
              ["cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf",
               "estilo", "saida", "saida_pos", "risco", "pos1_real", "pos_real", "margem_corpos", "tempo_real", "versao"])
@@ -1475,6 +1475,16 @@ def _ler_avb_csv(path):
     if not os.path.exists(path): return []
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+_PISTAS_IRL = {"clonmel", "cork", "dundalk", "galway", "lifford", "limerick", "mullingar", "shelbourne park", "thurles", "tralee",
+               "waterford", "youghal", "kilkenny", "harolds cross", "enniscorthy", "derry", "newbridge", "curraheen park", "kenmare"}
+
+
+def pais_da_pista(pista):
+    """IRL (Irlanda) ou UK. No acumulado de 448 corridas o AvB acertou ~12 pontos a mais na Irlanda (77% x 64%)."""
+    p = str(pista or "").strip().lower()
+    return "IRL" if p in _PISTAS_IRL else ("UK" if p else "")
 
 
 def _gravar_csv(path, rows, cols):
@@ -1514,7 +1524,7 @@ def registrar_previsoes(dogs, linhas, ctx):
         antigo = idx.get(_chave_par(cid, V["trap"], D["trap"]))
         if antigo and antigo.get("acertou") not in (None, ""): continue
         novo = {"corrida_id": cid, "registrado_em": datetime.now().strftime("%Y-%m-%d %H:%M"), "data": str(ctx.get("today"))[:10],
-                "pista": ctx.get("pista", ""), "hora": ctx.get("hora", ""), "race": ctx.get("race", ""), "race_id": ctx.get("race_id", ""),
+                "pista": ctx.get("pista", ""), "pais": pais_da_pista(ctx.get("pista", "")), "hora": ctx.get("hora", ""), "race": ctx.get("race", ""), "race_id": ctx.get("race_id", ""),
                 "classe": ctx.get("classe", ""), "dist": ctx.get("dist", ""),
                 "galgo_V": V["name"], "trap_V": V["trap"], "galgo_D": D["name"], "trap_D": D["trap"],
                 "n_crit": n, "prob": round(avb_chance(V, D), 1), "aprovado": int(aprovado), "nivel": (flags.get("nivel") or (1 if flags.get("princ") else 2)) if aprovado else 0, "exibido": int(aprovado),
@@ -1548,7 +1558,7 @@ def registrar_overall(rank, ctx):
         antigo = idx.get(chave)
         if antigo and antigo.get("pos_real") not in (None, ""): continue
         novo = {"corrida_id": cid, "registrado_em": datetime.now().strftime("%Y-%m-%d %H:%M"), "data": str(ctx.get("today"))[:10],
-                "pista": ctx.get("pista", ""), "hora": ctx.get("hora", ""), "race": ctx.get("race", ""), "race_id": ctx.get("race_id", ""),
+                "pista": ctx.get("pista", ""), "pais": pais_da_pista(ctx.get("pista", "")), "hora": ctx.get("hora", ""), "race": ctx.get("race", ""), "race_id": ctx.get("race_id", ""),
                 "classe": ctx.get("classe", ""), "dist": ctx.get("dist", ""), "galgo": d["name"], "trap": d["trap"],
                 "overall": fmt(d.get("overall")), "pos_prev": d.get("pos", ""), "p_vit": fmt(d.get("p_vit")), "p_top3": fmt(d.get("p_top3")),
                 "pos_real": "", "margem_corpos": "", "tempo_real": "", "versao": CFG["VERSAO"]}
