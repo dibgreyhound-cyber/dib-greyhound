@@ -767,13 +767,16 @@ def acomp_passo(corridas, data_str, cache=None):
     prontas = [c for c in pend if (est.get(c["id"]) or {}).get("prox", 0) <= agora]
     prontas.sort(key=lambda c: (est.get(c["id"]) or {}).get("tent", 0))      # quem já falhou várias vezes vai para o fim da fila (não trava as outras)
     if not prontas:
-        # Complemento: o site so publica remarks/bends da corrida horas depois. Volta 1x (ate 2x) em corridas ja com resultado,
+        # Complemento: o site so publica remarks/bends da corrida horas depois. Volta (ate 4x, de 3 em 3 h) em corridas ja com resultado,
         # com 3 h ou mais desde a largada, para preencher comentario e curvas reais (leitura de transito/largada).
         for c in ordem:
             e = est.get(c["id"]) or {}
-            if not e.get("real") or any(l.get("coment") or l.get("bends") for l in e["real"]):
+            if not e.get("real"):
                 continue
-            if e.get("comp_tent", 0) >= 2 or e.get("comp_prox", 0) > agora:
+            n_run = len(e.get("rank") or [])
+            if any(l.get("coment") or l.get("bends") for l in e["real"]) and len(e["real"]) >= n_run:
+                continue          # já tem remarks/curvas e todas as posições
+            if e.get("comp_tent", 0) >= 4 or e.get("comp_prox", 0) > agora:
                 continue
             try:
                 h_, m_ = [int(x) for x in str(c.get("hora", "")).split(":")[:2]]
@@ -782,11 +785,18 @@ def acomp_passo(corridas, data_str, cache=None):
             if data_str >= agora_uk().strftime("%Y-%m-%d") and (h_ * 60 + m_ + 180 > agora_uk().hour * 60 + agora_uk().minute):
                 continue
             e["comp_tent"] = e.get("comp_tent", 0) + 1
-            e["comp_prox"] = agora + 4 * 3600
+            e["comp_prox"] = agora + 3 * 3600
             try:
                 novo = _aco_resultado(c, data_str)
             except Exception:
                 novo = []
+            if len(novo or []) > len(e["real"]):          # o site publicou mais posições (4-6): troca, mantendo o que já tinha
+                antigos = {l.get("trap"): l for l in e["real"]}
+                for l in novo:
+                    a_ = antigos.get(l.get("trap")) or {}
+                    for k_ in ("coment", "bends", "sp", "tempo", "margem"):
+                        if not l.get(k_) and a_.get(k_): l[k_] = a_[k_]
+                e["real"] = novo
             por_trap = {l.get("trap"): l for l in novo or []}
             for l in e["real"]:
                 n_ = por_trap.get(l.get("trap")) or {}
@@ -795,7 +805,7 @@ def acomp_passo(corridas, data_str, cache=None):
             est[c["id"]] = e
             _aco_gravar(dados)
             ok_ = any(l.get("coment") or l.get("bends") for l in e["real"])
-            return {"msg": f"{c.get('hora', '')} {c.get('pista', '')}: analisada (remarks " + ("completados)." if ok_ else "ainda não publicados)."), "espera": 30}
+            return {"msg": f"{c.get('hora', '')} {c.get('pista', '')}: analisada (remarks " + ("completados" if ok_ else "ainda não publicados") + f"; {len(e['real'])} posições)", "espera": 30}
         if pend:
             return {"msg": f"{len(pend)} corrida(s) esperando o site liberar o resultado ou a nova tentativa.", "espera": 45}
         if futuras:
@@ -1598,7 +1608,7 @@ def _pedir_resultado_agora(rid):
     st.session_state["_res_forcar"] = rid
 
 
-def resultado_corrida(c):
+def resultado_corrida(c, n_esp=None):
     """Resultado da corrida FINALIZADA, ou [] se ainda não terminou/não saiu. Primeiro usa o que o acompanhamento já guardou
     (sem pedir nada ao site); senão busca no Form dos galgos e, se vier incompleto, nos endereços de resultado — só depois da
     largada + ACOMP_ESPERA minutos. Resultado com sucesso fica guardado na sessão; falha tenta de novo no máximo a cada 60 s
@@ -1617,13 +1627,15 @@ def resultado_corrida(c):
     chave = f"res_{c['data']}_{c['id']}"
     cache = st.session_state.setdefault("_res_cache", {})
     ent = cache.get(chave)
-    if ent and ent.get("real"):
+    completo = bool(ent and ent.get("real") and (not n_esp or len(ent["real"]) >= n_esp))
+    if completo:
         return ent["real"]
     forcar = st.session_state.get("_res_forcar") == c["id"]
     if forcar:
         st.session_state.pop("_res_forcar", None)
-    if ent and not forcar and time.time() - ent.get("ts", 0) < 60:
-        return []
+    # sem nada: tenta de novo a cada 60 s; com resultado parcial (só o top 3): a cada 120 s, até o site publicar as posições 4-6
+    if ent and not forcar and time.time() - ent.get("ts", 0) < (120 if ent.get("real") else 60):
+        return ent.get("real") or []
     linhas, diag = [], []
     try:
         linhas = _resultado_do_form(c["id"], c["data"], fresco=True) or []
@@ -1640,6 +1652,8 @@ def resultado_corrida(c):
             diag.append(f"Endereços de resultado: erro {type(ex).__name__}")
     real = [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
              "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", "")} for l in (linhas or []) if l.get("pos")]
+    if ent and ent.get("real") and len(ent["real"]) > len(real):
+        real = ent["real"]          # nunca troca um resultado maior por um menor
     cache[chave] = {"real": real, "ts": time.time(), "diag": diag}
     return real
 
@@ -1651,10 +1665,10 @@ def texto_resultado(c, p, real):
     prev = {d["trap"]: d["pos"] for d in p["rank"]}
     ov = {d["trap"]: d["overall"] for d in p["rank"]}
     real = sorted(real, key=lambda x: x.get("pos") or 99)
-    t = ["**🏁 Resultado da corrida (corrida finalizada; o site entrega só o top 3)**",
+    t = ["**🏁 Resultado da corrida (corrida finalizada; posições que o site já publicou)**",
          "| Real | Trp | Galgo | SP | Tempo | Margem | Curvas | Comentário (remarks) | Previsto | Overall |",
          "|---|---|---|---|---|---|---|---|---|---|"]
-    for l in real[:3]:
+    for l in real:
         t.append(f"| {l.get('pos')}º | {l.get('trap') or '-'} | {l.get('nome')} | {l.get('sp') or '-'} | {l.get('tempo') or '-'} | {l.get('margem') or '-'} | "
                  f"{l.get('bends') or '-'} | {l.get('coment') or '-'} | {prev.get(l.get('trap'), '-')}º | {_ov(ov[l['trap']]) if l.get('trap') in ov else '-'} |")
     fav, venc = p["rank"][0], real[0]
@@ -1663,6 +1677,8 @@ def texto_resultado(c, p, real):
     t.append("")
     t.append(f"- 1º previsto: T{fav['trap']} {fav['name']} → " + ("✅ venceu" if fav["trap"] == venc.get("trap") else f"❌ venceu T{venc.get('trap')} {venc.get('nome')}"))
     t.append(f"- Top 3: {len(top3_real & top3_prev)} de 3 galgos previstos ficaram entre os 3 primeiros.")
+    if len(real) < len(p["rank"]):
+        t.append(f"- Atenção: o site ainda só publicou {len(real)} posições de {len(p['rank'])} galgos; quem não aparece ficou fora do top {len(real)} (posição exata ainda não publicada). AvB com os dois galgos sem posição fica indefinido.")
     posr = {l.get("trap"): l.get("pos") for l in real if l.get("trap")}
     if p.get("s1"):
         t.append("- AvBs aprovados:")
@@ -1878,9 +1894,14 @@ def analisar(c, classe_in, dist_in, pp_in):
     if not p:
         return
     st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
-    _real = resultado_corrida(c)
+    _n_esp = len([d for d in p["ds"] if d.get("name") != "vacant"])
+    _real = resultado_corrida(c, _n_esp)
     if _real:
         st.markdown(dib_ui.bloco_resultado(p, _real, badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
+        if len(_real) < _n_esp:
+            st.caption(f"O site ainda só publicou as {len(_real)} primeiras posições de {_n_esp} galgos; as demais aparecem quando ele publicar "
+                       "(tento de novo sozinho a cada 2 minutos que você mexer na tela).")
+            st.button("🔄 Buscar posições restantes", key=f"btn_res2_{c['id']}", on_click=_pedir_resultado_agora, args=(c["id"],))
     elif _aco_devida(c, c["data"]):
         _ent = (st.session_state.get("_res_cache") or {}).get(f"res_{c['data']}_{c['id']}") or {}
         st.caption("🏁 Corrida já terminou, mas o resultado ainda não veio do site. " + ("; ".join(_ent.get("diag", [])) or "")
@@ -2327,4 +2348,3 @@ def main():
 
 if not _HEADLESS:
     main()
-  
