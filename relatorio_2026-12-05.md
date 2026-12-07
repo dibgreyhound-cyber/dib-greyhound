@@ -1,4 +1,4 @@
-# Relatório do dia 2026-12-05 — modelo unico-10
+# Relatório do dia 2026-12-05 — modelo unico-11
 Corridas analisadas: 264 · com resultado: 264 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 

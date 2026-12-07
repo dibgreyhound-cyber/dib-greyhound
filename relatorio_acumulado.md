@@ -1,44 +1,44 @@
-# Relatório do dia acumulado — modelo unico-10
-Corridas analisadas: 391 · com resultado: 391 · sem resultado: 0
+# Relatório do dia acumulado — modelo unico-11
+Corridas analisadas: 393 · com resultado: 393 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **119/391 (30%)**
-- Vencedor real estava no nosso top 3: **254/391 (65%)**
+- Nosso 1º colocado venceu: **119/393 (30%)**
+- Vencedor real estava no nosso top 3: **255/393 (65%)**
 - Média de galgos do nosso top 3 que ficaram no top 3 real: **1.84 de 3**
-- Chance média que demos ao vencedor real: 21.3% (ao acaso seria ~17%) · log-loss 1.802 · Brier 0.855 (por corrida)
-- Posição prevista do vencedor real: 1º: 119 · 2º: 88 · 3º: 47 · 4º: 64 · 5º: 46 · 6º: 27
+- Chance média que demos ao vencedor real: 21.3% (ao acaso seria ~17%) · log-loss 1.803 · Brier 0.856 (por corrida)
+- Posição prevista do vencedor real: 1º: 119 · 2º: 88 · 3º: 48 · 4º: 64 · 5º: 46 · 6º: 28
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 403 | 7.6% | 41 | 10% |
-| 10–15% | 528 | 12.5% | 75 | 14% |
-| 15–20% | 477 | 17.5% | 73 | 15% |
-| 20–30% | 484 | 24.2% | 112 | 23% |
+| 0–10% | 404 | 7.6% | 41 | 10% |
+| 10–15% | 531 | 12.5% | 76 | 14% |
+| 15–20% | 483 | 17.5% | 74 | 15% |
+| 20–30% | 486 | 24.2% | 112 | 23% |
 | 30–100% | 237 | 37.9% | 78 | 33% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| tadj | 8.78 | 7.72 | +1.06 | 8.33 | 7.03 |
-| mtime | 6.68 | 5.79 | +0.89 | 6.26 | 5.26 |
-| rec | 7.00 | 6.76 | +0.24 | 6.94 | 6.55 |
+| tadj | 8.78 | 7.72 | +1.05 | 8.33 | 7.04 |
+| mtime | 6.67 | 5.79 | +0.88 | 6.25 | 5.27 |
+| rec | 6.99 | 6.76 | +0.23 | 6.94 | 6.56 |
 | time | 2.10 | 1.88 | +0.22 | 2.00 | 1.74 |
-| msplit | 5.60 | 5.38 | +0.22 | 5.45 | 5.29 |
-| largada | 6.85 | 6.63 | +0.21 | 6.63 | 6.65 |
-| cat | 5.93 | 5.80 | +0.13 | 5.92 | 5.66 |
+| msplit | 5.59 | 5.38 | +0.22 | 5.45 | 5.29 |
+| largada | 6.84 | 6.64 | +0.21 | 6.63 | 6.65 |
+| cat | 5.94 | 5.80 | +0.14 | 5.92 | 5.66 |
 | split | 3.71 | 3.58 | +0.12 | 3.62 | 3.54 |
-| cons_time | 2.02 | 1.90 | +0.12 | 1.95 | 1.85 |
-| cons_split | 1.88 | 1.85 | +0.03 | 1.88 | 1.81 |
-| transito | -0.13 | -0.14 | +0.01 | -0.15 | -0.13 |
+| cons_time | 2.02 | 1.90 | +0.12 | 1.94 | 1.85 |
+| cons_split | 1.87 | 1.85 | +0.02 | 1.88 | 1.82 |
+| transito | -0.14 | -0.14 | +0.00 | -0.15 | -0.13 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 217 | 63 (29%) | 145 (67%) |
-| Irregular | 99 | 32 (32%) | 70 (71%) |
+| Limpo | 218 | 63 (29%) | 145 (67%) |
+| Irregular | 100 | 32 (32%) | 71 (71%) |
 | Trombador | 71 | 22 (31%) | 45 (63%) |
 | ? | 4 | 2 (50%) | 2 (50%) |
 
@@ -46,9 +46,9 @@ Corridas analisadas: 391 · com resultado: 391 · sem resultado: 0
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 176 | 78 | 43 | 69% |
-| Padrão | 145 | 64 | 52 | 69% |
-| Pontos + Tempo concordam | 248 | 104 | 66 | 70% |
-| Todos | 321 | 142 | 95 | 69% |
+| Padrão | 146 | 67 | 54 | 69% |
+| Pontos + Tempo concordam | 249 | 107 | 68 | 70% |
+| Todos | 322 | 145 | 97 | 69% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
@@ -56,7 +56,7 @@ Por nº de critérios cumpridos:
 | 9 | 89 | 40 | 30 |
 | 8 | 72 | 30 | 26 |
 | 7 | 46 | 20 | 13 |
-| 6 | 114 | 52 | 26 |
+| 6 | 115 | 55 | 28 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -619,8 +619,14 @@ Por nº de critérios cumpridos:
 | 16:37 Lifford | Padrão | 3 Monroe Max | 4 Hi Sonny | 66% | 6 | fora top3 | fora top3 | — |
 | 16:41 Sheffield | Padrão | 3 Romeo Arran | 1 Romeo Astron | 69% | 6 | 3º | fora top3 | ✅ acertou |
 | 16:41 Sheffield | Padrão | 5 Signet Nayla | 1 Romeo Astron | 65% | 6 | 2º | fora top3 | ✅ acertou |
+| 16:59 Sheffield | Padrão | 3 Jazzy Design | 2 King Nilsson | 73% | 6 | fora top3 | 1º | ❌ errou |
+| 16:59 Sheffield | Padrão | 6 Romeo Tomcat | 2 King Nilsson | 67% | 6 | 2º | 1º | ❌ errou |
+| 16:59 Sheffield | Padrão | 3 Jazzy Design | 5 Bonville Cody | 65% | 6 | fora top3 | fora top3 | — |
+| 16:59 Sheffield | Padrão | 3 Jazzy Design | 1 Coppice Dakota | 63% | 6 | fora top3 | fora top3 | — |
+| 16:59 Sheffield | Padrão | 3 Jazzy Design | 4 Romeo Liberty | 60% | 6 | fora top3 | 3º | ❌ errou |
+| 16:59 Sheffield | Padrão | 6 Romeo Tomcat | 5 Bonville Cody | 59% | 6 | 2º | fora top3 | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 170/391
+Corridas com resultado e sem nenhum AvB aprovado: 171/393
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
@@ -633,14 +639,14 @@ Corridas com resultado e sem nenhum AvB aprovado: 170/391
 | Galway | 8 | 3 (38%) | 7 (88%) |
 | Harlow | 13 | 4 (31%) | 7 (54%) |
 | Hove | 32 | 12 (38%) | 20 (62%) |
-| Kinsley | 4 | 1 (25%) | 2 (50%) |
+| Kinsley | 5 | 1 (20%) | 3 (60%) |
 | Lifford | 20 | 7 (35%) | 14 (70%) |
 | Limerick | 12 | 2 (17%) | 7 (58%) |
 | Monmore | 24 | 4 (17%) | 15 (62%) |
 | Mullingar | 16 | 7 (44%) | 10 (62%) |
 | Newcastle | 15 | 2 (13%) | 9 (60%) |
 | Romford | 24 | 9 (38%) | 18 (75%) |
-| Sheffield | 17 | 7 (41%) | 12 (71%) |
+| Sheffield | 18 | 7 (39%) | 12 (67%) |
 | Shelbourne Park | 9 | 3 (33%) | 6 (67%) |
 | Star Pelaw | 16 | 5 (31%) | 11 (69%) |
 | Sunderland | 9 | 1 (11%) | 4 (44%) |
@@ -675,11 +681,11 @@ Corridas com resultado e sem nenhum AvB aprovado: 170/391
 | 435 | 8 | 4 (50%) | 6 (75%) |
 | 450 | 18 | 6 (33%) | 11 (61%) |
 | 460 | 12 | 4 (33%) | 9 (75%) |
-| 462 | 21 | 3 (14%) | 10 (48%) |
+| 462 | 22 | 3 (14%) | 11 (50%) |
 | 480 | 144 | 38 (26%) | 89 (62%) |
 | 483 | 5 | 3 (60%) | 4 (80%) |
 | 491 | 12 | 2 (17%) | 6 (50%) |
-| 500 | 41 | 15 (37%) | 27 (66%) |
+| 500 | 42 | 15 (36%) | 27 (64%) |
 | 515 | 3 | 1 (33%) | 3 (100%) |
 | 526 | 5 | 1 (20%) | 4 (80%) |
 | 549 | 2 | 0 (0%) | 2 (100%) |
@@ -694,8 +700,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 170/391
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 739 (0%)
-  - médio: 0 de 342 (0%)
+  - baixo: 0 de 742 (0%)
+  - médio: 0 de 345 (0%)
   - alto: 0 de 51 (0%)
 
 ## 7. Corrida a corrida
@@ -1092,6 +1098,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 170/391
 | 16:37 Lifford R8 | A5 480m | 6 Swift Calm 58p 21% > 1 Do It Sal 56p 19% > 2 Kiskeam Alice 56p 18% | 6 Swift Calm 7/2 > 1 Do It Sal 7/4 > 2 Kiskeam Alice 9/4 | ✅ | ✅ |
 | 16:41 Sheffield RBGBF British Bred Derby - Heat 2 | OR1 500m | 3 Romeo Arran 62p 26% > 5 Signet Nayla 57p 22% > 2 Shes Gone 48p 16% | 4 King Aaron 5/1 > 5 Signet Nayla 1/2 > 3 Romeo Arran 16/1 | ❌ | ❌ |
 | 16:45 Limerick R2 | A6 480m | 4 Missouri Live 62p 24% > 5 Roscomroe Regie 61p 22% > 1 Lickadoon Range 47p 15% | 5 Roscomroe Regie 9/4 > 3 Brickfield Fin 3/1 > 1 Lickadoon Range 5/2 | ❌ | ✅ |
+| 16:59 Sheffield RBGBF British Bred Derby - Heat 3 | OR1 500m | 3 Jazzy Design 60p 24% > 6 Romeo Tomcat 52p 18% > 4 Romeo Liberty 47p 17% | 2 King Nilsson 11/2 > 6 Romeo Tomcat 4/7 > 4 Romeo Liberty 10/3 | ❌ | ❌ |
+| 18:42 Kinsley R3 | A8 462m | 1 Mohican Yoshi 59p 23% > 6 Crystal Aurora 58p 20% > 5 Laylas Friend 54p 18% | 5 Laylas Friend 8/1 > 2 Shady Della 11/2 > 1 Mohican Yoshi 3/1 | ❌ | ✅ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:48 Harlow: previsto 1 Harriestown Kate (61p, perfil Irregular) · venceu 2 Fenview Luca · ""
@@ -1223,3 +1231,4 @@ Corridas com resultado e sem nenhum AvB aprovado: 170/391
 - 16:28 Towcester: previsto 4 Glencoe Queen (62p, perfil Limpo) · venceu 3 Fabulous Miley · ""
 - 16:30 Limerick: previsto 2 Astro Belle (59p, perfil Limpo) · venceu 1 Tally Ho Belle · ""
 - 16:45 Limerick: previsto 4 Missouri Live (62p, perfil Trombador) · venceu 5 Roscomroe Regie · ""
+- 16:59 Sheffield: previsto 3 Jazzy Design (60p, perfil Limpo) · venceu 2 King Nilsson · ""
