@@ -754,6 +754,52 @@ def _aco_resultado(c, data_str):
     return real
 
 
+def acomp_backfill(dias_min=3, dias_max=12, max_n=1):
+    """Completa as posições 4º-6º de corridas antigas. O resultado do site só traz o top 3; as posições dos outros galgos só
+    chegam ao Form dos galgos uns 3 dias depois. Volta nessas corridas (1 pedido por corrida, no máx. 4 vezes, 1x por dia),
+    troca o resultado pelo completo e fecha os AvBs que ficaram sem desfecho. Devolve {"msg"} ou None se não há nada a fazer."""
+    dados = _aco_ler()
+    agora = time.time()
+    hoje = agora_uk().date()
+    feitos = 0
+    for data_str in sorted(dados.keys(), reverse=True):
+        try:
+            idade = (hoje - datetime.strptime(data_str, "%Y-%m-%d").date()).days
+        except Exception:
+            continue
+        if idade < dias_min or idade > dias_max:
+            continue
+        for rid, e in (dados[data_str] or {}).items():
+            if not isinstance(e, dict) or not e.get("real") or not e.get("rank"):
+                continue
+            if len(e["real"]) >= len(e["rank"]) or e.get("bf_tent", 0) >= 4 or e.get("bf_prox", 0) > agora:
+                continue
+            e["bf_tent"] = e.get("bf_tent", 0) + 1
+            e["bf_prox"] = agora + 20 * 3600
+            try:
+                novo = _resultado_do_form(rid, data_str, fresco=True) or []
+            except Exception:
+                novo = []
+            antes = len(e["real"])
+            if len(novo) > antes:
+                antigos = {l.get("trap"): l for l in e["real"]}
+                completo = []
+                for l in novo:
+                    a_ = antigos.get(l.get("trap")) or {}
+                    for k_ in ("coment", "bends", "sp", "tempo", "margem"):
+                        if not l.get(k_) and a_.get(k_): l[k_] = a_[k_]
+                    completo.append({"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
+                                     "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", "")})
+                e["real"] = completo
+                _fechar_confrontos(data_str, novo)
+            _aco_gravar(dados)
+            feitos += 1
+            return {"msg": f"{data_str} {e.get('hora', '')} {e.get('pista', '')}: posições completadas ({antes} -> {len(e['real'])} de {len(e['rank'])})"
+                           if len(e["real"]) > antes else
+                           f"{data_str} {e.get('hora', '')} {e.get('pista', '')}: o site ainda não publicou as posições 4º-6º (tentativa {e['bf_tent']}/4)"}
+    return None
+
+
 def acomp_passo(corridas, data_str, cache=None):
     """Faz UM passo: analisa uma corrida que já passou da largada + 10 min, ou busca o resultado de uma já analisada.
     Devolve {"msg", "espera" (segundos até o próximo passo; None = tudo concluído)}."""
@@ -1274,13 +1320,13 @@ def varrer_site():
     }
 
 
-def painel_descobrir(c):
+def painel_descobrir(c, sufixo=""):
     race_id, data_str = c["id"], c["data"]
     track_id, r_time = c.get("tid", ""), c.get("hora", "")
     st.markdown("---")
     st.markdown("#### 🧪 Procurando o endereço do resultado")
     st.caption(f"Corrida {race_id} · {data_str} · track_id={track_id or '(não veio na lista)'} · r_time={r_time or '-'}")
-    if not st.button("🔎 Procurar o endereço agora (leva ~1 minuto)", key=f"desc_{race_id}"):
+    if not st.button("🔎 Procurar o endereço agora (leva ~1 minuto)", key=f"desc_{race_id}{sufixo}"):
         st.caption("Toque no botão para testar os endereços possíveis. O que funcionar fica salvo e o app passa a usar sozinho.")
         return
     with st.spinner("Lendo o código do site..."):
@@ -1634,7 +1680,7 @@ def resultado_corrida(c, n_esp=None):
     if forcar:
         st.session_state.pop("_res_forcar", None)
     # sem nada: tenta de novo a cada 60 s; com resultado parcial (só o top 3): a cada 120 s, até o site publicar as posições 4-6
-    if ent and not forcar and time.time() - ent.get("ts", 0) < (120 if ent.get("real") else 60):
+    if ent and not forcar and time.time() - ent.get("ts", 0) < (1800 if ent.get("real") else 60):
         return ent.get("real") or []
     linhas, diag = [], []
     try:
@@ -1696,7 +1742,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo unico-12 por magnitude: 10 critérios com pesos (Largada 8, Méd. Split 9, Melhor Split 7, Cons. Split 4, Recuperação 15, Tadj 21, Méd. Time 16, Melhor Time 4, Cons. Time 4, Categoria 12 = 100, ajustados por máxima verossimilhança no top 3 real), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 85% softmax do Overall (tau 30) + 15% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO = 6 critérios de número/tempo, todos cumpridos: Overall, Melhor Time, Média Time, Tadj, Recuperação e Confiança; a largada (Melhor Split, Média Split, Largada da leitura) aparece como informação, mas não conta, porque nos dados reais não previu o vencedor; eliminatórios: Overall V ≥ D+5, chance do V ≥ 58%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time e Tadj do V pelo menos 0,15 s mais rápidos que os do D, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); sem nível Forte (não validado); selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
+    txt.append("(Modelo unico-13 por magnitude: 10 critérios com pesos (Largada 8, Méd. Split 9, Melhor Split 7, Cons. Split 4, Recuperação 15, Tadj 21, Méd. Time 16, Melhor Time 4, Cons. Time 4, Categoria 12 = 100, ajustados por máxima verossimilhança no top 3 real), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 85% softmax do Overall (tau 30) + 15% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO = 6 critérios de número/tempo, todos cumpridos: Overall, Melhor Time, Média Time, Tadj, Recuperação e Confiança; a largada (Melhor Split, Média Split, Largada da leitura) aparece como informação, mas não conta, porque nos dados reais não previu o vencedor; eliminatórios: Overall V ≥ D+5, chance do V ≥ 58%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time e Tadj do V pelo menos 0,25 s mais rápidos que os do D, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); sem nível Forte (não validado); selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1899,8 +1945,11 @@ def analisar(c, classe_in, dist_in, pp_in):
     if _real:
         st.markdown(dib_ui.bloco_resultado(p, _real, badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
         if len(_real) < _n_esp:
-            st.caption(f"O site ainda só publicou as {len(_real)} primeiras posições de {_n_esp} galgos; as demais aparecem quando ele publicar "
-                       "(tento de novo sozinho a cada 2 minutos que você mexer na tela).")
+            st.caption(f"O app só leu as {len(_real)} primeiras posições de {_n_esp} galgos. O site publica o resultado completo uns 10 a 15 minutos "
+                       "depois da corrida, então o app está lendo o endereço errado (o da lista do encontro, que só tem o top 3). "
+                       "Abra o diagnóstico abaixo, toque em procurar o endereço e copie o relatório para o chat.")
+            with st.expander("🧪 Diagnóstico: procurar o endereço do resultado completo"):
+                painel_descobrir(c, "_an")
             st.button("🔄 Buscar posições restantes", key=f"btn_res2_{c['id']}", on_click=_pedir_resultado_agora, args=(c["id"],))
     elif _aco_devida(c, c["data"]):
         _ent = (st.session_state.get("_res_cache") or {}).get(f"res_{c['data']}_{c['id']}") or {}
