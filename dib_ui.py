@@ -170,6 +170,49 @@ def cabecalho(c, p, badge, hora_br):
               f"<div class='dib-strip-pp'><span>Post Pick do site</span>{pp_html}</div></div>")
 
 
+def bloco_resultado(p, real, badge):
+    """Resultado da corrida finalizada (top 3 do site), logo abaixo do Post Pick, comparado com a previsão."""
+    if not real:
+        return ""
+    prev = {d["trap"]: d["pos"] for d in p["rank"]}
+    pbtrap = {d["trap"]: d for d in p["rank"]}
+    linhas = []
+    for l in sorted(real, key=lambda x: x.get("pos") or 99)[:3]:
+        t = l.get("trap")
+        det = " · ".join(x for x in (f"SP {_e(l.get('sp'))}" if l.get("sp") else "", f"{_e(l.get('tempo'))}s" if l.get("tempo") else "",
+                                     _e(l.get("margem")) if l.get("margem") else "") if x)
+        pv = prev.get(t)
+        cor = "var(--dib-ok)" if pv and pv <= 3 else "var(--dib-bad)"
+        linhas.append(
+            f"<div style='display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--dib-bd)'>"
+            f"<b style='min-width:26px'>{_medalha(l.get('pos') or 0)}</b>{badge(t) if t else ''}"
+            f"<div style='flex:1'><b>{_e(l.get('nome'))}</b>"
+            f"<div style='font-size:.82rem;color:var(--dib-mute)'>{det}</div></div>"
+            f"<span style='font-size:.85rem;color:{cor};white-space:nowrap'>previsto {pv if pv else '-'}º</span></div>")
+    venc = sorted(real, key=lambda x: x.get("pos") or 99)[0]
+    fav = p["rank"][0]
+    acertou = fav["trap"] == venc.get("trap")
+    top3_real = {l.get("trap") for l in real if (l.get("pos") or 9) <= 3}
+    top3_prev = {d["trap"] for d in p["rank"][:3]}
+    resumo = [
+        f"<span class='dib-chip'>{'✅' if acertou else '❌'} 1º previsto: {_e(fav['name'])}</span>",
+        f"<span class='dib-chip'>Top 3: {len(top3_real & top3_prev)} de 3</span>",
+    ]
+    avbs = []
+    posr = {l.get("trap"): l.get("pos") for l in real if l.get("trap")}
+    for (V, D, prob, star) in (p.get("s1") or []):
+        pv_, pd_ = posr.get(V["trap"]), posr.get(D["trap"])
+        if pv_ and pd_: ok = "✅" if pv_ < pd_ else "❌"
+        elif pv_: ok = "✅"
+        elif pd_: ok = "❌"
+        else: ok = "—"
+        avbs.append(f"<div style='font-size:.9rem;padding:3px 0'>{ok} {badge(V['trap'])} {_e(V['name'])} ({pv_ or 'fora'}{'º' if pv_ else ''}) × "
+                    f"{badge(D['trap'])} {_e(D['name'])} ({pd_ or 'fora'}{'º' if pd_ else ''})</div>")
+    avb_html = ("<div style='margin-top:8px'><b style='font-size:.85rem'>AvBs</b>" + "".join(avbs) + "</div>") if avbs else ""
+    return (secao("Resultado", "corrida finalizada")
+            + f"<div class='dib-card'>{''.join(linhas)}<div class='dib-chips' style='margin-top:10px'>{''.join(resumo)}</div>{avb_html}</div>")
+
+
 def cabecalho_curto(c, p, hora_br):
     """Mesmo cabeçalho do topo (pista, horário, BR e chips), sem a classificação geral."""
     return cabecalho(c, p, lambda t: "", hora_br).split("<div class='dib-sec'>")[0]
