@@ -1315,6 +1315,8 @@ def varrer_site():
         "ctrl_blocks": _contextos(ctrl, r"blocks", 90, 40),
         "blocos_ctrl": _extrair_blocos_ctrl(ctrl),
         "result": _contextos(ctrl, r"result", 70, 15),
+        "rmr": _contextos(ctrl, r"result-meeting-result|resultMeetingResult|result_meeting_result", 650, 5),
+        "sdurl": _contextos(tudo, r"blocks\.sd|/blocks", 220, 4),
         "replay": _contextos("\n".join(t for t in textos.values() if "MediaElement.js" not in t[:3000] and "jQuery" not in t[:3000]),
                              r"clip_?id|clip-id|replay|video[_-]?url|\.mp4|m3u8|rtmp", 110, 25),
     }
@@ -1349,7 +1351,8 @@ def painel_descobrir(c, sufixo=""):
                   f"Pagina inicial: {v['html']} caracteres | JavaScript: {len(v['scripts'])} arquivos",
                   "ENDERECOS .sd: " + ", ".join(v["caminhos"]),
                   "BLOCOS (extraidos do controllers): " + ", ".join(v["blocos_ctrl"]),
-                  "CTRL BLOCKS:", *v["ctrl_blocks"], "CTRL ROTAS:", *v["rotas"], "CTRL RESULT:", *v["result"],
+                  "RMR (controlador da pagina do resultado):", *v["rmr"], "SD URL:", *v["sdurl"],
+                  "CTRL ROTAS:", *v["rotas"][:8], "CTRL RESULT:", *v["result"][:8],
                   f"RESPOSTAS NAO VAZIAS ({len(nao_vazios)}):",
                   *[f"{t['Status']} | {t['Chaves']} | {t['Amostra']} | {t['Endereço']}" for t in nao_vazios[:15]],
                   f"TESTES ({len(testes)}):",
