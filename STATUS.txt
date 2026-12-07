@@ -1,4 +1,4 @@
-Última atualização: 2026-12-07 04:47:02 UTC
+Última atualização: 2026-12-07 04:47:04 UTC
 449 analisadas · 444 com resultado
 
 04:16:02 2026-12-06: 129 corridas na lista.
@@ -39,6 +39,7 @@
 04:45:55 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 04:45:58 Não consegui analisar 16:53 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 04:47:02 Não consegui analisar 16:56 Lifford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+04:47:03 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
 04:44:08 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
