@@ -1,7 +1,6 @@
-Última atualização: 2026-12-07 12:07:52 UTC
+Última atualização: 2026-12-07 12:47:58 UTC
 456 analisadas · 451 com resultado
 
-11:05:19 13:08 Sunderland: analisada (remarks ainda não publicados; 3 posições)
 11:06:34 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 11:07:14 13:12 Valley: analisada (remarks ainda não publicados; 3 posições)
 11:08:29 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
@@ -61,10 +60,9 @@
 12:07:47 Não consegui analisar 11:34 Dunstall Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 12:07:52 Não consegui analisar 17:00 Limerick (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 12:07:52 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+12:47:58 Não consegui analisar 17:06 Towcester (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
-12:05:59 /results/blocks.sd?race_id=2238530&r_date=2026-12-06&blocks=results-do -> 200
-12:06:01 /results/blocks.sd?race_id=2238530&r_date=2026-12-06&blocks=results-do -> 200
 12:06:03 /results/blocks.sd?race_id=2238530&r_date=2026-12-06&blocks=results-do -> 200
 12:06:04 /results/blocks.sd?race_id=2238530&r_date=2026-12-06&blocks=results-do -> 200
 12:06:05 /results/blocks.sd?race_id=2238530&r_date=2026-12-06&blocks=result-mee -> 200
@@ -88,3 +86,5 @@
 12:07:47 /card/blocks.sd?race_id=2238931&r_date=2026-12-07&blocks=form -> 580
 12:07:51 /card/race.sd?race_id=2238449&r_date=2026-12-06 -> 580
 12:07:52 /card/blocks.sd?race_id=2238449&r_date=2026-12-06&blocks=form -> 580
+12:47:56 /card/race.sd?race_id=2238674&r_date=2026-12-06 -> 580
+12:47:58 /card/blocks.sd?race_id=2238674&r_date=2026-12-06&blocks=form -> 580
