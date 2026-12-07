@@ -177,12 +177,12 @@ def bloco_resultado(p, real, badge):
     prev = {d["trap"]: d["pos"] for d in p["rank"]}
     pbtrap = {d["trap"]: d for d in p["rank"]}
     linhas = []
-    for l in sorted(real, key=lambda x: x.get("pos") or 99)[:3]:
+    for l in sorted(real, key=lambda x: x.get("pos") or 99):
         t = l.get("trap")
         det = " · ".join(x for x in (f"SP {_e(l.get('sp'))}" if l.get("sp") else "", f"{_e(l.get('tempo'))}s" if l.get("tempo") else "",
                                      _e(l.get("margem")) if l.get("margem") else "") if x)
         pv = prev.get(t)
-        cor = "var(--dib-ok)" if pv and pv <= 3 else "var(--dib-bad)"
+        cor = "var(--dib-ok)" if pv and ((pv <= 3) == ((l.get("pos") or 9) <= 3)) else "var(--dib-bad)"
         linhas.append(
             f"<div style='display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--dib-bd)'>"
             f"<b style='min-width:26px'>{_medalha(l.get('pos') or 0)}</b>{badge(t) if t else ''}"
