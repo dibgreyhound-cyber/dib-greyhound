@@ -1,7 +1,6 @@
-Última atualização: 2026-12-07 02:09:50 UTC
+Última atualização: 2026-12-07 02:49:55 UTC
 427 analisadas · 422 com resultado
 
-01:17:42 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 01:18:26 19:33 Kinsley: analisada e com resultado.
 01:19:41 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 01:20:11 19:42 Clonmel: analisada e com resultado.
@@ -61,10 +60,9 @@
 02:08:46 Não consegui analisar 16:53 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 02:09:50 Não consegui analisar 16:56 Lifford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 02:09:50 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+02:49:55 Não consegui analisar 17:00 Limerick (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
-02:06:54 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
-02:06:56 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
 02:06:57 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
 02:06:59 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=results-do -> 200
 02:07:00 /results/blocks.sd?race_id=2238312&r_date=2026-12-06&blocks=result-mee -> 200
@@ -88,3 +86,5 @@
 02:08:46 /card/blocks.sd?race_id=2238913&r_date=2026-12-06&blocks=form -> 580
 02:09:48 /card/race.sd?race_id=2238806&r_date=2026-12-06 -> 580
 02:09:50 /card/blocks.sd?race_id=2238806&r_date=2026-12-06&blocks=form -> 580
+02:49:54 /card/race.sd?race_id=2238449&r_date=2026-12-06 -> 580
+02:49:55 /card/blocks.sd?race_id=2238449&r_date=2026-12-06&blocks=form -> 580
