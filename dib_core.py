@@ -155,7 +155,7 @@ CFG = {
     "DIST_CURTA_POS": 320,
     "SHRINK": {"ativo": True, "tau_min": 0.10},
     "PERFIL_MIN": 3,
-    "CONF_MIN_VENCEDOR": 35.0,
+    "CONF_MIN_VENCEDOR": 40.0,
     "PESO_PENALTY_KG": 0.05,
     "PESO_ADJ_MAX": 0.15,
     "ADJ": {
@@ -182,14 +182,14 @@ CFG = {
     },
     "CALIB_FILE": "calibracao_corridas.csv",
     "AVB": {
-        "min_criterios": 5,
-        "prob_min": 54.0,
+        "min_criterios": 1,
+        "prob_min": 50.0,
         "forte_prob": 101.0,
         "forte_tempo": 60.0,
-        "overall_dif_min": 3.5,
+        "overall_dif_min": 0.01,
         "corpos_min": 0.0,
         "dias_max": 21,
-        "tempo_dif_min": 0.18,
+        "tempo_dif_min": 0.15,
         "w_tadj": 0.48,
         "w_mtime": 0.37,
         "w_brt": 0.15,
@@ -210,7 +210,7 @@ CFG = {
         "tempo_dif_min": 0.16,
         "conf_min_v": 50.0,
         "conf_min_d": 35.0,
-        "overall_dif_min": 3.5,
+        "overall_dif_min": 0.01,
         "exige_fator_medido": False,
     },
     "TROMB_LIMPO": {
@@ -1428,11 +1428,11 @@ def avb_chance(V, D):
 
 AVB_PRESETS = {
     "flex": {
-        "overall_dif_min": 3.5,
-        "tempo_dif_min": 0.18,
+        "overall_dif_min": 0.01,
+        "tempo_dif_min": 0.15,
         "corpos_min": 0.0,
-        "prob_min": 54.0,
-        "min_criterios": 5,
+        "prob_min": 50.0,
+        "min_criterios": 1,
     }
 }
 
@@ -1537,32 +1537,31 @@ def _aprova_flags(f):
     aprovado = bool(
         f.get("c_conf")
         and f.get("c_ov")
-        and f.get("c_mtime")
-        and f.get("c_tadj")
+        and f.get("c_cat")
+        and f.get("cons_split_ok")
+        and f.get("cons_time_ok")
         and f.get("rec_obrig", True)
-        and f.get("dias_ok", True)
-        and f.get("tempo_ok", True)
-        and f.get("leit_ok", True)
-        and f.get("prob_ok", True)
-        and n >= CFG["AVB"]["min_criterios"]
+        and f.get("c_mtime")
+        and f.get("c_rec")
+        and f.get("desafiante_nao_trombador", True)
     )
     return aprovado, n
 
 
 def _avaliar_confronto(V, D, ctx=None):
     A = CFG["AVB"]
-    m = A["tempo_dif_min"]
+    m = A["tempo_dif_min"]  # 0.15s
     rv, rd = _v4(V.get("rec") or 0.0), _v4(D.get("rec") or 0.0)
     f = {
-        "c_ov": (V.get("overall") or 0.0) >= (D.get("overall") or 0.0) + A["overall_dif_min"] - 1e-9,
-        "c_cat": (V.get("cat") is not None and (D.get("cat") is None or _v4(V["cat"]) >= _v4(D["cat"]) - 0.5)),
+        "c_ov": (V.get("overall") or 0.0) > (D.get("overall") or 0.0) + 1e-9,
+        "c_cat": (V.get("cat") is not None and D.get("cat") is not None and _v4(V["cat"]) >= _v4(D["cat"]) - 1e-9),
         "c_split": _le(V.get("split"), D.get("split")),
         "c_time": _le(V.get("time"), D.get("time")),
         "c_msplit": _le(V.get("msplit"), D.get("msplit")),
         "c_mtime": _le(V.get("mtime"), D.get("mtime"), m),
         "c_tadj": _le(V.get("tadj"), D.get("tadj"), m),
-        "c_rec": rv >= rd - 2.0,
-        "c_conf": V.get("conf", 0) >= CFG["CONF_MIN_VENCEDOR"] and D.get("conf", 0) >= CFG["CONF_MIN_VENCEDOR"],
+        "c_rec": rv >= rd - 1e-9,
+        "c_conf": (V.get("conf") or 0.0) >= 40.0 - 1e-9 and (D.get("conf") or 0.0) >= 40.0 - 1e-9,
     }
     lv, ld = V.get("leit"), D.get("leit")
     f["c_larg"] = bool(lv and ld and lv["saida_pos"] < ld["saida_pos"])
@@ -1571,19 +1570,31 @@ def _avaliar_confronto(V, D, ctx=None):
         for tp, ti, tj, p in ctx["leitura"].get("conflitos", []):
             if tp == "fecha" and ti == V.get("trap") and tj == D.get("trap"):
                 f["leit_ok"] = False
-    split_pior = V.get("msplit") is not None and D.get("msplit") is not None and _v4(V["msplit"]) > _v4(D["msplit"])
-    f["rec_obrig"] = (not split_pior) or (rv > rd)
+
+    # Média Split menor; caso tenha Média Split maior (ou igual), recuperação deve ser estritamente maior que do desafiante
+    ms_v, ms_d = _v4(V.get("msplit")), _v4(D.get("msplit"))
+    if ms_v is not None and ms_d is not None:
+        if ms_v < ms_d - 1e-9:
+            f["rec_obrig"] = True
+        else:
+            f["rec_obrig"] = rv > rd + 1e-9
+    else:
+        f["rec_obrig"] = True
+
     f["rec_min"] = rv >= -12.0
     cv, cd = V.get("corpos"), D.get("corpos")
     f["corpos_ok"] = (cv is not None) and (cd is None or (cv - cd) >= A["corpos_min"] - 1e-9)
 
     def _cmp(k):
-        a, b = V.get(k), D.get(k)
-        return (a is not None) and (b is None or a <= b + 1e-9)
+        a, b = _v4(V.get(k)), _v4(D.get(k))
+        return (a is not None) and (b is not None) and (a <= b + 1e-9)
 
-    f["cons_alt_ok"] = _cmp("cons_split") and _cmp("cons_time")
+    f["cons_split_ok"] = _cmp("cons_split")
+    f["cons_time_ok"] = _cmp("cons_time")
+    f["cons_alt_ok"] = f["cons_split_ok"] and f["cons_time_ok"]
     f["princ"] = all((d.get(k) is not None and d[k] <= 3) for d in (V, D) for k in ("cons_split_pos", "cons_time_pos"))
-    f["trombador_ok"] = (V.get("perfil") != "Trombador") or (V.get("name") in (ctx or {}).get("top3_ms", set()))
+    f["desafiante_nao_trombador"] = D.get("perfil") != "Trombador"
+    f["trombador_ok"] = f["desafiante_nao_trombador"]
     _pt = prob_tempo(V, D, ctx) if ctx is not None else None
     f["tempo_ok"] = (_pt is None) or (_pt >= 45.0)
     f["dias_ok"] = (V.get("dias") or 0) <= A["dias_max"]
@@ -2121,21 +2132,22 @@ def montar_avbs(rank, ctx):
                 cands, key=lambda c: (c[2], c[3], -(c[0].get("pos") or 99))
             )
             if not aprovado:
-                faltam = [k for k, _ in AVB_CRIT if not fl.get(k)]
-                for flag_k in ("rec_obrig", "rec_min", "dias_ok", "c_cat", "tempo_ok", "leit_ok", "prob_ok"):
-                    if not fl.get(flag_k, True):
-                        faltam.append(flag_k)
+                faltam = [
+                    flag_k for flag_k in (
+                        "c_ov", "c_cat", "cons_split_ok", "cons_time_ok",
+                        "rec_obrig", "c_mtime", "c_rec", "desafiante_nao_trombador", "c_conf"
+                    )
+                    if not fl.get(flag_k, True)
+                ]
                 for k in faltam:
                     nome = rot.get(k) or {
-                        "rec_min": "Recuperação do vencedor muito negativa (eliminatório)",
-                        "dias_ok": "Vencedor parado há muitos dias (eliminatório)",
-                        "corpos_ok": "Menos de vantagem mínima em corpos (eliminatório)",
-                        "trombador_ok": "Vencedor Trombador fora do top 3 Média Split (eliminatório)",
-                        "tempo_ok": "Modelo de tempo aponta o desafiante como favorito (eliminatório)",
-                        "c_cat": "Categoria do vencedor abaixo do limite (eliminatório)",
-                        "leit_ok": "Desafiante tende a cortar o vencedor na 1ª curva (eliminatório)",
-                        "prob_ok": f"Chance do vencedor abaixo de {A['prob_min']:.0f}% (eliminatório)",
-                    }.get(k, "Média Split pior -> Recuperação precisa ser melhor")
+                        "c_cat": "Categoria do vencedor menor que a do desafiante",
+                        "cons_split_ok": "Cons. Split do vencedor pior que a do desafiante",
+                        "cons_time_ok": "Cons. Time do vencedor pior que a do desafiante",
+                        "rec_obrig": "Média Split maior/igual -> Recuperação precisa ser maior que a do desafiante",
+                        "desafiante_nao_trombador": "Desafiante tem perfil Trombador",
+                        "c_conf": "Confiança de um dos galgos abaixo de 40%",
+                    }.get(k, k)
                     diag["motivos"][nome] = diag["motivos"].get(nome, 0) + 1
                     f2 = dict(fl)
                     f2[k] = True
