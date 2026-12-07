@@ -1,18 +1,6 @@
-Última atualização: 2026-12-07 18:20:31 UTC
+Última atualização: 2026-12-07 18:31:40 UTC
 498 analisadas · 493 com resultado
 
-16:56:18 11:54 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-16:58:08 16:47 Central Park: analisada e com resultado.
-16:59:53 12:01 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-17:01:34 15:13 Central Park: analisada e com resultado.
-17:03:17 12:04 Valley: analisada (remarks ainda não publicados; 3 posições)
-17:05:01 16:53 Monmore: analisada e com resultado.
-17:06:49 12:09 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
-17:08:29 16:56 Doncaster: analisada e com resultado.
-17:10:13 12:12 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-17:11:57 16:59 Sunderland: analisada e com resultado.
-17:13:37 12:18 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-17:15:19 15:19 Monmore: analisada e com resultado.
 17:17:07 12:21 Valley: analisada (remarks ainda não publicados; 3 posições)
 17:18:53 17:06 Central Park: analisada e com resultado.
 17:20:33 12:26 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
@@ -61,30 +49,42 @@
 18:18:36 Não consegui analisar 18:08 Towcester (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 18:19:13 14:07 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
 18:20:31 Não consegui analisar 17:56 Sunderland (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+18:21:07 14:14 Sunderland: analisada (remarks ainda não publicados; 3 posições)
+18:22:25 Não consegui analisar 18:11 Harlow (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+18:22:57 14:23 Hove: analisada (remarks ainda não publicados; 3 posições)
+18:24:15 Não consegui analisar 18:14 Yarmouth (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+18:24:46 14:26 Lifford: analisada (remarks ainda não publicados; 3 posições)
+18:26:04 Não consegui analisar 17:59 Doncaster (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+18:26:37 14:29 Sheffield: analisada (remarks ainda não publicados; 3 posições)
+18:27:56 Não consegui analisar 18:02 Central Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+18:28:28 14:36 Towcester: analisada (remarks ainda não publicados; 3 posições)
+18:29:47 Não consegui analisar 18:08 Towcester (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+18:30:21 14:41 Hove: analisada (remarks ainda não publicados; 3 posições)
+18:31:40 Não consegui analisar 10:48 Harlow (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
-18:17:01 /results/blocks.sd?race_id=2238645&track_id=61&r_date=2026-12-06&r_tim -> 200
-18:17:04 /card/blocks.sd?race_id=2238645&r_date=2026-12-06&blocks=card -> 580
-18:17:07 /card/blocks.sd?race_id=2238645&r_date=2026-12-06&blocks=card%2Cform -> 580
-18:17:10 /card/blocks.sd?race_id=2238645&r_date=2026-12-06&blocks=card-header%2 -> 580
-18:17:14 /card/blocks.sd?race_id=2238645&r_date=2026-12-06&blocks=form -> 580
-18:17:17 /card/blocks.sd?race_id=2238645&r_date=2026-12-06&blocks=form -> 580
-18:18:34 /card/race.sd?race_id=2239027&r_date=2026-12-07 -> 580
-18:18:36 /card/blocks.sd?race_id=2239027&r_date=2026-12-07&blocks=form -> 580
-18:18:38 /card/blocks.sd?race_id=2238531&r_date=2026-12-06&blocks=form -> 580
-18:18:45 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=14%3A07&blocks -> 200
-18:18:47 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=14%3A07&blocks -> 200
-18:18:48 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=14%3A07&blocks -> 200
-18:18:50 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=14%3A07&blocks -> 200
-18:18:51 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=14%3A07&blocks -> 200
-18:18:53 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=14%3A07&blocks -> 200
-18:18:54 /results/blocks.sd?track_id=16&r_date=2026-12-06&r_time=14%3A07&blocks -> 200
-18:18:56 /results/blocks.sd?race_id=2238531&track_id=16&r_date=2026-12-06&r_tim -> 200
-18:18:58 /results/blocks.sd?race_id=2238531&track_id=16&r_date=2026-12-06&r_tim -> 200
-18:19:00 /card/blocks.sd?race_id=2238531&r_date=2026-12-06&blocks=card -> 580
-18:19:04 /card/blocks.sd?race_id=2238531&r_date=2026-12-06&blocks=card%2Cform -> 580
-18:19:07 /card/blocks.sd?race_id=2238531&r_date=2026-12-06&blocks=card-header%2 -> 580
-18:19:10 /card/blocks.sd?race_id=2238531&r_date=2026-12-06&blocks=form -> 580
-18:19:13 /card/blocks.sd?race_id=2238531&r_date=2026-12-06&blocks=form -> 580
-18:20:29 /card/race.sd?race_id=2239074&r_date=2026-12-07 -> 580
-18:20:31 /card/blocks.sd?race_id=2239074&r_date=2026-12-07&blocks=form -> 580
+18:28:13 /results/blocks.sd?race_id=2238670&track_id=98&r_date=2026-12-06&r_tim -> 200
+18:28:17 /card/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=card -> 580
+18:28:20 /card/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=card%2Cform -> 580
+18:28:23 /card/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=card-header%2 -> 580
+18:28:26 /card/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=form -> 580
+18:28:28 /card/blocks.sd?race_id=2238670&r_date=2026-12-06&blocks=form -> 580
+18:29:45 /card/race.sd?race_id=2239027&r_date=2026-12-07 -> 580
+18:29:47 /card/blocks.sd?race_id=2239027&r_date=2026-12-07&blocks=form -> 580
+18:29:50 /card/blocks.sd?race_id=2238906&r_date=2026-12-06&blocks=form -> 580
+18:29:53 /results/blocks.sd?track_id=5&r_date=2026-12-06&r_time=14%3A41&blocks= -> 200
+18:29:55 /results/blocks.sd?track_id=5&r_date=2026-12-06&r_time=14%3A41&blocks= -> 200
+18:29:57 /results/blocks.sd?track_id=5&r_date=2026-12-06&r_time=14%3A41&blocks= -> 200
+18:29:58 /results/blocks.sd?track_id=5&r_date=2026-12-06&r_time=14%3A41&blocks= -> 200
+18:30:00 /results/blocks.sd?track_id=5&r_date=2026-12-06&r_time=14%3A41&blocks= -> 200
+18:30:02 /results/blocks.sd?track_id=5&r_date=2026-12-06&r_time=14%3A41&blocks= -> 200
+18:30:03 /results/blocks.sd?track_id=5&r_date=2026-12-06&r_time=14%3A41&blocks= -> 200
+18:30:05 /results/blocks.sd?race_id=2238906&track_id=5&r_date=2026-12-06&r_time -> 200
+18:30:07 /results/blocks.sd?race_id=2238906&track_id=5&r_date=2026-12-06&r_time -> 200
+18:30:09 /card/blocks.sd?race_id=2238906&r_date=2026-12-06&blocks=card -> 580
+18:30:12 /card/blocks.sd?race_id=2238906&r_date=2026-12-06&blocks=card%2Cform -> 580
+18:30:15 /card/blocks.sd?race_id=2238906&r_date=2026-12-06&blocks=card-header%2 -> 580
+18:30:18 /card/blocks.sd?race_id=2238906&r_date=2026-12-06&blocks=form -> 580
+18:30:21 /card/blocks.sd?race_id=2238906&r_date=2026-12-06&blocks=form -> 580
+18:31:38 /card/race.sd?race_id=2238849&r_date=2026-12-07 -> 580
+18:31:40 /card/blocks.sd?race_id=2238849&r_date=2026-12-07&blocks=form -> 580
