@@ -1,7 +1,6 @@
-Última atualização: 2026-12-07 03:42:58 UTC
+Última atualização: 2026-12-07 04:04:05 UTC
 433 analisadas · 428 com resultado
 
-01:33:49 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 01:34:18 20:52 Clonmel: analisada e com resultado.
 01:35:33 Tudo em dia. 143 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 01:36:09 20:59 Kinsley: analisada e com resultado.
@@ -61,6 +60,7 @@
 03:41:53 Não consegui analisar 17:31 Hove (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 03:42:56 Não consegui analisar 17:37 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 03:42:58 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+04:04:05 Total guardado: 433 corridas analisadas, 428 com resultado.
 
 Últimas respostas do site:
 03:38:37 /card/blocks.sd?race_id=2238675&r_date=2026-12-06&blocks=card%2Cform -> 580
