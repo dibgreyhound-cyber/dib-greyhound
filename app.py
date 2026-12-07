@@ -1594,17 +1594,15 @@ def _ref_txt():
     return f() if callable(f) else "o galgo mediano"
 
 
-@st.cache_data(ttl=300, show_spinner=False)
-def _resultado_site(race_id, data_str):
-    """Resultado lido do Form dos galgos (SP, tempo, margem, comentário e curvas); reserva: endereços de resultado do site."""
-    linhas = _resultado_do_form(race_id, data_str, fresco=True)
-    return [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
-             "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", "")} for l in (linhas or []) if l.get("pos")]
+def _pedir_resultado_agora(rid):
+    st.session_state["_res_forcar"] = rid
 
 
 def resultado_corrida(c):
     """Resultado da corrida FINALIZADA, ou [] se ainda não terminou/não saiu. Primeiro usa o que o acompanhamento já guardou
-    (sem pedir nada ao site); senão busca (1 pedido, guardado 5 min) só depois da largada + ACOMP_ESPERA minutos."""
+    (sem pedir nada ao site); senão busca no Form dos galgos e, se vier incompleto, nos endereços de resultado — só depois da
+    largada + ACOMP_ESPERA minutos. Resultado com sucesso fica guardado na sessão; falha tenta de novo no máximo a cada 60 s
+    (ou na hora, pelo botão). O motivo da falha fica em st.session_state['_res_cache'][...]['diag'] para aparecer na tela."""
     try:
         e = (_aco_ler().get(c["data"]) or {}).get(c["id"]) or {}
         if e.get("real"):
@@ -1614,9 +1612,36 @@ def resultado_corrida(c):
     try:
         if not _aco_devida(c, c["data"]):
             return []
-        return _resultado_site(c["id"], c["data"]) or []
     except Exception:
         return []
+    chave = f"res_{c['data']}_{c['id']}"
+    cache = st.session_state.setdefault("_res_cache", {})
+    ent = cache.get(chave)
+    if ent and ent.get("real"):
+        return ent["real"]
+    forcar = st.session_state.get("_res_forcar") == c["id"]
+    if forcar:
+        st.session_state.pop("_res_forcar", None)
+    if ent and not forcar and time.time() - ent.get("ts", 0) < 60:
+        return []
+    linhas, diag = [], []
+    try:
+        linhas = _resultado_do_form(c["id"], c["data"], fresco=True) or []
+        diag.append(f"Form dos galgos: {len(linhas)} com posição")
+    except Exception as ex:
+        diag.append(f"Form dos galgos: erro {type(ex).__name__}")
+    if len(linhas) < 3:
+        try:
+            l2, tent, _ = buscar_resultado(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""))
+            diag.append(f"Endereços de resultado: {len(l2 or [])} linhas" + (f" (status {', '.join(str(t.get('Status')) for t in (tent or [])[:4])})" if tent else ""))
+            if len(l2 or []) > len(linhas):
+                linhas = l2
+        except Exception as ex:
+            diag.append(f"Endereços de resultado: erro {type(ex).__name__}")
+    real = [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
+             "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", "")} for l in (linhas or []) if l.get("pos")]
+    cache[chave] = {"real": real, "ts": time.time(), "diag": diag}
+    return real
 
 
 def texto_resultado(c, p, real):
@@ -1853,7 +1878,14 @@ def analisar(c, classe_in, dist_in, pp_in):
     if not p:
         return
     st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
-    st.markdown(dib_ui.bloco_resultado(p, resultado_corrida(c), badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
+    _real = resultado_corrida(c)
+    if _real:
+        st.markdown(dib_ui.bloco_resultado(p, _real, badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
+    elif _aco_devida(c, c["data"]):
+        _ent = (st.session_state.get("_res_cache") or {}).get(f"res_{c['data']}_{c['id']}") or {}
+        st.caption("🏁 Corrida já terminou, mas o resultado ainda não veio do site. " + ("; ".join(_ent.get("diag", [])) or "")
+                   + " · tento de novo sozinho a cada minuto que você mexer na tela.")
+        st.button("🔄 Buscar resultado agora", key=f"btn_res_{c['id']}", on_click=_pedir_resultado_agora, args=(c["id"],))
     st.markdown(dib_ui.cards_top3(p["rank"], badge), unsafe_allow_html=True)
     st.markdown(dib_ui.cabecalho_curto(c, p, hora_br), unsafe_allow_html=True)
     st.markdown(dib_ui.cards_avb(p["s1"], badge), unsafe_allow_html=True)
