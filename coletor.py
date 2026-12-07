@@ -114,6 +114,16 @@ def rodar(datas, t_fim):
                 fez = True
                 time.sleep(75)                 # ritmo bem gentil: em rajada o site bloqueia por ~1 hora
         if all(v["fim"] for v in est.values()):
+            # o dia já está concluído: aproveita o tempo para completar as posições 4º-6º de corridas de 3 a 12 dias atrás
+            try:
+                rb = app.acomp_backfill()
+            except Exception as ex:
+                rb = None
+                log(f"backfill: erro {type(ex).__name__}")
+            if rb:
+                log(rb["msg"])
+                time.sleep(75)
+                continue
             break
         if time.time() - t_status > 600:
             status(); enviar(); t_status = time.time()
