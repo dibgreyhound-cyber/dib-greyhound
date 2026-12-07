@@ -1,54 +1,54 @@
 # Relatório do dia acumulado — modelo unico-12
-Corridas analisadas: 428 · com resultado: 428 · sem resultado: 0
+Corridas analisadas: 446 · com resultado: 446 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **128/428 (30%)**
-- Vencedor real estava no nosso top 3: **277/428 (65%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.84 de 3**
-- Chance média que demos ao vencedor real: 21.0% (ao acaso seria ~17%) · log-loss 1.806 · Brier 0.857 (por corrida)
-- Posição prevista do vencedor real: 1º: 128 · 2º: 96 · 3º: 53 · 4º: 70 · 5º: 51 · 6º: 30
+- Nosso 1º colocado venceu: **132/446 (30%)**
+- Vencedor real estava no nosso top 3: **284/446 (64%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.85 de 3**
+- Chance média que demos ao vencedor real: 20.8% (ao acaso seria ~17%) · log-loss 1.829 · Brier 0.860 (por corrida)
+- Posição prevista do vencedor real: 1º: 132 · 2º: 98 · 3º: 54 · 4º: 74 · 5º: 56 · 6º: 32
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 416 | 7.6% | 42 | 10% |
-| 10–15% | 582 | 12.6% | 81 | 14% |
-| 15–20% | 545 | 17.4% | 90 | 17% |
-| 20–30% | 546 | 24.2% | 123 | 23% |
-| 30–100% | 241 | 37.8% | 79 | 33% |
+| 0–10% | 420 | 7.6% | 43 | 10% |
+| 10–15% | 612 | 12.6% | 86 | 14% |
+| 15–20% | 574 | 17.5% | 95 | 17% |
+| 20–30% | 579 | 24.1% | 128 | 22% |
+| 30–100% | 244 | 37.8% | 79 | 32% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| tadj | 8.94 | 7.91 | +1.03 | 8.55 | 7.19 |
-| mtime | 6.79 | 5.94 | +0.85 | 6.44 | 5.38 |
-| time | 2.10 | 1.88 | +0.22 | 2.00 | 1.74 |
-| rec | 7.00 | 6.79 | +0.21 | 6.98 | 6.58 |
-| largada | 6.61 | 6.40 | +0.21 | 6.40 | 6.40 |
-| msplit | 5.48 | 5.28 | +0.20 | 5.36 | 5.19 |
-| cat | 5.97 | 5.79 | +0.18 | 5.92 | 5.64 |
+| tadj | 8.94 | 8.00 | +0.94 | 8.65 | 7.27 |
+| mtime | 6.81 | 6.02 | +0.79 | 6.51 | 5.45 |
+| time | 2.07 | 1.87 | +0.20 | 1.99 | 1.74 |
+| largada | 6.48 | 6.30 | +0.18 | 6.29 | 6.30 |
+| msplit | 5.39 | 5.22 | +0.17 | 5.29 | 5.13 |
+| cat | 5.96 | 5.79 | +0.17 | 5.94 | 5.62 |
+| rec | 6.97 | 6.81 | +0.16 | 7.00 | 6.60 |
 | cons_time | 2.02 | 1.90 | +0.12 | 1.95 | 1.84 |
-| split | 3.66 | 3.56 | +0.11 | 3.59 | 3.52 |
+| split | 3.62 | 3.53 | +0.08 | 3.56 | 3.50 |
 | cons_split | 1.89 | 1.85 | +0.04 | 1.89 | 1.81 |
-| transito | -0.12 | -0.13 | +0.00 | -0.14 | -0.12 |
+| transito | -0.12 | -0.13 | +0.01 | -0.13 | -0.11 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 234 | 67 (29%) | 157 (67%) |
-| Irregular | 110 | 36 (33%) | 79 (72%) |
-| Trombador | 79 | 23 (29%) | 52 (66%) |
+| Limpo | 248 | 70 (28%) | 165 (67%) |
+| Irregular | 112 | 37 (33%) | 80 (71%) |
+| Trombador | 81 | 23 (28%) | 53 (65%) |
 | ? | 5 | 2 (40%) | 2 (40%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 176 | 78 | 43 | 69% |
-| Padrão | 172 | 80 | 60 | 68% |
-| Pontos + Tempo concordam | 270 | 116 | 73 | 70% |
-| Todos | 348 | 158 | 103 | 69% |
+| Padrão | 183 | 84 | 61 | 69% |
+| Pontos + Tempo concordam | 279 | 119 | 73 | 70% |
+| Todos | 359 | 162 | 104 | 69% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
@@ -56,7 +56,7 @@ Por nº de critérios cumpridos:
 | 9 | 89 | 40 | 30 |
 | 8 | 72 | 30 | 26 |
 | 7 | 46 | 20 | 13 |
-| 6 | 141 | 68 | 34 |
+| 6 | 152 | 72 | 35 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -647,6 +647,22 @@ Por nº de critérios cumpridos:
 | 17:15 Limerick | Padrão | 2 Whats Up Lads | 4 Tally Ho Brook | 68% | 6 | 3º | fora top3 | ✅ acertou |
 | 17:18 Sheffield | Padrão | 3 Eagles Respect | 4 Aero Noduff | 63% | 6 | 2º | fora top3 | ✅ acertou |
 | 17:18 Sheffield | Padrão | 3 Eagles Respect | 1 Aero Boris | 59% | 6 | 2º | 3º | ✅ acertou |
+| 17:37 Sheffield | Padrão | 1 Countess Penny | 6 Romeo Hanyu | 69% | 6 | 3º | fora top3 | ✅ acertou |
+| 17:37 Sheffield | Padrão | 1 Countess Penny | 3 Keefill Mo | 68% | 6 | 3º | fora top3 | ✅ acertou |
+| 17:56 Sheffield | Padrão | 5 Keefill Teak | 2 Aero Euphoria | 71% | 6 | 2º | fora top3 | ✅ acertou |
+| 17:56 Sheffield | Padrão | 5 Keefill Teak | 6 Romeo Dutch | 69% | 6 | 2º | 1º | ❌ errou |
+| 17:56 Sheffield | Padrão | 5 Keefill Teak | 1 Zappa | 63% | 6 | 2º | fora top3 | ✅ acertou |
+| 18:02 Towcester | Padrão | 3 Unlikely Sadie | 4 Fabulous Allana | 67% | 6 | fora top3 | fora top3 | — |
+| 18:08 Kinsley | Padrão | 2 Disengage | 4 Gizmo Panther | 78% | 6 | 2º | 1º | ❌ errou |
+| 18:08 Kinsley | Padrão | 3 Burgess Bingo | 4 Gizmo Panther | 76% | 6 | 3º | 1º | ❌ errou |
+| 18:08 Kinsley | Padrão | 5 De Girl Annie | 4 Gizmo Panther | 72% | 6 | fora top3 | 1º | ❌ errou |
+| 18:11 Clonmel | Padrão | 4 Slaneyside Actor | 6 Okay I Dunno | 66% | 6 | 1º | fora top3 | ✅ acertou |
+| 18:15 Limerick | Padrão | 2 Bouncing Duchess | 1 Mongys Hilda | 76% | 6 | 1º | fora top3 | ✅ acertou |
+| 18:15 Limerick | Padrão | 2 Bouncing Duchess | 3 Asiam Awesome | 64% | 6 | 1º | fora top3 | ✅ acertou |
+| 18:15 Limerick | Padrão | 2 Bouncing Duchess | 4 Roscomroe Ruban | 60% | 6 | 1º | fora top3 | ✅ acertou |
+| 18:45 Limerick | Padrão | 6 Clashroe Ted | 3 Ballyelan Ruby | 75% | 6 | 1º | fora top3 | ✅ acertou |
+| 18:45 Limerick | Padrão | 6 Clashroe Ted | 4 Gortkelly Ely | 67% | 6 | 1º | fora top3 | ✅ acertou |
+| 18:45 Limerick | Padrão | 5 Highview Ben | 2 Get Bye | 62% | 6 | 3º | fora top3 | ✅ acertou |
 | 19:24 Clonmel | Padrão | 4 Marlfield Kiki | 1 Fagans Bianco | 66% | 6 | 3º | 2º | ❌ errou |
 | 19:33 Kinsley | Padrão | 2 Zebedee Vienna | 5 Mid Tipp Scar | 72% | 6 | 2º | fora top3 | ✅ acertou |
 | 19:33 Kinsley | Padrão | 2 Zebedee Vienna | 4 Meenagh Medina | 70% | 6 | 2º | fora top3 | ✅ acertou |
@@ -671,33 +687,33 @@ Por nº de critérios cumpridos:
 | 21:09 Clonmel | Padrão | 6 Minor Bale | 2 Tournareekcuckoo | 71% | 6 | 2º | fora top3 | ✅ acertou |
 | 21:26 Clonmel | Padrão | 3 Breakaway Snooks | 2 Please Glas | 72% | 6 | fora top3 | fora top3 | — |
 
-Corridas com resultado e sem nenhum AvB aprovado: 185/428
+Corridas com resultado e sem nenhum AvB aprovado: 196/446
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
 | Central Park | 24 | 6 (25%) | 13 (54%) |
-| Clonmel | 8 | 3 (38%) | 4 (50%) |
+| Clonmel | 12 | 3 (25%) | 6 (50%) |
 | Cork | 9 | 3 (33%) | 6 (67%) |
 | Doncaster | 29 | 11 (38%) | 20 (69%) |
 | Dundalk | 10 | 2 (20%) | 7 (70%) |
 | Dunstall Park | 12 | 1 (8%) | 6 (50%) |
 | Galway | 8 | 3 (38%) | 7 (88%) |
 | Harlow | 13 | 4 (31%) | 7 (54%) |
-| Hove | 33 | 13 (39%) | 21 (64%) |
-| Kinsley | 13 | 1 (8%) | 7 (54%) |
+| Hove | 35 | 13 (37%) | 21 (60%) |
+| Kinsley | 16 | 2 (12%) | 8 (50%) |
 | Lifford | 21 | 7 (33%) | 15 (71%) |
-| Limerick | 14 | 2 (14%) | 9 (64%) |
+| Limerick | 19 | 5 (26%) | 12 (63%) |
 | Monmore | 24 | 4 (17%) | 15 (62%) |
 | Mullingar | 16 | 7 (44%) | 10 (62%) |
 | Newcastle | 15 | 2 (13%) | 9 (60%) |
 | Romford | 24 | 9 (38%) | 18 (75%) |
-| Sheffield | 19 | 8 (42%) | 13 (68%) |
+| Sheffield | 21 | 8 (38%) | 14 (67%) |
 | Shelbourne Park | 9 | 3 (33%) | 6 (67%) |
 | Star Pelaw | 16 | 5 (31%) | 11 (69%) |
 | Sunderland | 12 | 2 (17%) | 7 (58%) |
 | Thurles | 9 | 1 (11%) | 5 (56%) |
-| Towcester | 25 | 13 (52%) | 21 (84%) |
+| Towcester | 27 | 13 (48%) | 21 (78%) |
 | Tralee | 11 | 4 (36%) | 8 (73%) |
 | Valley | 14 | 2 (14%) | 9 (64%) |
 | Waterford | 10 | 3 (30%) | 6 (60%) |
@@ -712,7 +728,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 185/428
 | 260 | 4 | 1 (25%) | 2 (50%) |
 | 261 | 1 | 0 (0%) | 1 (100%) |
 | 264 | 4 | 1 (25%) | 2 (50%) |
-| 268 | 5 | 0 (0%) | 2 (40%) |
+| 268 | 6 | 0 (0%) | 2 (33%) |
 | 270 | 12 | 6 (50%) | 8 (67%) |
 | 275 | 11 | 3 (27%) | 8 (73%) |
 | 277 | 13 | 5 (38%) | 8 (62%) |
@@ -727,11 +743,12 @@ Corridas com resultado e sem nenhum AvB aprovado: 185/428
 | 435 | 8 | 4 (50%) | 6 (75%) |
 | 450 | 24 | 7 (29%) | 14 (58%) |
 | 460 | 14 | 5 (36%) | 11 (79%) |
-| 462 | 28 | 4 (14%) | 14 (50%) |
-| 480 | 154 | 41 (27%) | 95 (62%) |
+| 462 | 30 | 5 (17%) | 15 (50%) |
+| 480 | 161 | 43 (27%) | 99 (61%) |
 | 483 | 5 | 3 (60%) | 4 (80%) |
 | 491 | 12 | 2 (17%) | 6 (50%) |
-| 500 | 44 | 17 (39%) | 29 (66%) |
+| 500 | 50 | 17 (34%) | 30 (60%) |
+| 503 | 2 | 1 (50%) | 1 (50%) |
 | 515 | 3 | 1 (33%) | 3 (100%) |
 | 526 | 5 | 1 (20%) | 4 (80%) |
 | 549 | 2 | 0 (0%) | 2 (100%) |
@@ -747,9 +764,9 @@ Corridas com resultado e sem nenhum AvB aprovado: 185/428
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 818 (0%)
-  - médio: 0 de 369 (0%)
-  - alto: 0 de 53 (0%)
+  - baixo: 0 de 857 (0%)
+  - médio: 0 de 381 (0%)
+  - alto: 0 de 55 (0%)
 
 ## 7. Corrida a corrida
 | Corrida | Classe/Dist | Previsto (trap nome pts chance) | Real (trap nome SP) | 1º ok | Vencedor no top 3 |
@@ -1165,7 +1182,25 @@ Corridas com resultado e sem nenhum AvB aprovado: 185/428
 | 17:18 Sheffield RBGBF British Bred Derby - Heat 4 | OR1 500m | 2 Romeo Empire 66p 27% > 3 Eagles Respect 57p 21% > 1 Aero Boris 46p 14% | 2 Romeo Empire 4/6 > 3 Eagles Respect 9/4 > 1 Aero Boris 25/1 | ✅ | ✅ |
 | 17:24 Towcester R10 | D5 270m | 4 Homebound Blanko 62p 28% > 6 Tolpuddleduchess 57p 25% > 1 Sapphire Wolf 53p 20% | 3 Shramore Lady 11/8 > 4 Homebound Blanko 10/3 > 1 Sapphire Wolf 11/8 | ❌ | ❌ |
 | 17:30 Limerick RIrish Retired Greyhound Trust A3 Novice 750 | OR 686m | 1 Hidden Romeo 0p 0% > 2 Bling Bling Mint 0p 0% > 3 Coolisteigeruby 0p 0% | 2 Bling Bling Mint 4/1 > 4 Clear Angel 4/5 > 6 Glamorous Jet 6/4 | ❌ | ✅ |
+| 17:31 Hove R11 | A5 500m | 3 Seomra Pipp 62p 29% > 4 Azura Skye 54p 21% > 5 We Try Again 48p 18% | 1 First Chosen 9/4 > 2 Coolavanny Nancy 15/2 > 4 Azura Skye 7/2 | ❌ | ❌ |
+| 17:37 Sheffield RBGBF British Bred Derby - Heat 5 | OR1 500m | 1 Countess Penny 64p 25% > 2 Sandwood Mia 59p 24% > 5 Malcolm Bosh 46p 14% | 2 Sandwood Mia 7/1 > 5 Malcolm Bosh 22/1 > 1 Countess Penny 11/10 | ❌ | ✅ |
+| 17:43 Towcester R11 | A5 500m | 5 Adamant Hawk 63p 31% > 1 Moolah 51p 20% > 3 Fabulous Donna 46p 20% | 4 Hareofthebear 11/1 > 2 Flickering Belle 10/3 > 5 Adamant Hawk Evs | ❌ | ❌ |
+| 17:45 Limerick R6 | A2 480m | 2 Ballygibbon Fury 63p 24% > 4 Snuggie Rhino 59p 21% > 3 Bright Mustang 57p 20% | 2 Ballygibbon Fury 2/1 > 3 Bright Mustang 3/1 > 4 Snuggie Rhino 3/1 | ✅ | ✅ |
+| 17:49 Hove R12 | A8 500m | 1 Chisem Bubbles 54p 23% > 5 Leslies King 52p 22% > 2 Spot On Bud 51p 20% | 3 Finnery Nike 7/4 > 4 Ferryforth Bonny 9/2 > 5 Leslies King 10/3 | ❌ | ❌ |
+| 17:56 Sheffield RBGBF British Bred Derby - Heat 6 | OR1 500m | 5 Keefill Teak 65p 27% > 3 Singalong Cherry 56p 20% > 1 Zappa 50p 16% | 6 Romeo Dutch 6/1 > 5 Keefill Teak 11/10 > 3 Singalong Cherry 13/8 | ❌ | ❌ |
+| 18:00 Limerick R7 | A2 503m | 5 Snuggie Tasha 55p 24% > 2 Rallyingairfield 47p 21% > 1 Gortkelly Pixie 40p 17% | 4 Carrigmore Dawn 2/1 > 5 Snuggie Tasha 7/2 > 2 Rallyingairfield 5/2 | ❌ | ❌ |
+| 18:02 Towcester R12 | A4 500m | 3 Unlikely Sadie 60p 34% > 6 Be More Ruthless 50p 24% > 1 Railwayclub Bob 47p 22% | 2 Easy Texas 4/1 > 6 Be More Ruthless 4/6 > 1 Railwayclub Bob 9/2 | ❌ | ❌ |
+| 18:08 Kinsley R1 | D3 268m | 6 Hazelgrove Pearl 66p 31% > 2 Disengage 58p 23% > 3 Burgess Bingo 55p 22% | 4 Gizmo Panther 11/2 > 2 Disengage 11/4 > 3 Burgess Bingo 17/2 | ❌ | ❌ |
+| 18:11 Clonmel R1 | A4 480m | 1 Chamberlain Sean 63p 25% > 4 Slaneyside Actor 57p 19% > 5 Samrose Express 54p 17% | 4 Slaneyside Actor 9/4 > 1 Chamberlain Sean 2/1 > 5 Samrose Express 4/1 | ❌ | ✅ |
+| 18:15 Limerick R8 | A2 503m | 2 Bouncing Duchess 55p 24% > 5 Mojoe Express 44p 19% > 4 Roscomroe Ruban 42p 17% | 2 Bouncing Duchess 6/4 > 6 Malbay Mel 3/1 > 5 Mojoe Express 7/2 | ✅ | ✅ |
+| 18:26 Kinsley R2 | A8 462m | 6 Backscratcher 54p 28% > 2 Blueview Sugger 52p 27% > 5 Norden Girl 51p 27% | 3 Hazelgrove Vixen 13/8 > 2 Blueview Sugger 11/4 > 5 Norden Girl 4/1 | ❌ | ❌ |
+| 18:29 Clonmel R2 | A3 480m | 3 Chamberlain Suzy 58p 20% > 2 Cuteen Light 53p 19% > 4 Wilderness Tiger 52p 18% | 4 Wilderness Tiger 4/1 > 6 Emers April 9/4 > 1 Guts For Garters 11/4 | ❌ | ✅ |
+| 18:30 Limerick R9 | A3 480m | 1 Susies Crackers 58p 20% > 4 Bright Pickle 56p 19% > 2 Highview Speck 54p 19% | 3 Vigorous Jazzy 5/2 > 6 Confused Dexter 3/1 > 2 Highview Speck 9/4 | ❌ | ❌ |
 | 18:42 Kinsley R3 | A8 462m | 1 Mohican Yoshi 59p 23% > 6 Crystal Aurora 58p 20% > 5 Laylas Friend 54p 18% | 5 Laylas Friend 8/1 > 2 Shady Della 11/2 > 1 Mohican Yoshi 3/1 | ❌ | ✅ |
+| 18:45 Limerick R10 | A1 480m | 6 Clashroe Ted 69p 29% > 5 Highview Ben 56p 18% > 4 Gortkelly Ely 47p 14% | 6 Clashroe Ted - > 1 Vigorous Polly - > 5 Highview Ben - | ✅ | ✅ |
+| 18:46 Clonmel R3 | A5 480m | 6 Pops Lottie 57p 20% > 2 North Nifty 55p 20% > 4 Circus Mist 53p 19% | 3 Mylane Peppy 13/2 > 1 Gerpats Jackpot 100/30 > 2 North Nifty 9/4 | ❌ | ❌ |
+| 18:59 Kinsley R4 | A5 462m | 5 Romantic River 57p 23% > 2 Tommys Nifty 54p 22% > 3 Hazelgrove Dawn 53p 22% | 5 Romantic River 5/2 > 1 Disco Kate 5/2 > 3 Hazelgrove Dawn 7/4 | ✅ | ✅ |
+| 19:04 Clonmel R4 | A1 480m | 1 Glenbervie Jess 64p 25% > 4 Foxrock Sandy 58p 22% > 3 Springwood Ten 53p 16% | 6 Emers Paddy 11/2 > 1 Glenbervie Jess 7/4 > 3 Springwood Ten 3/1 | ❌ | ❌ |
 | 19:16 Kinsley R5 | D5 268m | 6 Swift Lambada 57p 19% > 2 Dromana Milo 54p 19% > 3 Killieford Razor 53p 18% | 2 Dromana Milo 11/4 > 3 Killieford Razor 3/1 > 6 Swift Lambada 11/4 | ❌ | ✅ |
 | 19:24 Clonmel R5 | A2 480m | 3 Miss Jelly Beans 63p 25% > 4 Marlfield Kiki 54p 18% > 6 Noneithernomore 53p 17% | 3 Miss Jelly Beans 11/8 > 1 Fagans Bianco 5/1 > 4 Marlfield Kiki 4/1 | ✅ | ✅ |
 | 19:33 Kinsley R6 | A6 462m | 2 Zebedee Vienna 69p 28% > 3 Killieford Alpha 55p 19% > 6 Swift Paulina 46p 16% | 3 Killieford Alpha 5/4 > 2 Zebedee Vienna 10/3 > 1 Golan Zoe 13/2 | ❌ | ✅ |
@@ -1320,5 +1355,13 @@ Corridas com resultado e sem nenhum AvB aprovado: 185/428
 - 16:45 Limerick: previsto 4 Missouri Live (62p, perfil Trombador) · venceu 5 Roscomroe Regie · ""
 - 16:59 Sheffield: previsto 3 Jazzy Design (60p, perfil Limpo) · venceu 2 King Nilsson · ""
 - 17:30 Limerick: previsto 1 Hidden Romeo (0p, perfil None) · venceu 2 Bling Bling Mint · ""
+- 17:31 Hove: previsto 3 Seomra Pipp (62p, perfil Limpo) · venceu 1 First Chosen · ""
+- 17:49 Hove: previsto 1 Chisem Bubbles (54p, perfil Trombador) · venceu 3 Finnery Nike · ""
+- 18:02 Towcester: previsto 3 Unlikely Sadie (60p, perfil Limpo) · venceu 2 Easy Texas · ""
+- 18:08 Kinsley: previsto 6 Hazelgrove Pearl (66p, perfil Irregular) · venceu 4 Gizmo Panther · ""
+- 18:26 Kinsley: previsto 6 Backscratcher (54p, perfil Limpo) · venceu 3 Hazelgrove Vixen · ""
+- 18:29 Clonmel: previsto 3 Chamberlain Suzy (58p, perfil Limpo) · venceu 4 Wilderness Tiger · ""
+- 18:30 Limerick: previsto 1 Susies Crackers (58p, perfil Limpo) · venceu 3 Vigorous Jazzy · ""
+- 18:46 Clonmel: previsto 6 Pops Lottie (57p, perfil Limpo) · venceu 3 Mylane Peppy · ""
 - 20:16 Clonmel: previsto 6 Highview Magical (70p, perfil Limpo) · venceu 2 Rathdown Lucy · ""
 - 21:26 Clonmel: previsto 3 Breakaway Snooks (63p, perfil Limpo) · venceu 1 Stephens Ghost · ""
