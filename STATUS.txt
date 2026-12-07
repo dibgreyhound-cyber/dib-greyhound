@@ -1,7 +1,6 @@
-Última atualização: 2026-12-07 16:08:36 UTC
+Última atualização: 2026-12-07 16:12:12 UTC
 469 analisadas · 464 com resultado
 
-15:06:05 13:47 Valley: analisada (remarks ainda não publicados; 3 posições)
 15:07:24 Não consegui analisar 13:26 Romford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 15:07:59 13:51 Yarmouth: analisada (remarks ainda não publicados; 3 posições)
 15:09:18 Não consegui analisar 13:33 Dunstall Park (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
@@ -61,6 +60,7 @@
 16:08:32 Não consegui analisar 15:57 Monmore (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 16:08:36 Não consegui analisar 17:00 Limerick (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 16:08:36 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+16:12:12 Total guardado: 469 corridas analisadas, 464 com resultado.
 
 Últimas respostas do site:
 16:05:11 /card/blocks.sd?race_id=2238520&r_date=2026-12-06&blocks=card%2Cform -> 580
