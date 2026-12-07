@@ -1594,11 +1594,68 @@ def _ref_txt():
     return f() if callable(f) else "o galgo mediano"
 
 
+@st.cache_data(ttl=300, show_spinner=False)
+def _resultado_site(race_id, data_str):
+    """Resultado lido do Form dos galgos (SP, tempo, margem, comentário e curvas); reserva: endereços de resultado do site."""
+    linhas = _resultado_do_form(race_id, data_str, fresco=True)
+    return [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
+             "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", "")} for l in (linhas or []) if l.get("pos")]
+
+
+def resultado_corrida(c):
+    """Resultado da corrida FINALIZADA, ou [] se ainda não terminou/não saiu. Primeiro usa o que o acompanhamento já guardou
+    (sem pedir nada ao site); senão busca (1 pedido, guardado 5 min) só depois da largada + ACOMP_ESPERA minutos."""
+    try:
+        e = (_aco_ler().get(c["data"]) or {}).get(c["id"]) or {}
+        if e.get("real"):
+            return e["real"]
+    except Exception:
+        pass
+    try:
+        if not _aco_devida(c, c["data"]):
+            return []
+        return _resultado_site(c["id"], c["data"]) or []
+    except Exception:
+        return []
+
+
+def texto_resultado(c, p, real):
+    """Seção 'Resultado' do texto exportado (corrida finalizada): ordem real, SP, tempo, margem, comentário, curvas e previsto × real."""
+    if not real:
+        return []
+    prev = {d["trap"]: d["pos"] for d in p["rank"]}
+    ov = {d["trap"]: d["overall"] for d in p["rank"]}
+    real = sorted(real, key=lambda x: x.get("pos") or 99)
+    t = ["**🏁 Resultado da corrida (corrida finalizada; o site entrega só o top 3)**",
+         "| Real | Trp | Galgo | SP | Tempo | Margem | Curvas | Comentário (remarks) | Previsto | Overall |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
+    for l in real[:3]:
+        t.append(f"| {l.get('pos')}º | {l.get('trap') or '-'} | {l.get('nome')} | {l.get('sp') or '-'} | {l.get('tempo') or '-'} | {l.get('margem') or '-'} | "
+                 f"{l.get('bends') or '-'} | {l.get('coment') or '-'} | {prev.get(l.get('trap'), '-')}º | {_ov(ov[l['trap']]) if l.get('trap') in ov else '-'} |")
+    fav, venc = p["rank"][0], real[0]
+    top3_real = {l.get("trap") for l in real[:3] if l.get("trap")}
+    top3_prev = {d["trap"] for d in p["rank"][:3]}
+    t.append("")
+    t.append(f"- 1º previsto: T{fav['trap']} {fav['name']} → " + ("✅ venceu" if fav["trap"] == venc.get("trap") else f"❌ venceu T{venc.get('trap')} {venc.get('nome')}"))
+    t.append(f"- Top 3: {len(top3_real & top3_prev)} de 3 galgos previstos ficaram entre os 3 primeiros.")
+    posr = {l.get("trap"): l.get("pos") for l in real if l.get("trap")}
+    if p.get("s1"):
+        t.append("- AvBs aprovados:")
+        for (V, D, _n, _star) in p["s1"]:
+            pv_, pd_ = posr.get(V["trap"]), posr.get(D["trap"])
+            ok = ("✅ acertou" if pv_ < pd_ else "❌ errou") if (pv_ and pd_) else ("✅ acertou (D fora do top 3)" if pv_ else ("❌ errou (V fora do top 3)" if pd_ else "— indefinido (os dois fora do top 3)"))
+            t.append(f"  - T{V['trap']} {V['name']} × T{D['trap']} {D['name']}: V {pv_ or 'fora'}{'º' if pv_ else ''}, D {pd_ or 'fora'}{'º' if pd_ else ''} → {ok}")
+    else:
+        t.append("- Nenhum AvB aprovado nesta corrida.")
+    t.append("")
+    return t
+
+
 def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo por magnitude: 10 critérios com pesos (Largada 14, Méd. Split 12, Melhor Split 8, Cons. Split 4, Recuperação 14, Tadj 16, Méd. Time 12, Melhor Time 4, Cons. Time 4, Categoria 12 = 100), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 85% softmax do Overall (tau 30, calibrado com 105 corridas) + 15% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO (unico-9) = 6 critérios de número/tempo, todos cumpridos: Overall, Melhor Time, Média Time, Tadj, Recuperação e Confiança; a largada (Melhor Split, Média Split, Largada da leitura) aparece como informação, mas não conta, porque nos dados reais não previu o vencedor; eliminatórios: Overall V ≥ D+5, chance do V ≥ 58%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time e Tadj do V pelo menos 0,15 s mais rápidos que os do D, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); sem nível Forte (não validado); selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
+    txt.append("(Modelo unico-12 por magnitude: 10 critérios com pesos (Largada 8, Méd. Split 9, Melhor Split 7, Cons. Split 4, Recuperação 15, Tadj 21, Méd. Time 16, Melhor Time 4, Cons. Time 4, Categoria 12 = 100, ajustados por máxima verossimilhança no top 3 real), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 85% softmax do Overall (tau 30) + 15% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO = 6 critérios de número/tempo, todos cumpridos: Overall, Melhor Time, Média Time, Tadj, Recuperação e Confiança; a largada (Melhor Split, Média Split, Largada da leitura) aparece como informação, mas não conta, porque nos dados reais não previu o vencedor; eliminatórios: Overall V ≥ D+5, chance do V ≥ 58%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time e Tadj do V pelo menos 0,15 s mais rápidos que os do D, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); sem nível Forte (não validado); selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1674,6 +1731,14 @@ def gerar_texto_analise(c, p):
     txt.append("")
 
     txt.append(dib.cenario_corrida(p["rank"], p["s1"], p["ctx"], plano=True))
+
+    real = resultado_corrida(c)
+    if real:
+        txt.append("")
+        txt += texto_resultado(c, p, real)
+    else:
+        txt.append("")
+        txt.append("(Resultado: corrida ainda não finalizada ou resultado ainda não liberado pelo site; exporte de novo depois para incluir o resultado.)")
 
     return "\n".join(txt)
 
@@ -1788,6 +1853,7 @@ def analisar(c, classe_in, dist_in, pp_in):
     if not p:
         return
     st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
+    st.markdown(dib_ui.bloco_resultado(p, resultado_corrida(c), badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
     st.markdown(dib_ui.cards_top3(p["rank"], badge), unsafe_allow_html=True)
     st.markdown(dib_ui.cabecalho_curto(c, p, hora_br), unsafe_allow_html=True)
     st.markdown(dib_ui.cards_avb(p["s1"], badge), unsafe_allow_html=True)
