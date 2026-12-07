@@ -1,45 +1,45 @@
 # Relatório do dia 2026-12-06 — modelo unico-12
-Corridas analisadas: 124 · com resultado: 124 · sem resultado: 0
+Corridas analisadas: 126 · com resultado: 126 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **27/124 (22%)**
-- Vencedor real estava no nosso top 3: **68/124 (55%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.86 de 3**
-- Chance média que demos ao vencedor real: 18.1% (ao acaso seria ~17%) · log-loss 1.927 · Brier 0.904 (por corrida)
-- Posição prevista do vencedor real: 1º: 27 · 2º: 19 · 3º: 22 · 4º: 22 · 5º: 24 · 6º: 10
+- Nosso 1º colocado venceu: **28/126 (22%)**
+- Vencedor real estava no nosso top 3: **70/126 (56%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.85 de 3**
+- Chance média que demos ao vencedor real: 18.2% (ao acaso seria ~17%) · log-loss 1.921 · Brier 0.903 (por corrida)
+- Posição prevista do vencedor real: 1º: 28 · 2º: 19 · 3º: 23 · 4º: 22 · 5º: 24 · 6º: 10
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
 | 0–10% | 35 | 8.7% | 5 | 14% |
-| 10–15% | 178 | 12.9% | 25 | 14% |
-| 15–20% | 220 | 17.5% | 44 | 20% |
-| 20–30% | 215 | 23.5% | 40 | 19% |
+| 10–15% | 182 | 12.9% | 25 | 14% |
+| 15–20% | 223 | 17.5% | 45 | 20% |
+| 20–30% | 219 | 23.5% | 41 | 19% |
 | 30–100% | 22 | 35.5% | 5 | 23% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| cat | 6.10 | 5.82 | +0.28 | 6.12 | 5.47 |
-| mtime | 6.88 | 6.65 | +0.23 | 7.07 | 6.16 |
-| tadj | 8.93 | 8.80 | +0.14 | 9.40 | 8.10 |
-| cons_time | 1.96 | 1.90 | +0.05 | 1.94 | 1.86 |
-| time | 1.92 | 1.87 | +0.05 | 1.95 | 1.77 |
-| cons_split | 1.94 | 1.90 | +0.04 | 1.95 | 1.85 |
-| largada | 5.42 | 5.42 | -0.00 | 5.34 | 5.51 |
-| transito | -0.11 | -0.09 | -0.02 | -0.12 | -0.06 |
-| msplit | 4.87 | 4.97 | -0.10 | 5.04 | 4.88 |
-| split | 3.39 | 3.51 | -0.12 | 3.54 | 3.48 |
-| rec | 6.84 | 7.00 | -0.16 | 7.28 | 6.66 |
+| cat | 6.11 | 5.82 | +0.29 | 6.10 | 5.49 |
+| mtime | 6.93 | 6.67 | +0.26 | 7.10 | 6.17 |
+| tadj | 8.99 | 8.83 | +0.17 | 9.43 | 8.12 |
+| cons_time | 1.96 | 1.91 | +0.06 | 1.95 | 1.85 |
+| time | 1.92 | 1.87 | +0.05 | 1.96 | 1.78 |
+| cons_split | 1.94 | 1.90 | +0.04 | 1.94 | 1.85 |
+| largada | 5.40 | 5.40 | +0.00 | 5.31 | 5.50 |
+| transito | -0.11 | -0.10 | -0.01 | -0.13 | -0.06 |
+| msplit | 4.86 | 4.96 | -0.10 | 5.02 | 4.89 |
+| split | 3.39 | 3.51 | -0.11 | 3.53 | 3.49 |
+| rec | 6.84 | 7.00 | -0.17 | 7.31 | 6.65 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 73 | 12 (16%) | 44 (60%) |
+| Limpo | 74 | 13 (18%) | 45 (61%) |
 | Irregular | 28 | 11 (39%) | 21 (75%) |
-| Trombador | 22 | 4 (18%) | 16 (73%) |
+| Trombador | 23 | 4 (17%) | 16 (70%) |
 | ? | 1 | 0 (0%) | 0 (0%) |
 
 ## 5. AvBs
@@ -201,16 +201,16 @@ Por nº de critérios cumpridos:
 | 21:09 Clonmel | Padrão | 6 Minor Bale | 2 Tournareekcuckoo | 71% | 6 | 2º | fora top3 | ✅ acertou |
 | 21:26 Clonmel | Padrão | 3 Breakaway Snooks | 2 Please Glas | 72% | 6 | fora top3 | fora top3 | — |
 
-Corridas com resultado e sem nenhum AvB aprovado: 62/124
+Corridas com resultado e sem nenhum AvB aprovado: 64/126
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
 | Clonmel | 12 | 3 (25%) | 6 (50%) |
 | Doncaster | 11 | 4 (36%) | 6 (55%) |
-| Hove | 11 | 3 (27%) | 5 (45%) |
+| Hove | 12 | 3 (25%) | 6 (50%) |
 | Kinsley | 12 | 1 (8%) | 6 (50%) |
-| Lifford | 9 | 1 (11%) | 5 (56%) |
+| Lifford | 10 | 2 (20%) | 6 (60%) |
 | Limerick | 9 | 3 (33%) | 6 (67%) |
 | Sheffield | 12 | 3 (25%) | 6 (50%) |
 | Sunderland | 12 | 2 (17%) | 7 (58%) |
@@ -227,11 +227,11 @@ Corridas com resultado e sem nenhum AvB aprovado: 62/124
 | 270 | 1 | 0 (0%) | 0 (0%) |
 | 275 | 4 | 0 (0%) | 2 (50%) |
 | 280 | 2 | 0 (0%) | 0 (0%) |
-| 285 | 1 | 0 (0%) | 1 (100%) |
+| 285 | 2 | 0 (0%) | 2 (100%) |
 | 450 | 17 | 5 (29%) | 9 (53%) |
 | 460 | 10 | 3 (30%) | 8 (80%) |
 | 462 | 19 | 3 (16%) | 11 (58%) |
-| 480 | 28 | 6 (21%) | 16 (57%) |
+| 480 | 29 | 7 (24%) | 17 (59%) |
 | 483 | 1 | 1 (100%) | 1 (100%) |
 | 500 | 24 | 6 (25%) | 11 (46%) |
 | 503 | 2 | 1 (50%) | 1 (50%) |
@@ -242,9 +242,9 @@ Corridas com resultado e sem nenhum AvB aprovado: 62/124
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 243 (0%)
+  - baixo: 0 de 247 (0%)
   - médio: 0 de 104 (0%)
-  - alto: 0 de 15 (0%)
+  - alto: 0 de 17 (0%)
 
 ## 7. Corrida a corrida
 | Corrida | Classe/Dist | Previsto (trap nome pts chance) | Real (trap nome SP) | 1º ok | Vencedor no top 3 |
@@ -331,6 +331,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 62/124
 | 16:37 Lifford R8 | A5 480m | 6 Swift Calm 58p 21% > 1 Do It Sal 56p 19% > 2 Kiskeam Alice 56p 18% | 6 Swift Calm 7/2 > 1 Do It Sal 7/4 > 2 Kiskeam Alice 9/4 | ✅ | ✅ |
 | 16:41 Sheffield RBGBF British Bred Derby - Heat 2 | OR1 500m | 3 Romeo Arran 62p 26% > 5 Signet Nayla 57p 22% > 2 Shes Gone 48p 16% | 4 King Aaron 5/1 > 5 Signet Nayla 1/2 > 3 Romeo Arran 16/1 | ❌ | ❌ |
 | 16:45 Limerick R2 | A6 480m | 4 Missouri Live 62p 24% > 5 Roscomroe Regie 61p 22% > 1 Lickadoon Range 47p 15% | 5 Roscomroe Regie 9/4 > 3 Brickfield Fin 3/1 > 1 Lickadoon Range 5/2 | ❌ | ✅ |
+| 16:53 Hove R9 | D3 285m | 3 Riambo Lily 55p 25% > 4 The Hill 51p 22% > 2 Mob Momentum 48p 19% | 2 Mob Momentum 11/2 > 6 Portobello Quay 9/2 > 1 Lets Go Yankees 7/2 | ❌ | ✅ |
+| 16:56 Lifford R9 | A6 480m | 4 Snipernoreenbawn 62p 24% > 2 Larkintheevening 61p 23% > 6 Ballycowen Izzy 46p 14% | 4 Snipernoreenbawn 6/4 > 3 Slanestown Harry 7/2 > 5 Fridays Verve 4/1 | ✅ | ✅ |
 | 16:59 Sheffield RBGBF British Bred Derby - Heat 3 | OR1 500m | 3 Jazzy Design 60p 24% > 6 Romeo Tomcat 52p 18% > 4 Romeo Liberty 47p 17% | 2 King Nilsson 11/2 > 6 Romeo Tomcat 4/7 > 4 Romeo Liberty 10/3 | ❌ | ❌ |
 | 17:12 Hove R10 | A4 500m | 3 Gingers Paddy 62p 28% > 1 Yankee Molly 58p 23% > 5 Window Rattler 51p 21% | 3 Gingers Paddy 11/10 > 5 Window Rattler 9/4 > 2 Fabulous Opera 7/1 | ✅ | ✅ |
 | 17:14 Lifford R10 | A7 480m | 5 Sniper Rianna 69p 33% > 6 Shes A Showgirl 57p 21% > 2 Elicit Danger 44p 17% | 2 Elicit Danger 8/1 > 6 Shes A Showgirl 7/4 > 5 Sniper Rianna Evs | ❌ | ✅ |
@@ -406,6 +408,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 62/124
 - 16:28 Towcester: previsto 4 Glencoe Queen (62p, perfil Limpo) · venceu 3 Fabulous Miley · ""
 - 16:30 Limerick: previsto 2 Astro Belle (59p, perfil Limpo) · venceu 1 Tally Ho Belle · ""
 - 16:45 Limerick: previsto 4 Missouri Live (62p, perfil Trombador) · venceu 5 Roscomroe Regie · ""
+- 16:53 Hove: previsto 3 Riambo Lily (55p, perfil Trombador) · venceu 2 Mob Momentum · ""
 - 16:59 Sheffield: previsto 3 Jazzy Design (60p, perfil Limpo) · venceu 2 King Nilsson · ""
 - 17:30 Limerick: previsto 1 Hidden Romeo (0p, perfil None) · venceu 2 Bling Bling Mint · ""
 - 17:31 Hove: previsto 3 Seomra Pipp (62p, perfil Limpo) · venceu 1 First Chosen · ""
