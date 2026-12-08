@@ -1,4 +1,4 @@
-Última atualização: 2026-12-08 14:24:27 UTC
+Última atualização: 2026-12-08 14:35:37 UTC
 599 analisadas · 594 com resultado
 
 14:13:54 2026-12-07: 143 corridas na lista.
@@ -11,30 +11,42 @@
 14:22:36 Não consegui analisar 11:13 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 14:23:08 11:01 Dunstall Park: analisada (remarks ainda não publicados; 3 posições)
 14:24:27 Não consegui analisar 11:18 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:25:06 11:04 Harlow: analisada (remarks ainda não publicados; 3 posições)
+14:26:24 Não consegui analisar 11:27 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:26:56 11:09 Romford: analisada (remarks ainda não publicados; 3 posições)
+14:28:15 Não consegui analisar 11:29 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:28:46 11:13 Youghal: analisada (remarks ainda não publicados; 3 posições)
+14:30:05 Não consegui analisar 11:34 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:30:36 11:18 Dunstall Park: analisada (remarks ainda não publicados; 3 posições)
+14:31:55 Não consegui analisar 11:43 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:32:29 11:21 Harlow: analisada (remarks ainda não publicados; 3 posições)
+14:33:47 Não consegui analisar 11:45 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+14:34:18 11:27 Romford: analisada (remarks ainda não publicados; 3 posições)
+14:35:37 Não consegui analisar 11:52 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
-14:21:03 /results/blocks.sd?race_id=2238941&track_id=59&r_date=2026-12-07&r_tim -> 200
-14:21:06 /card/blocks.sd?race_id=2238941&r_date=2026-12-07&blocks=card -> 580
-14:21:09 /card/blocks.sd?race_id=2238941&r_date=2026-12-07&blocks=card%2Cform -> 580
-14:21:12 /card/blocks.sd?race_id=2238941&r_date=2026-12-07&blocks=card-header%2 -> 580
-14:21:15 /card/blocks.sd?race_id=2238941&r_date=2026-12-07&blocks=form -> 580
-14:21:18 /card/blocks.sd?race_id=2238941&r_date=2026-12-07&blocks=form -> 580
-14:22:35 /card/race.sd?race_id=2238458&r_date=2026-12-08 -> 580
-14:22:36 /card/blocks.sd?race_id=2238458&r_date=2026-12-08&blocks=form -> 580
-14:22:39 /card/blocks.sd?race_id=2238929&r_date=2026-12-07&blocks=form -> 580
-14:22:41 /results/blocks.sd?track_id=99&r_date=2026-12-07&r_time=11%3A01&blocks -> 200
-14:22:43 /results/blocks.sd?track_id=99&r_date=2026-12-07&r_time=11%3A01&blocks -> 200
-14:22:44 /results/blocks.sd?track_id=99&r_date=2026-12-07&r_time=11%3A01&blocks -> 200
-14:22:46 /results/blocks.sd?track_id=99&r_date=2026-12-07&r_time=11%3A01&blocks -> 200
-14:22:47 /results/blocks.sd?track_id=99&r_date=2026-12-07&r_time=11%3A01&blocks -> 200
-14:22:49 /results/blocks.sd?track_id=99&r_date=2026-12-07&r_time=11%3A01&blocks -> 200
-14:22:50 /results/blocks.sd?track_id=99&r_date=2026-12-07&r_time=11%3A01&blocks -> 200
-14:22:52 /results/blocks.sd?race_id=2238929&track_id=99&r_date=2026-12-07&r_tim -> 200
-14:22:53 /results/blocks.sd?race_id=2238929&track_id=99&r_date=2026-12-07&r_tim -> 200
-14:22:56 /card/blocks.sd?race_id=2238929&r_date=2026-12-07&blocks=card -> 580
-14:22:59 /card/blocks.sd?race_id=2238929&r_date=2026-12-07&blocks=card%2Cform -> 580
-14:23:02 /card/blocks.sd?race_id=2238929&r_date=2026-12-07&blocks=card-header%2 -> 580
-14:23:05 /card/blocks.sd?race_id=2238929&r_date=2026-12-07&blocks=form -> 580
-14:23:08 /card/blocks.sd?race_id=2238929&r_date=2026-12-07&blocks=form -> 580
-14:24:25 /card/race.sd?race_id=2239138&r_date=2026-12-08 -> 580
-14:24:27 /card/blocks.sd?race_id=2239138&r_date=2026-12-08&blocks=form -> 580
+14:32:14 /results/blocks.sd?race_id=2238851&track_id=69&r_date=2026-12-07&r_tim -> 200
+14:32:17 /card/blocks.sd?race_id=2238851&r_date=2026-12-07&blocks=card -> 580
+14:32:20 /card/blocks.sd?race_id=2238851&r_date=2026-12-07&blocks=card%2Cform -> 580
+14:32:23 /card/blocks.sd?race_id=2238851&r_date=2026-12-07&blocks=card-header%2 -> 580
+14:32:26 /card/blocks.sd?race_id=2238851&r_date=2026-12-07&blocks=form -> 580
+14:32:28 /card/blocks.sd?race_id=2238851&r_date=2026-12-07&blocks=form -> 580
+14:33:46 /card/race.sd?race_id=2238460&r_date=2026-12-08 -> 580
+14:33:47 /card/blocks.sd?race_id=2238460&r_date=2026-12-08&blocks=form -> 580
+14:33:50 /card/blocks.sd?race_id=2239052&r_date=2026-12-07&blocks=form -> 580
+14:33:52 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=11%3A27&blocks -> 200
+14:33:54 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=11%3A27&blocks -> 200
+14:33:55 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=11%3A27&blocks -> 200
+14:33:57 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=11%3A27&blocks -> 200
+14:33:58 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=11%3A27&blocks -> 200
+14:33:59 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=11%3A27&blocks -> 200
+14:34:01 /results/blocks.sd?track_id=11&r_date=2026-12-07&r_time=11%3A27&blocks -> 200
+14:34:02 /results/blocks.sd?race_id=2239052&track_id=11&r_date=2026-12-07&r_tim -> 200
+14:34:04 /results/blocks.sd?race_id=2239052&track_id=11&r_date=2026-12-07&r_tim -> 200
+14:34:07 /card/blocks.sd?race_id=2239052&r_date=2026-12-07&blocks=card -> 580
+14:34:09 /card/blocks.sd?race_id=2239052&r_date=2026-12-07&blocks=card%2Cform -> 580
+14:34:12 /card/blocks.sd?race_id=2239052&r_date=2026-12-07&blocks=card-header%2 -> 580
+14:34:15 /card/blocks.sd?race_id=2239052&r_date=2026-12-07&blocks=form -> 580
+14:34:18 /card/blocks.sd?race_id=2239052&r_date=2026-12-07&blocks=form -> 580
+14:35:35 /card/race.sd?race_id=2239140&r_date=2026-12-08 -> 580
+14:35:37 /card/blocks.sd?race_id=2239140&r_date=2026-12-08&blocks=form -> 580
