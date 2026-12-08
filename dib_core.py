@@ -1199,7 +1199,6 @@ def finalizar(ds, ctx):
                      and rec is not None and rec < -10.0 and not top2_safe)
         d["elegivel"] = not d["bloqueado"]
 
-    calcular_corpos(ok, ctx)
     try: registrar_overall(ok, ctx)
     except Exception: pass
     # galgos SEM DADOS: ficam em último, 5 pontos em tudo, marcados com 🚫 (não disputam os pontos dos demais)
@@ -1450,7 +1449,7 @@ def _avaliar_confronto(V, D, ctx=None):
     f["rec_obrig"] = f["c_msr"]
     f["rec_min"] = True            # novo-1: sem eliminatória de Recuperação >= 0 (só V >= D)
     cv, cd = V.get("corpos"), D.get("corpos")
-    f["corpos_ok"] = (cv is not None) and (cd is None or (cv - cd) >= A["corpos_min"] - 1e-9)   # só informação
+    f["corpos_ok"] = True   # Corpos removido (novo-1)
     # ELIMINATÓRIO: vencedor Trombador só vale se estiver entre os 3 melhores Média Split da corrida
     # AVB PRINCIPAL: vencedor E desafiante no top 3 de Cons. Split e de Cons. Time (não é critério nem eliminatório do alternativo)
     def _cmp(k):
@@ -2007,7 +2006,6 @@ def tabela_projecao(ds):
 
         rows.append([
             trap_label(d), nome_marcado(d) + brt_html(d), f"{MEDALS.get(d['pos'], str(d['pos'])+'º')} <b style='font-size:1.05em'>{_fmt_ov(d['overall'])}</b>",
-            "-" if d.get("corpos") is None else f"{d['corpos']:.1f}",
             f"{d['cat']:.1f} ({d['cat_mod']:+.0f})", perfil_pilula(d["perfil"]),
             grades_txt(d), peso_txt(d), dias_txt,
             split_display, get_rank_html(d.get("time"), rk["time"][i], max_rk["time"]),
@@ -2016,7 +2014,7 @@ def tabela_projecao(ds):
             get_rank_html(d.get("tadj"), rk["tadj"][i], max_rk["tadj"]),
             rec_cell, f"{d['conf']:.0f}%"
         ])
-    return tbl(["Trap", "Galgo", "Overall", "Corpos", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Recup.<br>Média", "Conf."], rows, sticky=2, w1=64, w2=125)
+    return tbl(["Trap", "Galgo", "Overall", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Recup.<br>Média", "Conf."], rows, sticky=2, w1=64, w2=125)
 
 
 def tabela_avb(lista, titulo):
@@ -2044,7 +2042,6 @@ def tabela_avb(lista, titulo):
         if i > 0: rows.append(["<hr>"])
 
         ov_v, ov_d = fmt_pair(V['overall'], D['overall'], False, 0)
-        co_v, co_d = fmt_pair(V.get('corpos'), D.get('corpos'), False, 1)
         cat_v, cat_d = fmt_pair(V.get('cat'), D.get('cat'), False, 1)
         sp_v, sp_d = fmt_pair(V.get('split'), D.get('split'), True, 2)
         t_v, t_d = fmt_pair(V.get('time'), D.get('time'), True, 2)
@@ -2063,18 +2060,18 @@ def tabela_avb(lista, titulo):
 
         rows.append([
             f"{trap_label(V)} - {nome_marcado(V)}{brt_html(V)}",
-            ov_v, co_v, cat_v, V['perfil'], grades_txt(V),
+            ov_v, cat_v, V['perfil'], grades_txt(V),
             peso_txt(V), f"{V['dias']}", sp_v, t_v, cs_v, ct_v, ms_v, mt_v, ta_v, rec_v, f"{V['conf']:.0f}%",
             prob_cell
         ])
 
         rows.append([
             f"{trap_label(D)} - {nome_marcado(D)}{brt_html(D)}",
-            ov_d, co_d, cat_d, D['perfil'], grades_txt(D),
+            ov_d, cat_d, D['perfil'], grades_txt(D),
             peso_txt(D), f"{D['dias']}", sp_d, t_d, cs_d, ct_d, ms_d, mt_d, ta_d, rec_d, f"{D['conf']:.0f}%"
         ])
 
-    heads = ["AvB", "Overall", "Corpos", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Recup.", "Conf.", "Chance"]
+    heads = ["AvB", "Overall", "Cat", "Perfil", "Grades", "Peso", "Dias", "Melhor<br>Split", "Melhor<br>Time", "Cons.<br>Split", "Cons.<br>Time", "Média<br>Split", "Média<br>Time", "Tadj", "Recup.", "Conf.", "Chance"]
     st.markdown(tbl(heads, rows, sticky=1, w1=190), unsafe_allow_html=True)
 
 
