@@ -832,9 +832,11 @@ def analisar_galgo(dog, ctx):
     if hoje_a and ult_a:
         mod = 1.0 if ult_a < hoje_a else (-1.0 if ult_a > hoje_a else 0.0)
     d["cat_mod"], d["cat"] = mod, d["cat_media"] + mod
-    # --- Velocidade (critério 1): m/s das últimas 5 corridas (HP fora; Trial entra), mais recente primeiro
-    d["vel_list"] = [r["dist"] / r["caltm"] for r in ult5
-                     if not str(r["grade"] or "").strip().upper().startswith("HP") and r.get("caltm") and r["caltm"] > 0 and r.get("dist")]
+    # --- Velocidade (critério 1): m/s das 5 corridas mais recentes na distância de hoje (HP fora; Trial entra), mais recente primeiro
+    #     novo-1b: só corridas na MESMA distância de hoje (m/s de distâncias diferentes não é comparável); as 5 mais recentes nessa distância
+    d["vel_list"] = [r["dist"] / r["caltm"] for r in todas
+                     if not str(r["grade"] or "").strip().upper().startswith("HP") and r.get("caltm") and r["caltm"] > 0
+                     and r.get("dist") and abs(r["dist"] - D) < 1][:5]
 
     d["peso"] = dog.get("peso_atual") or R[0]["weight"]  # None se não houver (a tabela mostra "-")
 
@@ -1310,7 +1312,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1b"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
