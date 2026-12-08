@@ -1117,6 +1117,8 @@ def agora_uk():
 def escolher(c, data_str, modo):
     st.session_state["sel"] = dict(c, data=data_str, modo=modo)
     st.session_state["fechar"] = True
+    st.session_state.pop("vista_res", None)
+    st.session_state.pop("vista_ana", None)
 
 
 def fechar_sidebar():
@@ -1559,18 +1561,24 @@ def _corrida_no_json(obj, race_id):
     return achado[0] if achado else None
 
 
+_PP_BOM = [None]
+
+
 @st.cache_data(ttl=300, show_spinner=False)
 def buscar_post_pick(race_id, data_str):
     diag = []
-    urls = [f"{BASE}/card/blocks.sd?race_id={race_id}&r_date={data_str}&blocks={b}"
-            for b in ("card", "header%2Ccard", "card-header", "card-title",
-                      "card-pager%2Ccard-header%2Ccard-tabs%2Ccard-title%2Ccard", "form")]
-    urls.append(f"{BASE}/meeting/blocks.sd?r_date={data_str}&blocks=header%2Clist")
-    urls.append(f"{BASE}/meeting/blocks.sd?r_date={data_str}&blocks=list")
-    for u in urls:
+    modelos = [f"{BASE}/card/blocks.sd?race_id={{r}}&r_date={{d}}&blocks={b}"
+               for b in ("card", "header%2Ccard", "card-header", "card-title",
+                         "card-pager%2Ccard-header%2Ccard-tabs%2Ccard-title%2Ccard", "form")]
+    modelos.append(f"{BASE}/meeting/blocks.sd?r_date={{d}}&blocks=header%2Clist")
+    modelos.append(f"{BASE}/meeting/blocks.sd?r_date={{d}}&blocks=list")
+    bom = _PP_BOM[0]
+    if bom in modelos:                      # velocidade: começa pelo endereço que funcionou na última corrida
+        modelos.remove(bom); modelos.insert(0, bom)
+    for _m in modelos:
+        u = _m.format(r=race_id, d=data_str)
         curto = u.replace(BASE, "")
-        time.sleep(0.2)
-        r = http().get(u, timeout=8)
+        r = http().get(u, timeout=6)
         js = None
         if r is not None and r.status_code == 200:
             try: js = r.json()
@@ -1586,6 +1594,7 @@ def buscar_post_pick(race_id, data_str):
                      "Pistas": pistas_post_pick(alvo) if alvo is not None else [],
                      "Endereço": curto})
         if nums:
+            _PP_BOM[0] = _m
             return "-".join(map(str, nums)), diag
     return "", diag
 
@@ -2383,14 +2392,16 @@ def main():
 
     sel = st.session_state.get("sel")
     if sel:
-        if sel.get("modo") == "res":
-            aba1, aba2 = st.tabs(["📊 Resultado", "📄 Form"])
-            with aba1: mostrar_resultado(sel, classe_in, dist_in, pp_in)
-        else:
-            aba1, aba2 = st.tabs(["📋 Análise", "📄 Form"])
-            with aba1: analisar(sel, classe_in, dist_in, pp_in)
-        with aba2:
+        # só a vista escolhida é executada (com abas, a Análise e o Form rodavam juntos e o Form pedia o site de novo)
+        _res = sel.get("modo") == "res"
+        _nomes = ["📊 Resultado", "📄 Form"] if _res else ["📋 Análise", "📄 Form"]
+        _vista = st.radio("Vista", _nomes, horizontal=True, key=f"vista_{'res' if _res else 'ana'}", label_visibility="collapsed")
+        if _vista == _nomes[1]:
             mostrar_form(sel)
+        elif _res:
+            mostrar_resultado(sel, classe_in, dist_in, pp_in)
+        else:
+            analisar(sel, classe_in, dist_in, pp_in)
         if st.session_state.pop("fechar", False):
             fechar_sidebar()
 
