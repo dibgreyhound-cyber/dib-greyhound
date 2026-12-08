@@ -1,7 +1,6 @@
-Última atualização: 2026-12-08 00:55:35 UTC
+Última atualização: 2026-12-08 00:55:38 UTC
 501 analisadas · 496 com resultado
 
-23:34:55 Não consegui analisar 21:23 Yarmouth (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
 23:35:43 16:37 Lifford: analisada (remarks ainda não publicados; 3 posições)
 23:37:03 Não consegui analisar 21:28 Nottingham (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
 23:39:54 16:41 Sheffield: analisada (remarks ainda não publicados; 3 posições)
@@ -61,6 +60,7 @@
 00:50:10 18:42 Kinsley: analisada (remarks ainda não publicados; 3 posições)
 00:51:29 Não consegui analisar 20:41 Towcester (HTTP Error 403: Forbidden). O site está limitando (580); espero mais tempo antes de tentar de novo.
 00:54:20 18:45 Limerick: analisada (remarks ainda não publicados; 3 posições)
+00:55:38 Total guardado: 501 corridas analisadas, 496 com resultado.
 
 Últimas respostas do site:
 00:53:01 /results/blocks.sd?race_id=2238456&track_id=40&r_date=2026-12-06&r_tim -> 403

@@ -1,35 +1,35 @@
 # Relatório do dia acumulado — modelo unico-13
-Corridas analisadas: 493 · com resultado: 493 · sem resultado: 0
+Corridas analisadas: 496 · com resultado: 496 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **145/493 (29%)**
-- Vencedor real estava no nosso top 3: **310/493 (63%)**
+- Nosso 1º colocado venceu: **145/496 (29%)**
+- Vencedor real estava no nosso top 3: **312/496 (63%)**
 - Média de galgos do nosso top 3 que ficaram no top 3 real: **1.83 de 3**
-- Chance média que demos ao vencedor real: 20.6% (ao acaso seria ~17%) · log-loss 1.836 · Brier 0.862 (por corrida)
-- Posição prevista do vencedor real: 1º: 145 · 2º: 108 · 3º: 57 · 4º: 82 · 5º: 64 · 6º: 37
+- Chance média que demos ao vencedor real: 20.6% (ao acaso seria ~17%) · log-loss 1.835 · Brier 0.862 (por corrida)
+- Posição prevista do vencedor real: 1º: 145 · 2º: 109 · 3º: 58 · 4º: 82 · 5º: 65 · 6º: 37
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
 | 0–10% | 428 | 7.6% | 44 | 10% |
-| 10–15% | 683 | 12.6% | 97 | 14% |
-| 15–20% | 665 | 17.4% | 108 | 16% |
-| 20–30% | 661 | 24.0% | 147 | 22% |
+| 10–15% | 686 | 12.6% | 98 | 14% |
+| 15–20% | 673 | 17.4% | 109 | 16% |
+| 20–30% | 667 | 24.0% | 148 | 22% |
 | 30–100% | 250 | 37.7% | 80 | 32% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| tadj | 9.16 | 8.22 | +0.94 | 8.87 | 7.47 |
-| mtime | 6.96 | 6.19 | +0.77 | 6.68 | 5.63 |
+| tadj | 9.18 | 8.23 | +0.95 | 8.88 | 7.49 |
+| mtime | 6.98 | 6.20 | +0.78 | 6.68 | 5.65 |
 | time | 2.07 | 1.88 | +0.19 | 1.99 | 1.75 |
-| rec | 7.04 | 6.86 | +0.18 | 7.06 | 6.63 |
+| rec | 7.04 | 6.86 | +0.18 | 7.06 | 6.64 |
 | cat | 5.96 | 5.80 | +0.16 | 5.94 | 5.64 |
-| msplit | 5.27 | 5.13 | +0.14 | 5.18 | 5.07 |
-| largada | 6.18 | 6.06 | +0.12 | 6.04 | 6.09 |
+| msplit | 5.26 | 5.12 | +0.14 | 5.17 | 5.07 |
+| largada | 6.16 | 6.05 | +0.11 | 6.02 | 6.08 |
 | cons_time | 2.01 | 1.90 | +0.11 | 1.95 | 1.85 |
-| split | 3.57 | 3.51 | +0.05 | 3.53 | 3.50 |
+| split | 3.56 | 3.51 | +0.05 | 3.52 | 3.50 |
 | cons_split | 1.90 | 1.86 | +0.04 | 1.89 | 1.83 |
 | transito | -0.11 | -0.12 | +0.01 | -0.13 | -0.10 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
@@ -37,8 +37,8 @@ Corridas analisadas: 493 · com resultado: 493 · sem resultado: 0
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 270 | 75 (28%) | 179 (66%) |
-| Irregular | 123 | 40 (33%) | 87 (71%) |
+| Limpo | 272 | 75 (28%) | 179 (66%) |
+| Irregular | 124 | 40 (32%) | 88 (71%) |
 | Trombador | 95 | 28 (29%) | 63 (66%) |
 | ? | 5 | 2 (40%) | 2 (40%) |
 
@@ -712,7 +712,7 @@ Por nº de critérios cumpridos:
 | 17:24 Central Park | Padrão | 4 Bucks Queen | 2 Robinsons Clan | 73% | 6 | 1º | 2º | ✅ acertou |
 | 17:24 Central Park | Padrão | 4 Bucks Queen | 1 Socrates Smiled | 66% | 6 | 1º | fora top3 | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 230/493
+Corridas com resultado e sem nenhum AvB aprovado: 233/496
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
@@ -728,10 +728,11 @@ Corridas com resultado e sem nenhum AvB aprovado: 230/493
 | Hove | 36 | 13 (36%) | 22 (61%) |
 | Kinsley | 16 | 2 (12%) | 8 (50%) |
 | Lifford | 22 | 8 (36%) | 16 (73%) |
-| Limerick | 19 | 5 (26%) | 12 (63%) |
+| Limerick | 20 | 5 (25%) | 13 (65%) |
 | Monmore | 32 | 6 (19%) | 19 (59%) |
 | Mullingar | 16 | 7 (44%) | 10 (62%) |
 | Newcastle | 15 | 2 (13%) | 9 (60%) |
+| Nottingham | 1 | 0 (0%) | 0 (0%) |
 | Romford | 27 | 10 (37%) | 20 (74%) |
 | Sheffield | 21 | 8 (38%) | 14 (67%) |
 | Shelbourne Park | 9 | 3 (33%) | 6 (67%) |
@@ -742,7 +743,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 230/493
 | Tralee | 11 | 4 (36%) | 8 (73%) |
 | Valley | 14 | 2 (14%) | 9 (64%) |
 | Waterford | 10 | 3 (30%) | 6 (60%) |
-| Yarmouth | 22 | 5 (23%) | 11 (50%) |
+| Yarmouth | 23 | 5 (22%) | 12 (52%) |
 | Youghal | 11 | 5 (45%) | 9 (82%) |
 
 ## 6b. Por distância
@@ -756,7 +757,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 230/493
 | 268 | 6 | 0 (0%) | 2 (33%) |
 | 270 | 14 | 7 (50%) | 10 (71%) |
 | 275 | 14 | 4 (29%) | 10 (71%) |
-| 277 | 16 | 7 (44%) | 10 (62%) |
+| 277 | 17 | 7 (41%) | 11 (65%) |
 | 280 | 6 | 3 (50%) | 4 (67%) |
 | 285 | 5 | 1 (20%) | 4 (80%) |
 | 290 | 1 | 1 (100%) | 1 (100%) |
@@ -769,10 +770,10 @@ Corridas com resultado e sem nenhum AvB aprovado: 230/493
 | 450 | 35 | 10 (29%) | 20 (57%) |
 | 460 | 15 | 5 (33%) | 12 (80%) |
 | 462 | 30 | 5 (17%) | 15 (50%) |
-| 480 | 172 | 47 (27%) | 106 (62%) |
+| 480 | 173 | 47 (27%) | 107 (62%) |
 | 483 | 6 | 3 (50%) | 4 (67%) |
 | 491 | 16 | 3 (19%) | 7 (44%) |
-| 500 | 50 | 17 (34%) | 30 (60%) |
+| 500 | 51 | 17 (33%) | 30 (59%) |
 | 503 | 2 | 1 (50%) | 1 (50%) |
 | 515 | 3 | 1 (33%) | 3 (100%) |
 | 526 | 5 | 1 (20%) | 4 (80%) |
@@ -789,8 +790,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 230/493
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 946 (0%)
-  - médio: 0 de 422 (0%)
+  - baixo: 0 de 952 (0%)
+  - médio: 0 de 424 (0%)
   - alto: 0 de 62 (0%)
 
 ## 7. Corrida a corrida
@@ -1203,6 +1204,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 230/493
 | 16:53 Hove R9 | D3 285m | 3 Riambo Lily 55p 25% > 4 The Hill 51p 22% > 2 Mob Momentum 48p 19% | 2 Mob Momentum 11/2 > 6 Portobello Quay 9/2 > 1 Lets Go Yankees 7/2 | ❌ | ✅ |
 | 16:56 Lifford R9 | A6 480m | 4 Snipernoreenbawn 62p 24% > 2 Larkintheevening 61p 23% > 6 Ballycowen Izzy 46p 14% | 4 Snipernoreenbawn 6/4 > 3 Slanestown Harry 7/2 > 5 Fridays Verve 4/1 | ✅ | ✅ |
 | 16:59 Sheffield RBGBF British Bred Derby - Heat 3 | OR1 500m | 3 Jazzy Design 60p 24% > 6 Romeo Tomcat 52p 18% > 4 Romeo Liberty 47p 17% | 2 King Nilsson 11/2 > 6 Romeo Tomcat 4/7 > 4 Romeo Liberty 10/3 | ❌ | ❌ |
+| 17:00 Limerick R3 | A6 480m | 3 Hidden Jake 64p 25% > 1 Balistic John 56p 18% > 6 Easky 54p 17% | 6 Easky 5/2 > 2 Drumgeely Boy 2/1 > 3 Hidden Jake 9/4 | ❌ | ✅ |
 | 17:06 Towcester R9 | B5 460m | 6 Garnacho Girl 67p 25% > 4 Vinegarhill Bell 58p 22% > 3 Doohoma Sam 53p 16% | 4 Vinegarhill Bell 3/1 > 6 Garnacho Girl 7/4 > 2 Fabulous Kaydee 11/4 | ❌ | ✅ |
 | 17:12 Hove R10 | A4 500m | 3 Gingers Paddy 62p 28% > 1 Yankee Molly 58p 23% > 5 Window Rattler 51p 21% | 3 Gingers Paddy 11/10 > 5 Window Rattler 9/4 > 2 Fabulous Opera 7/1 | ✅ | ✅ |
 | 17:14 Lifford R10 | A7 480m | 5 Sniper Rianna 69p 33% > 6 Shes A Showgirl 57p 21% > 2 Elicit Danger 44p 17% | 2 Elicit Danger 8/1 > 6 Shes A Showgirl 7/4 > 5 Sniper Rianna Evs | ❌ | ✅ |
@@ -1289,6 +1291,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 230/493
 | 17:29 Doncaster R11 | B4 450m | 4 Redbrick Gerrard 62p 26% > 3 Listen Rosie 52p 22% > 2 Deecee Zoe 51p 21% | 4 Redbrick Gerrard 13/8 > 2 Deecee Zoe 6/5 > 3 Listen Rosie 6/1 | ✅ | ✅ |
 | 17:31 Monmore R11 | A8 480m | 2 Aero Evie 65p 25% > 6 Swift Depend 56p 20% > 5 Kurious George 55p 19% | 2 Aero Evie 3/1 > 6 Swift Depend 11/8 > 1 Winterfield Nina 2/1 | ✅ | ✅ |
 | 17:37 Sunderland R11 | A4 450m | 5 Blackeyed Keyes 61p 23% > 2 People Watching 59p 21% > 6 Vegas Kemosabe 55p 20% | 3 Westforth Calvin 5/1 > 2 People Watching 5/1 > 1 Moulton Debbie 10/3 | ❌ | ❌ |
+| 18:53 Nottingham R2 | A3 500m | 6 Roanna Ash 58p 21% > 5 Farneys Tilly 57p 20% > 3 Skeard Noah 56p 19% | 4 Broomfleet Flyer 10/3 > 5 Farneys Tilly 10/3 > 2 Mid Tipp Festy 5/2 | ❌ | ❌ |
+| 19:06 Yarmouth R4 | D2 277m | 5 Foxrock Sive 53p 23% > 2 Whisper Dolly 52p 21% > 4 Radical Bear 52p 21% | 2 Whisper Dolly 9/4 > 3 Savana Robbie 9/2 > 6 Foxrock Sarrita 2/1 | ❌ | ✅ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:48 Harlow: previsto 1 Harriestown Kate (61p, perfil Irregular) · venceu 2 Fenview Luca · ""
@@ -1453,3 +1457,5 @@ Corridas com resultado e sem nenhum AvB aprovado: 230/493
 - 16:59 Sunderland: previsto 3 Ballyroe Blue (62p, perfil Irregular) · venceu 2 Helicopter Lotty · ""
 - 17:14 Doncaster: previsto 4 Ruffian Kimber (56p, perfil Limpo) · venceu 1 Magical Boss · ""
 - 17:37 Sunderland: previsto 5 Blackeyed Keyes (61p, perfil Limpo) · venceu 3 Westforth Calvin · ""
+- 18:53 Nottingham: previsto 6 Roanna Ash (58p, perfil Limpo) · venceu 4 Broomfleet Flyer · ""
+- 19:06 Yarmouth: previsto 5 Foxrock Sive (53p, perfil Limpo) · venceu 2 Whisper Dolly · ""
