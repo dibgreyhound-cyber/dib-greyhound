@@ -1654,11 +1654,6 @@ def _ov(x):
     return f(x) if callable(f) else f"{x:+.1f}"
 
 
-def _ref_txt():
-    f = getattr(dib, "_ref_nome", None)
-    return f() if callable(f) else "o galgo mediano"
-
-
 def _pedir_resultado_agora(rid):
     st.session_state["_res_forcar"] = rid
 
@@ -1842,30 +1837,6 @@ def gerar_texto_analise(c, p):
 def badge_g(t):
     return (badge(t).replace("min-width:24px;height:24px;line-height:24px", "min-width:30px;height:30px;line-height:30px")
             .replace("font-size:16px", "font-size:17px"))
-
-
-def cabecalho_corrida(c, p):
-    borda = "border:1px solid rgba(128,128,128,.35);"
-    titulo = ""
-    if c.get("hora"):
-        titulo = (f"<div style='font-size:1.7rem;font-weight:700;line-height:1.25;margin:4px 0 12px'>"
-                  f"{c['pista']} {c['hora']} (BR {hora_br(c['hora'], True)})</div>")
-    num = str(c.get("num") or "").strip()
-    chips = [f"Race {num}" if num else "", p["classe"], f"{int(p['dist'])}m"]
-    chips_html = "".join(
-        f"<span style='display:inline-block;{borda}background:rgba(128,128,128,.12);border-radius:999px;"
-        f"padding:5px 14px;margin:0 8px 8px 0;font-size:1rem'>{x}</span>" for x in chips if x)
-    sep = "<span style='opacity:.6'>–</span>"
-    ordem = sep.join(badge_g(d["trap"]) for d in p["rank"])
-    pp_nums = re.findall(r"[1-6]", p["pp"] or "")
-    pp_html = ("<span style='opacity:.6'>-</span>" if not pp_nums
-               else "<span style='opacity:.6;margin:0 3px'>-</span>".join(badge_g(n) for n in pp_nums))
-    return (titulo + f"<div>{chips_html}</div>"
-            "<div style='font-size:1.3rem;font-weight:700;margin:10px 0 8px'>Classificação geral</div>"
-            f"<div style='{borda}background:rgba(128,128,128,.08);border-radius:10px;padding:12px 14px'>"
-            f"<div style='display:flex;flex-wrap:wrap;align-items:center;gap:8px'>{ordem}</div>"
-            f"<div style='margin:10px 0 0 10px;font-size:1rem'><span style='opacity:.8'>Post Pick do site:</span> {pp_html}</div>"
-            "</div>")
 
 
 # ---------------------------------------------------------------- colunas travadas ao rolar para o lado
