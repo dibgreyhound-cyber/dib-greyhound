@@ -356,17 +356,6 @@ def cards_avb(lista, badge):
 
 
 # ------------------------------------------------------------------ Predictor
-def predictor(ds, badge):
-    com = [d for d in ds if not d.get("nd") and d.get("p_vit") is not None]
-    if not com:
-        return ""
-    mx = max(d["p_vit"] for d in com)
-    linhas = []
-    for d in sorted(com, key=lambda x: -x["p_vit"]):
-        w = 100.0 if mx <= 0 else max(4.0, min(100.0, d["p_vit"] / mx * 100.0))
-        linhas.append(f"<div class='row'>{badge(d['trap'])}<span class='nm'>{_e(d['name'])}</span>"
-                      f"<div class='bar dib-bar'><i style='width:{w:.0f}%'></i></div><span class='pc'>{d['p_vit']:.0f}%</span></div>")
-    return secao("Predictor", "chance de vencer") + f"<div class='dib-card dib-pred'>{''.join(linhas)}</div>"
 
 
 def leitura_galgos(lt, rank, badge):
