@@ -77,7 +77,7 @@ LISTA_CANDIDATOS = [
 ]
 
 # [NOVO] Resultado: o site tem /results/blocks.sd e /card/blocks.sd. A pagina de resultado usa race_id + track_id + r_date + r_time.
-CTRLS_RES = ("results", "card")
+CTRLS_RES = ("results", "result", "result-meeting", "card")
 CONJ_PARAMS = (
     ("race_id", "track_id", "r_date", "r_time"),
     ("race_id", "track_id", "r_date"),
@@ -457,13 +457,16 @@ def _linhas_da_corrida(js, race_id):
     return achar_resultados(alvo, race_id) if alvo is not None else []
 
 
-def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, extras=(), limite_s=120):
+def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, extras=(), limite_s=170):
     """Testa combinações de endereço/bloco. Procura o endereço que devolve o campo COMPLETO da corrida (>= 4 galgos, de preferência
     com tempo/SP); se só achar o top 3 (lista do encontro), devolve esse como reserva.
     Retorna (testes, padrao, linhas). padrao = {'ctrl','params','blocks'}."""
-    blocos = list(extras) + [b for b in BLOCOS_RES if b not in extras]
+    prio = ["result-meeting-result", "result-meeting-result%2Cresult-meeting-header", "result-meeting-header%2Cresult-meeting-result"]
+    blocos = prio + [b for b in list(extras) + list(BLOCOS_RES) if b not in prio]
     if completo:
+        # pagina real do site: #result-meeting-result/race_id&track_id&r_date&r_time -> testa primeiro esse conjunto completo
         combos = [(ctrl, ps) for ps in CONJ_PARAMS for ctrl in CTRLS_RES]
+        combos.sort(key=lambda x: (x[1] != CONJ_PARAMS[0], x[0] == "card"))
     else:
         combos = [("results", CONJ_PARAMS[0]), ("results", CONJ_PARAMS[2])]
     testes, t0 = [], time.time()
