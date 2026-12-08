@@ -978,19 +978,6 @@ def _ref_nome():
     return "o galgo mais lento do campo"
 
 
-def calcular_corpos(ok, ctx):
-    """CORPOS DE VANTAGEM = (tempo projetado do galgo MAIS LENTO - tempo projetado do galgo) / CORPO_S. O último = 0, nunca negativo.
-    Usa o mesmo tempo projetado do Predictor. Grava d["corpos"] (None se não há tempo projetado)."""
-    ts = {}
-    for d in ok:
-        try: t, _ = projetar_tempo(d, ctx)
-        except Exception: t = None
-        if t is not None: ts[id(d)] = t
-    ref = max(ts.values()) if ts else None   # referência = galgo mais lento do campo (0 corpos)
-    for d in ok:
-        d["corpos"] = None if (ref is None or id(d) not in ts) else (ref - ts[id(d)]) / CFG["CORPO_S"]
-
-
 def _fmt_ov(x):
     """Overall = PONTOS (0 a 100), inteiro."""
     return f"{x:.0f}"
@@ -1007,30 +994,10 @@ PONTOS_CRIT_ANT = [("largada", "Largada (leitura)", "Largada", True),
                ("cons_time", "Cons. Time", "Cons.Time", False), ("cat", "Categoria", "Cat", True),
                ("transito", "Trânsito (hoje)", "Trânsito", False)]
 CRIT_CONS = ("cons_split", "cons_time")
-CRIT_PESO = [c for c in PONTOS_CRIT_ANT if c[0] != "transito"]
 
 
 def _v4(x):
     return None if x is None else round(float(x), 4)
-
-
-def _fator_trava(rec):
-    """Trava de sustentação (0,5 a 1,0) pela Recuperação (%). Sem dado = 0% (sem trava)."""
-    T = CFG["PONTOS"]["trava"]
-    r = 0.0 if rec is None else float(rec)
-    if r >= 0.0: return 1.0
-    if r >= T["r1"]: return 1.0 + (T["f1"] - 1.0) * (r / T["r1"])
-    if r >= T["r2"]: return T["f1"] + (T["f2"] - T["f1"]) * ((r - T["r1"]) / (T["r2"] - T["r1"]))
-    return T["f2"]
-
-
-def _valor_crit(d, key):
-    if key == "largada":
-        l = d.get("leit")
-        return None if not l else l.get("saida")
-    v = d.get(key)
-    if key == "rec" and v is None: v = 0.0
-    return v
 
 
 def _pontos_posto(valores, escala):
@@ -1373,45 +1340,6 @@ def prob_tempo(V, D, ctx):
     return 100.0 * 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
-def _largada_v(V, D, ctx):
-    top3 = ctx.get("top3_ms", set())
-    melhor = (V.get("msplit") is not None and D.get("msplit") is not None and V["msplit"] < D["msplit"])
-    return bool(melhor or (V["name"] in top3 and D["name"] not in top3))
-
-
-def _tipo_tempo(V, D, pt, ctx, fl):
-    """Tipos do 2º modelo para o par já orientado (V, D). Retorna 3 (🔥), 4 (⏱ Tempo) ou 0. fl = flags do modelo de pontos (dias_ok, c_cat...)."""
-    if pt is None or V.get("alvo") or V.get("bloqueado"): return 0
-    # ELIMINATÓRIOS de todos os tipos do 2º modelo (qualidade antes de volume): o V precisa estar À FRENTE na classificação por pontos,
-    # com Categoria >= D, Recuperação >= 0 e >= a do D, Tadj melhor ou igual, sem muitos dias parado e com Confiança mínima
-    if not (fl.get("c_cat") and fl.get("dias_ok", True) and fl.get("rec_min", True) and fl.get("c_rec")): return 0
-    if (V.get("overall") or 0.0) - (D.get("overall") or 0.0) < CFG["TEMPO"]["overall_dif_min"] - 1e-9: return 0
-    if V.get("tadj") is None or (D.get("tadj") is not None and V["tadj"] > D["tadj"] + 1e-9): return 0
-    T, L = CFG["TEMPO"], CFG["TROMB_LIMPO"]
-    cv, cd = V.get("conf", 0), D.get("conf", 0)
-    if V.get("mtime") is None: return 0
-    conv = V.get("conv_ok", True) or not T.get("exige_fator_medido", True)
-    if L.get("ativo") and V.get("perfil") == "Trombador" and D.get("perfil") == "Limpo" and D.get("mtime") is not None:
-        if (V["mtime"] <= D["mtime"] + L["tol_mtime"] + 1e-9 and cv >= L["conf_min"] and cd >= L["conf_min"]
-                and pt >= L["prob_min"] and conv):
-            return 3
-    if not T.get("ativo"): return 0
-    m = T["tempo_dif_min"]
-    ok_t = (V.get("tadj") is not None and (D.get("tadj") is None or V["tadj"] <= D["tadj"] - m + 1e-9)
-            and D.get("mtime") is not None and V["mtime"] <= D["mtime"] - m + 1e-9)
-    rv, rd = V.get("rec"), D.get("rec")
-    ok_r = (rv is None or rv >= -10.0) and (rv is None or rd is None or rv >= rd)
-    if V.get("msplit") is not None and D.get("msplit") is not None and V["msplit"] > D["msplit"]:
-        ok_sr = (rv is None or rd is None or rv > rd)
-    else:
-        ok_sr = True
-    ok_ts = not (D.get("perfil") == "Trombador" and D.get("name") in ctx.get("top3_ms", set()) and D.get("msplit") is not None)
-    ok_ov = (V.get("overall") or 0.0) - (D.get("overall") or 0.0) >= T["overall_dif_min"] - 1e-9
-    if (pt > T["prob_min"] and cv >= T["conf_min_v"] and cd >= T["conf_min_d"] and ok_t and ok_r and ok_sr and ok_ts and ok_ov and conv):
-        return 4
-    return 0
-
-
 def avb_info(V, D):
     """(nivel, nome do tipo, probabilidade a exibir, p_tempo) de um AvB já montado. nivel 1 = ⭐ Forte, 2 = Padrão."""
     meta = AVB_META.get((V["name"], D["name"])) or ("AVB", 0, False, 2, {})
@@ -1552,12 +1480,17 @@ def _pl_par(V, D):
         return None
 
 
+_REG_SIG = {}
+
+
 def registrar_previsoes(dogs, linhas, ctx):
     """Um registro por corrida+par (independe da orientação V/D). Previsão com resultado já salvo não é sobrescrita.
     Guarda o nº de critérios cumpridos (n_crit) e cada critério, para medir quais separam acerto de erro."""
     if not linhas: return 0
     path = CFG["AVB_FILE"]
     cid = corrida_id(dogs, ctx)
+    _sig = hash(tuple((V["name"], D["name"], bool(ap), n, round(avb_chance(V, D), 1), round(V.get("overall") or 0, 2), round(D.get("overall") or 0, 2)) for V, D, ap, n, _f in linhas))
+    if _REG_SIG.get(("avb", cid, CFG["VERSAO"])) == _sig: return 0     # mesma análise já gravada: não reescreve o CSV inteiro
     rows = _ler_avb_csv(path)
     idx = {_chave_par(r["corrida_id"], r["trap_V"], r["trap_D"]): r for r in rows}
     novos = 0
@@ -1582,6 +1515,7 @@ def registrar_previsoes(dogs, linhas, ctx):
         else:
             rows.append(novo); idx[_chave_par(cid, V["trap"], D["trap"])] = novo; novos += 1
     _gravar_avb_csv(path, rows)
+    _REG_SIG[("avb", cid, CFG["VERSAO"])] = _sig
     return novos
 
 
@@ -1591,6 +1525,8 @@ def registrar_overall(rank, ctx):
     if not rank: return 0
     path = CFG["OVERALL_FILE"]
     cid = corrida_id(rank, ctx)
+    _sig = hash(tuple((d["name"], round(d.get("overall") or 0, 2), d.get("pos")) for d in rank))
+    if _REG_SIG.get(("ovr", cid, CFG["VERSAO"])) == _sig: return 0
     rows = _ler_avb_csv(path)
     idx = {(r["corrida_id"], r["galgo"]): r for r in rows}
     novos = 0
@@ -1612,6 +1548,7 @@ def registrar_overall(rank, ctx):
         else:
             rows.append(novo); idx[chave] = novo; novos += 1
     _gravar_csv(path, rows, _OVR_COLS)
+    _REG_SIG[("ovr", cid, CFG["VERSAO"])] = _sig
     return novos
 
 
@@ -2449,7 +2386,16 @@ def _painel_tecnico(rank, ctx):
 _LOGO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 
+_LOGO_CACHE = {}
+
+
 def _achar_logo(chaves):
+    if chaves not in _LOGO_CACHE:        # a imagem é lida e convertida uma vez só (antes: a cada clique)
+        _LOGO_CACHE[chaves] = _achar_logo_arquivo(chaves)
+    return _LOGO_CACHE[chaves]
+
+
+def _achar_logo_arquivo(chaves):
     """Procura a imagem na pasta do app e em assets/ (qualquer extensão jpg/jpeg/png/webp; nome com uma das chaves).
     Retorna (base64, mime) ou (None, None)."""
     import base64, glob
