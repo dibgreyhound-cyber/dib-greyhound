@@ -819,7 +819,9 @@ def analisar_galgo(dog, ctx):
     d["dias"] = (ctx["today"] - ultima_any["date"]).days if ultima_any and ultima_any["date"] else 0
     if d["dias"] > 21: d["conf"] *= 0.8  # parado há muito tempo = menos confiável
 
-    if not R: return d
+    if not R:
+        d["perfil"], d["remarks_translated"] = "Sem dados", []   # galgo sem corridas oficiais: campos mínimos para as telas não quebrarem
+        return d
 
     # --- Categoria (critério 2 do Overall, novo-1): média da escala das últimas 5 corridas (qualquer classe; Trial, HP e fora de A valem 0)
     #     + bônus +1 se hoje o galgo DESCE de classe em relação à última corrida, -1 se SOBE, 0 se igual ou se a última não for classe A.
