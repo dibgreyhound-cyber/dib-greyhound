@@ -315,7 +315,7 @@ def cards_avb(lista, badge):
         _cor_t = {"baixo": "ok", "médio": "warn", "alto": "bad"}
         _tr = lambda d: (chip("trânsito " + d["leit"]["risco_txt"], _cor_t.get(d["leit"]["risco_txt"], "mute")) if d.get("leit") else "-")
         linhas.append(f"<tr><td>Trânsito</td><td>{_tr(V)}</td><td>{_tr(D)}</td></tr>")
-        for rot, k, nd, suf in (("Overall", "overall", 0, ""), ("Corpos", "corpos", 1, ""), ("Categoria", "cat", 1, ""), ("Melhor Split", "split", 2, ""), ("Melhor Time", "time", 2, ""),
+        for rot, k, nd, suf in (("Overall", "overall", 0, ""), ("Categoria", "cat", 1, ""), ("Melhor Split", "split", 2, ""), ("Melhor Time", "time", 2, ""),
                                 ("Cons. Split", "cons_split", 3, ""), ("Cons. Time", "cons_time", 3, ""),
                                 ("Média Split", "msplit", 2, ""), ("Média Time", "mtime", 2, ""), ("Tadj", "tadj", 2, ""),
                                 ("Recup.", "rec", 0, "%")):
