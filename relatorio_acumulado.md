@@ -1,26 +1,28 @@
-# Relatório do dia acumulado — modelo unico-13
-Corridas analisadas: 593 · com resultado: 593 · sem resultado: 0
+# Relatório do dia acumulado — modelo novo-1b
+Corridas analisadas: 595 · com resultado: 595 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **176/593 (30%)**
-- Vencedor real estava no nosso top 3: **373/593 (63%)**
+- Nosso 1º colocado venceu: **177/595 (30%)**
+- Vencedor real estava no nosso top 3: **374/595 (63%)**
 - Média de galgos do nosso top 3 que ficaram no top 3 real: **1.82 de 3**
-- Chance média que demos ao vencedor real: 20.6% (ao acaso seria ~17%) · log-loss 1.831 · Brier 0.863 (por corrida)
-- Posição prevista do vencedor real: 1º: 176 · 2º: 129 · 3º: 68 · 4º: 98 · 5º: 79 · 6º: 43
+- Chance média que demos ao vencedor real: 20.6% (ao acaso seria ~17%) · log-loss 1.831 · Brier 0.862 (por corrida)
+- Posição prevista do vencedor real: 1º: 177 · 2º: 129 · 3º: 68 · 4º: 98 · 5º: 79 · 6º: 44
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 442 | 7.7% | 45 | 10% |
-| 10–15% | 823 | 12.7% | 115 | 14% |
-| 15–20% | 841 | 17.4% | 133 | 16% |
-| 20–30% | 833 | 24.0% | 190 | 23% |
-| 30–100% | 276 | 37.5% | 89 | 32% |
+| 0–10% | 445 | 7.7% | 46 | 10% |
+| 10–15% | 824 | 12.7% | 115 | 14% |
+| 15–20% | 843 | 17.4% | 133 | 16% |
+| 20–30% | 836 | 24.0% | 190 | 23% |
+| 30–100% | 277 | 37.5% | 90 | 32% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
+| vel | 50.00 | 46.06 | +3.94 | 44.63 | 47.78 |
+| mspt | 12.50 | 9.55 | +2.95 | 8.33 | 11.00 |
 | tadj | 9.55 | 8.51 | +1.04 | 9.17 | 7.76 |
 | mtime | 7.25 | 6.42 | +0.82 | 6.93 | 5.85 |
 | time | 2.08 | 1.88 | +0.20 | 1.99 | 1.75 |
@@ -32,6 +34,8 @@ Corridas analisadas: 593 · com resultado: 593 · sem resultado: 0
 | split | 3.53 | 3.46 | +0.07 | 3.47 | 3.46 |
 | cons_split | 1.90 | 1.86 | +0.04 | 1.89 | 1.83 |
 | transito | -0.10 | -0.13 | +0.03 | -0.13 | -0.12 |
+| brtpt | 3.00 | 3.55 | -0.55 | 3.17 | 4.00 |
+| catpt | 1.40 | 4.58 | -3.18 | 3.90 | 5.40 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
@@ -39,22 +43,22 @@ Corridas analisadas: 593 · com resultado: 593 · sem resultado: 0
 |---|---|---|---|
 | Limpo | 310 | 87 (28%) | 205 (66%) |
 | Irregular | 150 | 47 (31%) | 104 (69%) |
-| Trombador | 128 | 40 (31%) | 86 (67%) |
+| Trombador | 130 | 41 (32%) | 88 (68%) |
 | ? | 5 | 2 (40%) | 2 (40%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 176 | 78 | 43 | 69% |
-| Padrão | 232 | 98 | 74 | 70% |
-| Pontos + Tempo concordam | 323 | 129 | 82 | 71% |
-| Todos | 408 | 176 | 117 | 70% |
+| Padrão | 233 | 98 | 74 | 70% |
+| Pontos + Tempo concordam | 324 | 129 | 82 | 72% |
+| Todos | 409 | 176 | 117 | 70% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
 | 9 | 89 | 40 | 30 |
-| 8 | 72 | 30 | 26 |
+| 8 | 73 | 30 | 26 |
 | 7 | 46 | 20 | 13 |
 | 6 | 201 | 86 | 48 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
@@ -762,8 +766,9 @@ Por nº de critérios cumpridos:
 | 20:41 Towcester | Padrão | 4 Mustang Miamar | 3 Fabulous Cyndee | 72% | 6 | 3º | fora top3 | ✅ acertou |
 | 20:41 Towcester | Padrão | 2 Swift Undergo | 3 Fabulous Cyndee | 69% | 6 | 2º | fora top3 | ✅ acertou |
 | 20:54 Nottingham | Padrão | 6 Ballinakill Liam | 5 Gwyn Luka | 64% | 6 | 2º | fora top3 | ✅ acertou |
+| 11:01 Sheffield | Padrão | 5 Timeless Truth | 6 Supa Mizzy | 63% | 8 | 3º | fora top3 | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 303/593
+Corridas com resultado e sem nenhum AvB aprovado: 304/595
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
@@ -785,7 +790,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 303/593
 | Newcastle | 15 | 2 (13%) | 9 (60%) |
 | Nottingham | 12 | 6 (50%) | 8 (67%) |
 | Romford | 36 | 13 (36%) | 29 (81%) |
-| Sheffield | 21 | 8 (38%) | 14 (67%) |
+| Sheffield | 23 | 9 (39%) | 15 (65%) |
 | Shelbourne Park | 9 | 3 (33%) | 6 (67%) |
 | Star Pelaw | 16 | 5 (31%) | 11 (69%) |
 | Sunderland | 24 | 4 (17%) | 12 (50%) |
@@ -825,7 +830,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 303/593
 | 480 | 190 | 53 (28%) | 118 (62%) |
 | 483 | 6 | 3 (50%) | 4 (67%) |
 | 491 | 18 | 4 (22%) | 9 (50%) |
-| 500 | 53 | 18 (34%) | 31 (58%) |
+| 500 | 55 | 19 (35%) | 32 (58%) |
 | 503 | 2 | 1 (50%) | 1 (50%) |
 | 515 | 3 | 1 (33%) | 3 (100%) |
 | 526 | 5 | 1 (20%) | 4 (80%) |
@@ -843,8 +848,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 303/593
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 1126 (0%)
-  - médio: 0 de 516 (0%)
+  - baixo: 0 de 1128 (0%)
+  - médio: 0 de 519 (0%)
   - alto: 0 de 73 (0%)
 
 ## 7. Corrida a corrida
@@ -1443,6 +1448,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 303/593
 | 21:23 Yarmouth R12 | A8 462m | 2 Harlequin Rose 69p 29% > 3 Yummy Yummy 55p 17% > 6 Solana Jet 54p 17% | 3 Yummy Yummy 2/1 > 6 Solana Jet 7/4 > 5 Mac Darraghs Lad 6/1 | ❌ | ✅ |
 | 21:28 Nottingham RArc National Sprint - Heat 6 | OR1 305m | 3 Magical Jason 57p 21% > 5 Smarters Pro 56p 21% > 1 Unanimous Leo 56p 20% | 4 Headford Cian 7/1 > 6 Returning Storm 10/1 > 1 Unanimous Leo 28/1 | ❌ | ❌ |
 | 21:46 Nottingham RArena Racing Company Standard Trophy | OR 500m | 6 True Trend 55p 24% > 3 Kilara Kopeck 54p 23% > 2 Aegean Song 49p 21% | 1 Skeard Daisy May 7/2 > 6 True Trend 2/7 > 3 Kilara Kopeck 12/1 | ❌ | ❌ |
+| 11:01 Sheffield R1 | A6 500m | 5 Timeless Truth 111p 28% > 4 Frantic Friday 98p 22% > 3 Get Up Paddy 89p 18% | 2 Chiltern Truffle 5/2 > 4 Frantic Friday 10/3 > 5 Timeless Truth 6/1 | ❌ | ❌ |
+| 11:52 Sheffield R4 | HP 500m | 3 Coonough Sheila 106p 52% > 6 Conlig Boy 70p 25% > 2 Slippy Shane 42p 14% | 3 Coonough Sheila 4/6 > 1 Stouke Lulu 2/1 > 4 Text Roisin 11/2 | ✅ | ✅ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:48 Harlow: previsto 1 Harriestown Kate (61p, perfil Irregular) · venceu 2 Fenview Luca · ""

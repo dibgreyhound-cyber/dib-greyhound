@@ -1,4 +1,4 @@
-# Relatório do dia 2026-12-07 — modelo unico-13
+# Relatório do dia 2026-12-07 — modelo novo-1b
 Corridas analisadas: 143 · com resultado: 143 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
