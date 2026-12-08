@@ -1282,7 +1282,7 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
                   ("c_larg", "Largada (leitura)")]
 # unico-9: a largada (Melhor Split, Média Split, Largada da leitura) saiu da contagem. Em 1.090 pares reais, o V que cumpria esses critérios
 # acertou MENOS (55% contra 64-70% quando não cumpria), nos dois dias. Média Time e Tadj, ao contrário, separam bem (V >= 0,2 s melhor: 67%).
-# novo-1: o AvB só é aprovado se TODOS estes critérios forem cumpridos (dado ausente em V ou D reprova)
+# novo-1d: Overall, Categoria, Média Time e Confiança são obrigatórios; dos outros 4, até 1 pode falhar (dado ausente em V ou D conta como falha)
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_cat", "Categoria V ≥ D"), ("c_cons", "Cons. Split e Cons. Time V ≤ D"),
             ("c_msr", "Média Split V menor (ou Recuperação maior)"), ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"),
             ("c_rec", "Recuperação V ≥ D"), ("c_trom", "Desafiante não é Trombador"), ("c_conf", "Confiança dos dois ≥ 40%")]
@@ -1312,7 +1312,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1b"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1d"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1352,9 +1352,15 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance(V, D), fl.get("p_tempo")
 
 
+AVB_OBRIGATORIOS = ("c_ov", "c_cat", "c_mtime", "c_conf")   # Overall, Categoria, Média Time e Confiança: eliminatórios (não podem falhar)
+
+
 def _aprova_flags(f):
+    """novo-1d: aprovado se Overall, Categoria, Média Time e Confiança forem cumpridos e, dos outros 4 critérios, no máximo 1 falhar."""
     n = sum(1 for k, _ in AVB_CRIT if f.get(k))
-    return bool(n == len(AVB_CRIT)), n
+    obrig = all(f.get(k) for k in AVB_OBRIGATORIOS)
+    falhas_outros = sum(1 for k, _ in AVB_CRIT if k not in AVB_OBRIGATORIOS and not f.get(k))
+    return bool(obrig and falhas_outros <= 1), n
 
 
 def _ambos(V, D, k):
