@@ -475,6 +475,19 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
         combos = [("results", CONJ_PARAMS[0]), ("results", CONJ_PARAMS[2])]
     testes, t0 = [], time.time()
     melhor = (None, [])  # (padrao, linhas) com mais linhas
+    if completo:   # candidatos baseados na config real do site primeiro (inclui /card/ com bloco list)
+        for pad in CAND_CARD[:3]:
+            u = _url_res(pad["ctrl"], tuple(pad["params"]), pad["blocks"], race_id, data_str, track_id, r_time)
+            if not u:
+                continue
+            status, js, resposta = _testar_url(u)
+            linhas = _linhas_da_corrida(js, race_id) if js is not None else []
+            testes.append({"Status": status, "Galgos": len(linhas), "Chaves": _chaves(js) if js is not None else "",
+                           "Amostra": (str(js)[:600] if js not in (None, [], {}) else resposta), "Endereço": u.replace(BASE, "")})
+            if len(linhas) > len(melhor[1]):
+                melhor = (dict(pad), linhas)
+            if len(linhas) >= 4 and any(l.get("tempo") or l.get("sp") for l in linhas):
+                return testes, dict(pad), linhas
     for ctrl, ps in combos:
         for b in blocos:
             if time.time() - t0 > limite_s:
@@ -2392,4 +2405,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
