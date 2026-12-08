@@ -463,7 +463,7 @@ def _dist_na_janela(r, ctx):
 
 
 def _conf_dados(R, ctx):
-    """Confianca (novo-1): cada corrida de classe A na MESMA distância da corrida de hoje vale 20 pontos (máx. 100 = 5 corridas).
+    """Confianca (novo-1): cada corrida oficial (mesma família de classe de hoje) na MESMA distância da corrida de hoje vale 20 pontos (máx. 100 = 5 corridas).
     R já contém só corridas oficiais (classe A, dentro da janela); aqui só contam as de distância exata."""
     exatas = sum(1 for r in R if abs(r["dist"] - ctx["dist"]) < 1)
     return min(100.0, exatas * 20.0)
@@ -753,10 +753,17 @@ def extrair_brt_txt(dog):
 # =====================================================================
 # ANÁLISE DE CADA GALGO
 # =====================================================================
+def _familia(g):
+    """Letras da classe (A6 -> 'A', D4 -> 'D', OR3 -> 'OR', HP -> 'HP'); '' se não houver."""
+    m = re.match(r"^([A-Z]+)", str(g or "").strip().upper())
+    return m.group(1) if m else ""
+
+
 def oficial(r, ctx):
-    """Corrida oficial (novo-1): SOMENTE classe A (A1..A11), distancia dentro da janela (+-JANELA_M), com CalTm."""
+    """Corrida oficial (novo-1): mesma familia de classe da corrida de hoje (A com A, D com D...), distancia dentro da janela (+-JANELA_M), com CalTm."""
     g = str(r["grade"] or "").strip().upper()
-    if not re.fullmatch(r"A\d{1,2}", g):   # novo-1: corrida oficial = SOMENTE classe A (Trial, HP, OR, D, S etc. ficam de fora)
+    fam_hoje = _familia(ctx.get("classe"))
+    if not fam_hoje or _familia(g) != fam_hoje:   # novo-1: oficial = mesma família de classe da corrida de hoje (A com A, D com D, S com S...)
         return False
     return (_dist_na_janela(r, ctx)
             and r["caltm"] is not None and r["caltm"] > 0)
