@@ -102,6 +102,10 @@ _RMR = ["result-meeting-result", "result-meeting-header%2Cresult-meeting-result"
         "header%2Cresult-meeting-result", "result-meeting-result%2Cheader", "result-meeting"]
 CAND_CARD = (
     # página real do site: #result-meeting-result/race_id=..&track_id=..&r_date=..&r_time=..  (o endpoint que deu certo só aceita track_id+r_date+r_time)
+    # config real do site (result-meeting-result): bloco "list", cacheBy race_id + track_id + r_date
+    {"ctrl": "results", "params": ["race_id", "track_id", "r_date"], "blocks": "list"},
+    {"ctrl": "results", "params": ["race_id", "track_id", "r_date"], "blocks": "meetingHeader%2Clist"},
+    {"ctrl": "card", "params": ["race_id", "track_id", "r_date"], "blocks": "list"},
     *({"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": b} for b in _RMR),
     *({"ctrl": "results", "params": ["race_id", "track_id", "r_date", "r_time"], "blocks": b} for b in _RMR[:2]),
     {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card"},
@@ -461,12 +465,12 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
     """Testa combinações de endereço/bloco. Procura o endereço que devolve o campo COMPLETO da corrida (>= 4 galgos, de preferência
     com tempo/SP); se só achar o top 3 (lista do encontro), devolve esse como reserva.
     Retorna (testes, padrao, linhas). padrao = {'ctrl','params','blocks'}."""
-    prio = ["result-meeting-result", "result-meeting-result%2Cresult-meeting-header", "result-meeting-header%2Cresult-meeting-result"]
+    prio = ["list", "meetingHeader%2Clist", "result-meeting-result", "result-meeting-result%2Cresult-meeting-header", "result-meeting-header%2Cresult-meeting-result"]
     blocos = prio + [b for b in list(extras) + list(BLOCOS_RES) if b not in prio]
     if completo:
         # pagina real do site: #result-meeting-result/race_id&track_id&r_date&r_time -> testa primeiro esse conjunto completo
         combos = [(ctrl, ps) for ps in CONJ_PARAMS for ctrl in CTRLS_RES]
-        combos.sort(key=lambda x: (x[1] != CONJ_PARAMS[0], x[0] == "card"))
+        combos.sort(key=lambda x: (x[1] != CONJ_PARAMS[1], x[0] != "results"))
     else:
         combos = [("results", CONJ_PARAMS[0]), ("results", CONJ_PARAMS[2])]
     testes, t0 = [], time.time()
@@ -579,7 +583,7 @@ def buscar_resultado(race_id, data_str, track_id="", r_time=""):
     """Devolve (linhas, tentativas, extra). extra = {'json': trecho do JSON, 'clip': código do replay}.
     Usa o endereço descoberto (endereco_resultado.json) e o endereço fixo; fica com o que trouxer mais galgos."""
     cands = []
-    for pad in (_ler_padrao(), PADRAO_FIXO, *CAND_CARD):
+    for pad in (_ler_padrao(), CAND_CARD[0], PADRAO_FIXO, *CAND_CARD[1:]):
         if pad and pad not in cands:
             cands.append(pad)
     melhor, tent, extra = [], [], {"json": None, "clip": ""}
@@ -2388,3 +2392,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
