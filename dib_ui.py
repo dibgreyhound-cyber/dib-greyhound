@@ -187,7 +187,10 @@ def bloco_resultado(p, real, badge):
             f"<div style='display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--dib-bd)'>"
             f"<b style='min-width:26px'>{_medalha(l.get('pos') or 0)}</b>{badge(t) if t else ''}"
             f"<div style='flex:1'><b>{_e(l.get('nome'))}</b>"
-            f"<div style='font-size:.82rem;color:var(--dib-mute)'>{det}</div></div>"
+            f"<div style='font-size:.82rem;color:var(--dib-mute)'>{det}</div>"
+            + (f"<div style='font-size:.8rem;font-style:italic;color:var(--dib-mute)'>"
+               f"{('(' + _e(l.get('split')) + ') ') if l.get('split') else ''}{_e(l.get('coment'))}</div>" if (l.get("coment") or l.get("split")) else "")
+            + "</div>"
             f"<span style='font-size:.85rem;color:{cor};white-space:nowrap'>previsto {pv if pv else '-'}º</span></div>")
     venc = sorted(real, key=lambda x: x.get("pos") or 99)[0]
     fav = p["rank"][0]
@@ -364,3 +367,4 @@ def leitura_galgos(lt, rank, badge):
         return ""
     html = leitura_corrida({"texto": []}, rank, badge)
     return html.replace(secao("Leitura da corrida", "largada · trilho · ritmo"), secao("Largada por galgo", "ordem provável · trilho · trânsito"))
+
