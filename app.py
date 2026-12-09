@@ -1692,17 +1692,28 @@ def _pedir_resultado_agora(rid):
 
 
 def _preencher_split(real, c):
-    """Resultados guardados antes de existir o campo 'split' (sectional): completa pelo Form (em cache, sem pedir de novo ao site)."""
+    """Resultados guardados antes de existir o campo 'split' (sectional): completa pelo Form (leitura fresca, no máx. 1 vez por sessão
+    e corrida) e grava de volta no acompanhamento."""
     if not real or all(l.get("split") for l in real):
         return real
+    tent = st.session_state.setdefault("_split_tent", set())
+    if c["id"] in tent:
+        return real
+    tent.add(c["id"])
     try:
-        novo = {l.get("trap"): l for l in (_resultado_do_form(c["id"], c["data"]) or [])}
+        novo = {l.get("trap"): l for l in (_resultado_do_form(c["id"], c["data"], fresco=True) or [])}
     except Exception:
         return real
-    out = []
-    for l in real:
-        n_ = novo.get(l.get("trap")) or {}
-        out.append({**l, "split": l.get("split") or n_.get("split")} if n_.get("split") and not l.get("split") else l)
+    out = [({**l, "split": n_.get("split")} if (n_ := novo.get(l.get("trap")) or {}).get("split") and not l.get("split") else l) for l in real]
+    if out != real:
+        try:
+            dados = _aco_ler()
+            ent = (dados.get(c["data"]) or {}).get(c["id"])
+            if ent is not None:
+                ent["real"] = out
+                _aco_gravar(dados)
+        except Exception:
+            pass
     return out
 
 
@@ -1768,7 +1779,7 @@ def texto_resultado(c, p, real):
          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for l in real:
         t.append(f"| {l.get('pos')}º | {l.get('trap') or '-'} | {l.get('nome')} | {l.get('sp') or '-'} | {l.get('tempo') or '-'} | {l.get('margem') or '-'} | {l.get('split') or '-'} | "
-                 f"{l.get('bends') or '-'} | {l.get('coment') or '-'} | {prev.get(l.get('trap'), '-')}º | {_ov(ov[l['trap']]) if l.get('trap') in ov else '-'} |")
+                 f"{l.get('bends') or '-'} | {(dib_ui.traduzir_comentario(l.get('coment')) + ' (' + l.get('coment') + ')') if l.get('coment') else '-'} | {prev.get(l.get('trap'), '-')}º | {_ov(ov[l['trap']]) if l.get('trap') in ov else '-'} |")
     fav, venc = p["rank"][0], real[0]
     top3_real = {l.get("trap") for l in real[:3] if l.get("trap")}
     top3_prev = {d["trap"] for d in p["rank"][:3]}
