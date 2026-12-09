@@ -170,6 +170,49 @@ def cabecalho(c, p, badge, hora_br):
               f"<div class='dib-strip-pp'><span>Post Pick do site</span>{pp_html}</div></div>")
 
 
+# ------------------------------------------------------------------ comentário do site (remarks) em português
+_COM_FRASES = {
+    "quick away": "Largada rápida", "quickly away": "Largada rápida", "very quick away": "Largada muito rápida",
+    "slow away": "Largada lenta", "slowly away": "Largada lenta", "very slow away": "Largada muito lenta",
+    "evenly away": "Largada alinhada", "level away": "Largada alinhada", "missed break": "Perdeu a largada",
+    "always led": "Liderou sempre", "led": "Liderou", "led near line": "Liderou até perto da chegada",
+    "led run-in": "Liderou na reta final", "led to line": "Liderou até o fim", "led on line": "Liderou até a linha",
+    "every chance": "Teve todas as chances", "clear run": "Corrida limpa", "always handy": "Sempre bem colocado",
+    "handy": "Bem colocado", "finished well": "Terminou forte", "ran on": "Manteve o ritmo até o fim",
+    "ran on well": "Manteve bem o ritmo", "stayed on": "Aguentou até o fim", "lacked early pace": "Faltou velocidade na saída",
+    "lacked pace": "Faltou velocidade", "challenged half": "Desafiou na metade", "challenged": "Desafiou",
+    "weakened": "Enfraqueceu", "faded": "Perdeu o fôlego", "tired": "Cansou", "no threat": "Sem ameaça",
+    "never dangerous": "Nunca ofereceu perigo", "ran wide": "Correu aberto", "wide": "Correu aberto",
+    "tracked leader": "Seguiu o líder", "chased leader": "Perseguiu o líder", "came again": "Reagiu",
+    "fast finish": "Final rápido", "fin well": "Terminou forte", "mid-track": "Pelo meio da pista", "railed": "Correu por dentro",
+    "disputed lead": "Disputou a liderança", "fell": "Caiu", "stumbled": "Tropeçou", "pulled up": "Parou de correr",
+    "wide run-in": "Aberto na reta final", "crowded run-in": "Apertado na reta final", "bumped run-in": "Trombou na reta final",
+    "slowly into stride": "Largada lenta", "ran on late": "Reagiu no fim",
+}
+_COM_VERBO = {"bumped": "Trombou", "baulked": "Obstruído", "checked": "Contido", "hampered": "Atrapalhado", "crowded": "Apertado",
+              "blocked": "Bloqueado", "impeded": "Impedido", "squeezed": "Espremido", "hit": "Bateu", "fought": "Brigou",
+              "wide": "Correu aberto", "disputed": "Disputou", "led": "Liderou", "challenged": "Desafiou", "stumbled": "Tropeçou"}
+_COM_ORD = {"first": "1ª curva", "second": "2ª curva", "third": "3ª curva", "fourth": "4ª curva", "1st": "1ª curva", "2nd": "2ª curva",
+            "3rd": "3ª curva", "4th": "4ª curva"}
+
+
+def traduzir_comentario(txt):
+    """Traduz o comentário do site (ex.: 'quick away, always led') para português; o que não souber fica no original."""
+    out = []
+    for p in re.split(r"\s*,\s*", str(txt or "").strip()):
+        if not p:
+            continue
+        k = p.lower().strip(" .")
+        if k in _COM_FRASES:
+            out.append(_COM_FRASES[k]); continue
+        m = re.fullmatch(r"([a-z]+)\s+(?:after\s+|at\s+|on\s+|in\s+)?(first|second|third|fourth|1st|2nd|3rd|4th)(?:\s+bend)?", k)
+        if m and m.group(1) in _COM_VERBO:
+            out.append(f"{_COM_VERBO[m.group(1)]} na {_COM_ORD[m.group(2)]}"); continue
+        tr = dib.traducao_remarks(p)
+        out.append(" + ".join(tr) if tr else p)
+    return " · ".join(out)
+
+
 def bloco_resultado(p, real, badge):
     """Resultado da corrida finalizada (top 3 do site), logo abaixo do Post Pick, comparado com a previsão."""
     if not real:
@@ -189,7 +232,8 @@ def bloco_resultado(p, real, badge):
             f"<div style='flex:1'><b>{_e(l.get('nome'))}</b>"
             f"<div style='font-size:.82rem;color:var(--dib-mute)'>{det}</div>"
             + (f"<div style='font-size:.8rem;font-style:italic;color:var(--dib-mute)'>"
-               f"{('(' + _e(l.get('split')) + ') ') if l.get('split') else ''}{_e(l.get('coment'))}</div>" if (l.get("coment") or l.get("split")) else "")
+               f"{('(' + _e(l.get('split')) + ') ') if l.get('split') else ''}{_e(traduzir_comentario(l.get('coment')))}"
+               f"<span style='opacity:.6'> — {_e(l.get('coment'))}</span></div>" if (l.get("coment") or l.get("split")) else "")
             + "</div>"
             f"<span style='font-size:.85rem;color:{cor};white-space:nowrap'>previsto {pv if pv else '-'}º</span></div>")
     venc = sorted(real, key=lambda x: x.get("pos") or 99)[0]
