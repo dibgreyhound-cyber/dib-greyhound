@@ -21,6 +21,8 @@ Base: o v4 enviado pelo usuario. Mudancas desta versao (3 pontos):
      vencer de galgos pouco conhecidos (ex.: 38 % e 30 % para dois galgos marcados com a reguinha).
   5) (v4.2) OVERALL sem valores negativos: referencia = galgo mais lento do campo (CFG["OVERALL_REF"] = "ultimo").
      Opcoes: "mediano" (positivo e negativo) ou "lider" (0 = lider, demais negativos).
+  6) (v4.3) TADJ: corrigido para ser o MELHOR tempo limpo (e nao a media - desconto).
+  7) (v4.4) CRITERIO NOVO: c_tadj_gap (eliminatorio) - Tadj do V precisa ser >= 0,15 s mais rapido que a propria Media Time.
 
   VERSAO = "avb-unico-4" (a validacao separa as amostras por versao).
 """
@@ -1247,27 +1249,24 @@ def projetar_tempo(d, ctx):
 
 
 # ---------------------------------------------------------------------
-# AVB POR 6 CRITÉRIOS (unico-9; os de largada continuam calculados e gravados, mas não contam)
-#   V (vencedor) x D (desafiante). V precisa cumprir >= AVB["min_criterios"] (6) de 9 (máx. 3 reprovados):
-#   1 Overall V >= D + 10 pontos | 1b Categoria V >= D | 2 Melhor Split V <= D | 3 Melhor Time V <= D | 4 Média Split V <= D |
-#   5 Média Time V >= 0,15 s mais baixa | 6 Tadj V >= 0,15 s mais baixo | 8 Recuperação V >= D | (Cons. Split e Cons. Time NÃO são critérios: só definem o AvB PRINCIPAL) |
-#   10 Confiança dos DOIS >= 40% (eliminatório: se um dos dois tiver menos, o AvB é reprovado).
-#   ELIMINATÓRIOS: Confiança, Overall (+10 pts), Recuperação do V >= 0% e >= a do D, Média Time e Tadj (>= 0,15 s mais rápido); o restante: 3 dos outros 5.
-#   Regra extra: se a Média Split do V é PIOR que a do D, a Recuperação do V precisa ser ESTRITAMENTE melhor.
+# AVB POR CRITÉRIOS (Inclui o novo c_tadj_gap obrigatório)
+#   V (vencedor) x D (desafiante).
+#   ELIMINATÓRIOS: Confiança, Overall (+ pts), Categoria, Média Time (>=0,15s), e TADJ GAP (Média Time - Tadj >= 0,15s).
 #   Dado ausente: no V = critério não cumprido; só no D = V cumpre. Recuperação ausente = 0%.
 #   Alvo 🎯 nunca é o escolhido (V).
 # ---------------------------------------------------------------------
-# TODOS os critérios calculados (todos continuam sendo gravados no CSV para estudo); só AVB_CRIT conta para aprovar o AvB.
-AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr", "Média Split (ou Recuperação)"), ("c_trom", "Desafiante não Trombador"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
-                  ("c_msplit", "Média Split"),
-                  ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança"),
-                  ("c_larg", "Largada (leitura)")]
-# unico-9: a largada (Melhor Split, Média Split, Largada da leitura) saiu da contagem. Em 1.090 pares reais, o V que cumpria esses critérios
-# acertou MENOS (55% contra 64-70% quando não cumpria), nos dois dias. Média Time e Tadj, ao contrário, separam bem (V >= 0,2 s melhor: 67%).
-# novo-1d: Overall, Categoria, Média Time e Confiança são obrigatórios; dos outros 4, até 1 pode falhar (dado ausente em V ou D conta como falha)
+AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr", "Média Split (ou Recuperação)"), 
+                  ("c_trom", "Desafiante não Trombador"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
+                  ("c_msplit", "Média Split"), ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), 
+                  ("c_tadj_gap", "Ganho no Tadj (≥ 0,15s)"), 
+                  ("c_rec", "Recuperação"), ("c_conf", "Confiança"), ("c_larg", "Largada (leitura)")]
+
+# Critérios que contam para a nota final (n_crit / N_CRIT)
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_cat", "Categoria V ≥ D"), ("c_cons", "Cons. Split e Cons. Time V ≤ D"),
             ("c_msr", "Média Split V menor (ou Recuperação maior)"), ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"),
+            ("c_tadj_gap", "Tadj do V ≥ 0,15 s mais rápido que a própria Média Time"),
             ("c_rec", "Recuperação V ≥ D"), ("c_trom", "Desafiante não é Trombador"), ("c_conf", "Confiança dos dois ≥ 40%")]
+
 N_CRIT = len(AVB_CRIT)
 
 
@@ -1284,15 +1283,15 @@ def avb_chance(V, D):
     return 100.0 / (1.0 + math.exp(-dif / CFG["PONTOS"]["tau"]))
 
 
-# MODELO ÚNICO de AvB (unico-9): Overall do V >= D+5, 6 de 6 critérios de número/tempo, chance >= 58% (tau 30), cortes de qualidade
-# (Confiança, dias, Recuperação, Tadj, Média Time, tempo projetado, leitura). Cons. Split/Time, Corpos e Trombador não são mais eliminatórios.
+# MODELO ÚNICO de AvB: Overall do V >= D+5, critérios de número/tempo, chance >= 58% (tau 30), cortes de qualidade
+# (Confiança, dias, Recuperação, Tadj, Média Time, tempo projetado, leitura).
 AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "corpos_min": 0.0, "conf_min": 40.0}}
 
 
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1d"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1e"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1332,11 +1331,11 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance(V, D), fl.get("p_tempo")
 
 
-AVB_OBRIGATORIOS = ("c_ov", "c_cat", "c_mtime", "c_conf")   # Overall, Categoria, Média Time e Confiança: eliminatórios (não podem falhar)
+AVB_OBRIGATORIOS = ("c_ov", "c_cat", "c_mtime", "c_conf", "c_tadj_gap")   # Overall, Categoria, Média Time, Confiança e Tadj Gap: eliminatórios
 
 
 def _aprova_flags(f):
-    """novo-1d: aprovado se Overall, Categoria, Média Time e Confiança forem cumpridos e, dos outros 4 critérios, no máximo 1 falhar."""
+    """Aprovado se todos os critérios OBRIGATÓRIOS forem cumpridos e, dos outros, no máximo 1 falhar."""
     n = sum(1 for k, _ in AVB_CRIT if f.get(k))
     obrig = all(f.get(k) for k in AVB_OBRIGATORIOS)
     falhas_outros = sum(1 for k, _ in AVB_CRIT if k not in AVB_OBRIGATORIOS and not f.get(k))
@@ -1359,6 +1358,7 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_msplit": _le(V.get("msplit"), D.get("msplit")),
          "c_mtime": (V.get("mtime") is not None and D.get("mtime") is not None and _v4(V["mtime"]) <= _v4(D["mtime"]) - m + 1e-9),
          "c_tadj": _le(V.get("tadj"), D.get("tadj"), m),
+         "c_tadj_gap": (V.get("tadj") is not None and V.get("mtime") is not None and (V["mtime"] - V["tadj"]) >= 0.15 - 1e-9), # NOVO ELIMINATÓRIO
          "c_rec": (V.get("rec") is not None and D.get("rec") is not None and rv >= rd),
          "c_conf": V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"]}
     # LEITURA DA CORRIDA no par: critério = V sai à frente do D na 1ª curva; ELIMINATÓRIO = o D (rápido, por dentro) tende a cortar o V
@@ -1759,7 +1759,7 @@ AVB_DIAG = {}  # diagnóstico da última corrida montada (usado na caixa "AvBs d
 
 
 def montar_avbs(rank, ctx):
-    """AvBs pelos 6 critérios de número/tempo (unico-9). Cada par é avaliado nas duas orientações (A vence B / B vence A); fica a aprovada com mais critérios.
+    """AvBs pelos critérios de número/tempo. Cada par é avaliado nas duas orientações (A vence B / B vence A); fica a aprovada com mais critérios.
     Retorna lista de (V, D, n_criterios, True), ordenada pela chance do V (avb_chance) e, depois, pelo nº de critérios."""
     AVB_DIAG.clear()
     elig = [d for d in rank if d.get("name") != "vacant" and not d.get("nd")]
