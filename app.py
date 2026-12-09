@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-app.py - Lista de corridas / Resultados na barra lateral + analise e Form na pagina principal.
+app.py - Lista de corridas / Filtro na barra lateral + analise e Form na pagina principal.
 Usa o dib_core.py (v3) para calculo e tabelas.
 Novidades desta versao:
   - Busca do resultado com track_id/r_time e varredura automatica de enderecos (o que funcionar fica salvo em endereco_resultado.json)
@@ -2408,8 +2408,8 @@ def main():
 
     st.markdown(_CSS_SIDEBAR, unsafe_allow_html=True)
     with st.sidebar:
-        modo_txt = st.radio("Ver", ["🏁 Corridas", "📊 Resultados", "🔎 Filtro", "📈 Acompanhamento"], horizontal=True, label_visibility="collapsed")
-        modo = "aco" if "Acompanhamento" in modo_txt else ("res" if "Resultados" in modo_txt else ("fil" if "Filtro" in modo_txt else "ana"))
+        modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro"], horizontal=True, label_visibility="collapsed")
+        modo = "fil" if "Filtro" in modo_txt else "ana"
         data = st.date_input("Data", value=agora_uk().date())
         data_str = data.strftime("%Y-%m-%d")
         ocultar = st.checkbox("Ocultar corridas já realizadas", value=True) if modo == "ana" else False
@@ -2433,30 +2433,9 @@ def main():
             st.rerun()
 
         sel = st.session_state.get("sel")
-        lista_aco = []
-        if modo == "aco":
-            if corridas:
-                _pa = sorted({c["pista"] for c in corridas})
-                _fa = st.multiselect("Pistas a acompanhar (vazio = todas)", _pa, key="pistas_aco")
-                worker_acomp()["pistas"] = list(_fa)
-                lista_aco = [c for c in corridas if not _fa or c["pista"] in _fa]
-                _est = _aco_ler().get(data_str, {})
-                _por = {}
-                for _e in _est.values():
-                    if _e.get("rank"):
-                        _por.setdefault(_e["pista"], []).append(_e)
-                st.markdown("**Pistas com análise**")
-                if not _por:
-                    st.caption("Ainda sem corridas analisadas neste dia.")
-                for _p, _es in sorted(_por.items()):
-                    _n = sum(1 for _e in _es if _e.get("real"))
-                    with st.expander(f"{_p} · {_n}/{len(_es)} com resultado"):
-                        for _e in sorted(_es, key=lambda x: x.get("hora", "")):
-                            st.button(f"{'✅' if _e.get('real') else '⏳'} {_e['hora']} (BR {hora_br(_e['hora'], True)}) · R{_e.get('num') or '?'} · {_e.get('grade') or '?'} · {_e.get('dist') or '?'}m",
-                                      key=f"aco_{_e['id']}", use_container_width=True, on_click=_aco_escolher, args=(_e["id"],))
-            else:
-                st.warning("Não consegui carregar a lista. Veja o diagnóstico abaixo.")
-        elif corridas:
+        if not corridas:
+            st.warning("Não consegui carregar a lista. Veja o diagnóstico abaixo.")
+        if corridas:
             pistas = sorted({c["pista"] for c in corridas})
             filtro = st.multiselect("Pistas (vazio = todas)" if modo != "fil" else "Limitar a pistas (opcional)", pistas, key="pistas_sel")
             if modo == "fil":
@@ -2466,9 +2445,6 @@ def main():
             limite = agora_uk().strftime("%H:%M")
             if modo == "ana" and ocultar and hoje:
                 lista = [c for c in lista if c["hora"] >= limite]
-            if modo == "res":
-                if hoje: lista = [c for c in lista if c["hora"] < limite]
-                lista = sorted(lista, key=lambda c: (c["hora"], c["pista"]), reverse=True)
             st.caption(f"{len(lista)} corridas · horário da pista (Brasil = −3h)")
             for c in ([] if modo == "fil" else lista):
                 ativo = bool(sel and sel.get("id") == c["id"] and sel.get("modo") == modo)
@@ -2476,8 +2452,6 @@ def main():
                          f"{c['grade'] or '?'} · {c['dist'] or '?'}m"
                 st.button(rotulo, key=f"{modo}_{c['id']}", use_container_width=True,
                           on_click=escolher, args=(c, data_str, modo))
-        else:
-            st.warning("Não consegui carregar a lista. Veja o diagnóstico abaixo.")
 
         with st.expander("🔎 Diagnóstico da lista"):
             st.dataframe(pd.DataFrame(tentativas), use_container_width=True, hide_index=True)
@@ -2500,13 +2474,9 @@ def main():
                 else:
                     st.error("Link inválido: precisa ter race_id e r_date.")
 
-    if modo != "aco":
-        worker_acomp()["uso"] = time.time()     # você está usando o app: a thread de fundo espera para não competir pelo site
+    worker_acomp()["uso"] = time.time()     # você está usando o app: a thread de fundo espera para não competir pelo site
     if modo != "fil":
         st.session_state["modo_ant"] = modo
-    if modo == "aco":
-        painel_acomp(lista_aco, data_str)
-        return
     if modo == "fil":
         if st.session_state.get("modo_ant") != "fil":
             fechar_sidebar()  # no celular o menu cobre a tela: fecha para mostrar os filtros
@@ -2517,13 +2487,10 @@ def main():
     sel = st.session_state.get("sel")
     if sel:
         # só a vista escolhida é executada (com abas, a Análise e o Form rodavam juntos e o Form pedia o site de novo)
-        _res = sel.get("modo") == "res"
-        _nomes = ["📊 Resultado", "📄 Form"] if _res else ["📋 Análise", "📄 Form"]
-        _vista = st.radio("Vista", _nomes, horizontal=True, key=f"vista_{'res' if _res else 'ana'}", label_visibility="collapsed")
+        _nomes = ["📋 Análise", "📄 Form"]
+        _vista = st.radio("Vista", _nomes, horizontal=True, key="vista_ana", label_visibility="collapsed")
         if _vista == _nomes[1]:
             mostrar_form(sel)
-        elif _res:
-            mostrar_resultado(sel, classe_in, dist_in, pp_in)
         else:
             analisar(sel, classe_in, dist_in, pp_in)
         if st.session_state.pop("fechar", False):
