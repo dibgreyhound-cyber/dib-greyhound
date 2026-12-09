@@ -1,28 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 dib_core.py (v4.1)
-
-Base: o v4 enviado pelo usuario. Mudancas desta versao (3 pontos):
-
-  1) JANELA DE DISTANCIA 200 m (antes 100 m): o Don Cici (so corridas de 575 m, prova de 400 m, diferenca de 175 m)
-     agora entra na planilha, no Overall e no Predictor.
-  2) FATOR DE DISTANCIA MEDIDO nos seus proprios dados (calibracao_corridas.csv): galgos que correram duas distancias
-     na mesma pista em ate 75 dias. Ajusta a velocidade por 100 m (ex.: -1,5 %/100 m) em vez de assumir velocidade igual.
-       - pista com poucos pares usa o fator global; sem dados suficientes = conversao so proporcional,
-         com incerteza grande (DIST_SD_100M_SEM_FATOR) e o galgo NAO entra em AvB (AVB.exige_fator_medido).
-       - Grades: "*" = corrida convertida com fator medido; "†" = convertida so por proporcao (sem fator medido).
-  3) OVERALL = TEMPO PROJETADO EM CORPOS: o mesmo tempo projetado que alimenta o AvB e o Predictor
-     (Overall = (mediana do campo - tempo projetado) / CORPO_S). Planilha, Predictor e AvB nao discordam mais.
-     Categoria, Recuperacao e Regularidade continuam aparecendo e entram como criterios do AvB / na incerteza.
-     Post Pick (palpite de tipster) nao entra mais no tempo (postpick_sec = 0.0), para o modelo ser independente.
-
-  4) (v4.2) ENCOLHIMENTO (shrinkage) do tempo projetado: galgo com historico incerto (poucas corridas, corridas de outra
-     distancia sem fator medido) tem o tempo puxado para o meio do campo. Antes, a incerteza maior INFLAVA a chance de
-     vencer de galgos pouco conhecidos (ex.: 38 % e 30 % para dois galgos marcados com a reguinha).
-  5) (v4.2) OVERALL sem valores negativos: referencia = galgo mais lento do campo (CFG["OVERALL_REF"] = "ultimo").
-     Opcoes: "mediano" (positivo e negativo) ou "lider" (0 = lider, demais negativos).
-  6) (v4.3) TADJ: corrigido para ser o MELHOR tempo limpo (e nao a media - desconto), com cap_total de 0.50s.
-  7) (v4.4) CRITERIO NOVO: c_tadj_gap e c_trom sao ELIMINATORIOS.
+...
 """
 
 import re
@@ -153,7 +132,7 @@ CFG = {
     "PESO_PENALTY_KG": 0.05, "PESO_ADJ_MAX": 0.15,
 
     "ADJ": {"light": 0.05, "medium": 0.15, "heavy": 0.30, "saw": 0.15, "vsaw": 0.15,
-            "first_bend_mult": 1.0, "cap_total": 0.50, "tol_limpo": 0.05, "split_loss_cap": 0.35, # cap_total reduzido de 99.0 para 0.50
+            "first_bend_mult": 1.0, "cap_total": 0.50, "tol_limpo": 0.05, "split_loss_cap": 0.35,
             "custo_remark": {"bmp": 0.23, "crd": 0.22, "fcd": 0.33, "blk": 0.43, "imp": 0.38, "stmb": 0.43, "baulk": 0.43, "fcdck": 0.33},
             "interf_resto": 0.75},   
     "CALIB_FILE": "calibracao_corridas.csv",
@@ -414,12 +393,7 @@ def _conf_dados(R, ctx):
     return min(100.0, exatas * 20.0)
 
 
-def tempo_limpo(R, ctx, mtime=None):
-    """(tadj, n_excluidas, desconto_medio_s): TEMPO PROVÁVEL CORRENDO LIVRE.
-    Para cada corrida: desconta interferência/largada lenta (remarks) e converte para a distância de hoje.
-    Tadj = MELHOR (mais rápido) dos tempos limpos — fisicamente, é o tempo que o galgo faria sem trombadas.
-    CORREÇÃO v4.3: removeu a trava 'if lim' e o cap_total (0.50) limita o desconto por corrida.
-    """
+def tempo_limpo(R, ctx, mtime=None, melhor_time=None):
     A = CFG["ADJ"]
     D = ctx["dist"]
     info = [(r, analisar_remarks(r["remarks"])) for r in R if r.get("caltm") and r["caltm"] > 0 and r.get("dist")]
@@ -440,7 +414,7 @@ def tempo_limpo(R, ctx, mtime=None):
                 loss = min(max(r["split"] - rs, 0.0), A["split_loss_cap"])
             else:
                 loss = A[i["slow"]]
-        desc = min(max(i["interf"], loss), A["cap_total"])   # desconto limitado pelo cap_total (0.50)
+        desc = min(max(i["interf"], loss), A["cap_total"])
         b = _slope_para(r["track"]) if abs(r["dist"] - D) >= 1 else None
         bruto = _conv_tempo(r["caltm"], r["dist"], D, b)
         limpo = _conv_tempo(max(r["caltm"] - desc, 0.5), r["dist"], D, b)
@@ -449,6 +423,11 @@ def tempo_limpo(R, ctx, mtime=None):
         descs.append(bruto - limpo)
 
     tadj = min(vals)
+    if mtime is not None:
+        tadj = min(tadj, mtime)
+    if melhor_time is not None:
+        tadj = min(tadj, melhor_time)
+
     n_excl = (len(info) - len(usar) if len(usar) != len(info) else 0)
     return tadj, n_excl, float(np.mean(descs))
 
@@ -799,7 +778,7 @@ def analisar_galgo(dog, ctx):
     _b = dog.get("brt")
     d["brt_ov"] = _b if (_b and d.get("mtime") and abs(_b - d["mtime"]) <= 3.0) else None
 
-    d["tadj"], d["tadj_excl"], d["tadj_desc"] = tempo_limpo(R, ctx, d["mtime"])
+    d["tadj"], d["tadj_excl"], d["tadj_desc"] = tempo_limpo(R, ctx, d["mtime"], d.get("time"))
     d["tadj_excl"] = len(oficiais) - len(validas)
 
     recs = []
@@ -1115,14 +1094,17 @@ def projetar_tempo(d, ctx):
     return t, var
 
 
+# CRITÉRIO DE TADJ GAP (V vs Média) E CRITÉRIO TADJ (V vs D) ADICIONADOS
 AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr", "Média Split (ou Recuperação)"), 
                   ("c_trom", "Desafiante não Trombador"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
-                  ("c_msplit", "Média Split"), ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), 
-                  ("c_tadj_gap", "Ganho no Tadj (≥ 0,15s)"), 
+                  ("c_msplit", "Média Split"), ("c_mtime", "Média Time"), ("c_tadj", "Tadj (V vs D)"), 
+                  ("c_tadj_gap", "Ganho no Tadj (V vs Média)"), 
                   ("c_rec", "Recuperação"), ("c_conf", "Confiança"), ("c_larg", "Largada (leitura)")]
 
+# Critérios que contam para a nota final (n_crit / N_CRIT)
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_cat", "Categoria V ≥ D"), ("c_cons", "Cons. Split e Cons. Time V ≤ D"),
             ("c_msr", "Média Split V menor (ou Recuperação maior)"), ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"),
+            ("c_tadj", "Tadj do V ≥ 0,15 s mais rápido que o D"),
             ("c_tadj_gap", "Tadj do V ≥ 0,15 s mais rápido que a própria Média Time"),
             ("c_rec", "Recuperação V ≥ D"), ("c_trom", "Desafiante não é Trombador"), ("c_conf", "Confiança dos dois ≥ 40%")]
 
@@ -1146,7 +1128,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1e"
+    CFG["VERSAO"] = "novo-1g"
 
 
 aplicar_preset("flex")
@@ -1183,8 +1165,8 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance(V, D), fl.get("p_tempo")
 
 
-# AGORA c_trom É OBRIGATÓRIO!
-AVB_OBRIGATORIOS = ("c_ov", "c_cat", "c_mtime", "c_conf", "c_tadj_gap", "c_trom")
+# ADICIONADO c_tadj AOS OBRIGATÓRIOS
+AVB_OBRIGATORIOS = ("c_ov", "c_cat", "c_mtime", "c_conf", "c_tadj_gap", "c_tadj", "c_trom")
 
 
 def _aprova_flags(f):
@@ -1209,8 +1191,8 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_time": _le(V.get("time"), D.get("time")),
          "c_msplit": _le(V.get("msplit"), D.get("msplit")),
          "c_mtime": (V.get("mtime") is not None and D.get("mtime") is not None and _v4(V["mtime"]) <= _v4(D["mtime"]) - m + 1e-9),
-         "c_tadj": _le(V.get("tadj"), D.get("tadj"), m),
-         "c_tadj_gap": (V.get("tadj") is not None and V.get("mtime") is not None and (V["mtime"] - V["tadj"]) >= 0.15 - 1e-9),
+         "c_tadj": _le(V.get("tadj"), D.get("tadj"), m), # CRITÉRIO V VS D
+         "c_tadj_gap": (V.get("tadj") is not None and V.get("mtime") is not None and (V["mtime"] - V["tadj"]) >= 0.15 - 1e-9), # CRITÉRIO V VS MÉDIA
          "c_rec": (V.get("rec") is not None and D.get("rec") is not None and rv >= rd),
          "c_conf": V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"]}
     lv, ld = V.get("leit"), D.get("leit")
