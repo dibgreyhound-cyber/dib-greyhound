@@ -1703,20 +1703,85 @@ def _pedir_resultado_agora(rid):
     st.session_state["_res_forcar"] = rid
 
 
+_SPLIT_DIAG = {}
+
+
+def _achar_linha_corrida(obj, race_id, data_str):
+    """Procura, em qualquer lugar do JSON, a linha de corrida (dict) desta corrida (mesmo raceId ou mesma data) com posição final."""
+    achados = []
+
+    def walk(o):
+        if achados:
+            return
+        if isinstance(o, dict):
+            try:
+                n = dib.norm_run(o)
+                if n["fin"] and (str(o.get("raceId", o.get("race_id", ""))) == str(race_id) or n["date_str"] == data_str):
+                    achados.append(o); return
+            except Exception:
+                pass
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(obj)
+    return achados[0] if achados else None
+
+
+def _split_por_galgo(race_id, data_str, dog_id, track_id, r_time):
+    """Split do galgo nesta corrida, lido da ficha do próprio galgo (aba Resultado do site: results-dog, coluna Split)."""
+    vars_ = (
+        ("results", f"race_id={race_id}&dog_id={dog_id}&r_date={data_str}&track_id={track_id}&r_time={quote(str(r_time), safe='')}", "results-dog-details"),
+        ("results", f"race_id={race_id}&dog_id={dog_id}&r_date={data_str}&track_id={track_id}&r_time={quote(str(r_time), safe='')}", "results-dog-header%2Cresults-dog-details"),
+        ("results", f"race_id={race_id}&dog_id={dog_id}&r_date={data_str}", "results-dog-details"),
+        ("results", f"dog_id={dog_id}&race_id={race_id}", "results-dog-details"),
+        ("card", f"race_id={race_id}&dog_id={dog_id}&r_date={data_str}", "card-dog"),
+    )
+    for ctrl, qs, bl in vars_:
+        u = f"{BASE}/{ctrl}/blocks.sd?{qs}&blocks={bl}"
+        status, js, resposta = _testar_url(u)
+        linha = _achar_linha_corrida(js, race_id, data_str) if js is not None else None
+        _SPLIT_DIAG.setdefault("tent", []).append(f"{status} | {'achou linha' if linha else (str(js)[:90] if js not in (None, [], {}) else 'vazio')} | {u.replace(BASE, '')}")
+        if linha:
+            sp = _split_da_linha(linha, dib.norm_run(linha))
+            if sp:
+                return sp
+    return None
+
+
 def _preencher_split(real, c):
-    """Resultados guardados antes de existir o campo 'split' (sectional): completa pelo Form (leitura fresca, no máx. 1 vez por sessão
-    e corrida) e grava de volta no acompanhamento."""
+    """Resultados guardados sem 'split' (sectional): 1) Form em leitura fresca; 2) ficha de cada galgo (results-dog). No máx. 1 vez por sessão
+    e corrida; o que achar é gravado de volta no acompanhamento."""
     if not real or all(l.get("split") for l in real):
         return real
     tent = st.session_state.setdefault("_split_tent", set())
     if c["id"] in tent:
         return real
     tent.add(c["id"])
+    _SPLIT_DIAG["tent"] = []
     try:
-        novo = {l.get("trap"): l for l in (_resultado_do_form(c["id"], c["data"], fresco=True) or [])}
+        novo = {l.get("trap"): l.get("split") for l in (_resultado_do_form(c["id"], c["data"], fresco=True) or []) if l.get("split")}
     except Exception:
-        return real
-    out = [({**l, "split": n_.get("split")} if (n_ := novo.get(l.get("trap")) or {}).get("split") and not l.get("split") else l) for l in real]
+        novo = {}
+    falta = [l for l in real if not l.get("split") and not novo.get(l.get("trap"))]
+    if falta:
+        ids = {d["nome"]: d["dog_id"] for d in _dogs_da_corrida(c["id"], c["data"])}
+        t0 = time.time()
+        for l in falta:
+            did = ids.get(l.get("nome"))
+            if not did or time.time() - t0 > 40:
+                continue
+            try:
+                sp = _split_por_galgo(c["id"], c["data"], did, c.get("tid", ""), c.get("hora", ""))
+            except Exception:
+                sp = None
+            if sp:
+                novo[l.get("trap")] = sp
+            elif not novo:
+                break          # a 1ª ficha não deu em nenhum endereço: não insiste nas outras
+    out = [({**l, "split": novo[l.get("trap")]} if (novo.get(l.get("trap")) and not l.get("split")) else l) for l in real]
     if out != real:
         try:
             dados = _aco_ler()
@@ -2005,6 +2070,8 @@ def analisar(c, classe_in, dist_in, pp_in):
                             _ex = f; break
                     if _ex: break
                 st.caption("🧪 Split não encontrado. Linha da corrida no Form: " + (json.dumps(_ex, ensure_ascii=False)[:900] if _ex else "(a corrida não está no Form)"))
+                if _SPLIT_DIAG.get("tent"):
+                    st.text_area("Tentativas na ficha do galgo:", "\n".join(_SPLIT_DIAG["tent"]), height=160)
             except Exception as _e:
                 st.caption(f"🧪 Split não encontrado ({type(_e).__name__}).")
         if len(_real) < _n_esp:
