@@ -219,7 +219,6 @@ HEADERS = {
 }
 
 
-
 def pick(d, keys, default=None):
     for k in keys:
         if isinstance(d, dict) and k in d and d[k] not in (None, ""):
@@ -272,16 +271,6 @@ def parse_date(s):
         try: return datetime.strptime(s, fmt)
         except Exception: pass
     return None
-
-
-
-
-
-
-
-
-
-
 
 
 # =====================================================================
@@ -470,13 +459,15 @@ def _conf_dados(R, ctx):
 
 
 def tempo_limpo(R, ctx, mtime=None):
-    """(tadj, n_excluidas, desconto_medio_s): velocidade media simples (sem peso de recencia), depois de descontar
-    interferencia e largada lenta (em segundos, na propria corrida), convertida para a distancia de hoje
-    (com o fator de distancia medido quando existir).
-    Nunca fica mais rapido que o melhor tempo equivalente real - 0,05 s.
-    DESCONTO por corrida = maior entre (interferência, largada lenta); interferência = maior custo + 25% das demais (interf_resto); custo por tipo de remark medido nos dados; 1ª curva x1,5 também nos calibrados.
-    REGRA: Tadj <= Media Time SEMPRE (so descontos, nunca acrescimo): Tadj = Media Time - desconto medio simples (sem peso de recencia).
-    (A media ponderada por recencia sozinha podia passar da Media Time quando as corridas recentes eram mais lentas.)"""
+    """(tadj, n_excluidas, desconto_medio_s): TEMPO PROVÁVEL CORRENDO LIVRE.
+    Para cada corrida: desconta interferência/largada lenta (remarks) e converte para a distância de hoje.
+    Tadj = MELHOR (mais rápido) dos tempos limpos — fisicamente, é o tempo que o galgo faria sem trombadas.
+    Sempre <= Melhor Time real (o tempo livre não pode ser pior que o tempo já realizado).
+
+    CORREÇÃO v4.2: antes calculava `mtime - desconto_médio`, o que gerava Tadj > Melhor Time
+    quando o desconto era pequeno ou o piso `min(brutos) - 0.05` cortava o desconto da melhor corrida.
+    Agora usa `min(vals)` (o melhor tempo limpo) e mantém apenas a trava da corrida limpa como proteção.
+    """
     A = CFG["ADJ"]
     D = ctx["dist"]
     info = [(r, analisar_remarks(r["remarks"])) for r in R if r.get("caltm") and r["caltm"] > 0 and r.get("dist")]
@@ -484,7 +475,7 @@ def tempo_limpo(R, ctx, mtime=None):
     if not usar: return None, 0, 0.0
 
     def ref_split(r):
-        # largada lenta: referencia = mediana dos splits LIMPOS da mesma pista e distancia (splits de distancias diferentes nao se comparam)
+        # largada lenta: referencia = mediana dos splits LIMPOS da mesma pista e distancia
         limpos = [x["split"] for x, i in usar
                   if i["limpa"] and x.get("split") and x["split"] > 0 and x["dist"] == r["dist"] and x["track"] == r["track"]]
         return float(np.median(limpos)) if limpos else None
@@ -498,30 +489,29 @@ def tempo_limpo(R, ctx, mtime=None):
                 loss = min(max(r["split"] - rs, 0.0), A["split_loss_cap"])
             else:
                 loss = A[i["slow"]]
-        desc = min(max(i["interf"], loss), A["cap_total"])   # largada lenta e interferência costumam ser o mesmo problema: vale o maior
+        desc = min(max(i["interf"], loss), A["cap_total"])   # largada lenta e interferência: vale o maior
         b = _slope_para(r["track"]) if abs(r["dist"] - D) >= 1 else None
         bruto = _conv_tempo(r["caltm"], r["dist"], D, b)
         limpo = _conv_tempo(max(r["caltm"] - desc, 0.5), r["dist"], D, b)
         brutos.append(bruto)
         vals.append(limpo)
         descs.append(bruto - limpo)
-    piso = min(brutos) - 0.05
-    vals = [max(v, piso) for v in vals]
-    # Trava pela corrida limpa: se o galgo tem corridas sem remark, a corrida descontada nao pode ficar mais rapida que a
-    # melhor limpa dele (- tol_limpo). Evita supervalorizar corrida com varios remarks somados.
+
+    # Trava pela corrida limpa: se o galgo tem corridas SEM remark, a corrida descontada não pode ficar mais rápida que a
+    # melhor limpa dele (- tol_limpo). Evita supervalorizar uma corrida com vários remarks somados.
     lim = [b for (r, i), b in zip(usar, brutos) if i["limpa"]]
     if lim:
         pl = min(lim) - A["tol_limpo"]
         vals = [v if i["limpa"] else max(v, pl) for (r, i), v in zip(usar, vals)]
-    w = np.ones(len(vals)) / len(vals)   # SEM peso de recencia: media simples
-    n_excl = (len(info) - len(usar) if len(usar) != len(info) else 0)
+
+    # Tadj = MELHOR tempo limpo (mais rápido). Como mtime é a média harmônica dos mesmos tempos, mtime >= min(vals)
+    # sempre — o min() abaixo é só trava de segurança.
+    tadj = min(vals)
     if mtime is not None:
-        # desconto (s) = quanto cada corrida foi "atrapalhada" (media simples); Tadj = Media Time - desconto
-        desc_w = float(np.dot(w, [max(b - v, 0.0) for b, v in zip(brutos, vals)]))
-        tadj = max(mtime - desc_w, min(piso, mtime))
-        return min(tadj, mtime), n_excl, float(np.mean(descs))
-    v_med = float(np.dot(w, [D / t for t in vals]))
-    return D / v_med, n_excl, float(np.mean(descs))
+        tadj = min(tadj, mtime)
+
+    n_excl = (len(info) - len(usar) if len(usar) != len(info) else 0)
+    return tadj, n_excl, float(np.mean(descs))
 
 
 # =====================================================================
@@ -970,8 +960,6 @@ def calibracao_bytes():
     with open(path, "rb") as f: return f.read()
 
 
-
-
 # =====================================================================
 # OVERALL (TEMPO PROJETADO EM CORPOS) / RANKING
 # =====================================================================
@@ -1258,12 +1246,6 @@ def projetar_tempo(d, ctx):
     return t, var
 
 
-
-
-
-
-
-
 # ---------------------------------------------------------------------
 # AVB POR 6 CRITÉRIOS (unico-9; os de largada continuam calculados e gravados, mas não contam)
 #   V (vencedor) x D (desafiante). V precisa cumprir >= AVB["min_criterios"] (6) de 9 (máx. 3 reprovados):
@@ -1294,8 +1276,6 @@ def _le(v, d, margem=0.0):
     if v is None: return False
     if d is None: return True
     return round(float(v), 4) <= round(float(d) - margem, 4) + 1e-9
-
-
 
 
 def avb_chance(V, D):
@@ -1676,8 +1656,6 @@ def resolver_por_resultado(data_str, linhas):
         n += 1
     if n: _gravar_avb_csv(path, rows)
     return n
-
-
 
 
 def contar_pendentes(avb_path=None):
