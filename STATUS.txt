@@ -1,90 +1,44 @@
-Última atualização: 2026-12-08 17:04:45 UTC
-600 analisadas · 595 com resultado
+Última atualização: 2026-12-09 01:28:03 UTC
+606 analisadas · 601 com resultado
 
-16:07:25 15:07 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-16:08:44 Não consegui analisar 15:57 Romford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:09:19 15:13 Central Park: analisada (remarks ainda não publicados; 3 posições)
-16:10:38 Não consegui analisar 15:59 Valley (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:11:15 15:19 Monmore: analisada (remarks ainda não publicados; 3 posições)
-16:12:34 Não consegui analisar 11:34 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:13:10 15:22 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-16:14:29 Não consegui analisar 16:04 Monmore (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:15:00 15:26 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-16:16:18 Não consegui analisar 11:43 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:16:52 15:32 Central Park: analisada (remarks ainda não publicados; 3 posições)
-16:18:10 Não consegui analisar 11:45 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:18:41 15:38 Monmore: analisada (remarks ainda não publicados; 3 posições)
-16:20:34 11:52 Sheffield: analisada e com resultado.
-16:22:19 15:41 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-16:23:38 Não consegui analisar 12:01 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:24:12 15:44 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-16:25:30 Não consegui analisar 12:04 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:26:02 15:51 Central Park: analisada (remarks ainda não publicados; 3 posições)
-16:27:20 Não consegui analisar 16:16 Romford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:27:55 15:57 Monmore: analisada (remarks ainda não publicados; 3 posições)
-16:29:14 Não consegui analisar 16:18 Valley (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:29:45 15:59 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-16:31:03 Não consegui analisar 12:09 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:31:34 16:03 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-16:32:53 Não consegui analisar 12:18 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:33:26 16:09 Central Park: analisada (remarks ainda não publicados; 3 posições)
-16:34:44 Não consegui analisar 16:24 Monmore (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:35:21 16:16 Monmore: analisada (remarks ainda não publicados; 3 posições)
-16:36:39 Não consegui analisar 12:21 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:37:19 16:18 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-16:38:37 Não consegui analisar 12:26 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:39:17 16:22 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-16:40:35 Não consegui analisar 12:34 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:41:09 16:28 Central Park: analisada (remarks ainda não publicados; 3 posições)
-16:42:28 Não consegui analisar 12:38 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:43:00 16:34 Monmore: analisada (remarks ainda não publicados; 3 posições)
-16:44:18 Não consegui analisar 16:34 Romford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:44:50 16:37 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-16:46:08 Não consegui analisar 12:42 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:46:40 16:41 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-16:47:59 Não consegui analisar 16:37 Valley (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:48:32 16:47 Central Park: analisada (remarks ainda não publicados; 3 posições)
-16:49:51 Não consegui analisar 12:51 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:50:26 16:53 Monmore: analisada (remarks ainda não publicados; 3 posições)
-16:51:45 Não consegui analisar 12:54 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:52:17 16:56 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-16:53:36 Não consegui analisar 16:42 Monmore (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:54:11 16:59 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-16:55:30 Não consegui analisar 12:59 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:56:03 17:06 Central Park: analisada (remarks ainda não publicados; 3 posições)
-16:57:22 Não consegui analisar 13:08 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:57:54 17:12 Monmore: analisada (remarks ainda não publicados; 3 posições)
-16:59:12 Não consegui analisar 13:12 Tralee (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-16:59:45 17:14 Doncaster: analisada (remarks ainda não publicados; 3 posições)
-17:01:04 Não consegui analisar 13:17 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-17:01:40 17:18 Sunderland: analisada (remarks ainda não publicados; 3 posições)
-17:02:59 Não consegui analisar 13:26 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
-17:03:30 17:24 Central Park: analisada (remarks ainda não publicados; 3 posições)
-17:04:45 Total guardado: 600 corridas analisadas, 595 com resultado.
+01:16:27 2026-12-08: 114 corridas na lista.
+01:17:05 16:53 Romford: analisada e com resultado.
+01:18:24 2026-12-09: 175 corridas na lista.
+01:18:24 Tudo em dia. 175 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+01:18:59 17:01 Monmore: analisada e com resultado.
+01:20:14 Tudo em dia. 175 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+01:20:53 17:12 Romford: analisada e com resultado.
+01:22:08 Tudo em dia. 175 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+01:22:53 17:19 Monmore: analisada e com resultado.
+01:24:08 Tudo em dia. 175 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+01:24:53 17:31 Romford: analisada e com resultado.
+01:26:08 Tudo em dia. 175 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+01:26:48 17:37 Monmore: analisada e com resultado.
+01:28:03 Tudo em dia. 175 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 
 Últimas respostas do site:
-17:01:23 /results/blocks.sd?track_id=61&r_date=2026-12-07&r_time=17%3A18&blocks -> 200
-17:01:24 /results/blocks.sd?race_id=2239072&track_id=61&r_date=2026-12-07&r_tim -> 200
-17:01:26 /results/blocks.sd?race_id=2239072&track_id=61&r_date=2026-12-07&r_tim -> 200
-17:01:29 /card/blocks.sd?race_id=2239072&r_date=2026-12-07&blocks=card -> 580
-17:01:32 /card/blocks.sd?race_id=2239072&r_date=2026-12-07&blocks=card%2Cform -> 580
-17:01:35 /card/blocks.sd?race_id=2239072&r_date=2026-12-07&blocks=card-header%2 -> 580
-17:01:37 /card/blocks.sd?race_id=2239072&r_date=2026-12-07&blocks=form -> 580
-17:01:40 /card/blocks.sd?race_id=2239072&r_date=2026-12-07&blocks=form -> 580
-17:02:57 /card/race.sd?race_id=2238971&r_date=2026-12-08 -> 580
-17:02:59 /card/blocks.sd?race_id=2238971&r_date=2026-12-08&blocks=form -> 580
-17:03:02 /card/blocks.sd?race_id=2239012&r_date=2026-12-07&blocks=form -> 580
-17:03:04 /results/blocks.sd?track_id=70&r_date=2026-12-07&r_time=17%3A24&blocks -> 200
-17:03:06 /results/blocks.sd?track_id=70&r_date=2026-12-07&r_time=17%3A24&blocks -> 200
-17:03:07 /results/blocks.sd?track_id=70&r_date=2026-12-07&r_time=17%3A24&blocks -> 200
-17:03:09 /results/blocks.sd?track_id=70&r_date=2026-12-07&r_time=17%3A24&blocks -> 200
-17:03:10 /results/blocks.sd?track_id=70&r_date=2026-12-07&r_time=17%3A24&blocks -> 200
-17:03:11 /results/blocks.sd?track_id=70&r_date=2026-12-07&r_time=17%3A24&blocks -> 200
-17:03:13 /results/blocks.sd?track_id=70&r_date=2026-12-07&r_time=17%3A24&blocks -> 200
-17:03:14 /results/blocks.sd?race_id=2239012&track_id=70&r_date=2026-12-07&r_tim -> 200
-17:03:16 /results/blocks.sd?race_id=2239012&track_id=70&r_date=2026-12-07&r_tim -> 200
-17:03:19 /card/blocks.sd?race_id=2239012&r_date=2026-12-07&blocks=card -> 580
-17:03:21 /card/blocks.sd?race_id=2239012&r_date=2026-12-07&blocks=card%2Cform -> 580
-17:03:24 /card/blocks.sd?race_id=2239012&r_date=2026-12-07&blocks=card-header%2 -> 580
-17:03:27 /card/blocks.sd?race_id=2239012&r_date=2026-12-07&blocks=form -> 580
-17:03:30 /card/blocks.sd?race_id=2239012&r_date=2026-12-07&blocks=form -> 580
+01:24:33 /card/blocks.sd?race_id=2239111&r_date=2026-12-08&blocks=card -> 200
+01:24:41 /card/blocks.sd?race_id=2239111&r_date=2026-12-08&blocks=card%2Cform -> 200
+01:24:50 /card/blocks.sd?race_id=2239111&r_date=2026-12-08&blocks=card-header%2 -> 200
+01:24:51 /card/blocks.sd?race_id=2239111&r_date=2026-12-08&blocks=form -> 200
+01:24:52 /card/blocks.sd?race_id=2239111&r_date=2026-12-08&blocks=form -> 200
+01:26:08 /card/race.sd?race_id=2239098&r_date=2026-12-08 -> 404
+01:26:09 /card/blocks.sd?race_id=2239098&r_date=2026-12-08&blocks=form -> 200
+01:26:11 /card/blocks.sd?race_id=2239098&r_date=2026-12-08&blocks=form -> 200
+01:26:12 /results/blocks.sd?race_id=2239098&track_id=4&r_date=2026-12-08&blocks -> 200
+01:26:15 /results/blocks.sd?track_id=4&r_date=2026-12-08&r_time=17%3A37&blocks= -> 200
+01:26:16 /results/blocks.sd?race_id=2239098&track_id=4&r_date=2026-12-08&blocks -> 200
+01:26:18 /card/blocks.sd?race_id=2239098&track_id=4&r_date=2026-12-08&blocks=li -> 200
+01:26:20 /results/blocks.sd?track_id=4&r_date=2026-12-08&r_time=17%3A37&blocks= -> 200
+01:26:21 /results/blocks.sd?track_id=4&r_date=2026-12-08&r_time=17%3A37&blocks= -> 200
+01:26:23 /results/blocks.sd?track_id=4&r_date=2026-12-08&r_time=17%3A37&blocks= -> 200
+01:26:25 /results/blocks.sd?track_id=4&r_date=2026-12-08&r_time=17%3A37&blocks= -> 200
+01:26:27 /results/blocks.sd?track_id=4&r_date=2026-12-08&r_time=17%3A37&blocks= -> 200
+01:26:28 /results/blocks.sd?track_id=4&r_date=2026-12-08&r_time=17%3A37&blocks= -> 200
+01:26:30 /results/blocks.sd?race_id=2239098&track_id=4&r_date=2026-12-08&r_time -> 200
+01:26:31 /results/blocks.sd?race_id=2239098&track_id=4&r_date=2026-12-08&r_time -> 200
+01:26:34 /card/blocks.sd?race_id=2239098&r_date=2026-12-08&blocks=card -> 200
+01:26:36 /card/blocks.sd?race_id=2239098&r_date=2026-12-08&blocks=card%2Cform -> 200
+01:26:45 /card/blocks.sd?race_id=2239098&r_date=2026-12-08&blocks=card-header%2 -> 200
+01:26:46 /card/blocks.sd?race_id=2239098&r_date=2026-12-08&blocks=form -> 200
+01:26:47 /card/blocks.sd?race_id=2239098&r_date=2026-12-08&blocks=form -> 200
