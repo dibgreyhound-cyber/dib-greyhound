@@ -1985,9 +1985,13 @@ def analisar(c, classe_in, dist_in, pp_in):
         st.markdown(dib_ui.bloco_resultado(p, _real, badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
         if not any(l.get("split") for l in _real):
             try:
-                _ex = next((f for d_ in (buscar_form_raw(c["id"], c["data"]) or []) for f in d_.get("forms", [])
-                            if str(f.get("raceId", f.get("race_id", ""))) == str(c["id"]) or str(f.get("raceTime", ""))[:10] == c["data"]), None)
-                st.caption("🧪 Split não encontrado. Campos da corrida no Form: " + (", ".join(sorted(map(str, _ex.keys()))) if _ex else "(a corrida não está no Form ainda)"))
+                _ex = None
+                for d_ in (_form_fresco(c["id"], c["data"]) or []):
+                    for f in d_.get("forms", []):
+                        if dib.norm_run(f)["date_str"] == c["data"] and dib.norm_run(f)["fin"]:
+                            _ex = f; break
+                    if _ex: break
+                st.caption("🧪 Split não encontrado. Linha da corrida no Form: " + (json.dumps(_ex, ensure_ascii=False)[:900] if _ex else "(a corrida não está no Form)"))
             except Exception as _e:
                 st.caption(f"🧪 Split não encontrado ({type(_e).__name__}).")
         if len(_real) < _n_esp:
@@ -2445,3 +2449,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
