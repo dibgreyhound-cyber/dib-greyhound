@@ -1972,6 +1972,13 @@ def analisar(c, classe_in, dist_in, pp_in):
     _real = resultado_corrida(c, _n_esp)
     if _real:
         st.markdown(dib_ui.bloco_resultado(p, _real, badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
+        if not any(l.get("split") for l in _real):
+            try:
+                _ex = next((f for d_ in (buscar_form_raw(c["id"], c["data"]) or []) for f in d_.get("forms", [])
+                            if str(f.get("raceId", f.get("race_id", ""))) == str(c["id"]) or str(f.get("raceTime", ""))[:10] == c["data"]), None)
+                st.caption("🧪 Split não encontrado. Campos da corrida no Form: " + (", ".join(sorted(map(str, _ex.keys()))) if _ex else "(a corrida não está no Form ainda)"))
+            except Exception as _e:
+                st.caption(f"🧪 Split não encontrado ({type(_e).__name__}).")
         if len(_real) < _n_esp:
             st.caption(f"O app só leu as {len(_real)} primeiras posições de {_n_esp} galgos. O site publica o resultado completo uns 10 a 15 minutos "
                        "depois da corrida, então o app está lendo o endereço errado (o da lista do encontro, que só tem o top 3). "
