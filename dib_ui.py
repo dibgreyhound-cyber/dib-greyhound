@@ -187,7 +187,8 @@ _COM_FRASES = {
     "fast finish": "Final rápido", "fin well": "Terminou forte", "mid-track": "Pelo meio da pista", "railed": "Correu por dentro",
     "disputed lead": "Disputou a liderança", "fell": "Caiu", "stumbled": "Tropeçou", "pulled up": "Parou de correr",
     "wide run-in": "Aberto na reta final", "crowded run-in": "Apertado na reta final", "bumped run-in": "Trombou na reta final",
-    "slowly into stride": "Largada lenta", "ran on late": "Reagiu no fim",
+    "slowly into stride": "Largada lenta", "challenged run up": "Desafiou na reta final", "challenged run-up": "Desafiou na reta final",
+    "led run up": "Liderou na reta final", "ran on run up": "Reagiu na reta final", "finished well run up": "Terminou forte na reta final", "ran on late": "Reagiu no fim",
 }
 _COM_VERBO = {"bumped": "Trombou", "baulked": "Obstruído", "checked": "Contido", "hampered": "Atrapalhado", "crowded": "Apertado",
               "blocked": "Bloqueado", "impeded": "Impedido", "squeezed": "Espremido", "hit": "Bateu", "fought": "Brigou",
