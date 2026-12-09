@@ -549,7 +549,7 @@ def _resultado_do_form(race_id, data_str, fresco=False):
             linhas.append({"pos": int(n["fin"]), "trap": int(trap_dog) if trap_dog else None, "nome": dog.get("dogName", "?"),
                            "rid": str(race_id), "sp": str(_get(f, "sp", EXTRA) or ""),
                            "tempo": f"{tempo:.2f}" if tempo else "", "margem": "" if n["by"] is None else str(n["by"]),
-                           "coment": n["remarks"], "bends": n["bends"]})
+                           "coment": n["remarks"], "bends": n["bends"], "split": n.get("split")})
             break
     return sorted(linhas, key=lambda x: x["pos"])
 
@@ -773,7 +773,7 @@ def _aco_resultado(c, data_str):
         except Exception:
             pass
     real = [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
-             "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", "")} for l in (linhas_ or []) if l.get("pos")]
+             "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", ""), "split": l.get("split")} for l in (linhas_ or []) if l.get("pos")]
     if real:
         _fechar_confrontos(data_str, linhas_)     # fecha também os confrontos no log de AvBs e do Overall
     return real
@@ -1734,7 +1734,7 @@ def resultado_corrida(c, n_esp=None):
         except Exception as ex:
             diag.append(f"Endereços de resultado: erro {type(ex).__name__}")
     real = [{"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
-             "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", "")} for l in (linhas or []) if l.get("pos")]
+             "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", ""), "split": l.get("split")} for l in (linhas or []) if l.get("pos")]
     if ent and ent.get("real") and len(ent["real"]) > len(real):
         real = ent["real"]          # nunca troca um resultado maior por um menor
     cache[chave] = {"real": real, "ts": time.time(), "diag": diag}
@@ -1749,10 +1749,10 @@ def texto_resultado(c, p, real):
     ov = {d["trap"]: d["overall"] for d in p["rank"]}
     real = sorted(real, key=lambda x: x.get("pos") or 99)
     t = ["**🏁 Resultado da corrida (corrida finalizada; posições que o site já publicou)**",
-         "| Real | Trp | Galgo | SP | Tempo | Margem | Curvas | Comentário (remarks) | Previsto | Overall |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
+         "| Real | Trp | Galgo | SP | Tempo | Margem | Split | Curvas | Comentário (remarks) | Previsto | Overall |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
     for l in real:
-        t.append(f"| {l.get('pos')}º | {l.get('trap') or '-'} | {l.get('nome')} | {l.get('sp') or '-'} | {l.get('tempo') or '-'} | {l.get('margem') or '-'} | "
+        t.append(f"| {l.get('pos')}º | {l.get('trap') or '-'} | {l.get('nome')} | {l.get('sp') or '-'} | {l.get('tempo') or '-'} | {l.get('margem') or '-'} | {l.get('split') or '-'} | "
                  f"{l.get('bends') or '-'} | {l.get('coment') or '-'} | {prev.get(l.get('trap'), '-')}º | {_ov(ov[l['trap']]) if l.get('trap') in ov else '-'} |")
     fav, venc = p["rank"][0], real[0]
     top3_real = {l.get("trap") for l in real[:3] if l.get("trap")}
@@ -1779,7 +1779,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo unico-13 por magnitude: 10 critérios com pesos (Largada 8, Méd. Split 9, Melhor Split 7, Cons. Split 4, Recuperação 15, Tadj 21, Méd. Time 16, Melhor Time 4, Cons. Time 4, Categoria 12 = 100, ajustados por máxima verossimilhança no top 3 real), cada um como z-score dentro da corrida; trava: ganho de Largada/Split cai se a Recuperação é negativa; trânsito previsto hoje = desconto pequeno · Chance = 85% softmax do Overall (tau 30) + 15% ponte de largada, alinhada à ordem do Overall · AvB ÚNICO = 6 critérios de número/tempo, todos cumpridos: Overall, Melhor Time, Média Time, Tadj, Recuperação e Confiança; a largada (Melhor Split, Média Split, Largada da leitura) aparece como informação, mas não conta, porque nos dados reais não previu o vencedor; eliminatórios: Overall V ≥ D+5, chance do V ≥ 58%, Categoria V ≥ D, Recuperação do V ≥ 0% e ≥ a do D, Média Time e Tadj do V pelo menos 0,25 s mais rápidos que os do D, Confiança, Dias sem correr do V ≤ 14, tempo projetado não apontar o D e o V não ser cortado pelo D na 1ª curva (leitura); sem nível Forte (não validado); selo Cons. top 3 = V e D no top 3 de Cons. Split e Cons. Time")
+    txt.append("(Modelo novo-1d: Overall = soma de 4 critérios. Velocidade 0-100 = m/s das 5 últimas corridas na MESMA distância de hoje (sem HP, Trial entra), comparada linha a linha com cada adversário · Categoria 0-20 = média da escala A1=20…A11=0 nas últimas 5 corridas (não-A, Trial e HP = 0) ± bônus da última vs hoje · Média Split 30/25/20/15/10/5 pela posição · BRT 6/5/4/3/2/1 pela posição (BRT a mais de 3 s da Média Time é descartado). Dado faltando = 0 pontos. Chance = softmax do Overall (tau 50), sem ponte de largada. Corridas oficiais = mesma família de classe da corrida de hoje (A com A, D com D…); Confiança = 20 pts por corrida oficial na distância exata (máx. 100). AvB: obrigatórios = Overall do V maior, Categoria V ≥ D, Média Time V pelo menos 0,15 s mais rápida e Confiança dos dois ≥ 40%; entre Cons. Split/Time, Média Split (ou Recuperação), Recuperação e D não Trombador, no máximo 1 pode falhar; todos os pares aprovados aparecem, com o nº de critérios cumpridos (8/8 ou 7/8))")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1819,22 +1819,22 @@ def gerar_texto_analise(c, p):
     lt = p["ctx"].get("leitura")
     if lt:
         txt.append("**Leitura da corrida (largada)**")
-        txt.append("| Largada | Trp | Galgo | Estilo | Nota de saída | Lidera 1ª curva | Trânsito | Chance Overall | Chance ponte | Chance final |")
-        txt.append("|---|---|---|---|---|---|---|---|---|---|")
+        txt.append("| Largada | Trp | Galgo | Estilo | Nota de saída | Lidera 1ª curva | Trânsito | Chance de vitória |")
+        txt.append("|---|---|---|---|---|---|---|---|")
         _en = {"trilho": "por dentro", "meio": "pelo meio", "aberto": "por fora"}
         _f1 = lambda v: f"{v:.0f}%" if v is not None else "-"
         for d in sorted([x for x in p["rank"] if x.get("leit")], key=lambda x: x["leit"]["saida_pos"]):
             l = d["leit"]
             txt.append(f"| {l['saida_pos']}º | {d['trap']} | {d['name']} | {_en.get(l.get('estilo'), 'sem marca')} | {l['saida']:.2f} | {l.get('p_lider', 0):.0f}% | {l['risco_txt']} | "
-                       f"{_f1(d.get('p_vit_ov'))} | {_f1(d.get('p_vit_ponte'))} | {_f1(d.get('p_vit'))} |")
-        txt.append("(Chance final = 70% Overall + 30% ponte de largada, reordenada pela ordem do Overall.)")
+                       f"{_f1(d.get('p_vit'))} |")
+        txt.append("(A leitura da largada é só informativa; a chance de vitória vem do Overall.)")
         txt.append("")
 
     classif = " > ".join(f"{d['pos']}º [T{d['trap']}] {d['overall']:.0f}pts" for d in p["rank"])
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (6 de 6 critérios)**")
+    txt.append("**AVBs (obrigatórios + no máx. 1 falha)**")
     if not p["s1"]:
         txt.append("Nenhum confronto cumpriu os 6 critérios.")
     else:
@@ -2412,3 +2412,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
