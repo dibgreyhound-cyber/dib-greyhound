@@ -811,10 +811,10 @@ def acomp_backfill(dias_min=3, dias_max=12, max_n=1):
                 completo = []
                 for l in novo:
                     a_ = antigos.get(l.get("trap")) or {}
-                    for k_ in ("coment", "bends", "sp", "tempo", "margem"):
+                    for k_ in ("coment", "bends", "sp", "tempo", "margem", "split"):
                         if not l.get(k_) and a_.get(k_): l[k_] = a_[k_]
                     completo.append({"pos": l.get("pos"), "trap": l.get("trap"), "nome": l.get("nome"), "sp": l.get("sp"), "tempo": l.get("tempo"),
-                                     "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", "")})
+                                     "margem": l.get("margem"), "coment": l.get("coment"), "bends": l.get("bends", ""), "split": l.get("split")})
                 e["real"] = completo
                 _fechar_confrontos(data_str, novo)
             _aco_gravar(dados)
@@ -865,7 +865,7 @@ def acomp_passo(corridas, data_str, cache=None):
                 antigos = {l.get("trap"): l for l in e["real"]}
                 for l in novo:
                     a_ = antigos.get(l.get("trap")) or {}
-                    for k_ in ("coment", "bends", "sp", "tempo", "margem"):
+                    for k_ in ("coment", "bends", "sp", "tempo", "margem", "split"):
                         if not l.get(k_) and a_.get(k_): l[k_] = a_[k_]
                 e["real"] = novo
             por_trap = {l.get("trap"): l for l in novo or []}
@@ -1691,6 +1691,21 @@ def _pedir_resultado_agora(rid):
     st.session_state["_res_forcar"] = rid
 
 
+def _preencher_split(real, c):
+    """Resultados guardados antes de existir o campo 'split' (sectional): completa pelo Form (em cache, sem pedir de novo ao site)."""
+    if not real or all(l.get("split") for l in real):
+        return real
+    try:
+        novo = {l.get("trap"): l for l in (_resultado_do_form(c["id"], c["data"]) or [])}
+    except Exception:
+        return real
+    out = []
+    for l in real:
+        n_ = novo.get(l.get("trap")) or {}
+        out.append({**l, "split": l.get("split") or n_.get("split")} if n_.get("split") and not l.get("split") else l)
+    return out
+
+
 def resultado_corrida(c, n_esp=None):
     """Resultado da corrida FINALIZADA, ou [] se ainda não terminou/não saiu. Primeiro usa o que o acompanhamento já guardou
     (sem pedir nada ao site); senão busca no Form dos galgos e, se vier incompleto, nos endereços de resultado — só depois da
@@ -1699,7 +1714,7 @@ def resultado_corrida(c, n_esp=None):
     try:
         e = (_aco_ler().get(c["data"]) or {}).get(c["id"]) or {}
         if e.get("real"):
-            return e["real"]
+            return _preencher_split(e["real"], c)
     except Exception:
         pass
     try:
@@ -2412,4 +2427,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
