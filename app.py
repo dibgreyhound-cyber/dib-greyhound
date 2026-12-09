@@ -138,6 +138,7 @@ RES = {
     "tempo": ["calcRTimeS", "calcRTimes", "calTm", "finishTime", "winnersTimeS", "winTime", "time"],
     "margem": ["rpDistDesc", "distBtn", "by", "beatenDistance"],
     "coment": ["closeUpCmnt", "comment", "cmnt", "commentary", "description"],
+    "split": ["sectionalTime", "sectionalTimeS", "split", "splitTime", "sectional"],
 }
 EXTRA = {"winsec": ["winnerOrSecond", "winSec", "wnSec", "winnerName", "secondName"],
          "sp": ["SP", "sp", "startingPrice", "price"],
@@ -366,6 +367,7 @@ def achar_resultados(obj, race_id=None):
                     "pos": int(m.group()), "trap": int(t.group()) if t else None, "nome": nome, "rid": rid,
                     "sp": str(_get(o, "sp", RES) or ""), "tempo": str(_get(o, "tempo", RES) or ""),
                     "margem": str(_get(o, "margem", RES) or ""), "coment": str(_get(o, "coment", RES) or ""),
+                    "split": dib.to_float(_get(o, "split", RES)),
                     "dog_id": str(o.get("dogId", "") or ""),
                 }
                 # winnersTimeS é o tempo do VENCEDOR (vem repetido em todos): só vale para o 1º
@@ -2062,14 +2064,15 @@ def analisar(c, classe_in, dist_in, pp_in):
         st.markdown(dib_ui.bloco_resultado(p, _real, badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
         if not any(l.get("split") for l in _real):
             try:
-                _ex = None
-                for d_ in (_form_fresco(c["id"], c["data"]) or []):
-                    for f in d_.get("forms", []):
-                        if dib.norm_run(f)["fin"] and (dib.norm_run(f)["date_str"] == c["data"]
-                                                       or str(f.get("raceId", f.get("race_id", ""))) == str(c["id"])):
-                            _ex = f; break
-                    if _ex: break
-                st.caption("🧪 Split não encontrado. Linha da corrida no Form: " + (json.dumps(_ex, ensure_ascii=False)[:900] if _ex else "(a corrida não está no Form)"))
+                _fd = _form_fresco(c["id"], c["data"]) or []
+                _lin = []
+                for d_ in _fd[:2]:
+                    fs = d_.get("forms", [])
+                    _lin.append(f"{d_.get('dogName')}: {len(fs)} linhas; datas: " + ", ".join(str(dib.norm_run(f)['date_str']) for f in fs[:3]))
+                _f0 = (_fd[0].get("forms") or [None])[0] if _fd else None
+                st.caption(f"🧪 Split não encontrado. Form fresco: {len(_fd)} galgos. " + " | ".join(_lin))
+                if _f0:
+                    st.text_area("Linha mais recente do 1º galgo no Form:", json.dumps(_f0, ensure_ascii=False)[:1200], height=140)
                 if _SPLIT_DIAG.get("tent"):
                     st.text_area("Tentativas na ficha do galgo:", "\n".join(_SPLIT_DIAG["tent"]), height=160)
             except Exception as _e:
@@ -2529,3 +2532,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
