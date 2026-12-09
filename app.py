@@ -106,6 +106,11 @@ CAND_CARD = (
     {"ctrl": "results", "params": ["race_id", "track_id", "r_date"], "blocks": "list"},
     {"ctrl": "results", "params": ["race_id", "track_id", "r_date"], "blocks": "meetingHeader%2Clist"},
     {"ctrl": "card", "params": ["race_id", "track_id", "r_date"], "blocks": "list"},
+    {"ctrl": "results", "params": ["race_id", "track_id", "r_date", "r_time"], "blocks": "meetingHeader%2Cresults-meeting-pager%2Clist"},
+    {"ctrl": "results", "params": ["race_id", "track_id", "r_date"], "blocks": "meetingHeader%2Cresults-meeting-pager%2Clist"},
+    {"ctrl": "card", "params": ["race_id", "track_id", "r_date", "r_time"], "blocks": "list"},
+    {"ctrl": "card", "params": ["race_id", "track_id", "r_date", "r_time"], "blocks": "meetingHeader%2Cresults-meeting-pager%2Clist"},
+    {"ctrl": "results", "params": ["race_id", "track_id", "r_date", "r_time"], "blocks": "results-dog-header"},
     *({"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": b} for b in _RMR),
     *({"ctrl": "results", "params": ["race_id", "track_id", "r_date", "r_time"], "blocks": b} for b in _RMR[:2]),
     {"ctrl": "card", "params": ["race_id", "r_date"], "blocks": "card"},
@@ -476,7 +481,7 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
     testes, t0 = [], time.time()
     melhor = (None, [])  # (padrao, linhas) com mais linhas
     if completo:   # candidatos baseados na config real do site primeiro (inclui /card/ com bloco list)
-        for pad in CAND_CARD[:3]:
+        for pad in CAND_CARD[:8]:
             u = _url_res(pad["ctrl"], tuple(pad["params"]), pad["blocks"], race_id, data_str, track_id, r_time)
             if not u:
                 continue
@@ -1339,7 +1344,8 @@ def varrer_site():
         "result": _contextos(ctrl, r"result", 70, 15),
         "cfg_blocos": sorted({m.group(1) for m in re.finditer(r"""['"]([a-z]+(?:[-_][a-z0-9]+)+)['"]\s*:\s*\{""", tudo)})[:200],
         "res_ctx": _contextos(tudo, r"result-meeting-result|results-dog|resultMeeting|results-meeting|result-race|resultsDog", 320, 14),
-        "cfg_res": [t for t in (re.findall(r"""["'](?:result-meeting-result|results-dog|card-meeting-result)["']\s*:\s*\{.{0,900}""", tudo, flags=re.S))],
+        "cfg_res": [m.group(1) for m in re.finditer(r"""(?=(["'](?:results-dog|results-dog-header|results-meeting-pager)["']\s*:\s*\{.{0,1100}))""", tudo, flags=re.S)][:3],
+        "req_ctx": _contextos(tudo, r"blocks\.sd|/blocks|\.sd['\"]|dataType|type\s*:\s*['\"](?:POST|GET)", 260, 14),
         "replay": _contextos("\n".join(t for t in textos.values() if "MediaElement.js" not in t[:3000] and "jQuery" not in t[:3000]),
                              r"clip_?id|clip-id|replay|video[_-]?url|\.mp4|m3u8|rtmp", 110, 25),
     }
@@ -1376,6 +1382,7 @@ def painel_descobrir(c, sufixo=""):
                   "BLOCOS (extraidos do controllers): " + ", ".join(v["blocos_ctrl"]),
                   "SCRIPTS: " + ", ".join(v["scripts"]),
                   "BLOCOS CONFIGURADOS: " + ", ".join(v["cfg_blocos"]),
+                  "COMO O SITE FAZ A REQUISICAO:", *v["req_ctx"],
                   "CONFIG DOS BLOCOS DE RESULTADO:", *[t.replace("\n", " ") for t in v["cfg_res"][:4]],
                   "CTRL BLOCKS:", *v["ctrl_blocks"], "CTRL ROTAS:", *v["rotas"], "CTRL RESULT:", *v["result"],
                   f"RESPOSTAS NAO VAZIAS ({len(nao_vazios)}):",
