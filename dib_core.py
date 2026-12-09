@@ -179,7 +179,7 @@ CFG = {
             "overall_dif_min": 10.0,  # Overall (0-100): V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
             "dias_max": 14,           # ELIMINATÓRIO: V não pode estar há mais de 14 dias sem correr
-            "tempo_dif_min": 0.25,    # Média Time e Tadj: V precisa ser >= 0,25 s mais baixo que o desafiante (unico-13: com 0,15 s o acerto era 66%, com 0,25 s ~71%; testado em 448 corridas, nas duas metades)
+            "tempo_dif_min": 0.10,    # Média Time e Tadj (novo-1e: 0,10 s): V precisa ser >= 0,25 s mais baixo que o desafiante (unico-13: com 0,15 s o acerto era 66%, com 0,25 s ~71%; testado em 448 corridas, nas duas metades)
             # --- usados só no tempo projetado antigo (mantido apenas como referência técnica; NÃO entra no Overall nem no AvB) ---
             "w_tadj": 0.45, "w_mtime": 0.35, "w_brt": 0.20, "risk_k": 0.5,
             "brt_max_dias": 90, "brt_grade_gap": 2,
@@ -1276,7 +1276,8 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
 # acertou MENOS (55% contra 64-70% quando não cumpria), nos dois dias. Média Time e Tadj, ao contrário, separam bem (V >= 0,2 s melhor: 67%).
 # novo-1d: Overall, Categoria, Média Time e Confiança são obrigatórios; dos outros 4, até 1 pode falhar (dado ausente em V ou D conta como falha)
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_cat", "Categoria V ≥ D"), ("c_cons", "Cons. Split e Cons. Time V ≤ D"),
-            ("c_msr", "Média Split V menor (ou Recuperação maior)"), ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"),
+            ("c_msr", "Média Split V menor (ou Recuperação maior)"), ("c_mtime", "Média Time V ≥ 0,10 s mais rápida"),
+            ("c_tadj", "Tadj V ≥ 0,10 s mais rápido"),
             ("c_rec", "Recuperação V ≥ D"), ("c_trom", "Desafiante não é Trombador"), ("c_conf", "Confiança dos dois ≥ 40%")]
 N_CRIT = len(AVB_CRIT)
 
@@ -1298,13 +1299,13 @@ def avb_chance(V, D):
 
 # MODELO ÚNICO de AvB (unico-9): Overall do V >= D+5, 6 de 6 critérios de número/tempo, chance >= 58% (tau 30), cortes de qualidade
 # (Confiança, dias, Recuperação, Tadj, Média Time, tempo projetado, leitura). Cons. Split/Time, Corpos e Trombador não são mais eliminatórios.
-AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "corpos_min": 0.0, "conf_min": 40.0}}
+AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.10, "corpos_min": 0.0, "conf_min": 40.0}}
 
 
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1d"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1f"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1344,7 +1345,7 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance(V, D), fl.get("p_tempo")
 
 
-AVB_OBRIGATORIOS = ("c_ov", "c_cat", "c_mtime", "c_conf")   # Overall, Categoria, Média Time e Confiança: eliminatórios (não podem falhar)
+AVB_OBRIGATORIOS = ("c_ov", "c_mtime", "c_tadj", "c_conf")   # Overall, Média Time, Tadj e Confiança: eliminatórios (Categoria entra entre os outros, com até 1 falha) (não podem falhar)
 
 
 def _aprova_flags(f):
@@ -1370,7 +1371,7 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_time": _le(V.get("time"), D.get("time")),
          "c_msplit": _le(V.get("msplit"), D.get("msplit")),
          "c_mtime": (V.get("mtime") is not None and D.get("mtime") is not None and _v4(V["mtime"]) <= _v4(D["mtime"]) - m + 1e-9),
-         "c_tadj": _le(V.get("tadj"), D.get("tadj"), m),
+         "c_tadj": (V.get("tadj") is not None and D.get("tadj") is not None and _v4(V["tadj"]) <= _v4(D["tadj"]) - m + 1e-9),
          "c_rec": (V.get("rec") is not None and D.get("rec") is not None and rv >= rd),
          "c_conf": V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"]}
     # LEITURA DA CORRIDA no par: critério = V sai à frente do D na 1ª curva; ELIMINATÓRIO = o D (rápido, por dentro) tende a cortar o V
@@ -2431,3 +2432,4 @@ def _mostrar_logo(largura=None):
     maxw = f"max-width:{int(largura)}px;" if largura else ""
     st.markdown(f"<div style='margin:-6px 0 -2px 0;line-height:0'><img src='data:image/{mc};base64,{c}' style='display:block;width:100%;{maxw}height:auto'></div>",
                 unsafe_allow_html=True)
+
