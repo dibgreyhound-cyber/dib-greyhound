@@ -232,8 +232,7 @@ def bloco_resultado(p, real, badge):
             f"<div style='flex:1'><b>{_e(l.get('nome'))}</b>"
             f"<div style='font-size:.82rem;color:var(--dib-mute)'>{det}</div>"
             + (f"<div style='font-size:.8rem;font-style:italic;color:var(--dib-mute)'>"
-               f"{('(' + _e(l.get('split')) + ') ') if l.get('split') else ''}{_e(traduzir_comentario(l.get('coment')))}"
-               f"<span style='opacity:.6'> — {_e(l.get('coment'))}</span></div>" if (l.get("coment") or l.get("split")) else "")
+               f"{('(' + _e(l.get('split')) + ') ') if l.get('split') else ''}{_e(traduzir_comentario(l.get('coment')))}</div>" if (l.get("coment") or l.get("split")) else "")
             + "</div>"
             f"<span style='font-size:.85rem;color:{cor};white-space:nowrap'>previsto {pv if pv else '-'}º</span></div>")
     venc = sorted(real, key=lambda x: x.get("pos") or 99)[0]
