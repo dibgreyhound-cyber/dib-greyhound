@@ -528,6 +528,18 @@ def _form_fresco(race_id, data_str):
     return []
 
 
+def _split_da_linha(f, n):
+    """Split (sectional) da linha do Form: campo normal ou, se faltar, qualquer campo cujo nome lembre split/sectional."""
+    if n.get("split"):
+        return n["split"]
+    for k, v in (f or {}).items():
+        if re.search(r"split|sect", str(k), re.I) and v not in (None, "", 0, "0"):
+            x = dib.to_float(v)
+            if x:
+                return x
+    return None
+
+
 def _resultado_do_form(race_id, data_str, fresco=False):
     """Resultado COMPLETO (todos os galgos, com SP, tempo, margem e comentário) lido do Form: depois que a corrida acontece,
     ela aparece nas corridas anteriores de cada galgo, com a data dela."""
@@ -549,7 +561,7 @@ def _resultado_do_form(race_id, data_str, fresco=False):
             linhas.append({"pos": int(n["fin"]), "trap": int(trap_dog) if trap_dog else None, "nome": dog.get("dogName", "?"),
                            "rid": str(race_id), "sp": str(_get(f, "sp", EXTRA) or ""),
                            "tempo": f"{tempo:.2f}" if tempo else "", "margem": "" if n["by"] is None else str(n["by"]),
-                           "coment": n["remarks"], "bends": n["bends"], "split": n.get("split")})
+                           "coment": n["remarks"], "bends": n["bends"], "split": _split_da_linha(f, n)})
             break
     return sorted(linhas, key=lambda x: x["pos"])
 
@@ -1988,7 +2000,8 @@ def analisar(c, classe_in, dist_in, pp_in):
                 _ex = None
                 for d_ in (_form_fresco(c["id"], c["data"]) or []):
                     for f in d_.get("forms", []):
-                        if dib.norm_run(f)["date_str"] == c["data"] and dib.norm_run(f)["fin"]:
+                        if dib.norm_run(f)["fin"] and (dib.norm_run(f)["date_str"] == c["data"]
+                                                       or str(f.get("raceId", f.get("race_id", ""))) == str(c["id"])):
                             _ex = f; break
                     if _ex: break
                 st.caption("🧪 Split não encontrado. Linha da corrida no Form: " + (json.dumps(_ex, ensure_ascii=False)[:900] if _ex else "(a corrida não está no Form)"))
@@ -2449,4 +2462,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
