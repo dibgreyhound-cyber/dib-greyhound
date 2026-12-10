@@ -2452,16 +2452,6 @@ def main():
         if st.button("🔄 Recarregar lista"):
             buscar_lista.clear()
             st.rerun()
-        if st.button("🔌 Reiniciar conexão com o site", help="Use se aparecer 'HTTP Error 580': refaz a conexão e limpa as respostas guardadas, sem precisar dar reboot."):
-            _r = http()
-            _r.usuario = _Http()
-            _r.fundo = _Http()
-            for _f in (buscar_lista, buscar_form_raw, buscar_post_pick):
-                try: _f.clear()
-                except Exception: pass
-            st.session_state.pop("pp_pausa", None)
-            st.rerun()
-
         sel = st.session_state.get("sel")
         if not corridas:
             st.warning("Não consegui carregar a lista. Veja o diagnóstico abaixo.")
@@ -2529,4 +2519,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
