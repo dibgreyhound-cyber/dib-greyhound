@@ -178,7 +178,7 @@ CFG = {
             "prob_min": 58.0, "forte_prob": 101.0, "forte_tempo": 60.0,   # AvB único: chance mínima (tau 30: 58% = ~9,5 pts de Overall). Nível Forte DESATIVADO (forte_prob > 100): nos dados o Forte não acertou mais que o Padrão
             "overall_dif_min": 10.0,  # Overall (0-100): V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
-            "dias_max": 14,           # ELIMINATÓRIO: V não pode estar há mais de 14 dias sem correr
+            "dias_max": 15,           # ELIMINATÓRIO: V não pode estar há mais de 15 dias sem correr
             "tempo_dif_min": 0.10,    # Média Time e Tadj (novo-1e: 0,10 s): V precisa ser >= 0,25 s mais baixo que o desafiante (unico-13: com 0,15 s o acerto era 66%, com 0,25 s ~71%; testado em 448 corridas, nas duas metades)
             # --- usados só no tempo projetado antigo (mantido apenas como referência técnica; NÃO entra no Overall nem no AvB) ---
             "w_tadj": 0.45, "w_mtime": 0.35, "w_brt": 0.20, "risk_k": 0.5,
@@ -774,6 +774,19 @@ def _cat_pts(g):
     return _ESCALA_CAT.get(n, 0) if n else 0   # fora da escala (Trial, HP, OR, D, S, A12+) = 0
 
 
+def _grade_fam_num(g):
+    """(familia, numero) de uma classe numerada: A3 -> ('A', 3), D4 -> ('D', 4); (None, None) se nao houver numero (HP, Trial...)."""
+    m = re.fullmatch(r"([A-Z]+)(\d{1,2})", str(g or "").strip().upper())
+    return (m.group(1), int(m.group(2))) if m else (None, None)
+
+
+def _cat_pts_fam(g, fam):
+    """Pontos da escala (N1=20 ... N11=0) so se a classe `g` for da familia `fam`; senao None (nao entra na media)."""
+    f, n = _grade_fam_num(g)
+    if f is None or f != fam: return None
+    return _ESCALA_CAT.get(n, 0)
+
+
 def analisar_galgo(dog, ctx):
     if dog.get("name") == "vacant":
         return {"name": "vacant", "trap": dog["trap"], "runs": [], "val": [], "nd": True,
@@ -815,14 +828,18 @@ def analisar_galgo(dog, ctx):
         d["perfil"], d["remarks_translated"] = "Sem dados", []   # galgo sem corridas oficiais: campos mínimos para as telas não quebrarem
         return d
 
-    # --- Categoria (critério 2 do Overall, novo-1): média da escala das últimas 5 corridas (qualquer classe; Trial, HP e fora de A valem 0)
-    #     + bônus +1 se hoje o galgo DESCE de classe em relação à última corrida, -1 se SOBE, 0 se igual ou se a última não for classe A.
+    # --- Categoria (critério 2 do Overall, novo-2): média da escala só das corridas da mesma família de classe de hoje entre as últimas 5
+    #     + bônus +2 se hoje o galgo DESCE de classe em relação à última corrida (vem de classe menor), -2 se SOBE, 0 se igual ou se a última não for classe A.
     ult5 = todas[:5]
-    d["cat_media"] = (sum(_cat_pts(r["grade"]) for r in ult5) / len(ult5)) if ult5 else 0.0
-    hoje_a, ult_a = _grade_a(ctx.get("classe")), (_grade_a(todas[0]["grade"]) if todas else None)
+    fam_hoje = _familia(ctx.get("classe"))
+    pts_fam = [p for p in (_cat_pts_fam(r["grade"], fam_hoje) for r in ult5) if p is not None]   # so corridas da MESMA familia de hoje (A com A, D com D...)
+    d["cat_media"] = (sum(pts_fam) / len(pts_fam)) if pts_fam else 0.0
+    d["cat_n"] = len(pts_fam)
+    _fh, hoje_n = _grade_fam_num(ctx.get("classe"))
+    _fu, ult_n = _grade_fam_num(todas[0]["grade"]) if todas else (None, None)
     mod = 0.0
-    if hoje_a and ult_a:
-        mod = 1.0 if ult_a < hoje_a else (-1.0 if ult_a > hoje_a else 0.0)
+    if hoje_n and ult_n and _fh == _fu:
+        mod = 2.0 if ult_n < hoje_n else (-2.0 if ult_n > hoje_n else 0.0)
     d["cat_mod"], d["cat"] = mod, d["cat_media"] + mod
     # --- Velocidade (critério 1): m/s das 5 corridas mais recentes na distância de hoje (HP fora; Trial entra), mais recente primeiro
     #     novo-1b: só corridas na MESMA distância de hoje (m/s de distâncias diferentes não é comparável); as 5 mais recentes nessa distância
@@ -1032,7 +1049,7 @@ def _pontos_velocidade(ok):
 
 def calcular_pontos(ok):
     """OVERALL novo-1 = soma de 4 critérios (soma bruta, sem normalizar):
-    1 Velocidade (0-100) + 2 Categoria (média da escala A1=20..A11=0 das últimas 5 corridas + bônus ±1) + 3 Média Split (30/25/20/15/10/5 por posição)
+    1 Velocidade (0-100) + 2 Categoria (média da escala 1=20..11=0 só das corridas da mesma família de hoje entre as últimas 5 + bônus ±2) + 3 Média Split (30/25/20/15/10/5 por posição)
     + 4 BRT (6/5/4/3/2/1 por posição). Empate divide os pontos; sem dado = 0. Grava d["pts"] e d["overall"]."""
     vel = _pontos_velocidade(ok)
     ms = _pontos_posto({id(d): d.get("msplit") for d in ok}, [30, 25, 20, 15, 10, 5])
@@ -1270,7 +1287,7 @@ def projetar_tempo(d, ctx):
 # TODOS os critérios calculados (todos continuam sendo gravados no CSV para estudo); só AVB_CRIT conta para aprovar o AvB.
 AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr", "Média Split (ou Recuperação)"), ("c_trom", "Desafiante não Trombador"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
                   ("c_msplit", "Média Split"),
-                  ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança"),
+                  ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança"), ("c_dias", "Vencedor correu em até 15 dias"),
                   ("c_larg", "Largada (leitura)")]
 # unico-9: a largada (Melhor Split, Média Split, Largada da leitura) saiu da contagem. Em 1.090 pares reais, o V que cumpria esses critérios
 # acertou MENOS (55% contra 64-70% quando não cumpria), nos dois dias. Média Time e Tadj, ao contrário, separam bem (V >= 0,2 s melhor: 67%).
@@ -1278,7 +1295,8 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_cat", "Categoria V ≥ D"), ("c_cons", "Cons. Split e Cons. Time V ≤ D"),
             ("c_msr", "Média Split V menor (ou Recuperação maior)"), ("c_mtime", "Média Time V ≥ 0,10 s mais rápida"),
             ("c_tadj", "Tadj V ≥ 0,10 s mais rápido"),
-            ("c_rec", "Recuperação V ≥ D"), ("c_trom", "Desafiante não é Trombador"), ("c_conf", "Confiança dos dois ≥ 40%")]
+            ("c_rec", "Recuperação V ≥ D"), ("c_trom", "Desafiante não é Trombador"), ("c_conf", "Confiança dos dois ≥ 40%"),
+            ("c_dias", "V correu nos últimos 15 dias")]
 N_CRIT = len(AVB_CRIT)
 
 
@@ -1305,7 +1323,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.10, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1f"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1g"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1345,7 +1363,7 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance(V, D), fl.get("p_tempo")
 
 
-AVB_OBRIGATORIOS = ("c_ov", "c_mtime", "c_tadj", "c_conf")   # Overall, Média Time, Tadj e Confiança: eliminatórios (Categoria entra entre os outros, com até 1 falha) (não podem falhar)
+AVB_OBRIGATORIOS = ("c_ov", "c_mtime", "c_tadj", "c_conf", "c_dias")   # Overall, Média Time, Tadj e Confiança: eliminatórios (Categoria entra entre os outros, com até 1 falha) (não podem falhar)
 
 
 def _aprova_flags(f):
@@ -1373,7 +1391,8 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_mtime": (V.get("mtime") is not None and D.get("mtime") is not None and _v4(V["mtime"]) <= _v4(D["mtime"]) - m + 1e-9),
          "c_tadj": (V.get("tadj") is not None and D.get("tadj") is not None and _v4(V["tadj"]) <= _v4(D["tadj"]) - m + 1e-9),
          "c_rec": (V.get("rec") is not None and D.get("rec") is not None and rv >= rd),
-         "c_conf": V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"]}
+         "c_conf": V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"],
+         "c_dias": (V.get("dias") or 0) <= A["dias_max"]}
     # LEITURA DA CORRIDA no par: critério = V sai à frente do D na 1ª curva; ELIMINATÓRIO = o D (rápido, por dentro) tende a cortar o V
     lv, ld = V.get("leit"), D.get("leit")
     f["c_larg"] = bool(lv and ld and lv["saida_pos"] < ld["saida_pos"])
