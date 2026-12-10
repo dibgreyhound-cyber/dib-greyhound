@@ -160,8 +160,28 @@ class _Http:
             "Origin": BASE,
         })
         self.pronto = False
+        self.ultimo_status = None
+        self.lock = threading.Lock()
+        self.ult_pedido = 0.0
+
+    def _nova_sessao(self):
+        self.s = curl_requests.Session(impersonate="chrome120")
+        self.s.headers.update({"Accept": "application/json, text/plain, */*", "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8",
+                               "Referer": BASE + "/", "Origin": BASE})
+        self.s.get(BASE + "/", timeout=10)
 
     def get(self, url, headers=None, timeout=15):
+        # ritmo: no mínimo 0,5 s entre pedidos (trocar de corrida rápido dispara o limite do site e dá erro 580)
+        with self.lock:
+            esp = 0.5 - (time.time() - self.ult_pedido)
+            if esp > 0:
+                time.sleep(esp)
+            self.ult_pedido = time.time()
+        r = self._get(url, headers=headers, timeout=timeout)
+        self.ultimo_status = getattr(r, "status_code", None)
+        return r
+
+    def _get(self, url, headers=None, timeout=15):
         if not self.pronto:
             try: 
                 # Visita a home page primeiro para capturar os cookies de sessão do WAF
@@ -180,17 +200,16 @@ class _Http:
             return None
 
         if r.status_code in (580, 503):
-            # sessão recusada pelo site: abre uma sessão nova (cookies e conexão novos) e tenta de novo uma vez
-            try:
-                self.s = curl_requests.Session(impersonate="chrome120")
-                self.s.headers.update({"Accept": "application/json, text/plain, */*", "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8",
-                                       "Referer": BASE + "/", "Origin": BASE})
-                self.s.get(BASE + "/", timeout=10)
-                time.sleep(1.5)
-                r2 = self.s.get(url, headers=headers, timeout=timeout)
-                r = r2
-            except Exception:
-                pass
+            # sessão recusada pelo site: sessão nova (cookies e conexão novos) e tenta de novo; se ainda recusar, espera mais e tenta uma última vez
+            for espera in (1.5, 7.0):
+                try:
+                    time.sleep(espera)
+                    self._nova_sessao()
+                    r = self.s.get(url, headers=headers, timeout=timeout)
+                    if r.status_code not in (580, 503):
+                        break
+                except Exception:
+                    pass
         if r.status_code in (403, 406, 429):
             time.sleep(2)
             url_retry = url + ("&" if "?" in url else "?") + f"_={int(time.time()*1000)}"
@@ -1670,8 +1689,10 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
         ds_all = [r["dist"] for d in dogs for r in d["runs"] if r["dist"]]
         dist = float(pd.Series(ds_all).mode().iloc[0]) if ds_all else 480.0
     pp = _fmt_pp(pp_in) or _fmt_pp((meta_info or {}).get("post_pick", ""))
-    if not pp and not silencioso:   # no relatório em lote não busca o Post Pick (8 pedidos extras por corrida; só afeta o texto do cenário)
+    if not pp and not silencioso and time.time() > st.session_state.get("pp_pausa", 0):   # sem Post Pick no lote (8 pedidos extras por corrida)
         pp = _fmt_pp(buscar_post_pick(race_id, r_date)[0])
+        if getattr(http().usuario, "ultimo_status", 200) in (580, 503, 429, 403):
+            st.session_state["pp_pausa"] = time.time() + 180      # site limitando: não gasta pedidos com o Post Pick por 3 min
     ctx = {"dist": dist, "today": dib.parse_date(meta["r_date"]), "classe_n": dib.grade_num(classe),
            "post_pick": [int(x) for x in re.findall(r"\d", pp)],
            "vazias": [t for t in range(1, 7) if t not in {d["trap"] for d in dogs if d["name"] != "vacant"}],
@@ -2431,6 +2452,15 @@ def main():
         if st.button("🔄 Recarregar lista"):
             buscar_lista.clear()
             st.rerun()
+        if st.button("🔌 Reiniciar conexão com o site", help="Use se aparecer 'HTTP Error 580': refaz a conexão e limpa as respostas guardadas, sem precisar dar reboot."):
+            _r = http()
+            _r.usuario = _Http()
+            _r.fundo = _Http()
+            for _f in (buscar_lista, buscar_form_raw, buscar_post_pick):
+                try: _f.clear()
+                except Exception: pass
+            st.session_state.pop("pp_pausa", None)
+            st.rerun()
 
         sel = st.session_state.get("sel")
         if not corridas:
@@ -2499,4 +2529,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
