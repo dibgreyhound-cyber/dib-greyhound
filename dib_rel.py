@@ -40,6 +40,74 @@ def _spearman(xs, ys):
     return None if den == 0 else num / den
 
 
+def _sp_dec(sp):
+    """Starting price (5/1, 11/4, Evs, 6/4F...) -> odds decimais; None se não der para ler."""
+    import re
+    t = str(sp or "").strip().lower().replace(" ", "")
+    if not t:
+        return None
+    if t.startswith("ev"):
+        return 2.0
+    t = re.sub(r"[a-z]+$", "", t)
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)", t)
+    if m and float(m.group(2)) > 0:
+        return float(m.group(1)) / float(m.group(2)) + 1.0
+    return float(t) if re.fullmatch(r"\d+(?:\.\d+)?", t) else None
+
+
+def _secao_mercado(ok):
+    """Modelo x mercado (SP): só corridas com resultado completo e SP de todos os galgos. Devolve linhas de texto."""
+    L = []
+    corr = []
+    for e in ok:
+        real = [r for r in e["real"] if r.get("trap")]
+        od = {r["trap"]: _sp_dec(r.get("sp")) for r in real}
+        if len(real) < 5 or any(v is None or v <= 1.0 for v in od.values()):
+            continue
+        venc = next((r for r in real if r["pos"] == 1), None)
+        if not venc or not e.get("rank"):
+            continue
+        corr.append((e, od, venc["trap"]))
+    L.append("## 1b. Modelo × mercado (SP, odds de partida)")
+    if len(corr) < 5:
+        L.append(f"Ainda poucas corridas com SP de todos os galgos ({len(corr)}); o SP passa a ser gravado em cada corrida nova.")
+        L.append("")
+        return L
+    n = len(corr)
+    fav_w = mod_w = conc = conc_w = disc = disc_mod_w = disc_fav_w = 0
+    roi_m = roi_f = roi_d = 0.0
+    ll_m, ll_k, br_m, br_k = [], [], [], []
+    for e, od, vt in corr:
+        soma = sum(1.0 / v for v in od.values())
+        pm = {t: (1.0 / v) / soma for t, v in od.items()}
+        fav = min(od, key=lambda t: od[t])
+        top = min(e["rank"], key=lambda d: d["pos"])["trap"]
+        fav_w += int(fav == vt); mod_w += int(top == vt)
+        roi_f += (od[fav] - 1.0) if fav == vt else -1.0
+        if top in od:
+            roi_m += (od[top] - 1.0) if top == vt else -1.0
+        if top == fav:
+            conc += 1; conc_w += int(top == vt)
+        else:
+            disc += 1; disc_mod_w += int(top == vt); disc_fav_w += int(fav == vt)
+            if top in od:
+                roi_d += (od[top] - 1.0) if top == vt else -1.0
+        dv = next((d for d in e["rank"] if d["trap"] == vt), None)
+        if dv is not None:
+            pw = max((dv.get("p_vit") or 0) / 100.0, 1e-3)
+            ll_m.append(-math.log(pw)); ll_k.append(-math.log(max(pm.get(vt, 1e-3), 1e-3)))
+    L.append(f"Corridas com SP completo: {n}")
+    L.append(f"- Favorito do mercado venceu: **{fav_w}/{n} ({_pct(fav_w, n)})** · nosso 1º venceu: **{mod_w}/{n} ({_pct(mod_w, n)})**")
+    L.append(f"- Concordamos com o favorito em {conc} corridas: venceu {conc_w} ({_pct(conc_w, conc)})")
+    L.append(f"- Discordamos em {disc}: nosso 1º venceu {disc_mod_w} ({_pct(disc_mod_w, disc)}) · o favorito venceu {disc_fav_w} ({_pct(disc_fav_w, disc)})")
+    L.append(f"- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **{roi_m:+.1f}** ({100 * roi_m / n:+.0f}%) · favorito **{roi_f:+.1f}** ({100 * roi_f / n:+.0f}%)" + (f" · só nas discordâncias **{roi_d:+.1f}**" if disc else ""))
+    if ll_m:
+        L.append(f"- Log-loss no vencedor (menor = melhor): modelo {sum(ll_m) / len(ll_m):.3f} · mercado {sum(ll_k) / len(ll_k):.3f}")
+    L.append("- (Amostra pequena engana: só dá para concluir com algumas centenas de corridas.)")
+    L.append("")
+    return L
+
+
 def _secao_leitura(ok):
     """Leitura da corrida (largada, trilho, trânsito) × o que realmente aconteceu (bends e remarks da própria corrida)."""
     import re
@@ -162,6 +230,8 @@ def gerar(entradas, data_str, versao=""):
         L.append(f"- Chance média que demos ao vencedor real: {100 * sum(pw_list) / len(pw_list):.1f}% (ao acaso seria ~{100 / 6:.0f}%) · log-loss {sum(ll) / len(ll):.3f} · Brier {sum(br) / len(br) * 6:.3f} (por corrida)")
     L.append("- Posição prevista do vencedor real: " + " · ".join(f"{k}º: {v}" for k, v in sorted(pos_venc.items())))
     L.append("")
+
+    L.extend(_secao_mercado(ok))
 
     # ---------- calibração
     faixas = [(0, 10), (10, 15), (15, 20), (20, 30), (30, 101)]
