@@ -170,8 +170,8 @@ CFG = {
             # CUSTO por tipo de remark (s), medido em 444 corridas: corrida com o remark - mediana das corridas limpas do mesmo galgo/pista/distância.
             # Medido: Blk +0,44 (n=9) | Bmp +0,23 (n=52) | Fcd +0,18 (n=38) | Crd +0,13 (n=67) | Saw +0,19 (n=40).
             # Vale em qualquer curva; na 1ª curva (num 1 ou crdrnup) multiplica por first_bend_mult. Remarks sem medição usam light/medium/heavy.
-            "custo_remark": {"bmp": 0.23, "crd": 0.22, "fcd": 0.33, "blk": 0.43, "imp": 0.38, "stmb": 0.43, "baulk": 0.43, "fcdck": 0.33},   # unico-11: recalibrado em ~7.300 corridas (1.603 com remarks): custo = corrida com o remark - mediana das limpas do mesmo galgo/pista/distancia; 1a curva NAO custa mais (mult 1.0); varias interferencias somam 75% das demais (medido: 2 remarks +0,46 s; teste de previsao: 0,75 e 1,0 empatam)   # medidos nos dados (corrida com o remark - mediana das limpas do mesmo galgo, pista e distância)
-            "interf_resto": 0.75},   # várias interferências na mesma corrida: a maior + 25% das demais (medido: 1 remark +0,19 s, 2 remarks +0,21 s, 3 remarks +0,23 s; teto = cap_total, hoje sem teto)
+            "custo_remark": {"bmp": 0.26, "crd": 0.23, "fcd": 0.28, "blk": 0.42, "imp": 0.38, "stmb": 0.43, "baulk": 0.43, "fcdck": 0.33},   # unico-11: recalibrado em ~7.300 corridas (1.603 com remarks): custo = corrida com o remark - mediana das limpas do mesmo galgo/pista/distancia; 1a curva NAO custa mais (mult 1.0); varias interferencias somam 75% das demais (medido: 2 remarks +0,46 s; teste de previsao: 0,75 e 1,0 empatam)   # medidos nos dados (corrida com o remark - mediana das limpas do mesmo galgo, pista e distância)
+            "interf_resto": 0.75},   # novo-1i: Bmp/Crd/Fcd/Blk reajustados com 16 mil corridas (1.319 com remark e base limpa; mediana da diferença contra a mediana limpa do galgo/pista/distância, encolhida para o valor anterior: Bmp 0,28→0,26, Crd 0,23, Fcd 0,23→0,28, Blk 0,41→0,42); Saw/VSaw (0,15) conferidos: mediana 0,13/0,10, mantidos.   # várias interferências na mesma corrida: a maior + 25% das demais (medido: 1 remark +0,19 s, 2 remarks +0,21 s, 3 remarks +0,23 s; teto = cap_total, hoje sem teto)
     "CALIB_FILE": "calibracao_corridas.csv",
 
     "AVB": {"min_criterios": 6,       # V cumpre TODOS os 6 critérios de número/tempo (a largada não conta: nos dados os critérios de Split/largada não previram o vencedor)
@@ -1323,7 +1323,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.10, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1g"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1i"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1442,7 +1442,7 @@ _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "pais", "hora", "r
 _OVR_COLS = (["corrida_id", "registrado_em", "data", "pista", "pais", "hora", "race", "race_id", "classe", "dist",
               "galgo", "trap", "overall", "pos_prev", "p_vit", "p_top3"] + ["pt_" + k for k, _, _, _ in PONTOS_CRIT_ANT] + ["pt_" + k for k, _, _, _ in PONTOS_CRIT] +
              ["cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf",
-              "estilo", "saida", "saida_pos", "risco", "pos1_real", "pos_real", "margem_corpos", "tempo_real", "versao"])
+              "estilo", "saida", "saida_pos", "risco", "pos1_real", "pos_real", "margem_corpos", "tempo_real", "sp_real", "odds_dec", "rank_mercado", "p_mercado", "versao"])
 
 
 def _df_resolvidos(path=None, versao="atual"):
@@ -1574,6 +1574,18 @@ def registrar_overall(rank, ctx):
     return novos
 
 
+def sp_para_decimal(sp):
+    """Starting price do Racing Post -> odds decimais (5/1 -> 6.0; 11/4 -> 3.75; Evs -> 2.0; sufixos F/J/C ignorados). None se não der para ler."""
+    t = str(sp or "").strip().lower().replace(" ", "")
+    if not t: return None
+    t = re.sub(r"[a-z]+$", "", t) if re.search(r"\d", t) else t
+    if t in ("ev", "evs", "evens", "evensf", "evf", "evfav") or str(sp or "").strip().lower().startswith("ev"): return 2.0
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)", t)
+    if m and float(m.group(2)) > 0: return round(float(m.group(1)) / float(m.group(2)) + 1.0, 3)
+    m = re.fullmatch(r"\d+(?:\.\d+)?", t)
+    return round(float(t), 3) if m else None
+
+
 def resolver_overall_por_resultado(data_str, linhas):
     """Preenche posição real, margem (corpos) e tempo real dos galgos de uma data, usando a ordem de chegada lida do site.
     ATENCAO: confira se a margem do site e ate o VENCEDOR (a do 3o deve ser maior que a do 2o); se for ate o galgo
@@ -1587,10 +1599,20 @@ def resolver_overall_por_resultado(data_str, linhas):
     rows = _ler_avb_csv(path); n = 0
     dia = str(data_str)[:10]
     for r in rows:
-        if r.get("pos_real") not in (None, "") or r.get("data") != dia: continue
+        if r.get("data") != dia: continue
         l = por_nome.get(str(r.get("galgo", "")).strip().lower())
         if not l: continue
+        if r.get("pos_real") not in (None, ""):
+            # corrida já resolvida: só completa o SP (odds de partida) se ainda não estiver gravado
+            if r.get("sp_real") in (None, "") and l.get("sp"):
+                r["sp_real"] = str(l.get("sp")).strip()
+                od = sp_para_decimal(l.get("sp")); r["odds_dec"] = "" if od is None else od
+                n += 1
+            continue
         r["pos_real"] = l["pos"]
+        if l.get("sp"):
+            r["sp_real"] = str(l.get("sp")).strip()
+            od = sp_para_decimal(l.get("sp")); r["odds_dec"] = "" if od is None else od
         dg = [int(c) for c in str(l.get("bends") or "") if c.isdigit()]
         r["pos1_real"] = dg[0] if dg else ""
         m = 0.0 if l["pos"] == 1 else parse_lengths(l.get("margem"))
@@ -1598,7 +1620,20 @@ def resolver_overall_por_resultado(data_str, linhas):
         t = to_float(l.get("tempo"))
         r["tempo_real"] = "" if t is None else t
         n += 1
-    if n: _gravar_csv(path, rows, _OVR_COLS)
+    if n:
+        # mercado: favorito = menor odds da corrida (rank_mercado 1); p_mercado = 1/odds normalizado (tira a margem da casa)
+        por_cid = {}
+        for r in rows:
+            try: od = float(r.get("odds_dec") or 0)
+            except Exception: od = 0.0
+            if od > 1.0: por_cid.setdefault(r.get("corrida_id"), []).append((od, r))
+        for cid_, lst in por_cid.items():
+            if len(lst) < 4: continue
+            soma = sum(1.0 / od for od, _ in lst)
+            for i, (od, r) in enumerate(sorted(lst, key=lambda t: t[0]), 1):
+                r["rank_mercado"] = i
+                r["p_mercado"] = round(100.0 * (1.0 / od) / soma, 1)
+        _gravar_csv(path, rows, _OVR_COLS)
     return n
 
 
