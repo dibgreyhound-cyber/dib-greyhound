@@ -1,52 +1,53 @@
 # Relatório do dia 2026-12-10 — modelo novo-1g
-Corridas analisadas: 114 · com resultado: 114 · sem resultado: 0
+Corridas analisadas: 159 · com resultado: 159 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **26/114 (23%)**
-- Vencedor real estava no nosso top 3: **77/114 (68%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.75 de 3**
-- Chance média que demos ao vencedor real: 20.6% (ao acaso seria ~17%) · log-loss 2.108 · Brier 0.888 (por corrida)
-- Posição prevista do vencedor real: 1º: 26 · 2º: 21 · 3º: 30 · 4º: 10 · 5º: 20 · 6º: 7
+- Nosso 1º colocado venceu: **39/159 (25%)**
+- Vencedor real estava no nosso top 3: **110/159 (69%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.78 de 3**
+- Chance média que demos ao vencedor real: 19.8% (ao acaso seria ~17%) · log-loss 2.237 · Brier 0.915 (por corrida)
+- Posição prevista do vencedor real: 1º: 39 · 2º: 29 · 3º: 42 · 4º: 17 · 5º: 25 · 6º: 7
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 101 | 7.8% | 8 | 8% |
-| 10–15% | 151 | 12.5% | 19 | 13% |
-| 15–20% | 117 | 17.2% | 28 | 24% |
-| 20–30% | 144 | 24.7% | 24 | 17% |
-| 30–100% | 82 | 38.4% | 24 | 29% |
+| 0–10% | 153 | 7.6% | 15 | 10% |
+| 10–15% | 190 | 12.4% | 20 | 11% |
+| 15–20% | 158 | 17.3% | 38 | 24% |
+| 20–30% | 189 | 24.6% | 35 | 19% |
+| 30–100% | 122 | 39.2% | 32 | 26% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| vel | 51.98 | 46.12 | +5.87 | 48.67 | 43.21 |
-| mspt | 17.89 | 17.04 | +0.86 | 17.21 | 16.84 |
-| brtpt | 3.55 | 3.53 | +0.02 | 3.71 | 3.34 |
-| catpt | 11.96 | 11.95 | +0.01 | 12.16 | 11.71 |
+| vel | 51.31 | 45.09 | +6.22 | 48.20 | 41.54 |
+| mspt | 16.93 | 16.56 | +0.38 | 16.77 | 16.31 |
+| brtpt | 3.57 | 3.43 | +0.14 | 3.63 | 3.21 |
+| catpt | 11.83 | 11.91 | -0.08 | 12.06 | 11.75 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 56 | 12 (21%) | 37 (66%) |
-| Irregular | 43 | 11 (26%) | 27 (63%) |
-| Trombador | 15 | 3 (20%) | 11 (73%) |
+| Limpo | 72 | 17 (24%) | 47 (65%) |
+| Irregular | 61 | 17 (28%) | 41 (67%) |
+| Trombador | 24 | 5 (21%) | 15 (62%) |
+| Sem dados | 2 | 0 (0%) | 0 (0%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 0 | 0 | 0 | - |
-| Padrão | 88 | 37 | 0 | 70% |
-| Pontos + Tempo concordam | 58 | 27 | 0 | 68% |
-| Todos | 88 | 37 | 0 | 70% |
+| Padrão | 120 | 51 | 0 | 70% |
+| Pontos + Tempo concordam | 81 | 38 | 0 | 68% |
+| Todos | 120 | 51 | 0 | 70% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
-| 9 | 65 | 25 | 0 |
-| 10 | 23 | 12 | 0 |
+| 9 | 91 | 36 | 0 |
+| 10 | 29 | 15 | 0 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -176,48 +177,97 @@ Por nº de critérios cumpridos:
 | 19:14 Enniscorthy | Padrão | 1 Neds Friend | 3 Hillbilly Bambi | 79% | 9 | 2º | 4º | ✅ acertou |
 | 19:14 Enniscorthy | Padrão | 2 Tobergal Rosie | 5 Chanceme Loads | 79% | 10 | 1º | 6º | ✅ acertou |
 | 19:14 Enniscorthy | Padrão | 1 Neds Friend | 2 Tobergal Rosie | 73% | 9 | 2º | 1º | ❌ errou |
+| 19:27 Newcastle | Padrão | 5 Thanks Magic | 6 Sunnyside Fergie | 55% | 9 | 1º | 3º | ✅ acertou |
+| 19:31 Enniscorthy | Padrão | 6 Chloes Minute | 3 Battstreet Lady | 81% | 9 | 5º | 2º | ❌ errou |
+| 19:31 Enniscorthy | Padrão | 6 Chloes Minute | 5 Poor But Happy | 81% | 10 | 5º | 6º | ✅ acertou |
+| 19:31 Enniscorthy | Padrão | 6 Chloes Minute | 4 Tagalong Dee | 80% | 9 | 5º | 4º | ❌ errou |
+| 19:31 Enniscorthy | Padrão | 1 Related Two | 3 Battstreet Lady | 75% | 9 | 3º | 2º | ❌ errou |
+| 19:31 Enniscorthy | Padrão | 1 Related Two | 5 Poor But Happy | 75% | 9 | 3º | 6º | ✅ acertou |
+| 19:31 Enniscorthy | Padrão | 1 Related Two | 4 Tagalong Dee | 74% | 9 | 3º | 4º | ✅ acertou |
+| 19:31 Enniscorthy | Padrão | 2 Whitewood Murf | 3 Battstreet Lady | 68% | 9 | 1º | 2º | ✅ acertou |
+| 19:31 Enniscorthy | Padrão | 6 Chloes Minute | 2 Whitewood Murf | 66% | 10 | 5º | 1º | ❌ errou |
+| 19:31 Enniscorthy | Padrão | 1 Related Two | 2 Whitewood Murf | 58% | 9 | 3º | 1º | ❌ errou |
+| 19:31 Enniscorthy | Padrão | 4 Tagalong Dee | 3 Battstreet Lady | 52% | 9 | 4º | 2º | ❌ errou |
+| 19:42 Valley | Padrão | 1 Wings Of War | 5 Glengar Isla | 85% | 10 | 1º | 3º | ✅ acertou |
+| 19:42 Valley | Padrão | 1 Wings Of War | 6 Vixons Lionheart | 84% | 9 | 1º | 6º | ✅ acertou |
+| 19:42 Valley | Padrão | 3 Cathals Rock | 5 Glengar Isla | 77% | 10 | 2º | 3º | ✅ acertou |
+| 19:42 Valley | Padrão | 3 Cathals Rock | 6 Vixons Lionheart | 76% | 9 | 2º | 6º | ✅ acertou |
+| 19:42 Valley | Padrão | 2 Lucky Luciano | 5 Glengar Isla | 63% | 9 | 4º | 3º | ❌ errou |
+| 19:42 Valley | Padrão | 2 Lucky Luciano | 6 Vixons Lionheart | 62% | 9 | 4º | 6º | ✅ acertou |
+| 19:49 Hove | Padrão | 4 Blarney Roy | 2 Backoftheline | 75% | 10 | 5º | 3º | ❌ errou |
+| 19:49 Hove | Padrão | 6 Annadown Jacob | 2 Backoftheline | 63% | 9 | 4º | 3º | ❌ errou |
+| 19:56 Monmore | Padrão | 6 Ballymac Prada | 3 Whisky Elsa | 88% | 9 | 2º | 4º | ✅ acertou |
+| 19:56 Monmore | Padrão | 6 Ballymac Prada | 1 Zenith Scorpion | 77% | 9 | 2º | 3º | ✅ acertou |
+| 19:58 Valley | Padrão | 4 Glory Goodtime | 2 Baggios Spice | 77% | 9 | 1º | 5º | ✅ acertou |
+| 19:58 Valley | Padrão | 5 A Touch Of Class | 2 Baggios Spice | 74% | 9 | 4º | 5º | ✅ acertou |
+| 19:58 Valley | Padrão | 4 Glory Goodtime | 1 Ashway Granite | 71% | 9 | 1º | 2º | ✅ acertou |
+| 19:58 Valley | Padrão | 1 Ashway Granite | 2 Baggios Spice | 57% | 9 | 2º | 5º | ✅ acertou |
+| 20:09 Enniscorthy | Padrão | 6 Toker Bridge | 3 Liams Thunder | 68% | 10 | 2º | 4º | ✅ acertou |
+| 20:13 Monmore | Padrão | 5 Vampire Bob | 3 Shronedraug Tom | 62% | 9 | 3º | 4º | ✅ acertou |
+| 20:19 Newcastle | Padrão | 5 Darcys Dude | 2 Whyaye Mister | 81% | 9 | 5º | 2º | ❌ errou |
+| 20:26 Enniscorthy | Padrão | 3 Cant Be Slow | 1 Ballinabola Raya | 80% | 9 | 3º | 6º | ✅ acertou |
+| 20:34 Valley | Padrão | 4 Gizmo Mysterious | 2 Hawkfield Jackie | 82% | 9 | 1º | 5º | ✅ acertou |
+| 20:34 Valley | Padrão | 4 Gizmo Mysterious | 5 Rollerball | 67% | 10 | 1º | 3º | ✅ acertou |
+| 20:34 Valley | Padrão | 4 Gizmo Mysterious | 3 Hawkfield Feral | 65% | 9 | 1º | 4º | ✅ acertou |
+| 20:41 Hove | Padrão | 2 Tea For Me | 3 Slick Scout | 77% | 9 | 5º | 1º | ❌ errou |
+| 20:41 Hove | Padrão | 2 Tea For Me | 6 Studley Dudley | 71% | 9 | 5º | 2º | ❌ errou |
+| 20:41 Hove | Padrão | 2 Tea For Me | 4 Ambiguous | 62% | 9 | 5º | 2º | ❌ errou |
+| 20:43 Enniscorthy | Padrão | 2 Elsie Mischief | 3 Running Skip | 76% | 9 | 1º | 6º | ✅ acertou |
+| 20:43 Enniscorthy | Padrão | 4 Highview Corner | 3 Running Skip | 74% | 9 | 3º | 6º | ✅ acertou |
+| 20:43 Enniscorthy | Padrão | 2 Elsie Mischief | 6 Kellistown Jet | 66% | 9 | 1º | 5º | ✅ acertou |
+| 20:43 Enniscorthy | Padrão | 4 Highview Corner | 6 Kellistown Jet | 63% | 9 | 3º | 5º | ✅ acertou |
+| 20:43 Enniscorthy | Padrão | 4 Highview Corner | 1 Dolls Gold | 53% | 9 | 3º | 4º | ✅ acertou |
+| 20:59 Hove | Padrão | 5 Burrows Sonic | 6 Dawncourt Dolly | 61% | 9 | 2º | 3º | ✅ acertou |
+| 21:01 Enniscorthy | Padrão | 3 Ravens Lady | 6 Fairy Bridge | 78% | 9 | 2º | 4º | ✅ acertou |
+| 21:04 Monmore | Padrão | 4 Aero Fuengi | 3 Kilara Jag | 78% | 9 | 3º | 4º | ✅ acertou |
+| 21:22 Shelbourne Park | Padrão | 1 Snazzy Black | 4 Tommys Gift | 79% | 10 | 5º | 3º | ❌ errou |
+| 21:28 Newcastle | Padrão | 6 Fabulous Harmony | 5 Toddys Panther | 58% | 10 | 3º | 6º | ✅ acertou |
+| 22:02 Shelbourne Park | Padrão | 6 Pauls Pick | 5 Lolos Aki | 76% | 9 | 5º | 6º | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 56/114
+Corridas com resultado e sem nenhum AvB aprovado: 82/159
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
 | Central Park | 12 | 2 (17%) | 7 (58%) |
 | Dunstall Park | 12 | 3 (25%) | 10 (83%) |
-| Enniscorthy | 2 | 1 (50%) | 2 (100%) |
-| Hove | 5 | 1 (20%) | 4 (80%) |
+| Enniscorthy | 10 | 3 (30%) | 9 (90%) |
+| Hove | 12 | 3 (25%) | 9 (75%) |
 | Kinsley | 12 | 2 (17%) | 8 (67%) |
 | Limerick | 10 | 1 (10%) | 6 (60%) |
-| Monmore | 5 | 2 (40%) | 4 (80%) |
-| Newcastle | 3 | 0 (0%) | 3 (100%) |
+| Monmore | 12 | 2 (17%) | 7 (58%) |
+| Newcastle | 12 | 3 (25%) | 9 (75%) |
 | Nottingham | 12 | 2 (17%) | 5 (42%) |
 | Sheffield | 12 | 3 (25%) | 10 (83%) |
+| Shelbourne Park | 8 | 2 (25%) | 6 (75%) |
 | Towcester | 12 | 4 (33%) | 8 (67%) |
-| Valley | 5 | 3 (60%) | 4 (80%) |
+| Valley | 11 | 7 (64%) | 10 (91%) |
 | Waterford | 12 | 2 (17%) | 6 (50%) |
 
 ## 6b. Por distância
 | Distância | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
-| 260 | 3 | 1 (33%) | 2 (67%) |
-| 264 | 1 | 1 (100%) | 1 (100%) |
+| 260 | 6 | 4 (67%) | 5 (83%) |
+| 264 | 3 | 1 (33%) | 2 (67%) |
 | 268 | 7 | 2 (29%) | 5 (71%) |
 | 270 | 9 | 1 (11%) | 4 (44%) |
 | 277 | 5 | 1 (20%) | 3 (60%) |
 | 280 | 4 | 1 (25%) | 3 (75%) |
-| 285 | 1 | 0 (0%) | 1 (100%) |
+| 285 | 2 | 1 (50%) | 2 (100%) |
 | 305 | 3 | 0 (0%) | 1 (33%) |
-| 460 | 5 | 4 (80%) | 5 (100%) |
+| 460 | 7 | 5 (71%) | 7 (100%) |
 | 462 | 5 | 0 (0%) | 3 (60%) |
-| 480 | 39 | 7 (18%) | 27 (69%) |
+| 480 | 67 | 14 (21%) | 46 (69%) |
 | 491 | 7 | 1 (14%) | 4 (57%) |
-| 500 | 25 | 7 (28%) | 18 (72%) |
+| 500 | 31 | 8 (26%) | 22 (71%) |
+| 630 | 2 | 0 (0%) | 2 (100%) |
+| 645 | 1 | 0 (0%) | 1 (100%) |
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 1 de 399 (0%)
-  - médio: 0 de 169 (0%)
-  - alto: 0 de 25 (0%)
+  - baixo: 1 de 562 (0%)
+  - médio: 0 de 209 (0%)
+  - alto: 0 de 32 (0%)
 
 ## 7. Corrida a corrida
 | Corrida | Classe/Dist | Previsto (trap nome pts chance) | Real (trap nome SP) | 1º ok | Vencedor no top 3 |
@@ -336,6 +386,51 @@ Corridas com resultado e sem nenhum AvB aprovado: 56/114
 | 19:16 Hove R5 | A4 500m | 2 Saw Blaze 130p 40% > 6 Kerrs Apex 100p 22% > 4 Millionairess 79p 14% | 4 Millionairess 7/2 > 1 Clairekeith Jago 6/4 > 3 As Happy As Bryn 6/1 | ❌ | ✅ |
 | 19:22 Monmore R5 | D4 264m | 6 Titanium Annie 134p 42% > 1 Alien Brat 90p 18% > 3 Englewood 86p 16% | 6 Titanium Annie 5/4 > 3 Englewood 9/1 > 4 Seven Brent 9/4 | ✅ | ✅ |
 | 19:24 Valley R5 | A3 460m | 5 Santas Ranger 119p 34% > 6 Devista 90p 19% > 4 Gwyn Robyn 90p 19% | 5 Santas Ranger 3/1 > 3 Dornoch 7/1 > 2 Ohtherejet 11/4 | ✅ | ✅ |
+| 19:27 Newcastle RJimmy Wright Future Stars Heat 4 | OR2 480m | 3 Howay Miley 111p 31% > 2 Son Of Athena 81p 17% > 4 Greenwell Kelly 81p 17% | 5 Thanks Magic 6/5 > 4 Greenwell Kelly 4/1 > 6 Sunnyside Fergie 11/1 | ❌ | ❌ |
+| 19:31 Enniscorthy R3 | A5 480m | 6 Chloes Minute 128p 34% > 1 Related Two 111p 24% > 2 Whitewood Murf 94p 17% | 2 Whitewood Murf 100/30 > 3 Battstreet Lady 4/1 > 1 Related Two 3/1 | ❌ | ✅ |
+| 19:33 Hove R6 | A3 500m | 5 Seomra Hachi 106p 26% > 2 Ela Sniper 100p 24% > 4 Swap Around 91p 20% | 4 Swap Around 11/10 > 5 Seomra Hachi 3/1 > 2 Ela Sniper 4/1 | ❌ | ✅ |
+| 19:39 Monmore R6 | A6 480m | 1 Bounceback Bucks 105p 43% > 6 Yama King 95p 36% > 5 Downmexicoway 70p 21% | 2 Aero Skidoo 4/11 > 5 Downmexicoway 7/2 > 6 Yama King 4/1 | ❌ | ❌ |
+| 19:42 Shelbourne Park R1 | A6 480m | 4 Deckies Tornado 100p 54% > 5 Droopys Bibi 91p 46% > 1 A New Leaf 0p 0% | 2 Boystown 5/4 > 1 A New Leaf 5/2 > 6 Sheer Grit 3/1 | ❌ | ❌ |
+| 19:42 Valley R6 | D3 260m | 1 Wings Of War 135p 36% > 3 Cathals Rock 110p 22% > 4 Wet Morning 99p 18% | 1 Wings Of War 5/6 > 3 Cathals Rock 15/8 > 5 Glengar Isla 7/1 | ✅ | ✅ |
+| 19:44 Newcastle RJimmy Wright Future Stars Heat 5 | OR2 480m | 2 Lady Gambet 126p 44% > 3 Toddys Texas 82p 19% > 1 Longacres Dolly 77p 17% | 5 Ballymac Kopek 10/3 > 1 Longacres Dolly 17/2 > 2 Lady Gambet 6/4 | ❌ | ❌ |
+| 19:49 Hove R7 | A1 500m | 4 Blarney Roy 134p 35% > 6 Annadown Jacob 107p 20% > 5 Westwood Ted 93p 15% | 1 Yougo Freddie 7/2 > 3 Brideside Belle 7/1 > 2 Backoftheline 18/1 | ❌ | ❌ |
+| 19:51 Enniscorthy R4 | A5 480m | 6 Whisper Kiki 121p 31% > 1 Stripe Kitty 98p 19% > 3 Ballinabola Star 96p 19% | 6 Whisper Kiki 9/4 > 2 Monbeg Park 3/1 > 3 Ballinabola Star 100/30 | ✅ | ✅ |
+| 19:56 Monmore R7 | A3 480m | 6 Ballymac Prada 128p 32% > 4 Sugar Candice 118p 26% > 2 Emers Julie 104p 19% | 5 Longacres 9/4 > 6 Ballymac Prada 9/4 > 1 Zenith Scorpion 11/2 | ❌ | ❌ |
+| 19:58 Valley R7 | A5 460m | 4 Glory Goodtime 105p 24% > 6 Honeygar Prince 104p 23% > 5 A Touch Of Class 98p 21% | 4 Glory Goodtime 15/8 > 1 Ashway Granite 9/2 > 3 Odds And Nods 4/1 | ✅ | ✅ |
+| 20:01 Newcastle R6 | OR2 480m | 1 Ballymac Bill 130p 40% > 3 Shelookslikefun 117p 31% > 2 My Twilight Zone 94p 19% | 2 My Twilight Zone 13/2 > 1 Ballymac Bill 10/3 > 3 Shelookslikefun 2/1 | ❌ | ✅ |
+| 20:02 Shelbourne Park RDecember Monthly Novice On2/on3 525 Semi-Final | ON2 480m | 5 Drumcrow Magico 135p 33% > 1 Gealltanas Bill 121p 25% > 6 Badminton Grieg 109p 20% | 1 Gealltanas Bill Evs > 6 Badminton Grieg 6/4 > 2 Gealltanas Zach 8/1 | ❌ | ✅ |
+| 20:07 Hove R8 | D3 285m | 1 Makeyamindup 106p 27% > 2 Ghost Mode 96p 22% > 3 Pocket Darcey 89p 19% | 1 Makeyamindup 6/5 > 2 Ghost Mode 11/2 > 6 Portobello Quay 9/2 | ✅ | ✅ |
+| 20:09 Enniscorthy R5 | A4 480m | 6 Toker Bridge 112p 27% > 4 Cians Bucko 98p 20% > 1 Fairly Light 84p 15% | 4 Cians Bucko 4/1 > 6 Toker Bridge 7/2 > 2 Highview Trive 11/4 | ❌ | ✅ |
+| 20:13 Monmore R8 | A1 480m | 2 Aero Molly 120p 49% > 5 Vampire Bob 98p 31% > 3 Shronedraug Tom 75p 20% | 1 Cashin Lee 8/15 > 2 Aero Molly 7/2 > 5 Vampire Bob 11/4 | ❌ | ❌ |
+| 20:16 Valley R8 | S2 645m | 1 Mongys Sydney 0p 0% > 2 Hawkfield Elvis 0p 0% > 4 Ashway Joe 0p 0% | 4 Ashway Joe 1/2 > 2 Hawkfield Elvis 4/1 > 5 Crokers Cian 4/1 | ❌ | ✅ |
+| 20:19 Newcastle RPremier Greyhound Racing All England Cup Heat 1 | OR1 480m | 5 Darcys Dude 141p 37% > 3 Grouchos Chief 119p 24% > 1 Droopys Bookem 99p 16% | 3 Grouchos Chief 5/4 > 2 Whyaye Mister 12/1 > 1 Droopys Bookem 13/2 | ❌ | ✅ |
+| 20:22 Shelbourne Park RDecember Monthly Novice On2/on3 525 Semi-Final | ON2 480m | 1 Vixen Encounter 127p 30% > 4 Droopys Plucky 126p 29% > 5 Gallant Nugget 83p 12% | 1 Vixen Encounter 2/1 > 3 Ifthe Hat Fits 6/4 > 2 Yaya Wan More 3/1 | ✅ | ✅ |
+| 20:24 Hove R9 | A8 500m | 6 Rifle Bullet 104p 26% > 2 Violet Freya 98p 23% > 3 Legacy 83p 17% | 6 Rifle Bullet 5/2 > 5 Feelin Luckypunk 3/1 > 4 Ferryforth Bonny 10/3 | ✅ | ✅ |
+| 20:26 Enniscorthy R6 | A4 480m | 5 Ballinabola Sean 116p 27% > 4 Crehelp Rebel 110p 24% > 3 Cant Be Slow 109p 24% | 5 Ballinabola Sean 3/1 > 6 Pinturicchio 4/1 > 3 Cant Be Slow 11/2 | ✅ | ✅ |
+| 20:31 Monmore R9 | D4 264m | 6 Pay On Time 133p 62% > 3 See The Risk 76p 20% > 5 Burnpark Amber 72p 18% | 3 See The Risk 3/1 > 6 Pay On Time 8/11 > 1 Still Moment 4/1 | ❌ | ✅ |
+| 20:34 Valley R9 | D2 260m | 4 Gizmo Mysterious 122p 31% > 6 Ashway Blastoff 120p 30% > 3 Hawkfield Feral 91p 17% | 4 Gizmo Mysterious 10/11 > 6 Ashway Blastoff 10/11 > 5 Rollerball 7/1 | ✅ | ✅ |
+| 20:36 Newcastle RPremier Greyhound Racing All England Cup Heat 2 | OR1 480m | 4 Naochra 139p 48% > 5 Santas Amigo 110p 27% > 2 Montana Secret 55p 9% | 2 Montana Secret 3/1 > 4 Naochra 7/4 > 5 Santas Amigo 5/4 | ❌ | ✅ |
+| 20:41 Hove R10 | A1 500m | 2 Tea For Me 124p 33% > 1 Jacktavern Mojo 106p 23% > 4 Ambiguous 100p 21% | 3 Slick Scout 10/3 > 4 Ambiguous 4/1 > 6 Studley Dudley 6/1 | ❌ | ❌ |
+| 20:42 Shelbourne Park RChristmas Is Coming A4/A5 525 Round 1 Heat 1 | A4 480m | 4 Klassy Lucy 111p 23% > 5 Rosies Cashout 107p 21% > 6 Distant Dynamo 107p 21% | 4 Kilmore Guinness 5/4 > 2 Banacek 5/1 > 1 Nushkas Madra 5/2 | ✅ | ✅ |
+| 20:43 Enniscorthy R7 | A3 480m | 5 Cushie Capaldi 142p 41% > 2 Elsie Mischief 97p 17% > 4 Highview Corner 92p 15% | 2 Elsie Mischief 9/4 > 5 Cushie Capaldi 9/4 > 4 Highview Corner 7/2 | ❌ | ✅ |
+| 20:47 Monmore R10 | S3 630m | 4 Derrymoyle Blue 150p 89% > 6 Droopys Vanity 46p 11% > 1 Dromano Echo 0p 0% | 1 Dromano Echo 7/1 > 5 Prince Danny 3/1 > 6 Droopys Vanity 7/4 | ❌ | ✅ |
+| 20:52 Valley R10 | A6 460m | 5 Gavins Cake 133p 40% > 6 Swift Kadesha 124p 33% > 2 Slid John 71p 12% | 6 Swift Kadesha 5/4 > 5 Gavins Cake 5/6 > 1 Knockroe Ace 10/1 | ❌ | ✅ |
+| 20:54 Newcastle RPremier Greyhound Racing All England Cup Heat 3 | OR1 480m | 3 Firstpastthepost 103p 34% > 1 Sure Exile 85p 24% > 5 Woltemade 55p 13% | 3 Firstpastthepost 6/4 > 5 Woltemade 4/5 > 4 Toddys Vision 12/1 | ✅ | ✅ |
+| 20:59 Hove R11 | A3 500m | 4 Yougo Finn 116p 31% > 5 Burrows Sonic 99p 22% > 3 Cloheena Del Boy 93p 20% | 3 Cloheena Del Boy 6/5 > 5 Burrows Sonic 3/1 > 6 Dawncourt Dolly 6/1 | ❌ | ✅ |
+| 21:01 Enniscorthy R8 | A3 480m | 3 Ravens Lady 122p 30% > 5 Nala Fizz 101p 20% > 4 Tomahurra Scar 95p 18% | 4 Tomahurra Scar 7/2 > 3 Ravens Lady 11/2 > 1 Murials Way 4/1 | ❌ | ✅ |
+| 21:02 Shelbourne Park RChristmas Is Coming A4/A5 525 Round 1 Heat 2 | A4 480m | 6 Highview Focus 100p 34% > 1 Wiffens Gold 89p 28% > 4 Henrithesecond 81p 23% | 3 Cue The Blue Evs > 5 Ropewalk Eclipse 3/1 > 4 Taplagh Bonnie 6/1 | ❌ | ❌ |
+| 21:04 Monmore R11 | D3 264m | 6 Lukey Bee 122p 31% > 2 Born Goddess 120p 29% > 4 Aero Fuengi 111p 25% | 1 Crossfield Jess 15/8 > 2 Born Goddess 9/2 > 4 Aero Fuengi 6/1 | ❌ | ❌ |
+| 21:09 Valley R11 | D4 260m | 5 Affleck Salsabil 122p 35% > 2 Scotrath Buck 104p 25% > 3 Tagalong Jess 80p 15% | 5 Affleck Salsabil 4/5 > 3 Tagalong Jess 7/1 > 2 Scotrath Buck 16/1 | ✅ | ✅ |
+| 21:11 Newcastle RPremier Greyhound Racing All England Cup Heat 4 | OR1 480m | 1 Grouchos Frank 116p 32% > 6 Droopys Buck 106p 27% > 3 Kilmore Cash 90p 19% | 1 Grouchos Frank 5/2 > 6 Droopys Buck 9/2 > 3 Kilmore Cash 9/2 | ✅ | ✅ |
+| 21:12 Enniscorthy R1 | ON2 480m | 1 Stripe Aoife 0p 0% > 2 Gimont Belle 0p 0% > 3 Donishall Ace 0p 0% | 3 Donishall Ace 6/4 > 5 Ballinabola Lyla 2/1 > 2 Gimont Belle 3/1 | ❌ | ✅ |
+| 21:16 Hove R12 | A3 500m | 3 Droopys Prospect 117p 40% > 6 Stan And Deliver 98p 27% > 2 Silverhill Woody 79p 18% | 6 Stan And Deliver 9/4 > 2 Silverhill Woody 10/11 > 4 Conscientious 12/1 | ❌ | ✅ |
+| 21:22 Shelbourne Park RChristmas Is Coming A4/A5 525 Round 1 Heat 3 | A4 480m | 5 Darraghs Cashout 149p 51% > 1 Snazzy Black 118p 28% > 6 Kilmore Tomahawk 63p 9% | 6 Kilmore Tomahawk 7/4 > 3 Magicos Girl 3/1 > 4 Tommys Gift 2/1 | ❌ | ✅ |
+| 21:23 Monmore R12 | S2 630m | 5 Ballybough Mikey 153p 48% > 1 Slick Sabre 126p 28% > 3 Longacres Diddy 87p 13% | 1 Slick Sabre 1/2 > 5 Ballybough Mikey 9/1 > 3 Longacres Diddy 5/1 | ❌ | ✅ |
+| 21:25 Enniscorthy R2 | A6 480m | 3 Ballinabola Maya 50p 100% > 1 Stripe Yvonne 0p 0% > 2 Terrific Thief 0p 0% | 4 Ballinabola Rob 3/1 > 3 Ballinabola Maya 2/1 > 5 Could Be Ace 2/1 | ❌ | ❌ |
+| 21:28 Newcastle RPremier Greyhound Racing All England Cup Heat 5 | OR1 480m | 2 Slingshot Poppy 100p 30% > 3 Kilara Charli 89p 24% > 1 Born Scooby 82p 21% | 2 Slingshot Poppy 1/6 > 1 Born Scooby 8/1 > 6 Fabulous Harmony 11/1 | ✅ | ✅ |
+| 21:42 Shelbourne Park RChristmas Is Coming A4/A5 525 Round 1 Heat 4 | A4 480m | 4 Wishful Peggy 116p 30% > 3 Vale Raven 93p 19% > 5 At Large 91p 18% | 5 At Large 7/4 > 2 Beebolt Sky 4/1 > 3 Vale Raven 5/2 | ❌ | ✅ |
+| 21:46 Newcastle RPremier Greyhound Racing All England Cup Heat 6 | OR1 480m | 1 Betgoodwin Eddy 156p 59% > 2 Droopys Trade 95p 17% > 5 Ballycian Boy 67p 10% | 6 Tanju Magic 6/4 > 4 Nitro Nylo 50/1 > 1 Betgoodwin Eddy 10/11 | ❌ | ❌ |
+| 22:02 Shelbourne Park R8 | A3 480m | 2 She Takes Cash 126p 31% > 6 Pauls Pick 109p 22% > 4 Daithis Millie 94p 16% | 4 Daithis Millie 4/1 > 1 Aussie Eagle 6/1 > 2 She Takes Cash 6/4 | ❌ | ✅ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 11:14 Kinsley: previsto 1 Grovenor Jessie (109p, perfil Irregular) · venceu 2 Setthealarm · "quick away, always led"
@@ -377,3 +472,20 @@ Corridas com resultado e sem nenhum AvB aprovado: 56/114
 - 18:53 Newcastle: previsto 2 Friendcalledfire (92p, perfil Irregular) · venceu 6 Grouchos Sparkle · "soon led, left clear first"
 - 18:59 Hove: previsto 3 Mylane Curly (112p, perfil Trombador) · venceu 6 Suppress Success · "early pace, wide, led first"
 - 19:16 Hove: previsto 2 Saw Blaze (130p, perfil Trombador) · venceu 4 Millionairess · "early pace, middle, crowded first, led near line"
+- 19:27 Newcastle: previsto 3 Howay Miley (111p, perfil Trombador) · venceu 5 Thanks Magic · "soon led"
+- 19:31 Enniscorthy: previsto 6 Chloes Minute (128p, perfil Limpo) · venceu 2 Whitewood Murf · "clear run, finished well"
+- 19:39 Monmore: previsto 1 Bounceback Bucks (105p, perfil Irregular) · venceu 2 Aero Skidoo · "early pace, rails, led half, ran on"
+- 19:42 Shelbourne Park: previsto 4 Deckies Tornado (100p, perfil Trombador) · venceu 2 Boystown · "led run-in, stayed well"
+- 19:49 Hove: previsto 4 Blarney Roy (134p, perfil Irregular) · venceu 1 Yougo Freddie · "early pace, rails, led second"
+- 20:02 Shelbourne Park: previsto 5 Drumcrow Magico (135p, perfil Irregular) · venceu 1 Gealltanas Bill · "quick away, held on"
+- 20:16 Valley: previsto 1 Mongys Sydney (0p, perfil Sem dados) · venceu 4 Ashway Joe · "led second, wide"
+- 20:19 Newcastle: previsto 5 Darcys Dude (141p, perfil Limpo) · venceu 3 Grouchos Chief · "quick away, always led"
+- 20:41 Hove: previsto 2 Tea For Me (124p, perfil Limpo) · venceu 3 Slick Scout · "early pace, middle, led third"
+- 20:47 Monmore: previsto 4 Derrymoyle Blue (150p, perfil Irregular) · venceu 1 Dromano Echo · "early pace, rails, led third, held on"
+- 20:59 Hove: previsto 4 Yougo Finn (116p, perfil Trombador) · venceu 3 Cloheena Del Boy · "early pace, middle, led quarter"
+- 21:02 Shelbourne Park: previsto 6 Highview Focus (100p, perfil Limpo) · venceu 3 Cue The Blue · "challenged run up, led first"
+- 21:04 Monmore: previsto 6 Lukey Bee (122p, perfil Trombador) · venceu 1 Crossfield Jess · "rails, crowded first, led second"
+- 21:12 Enniscorthy: previsto 1 Stripe Aoife (0p, perfil Sem dados) · venceu 3 Donishall Ace · "quick away, held on"
+- 21:16 Hove: previsto 3 Droopys Prospect (117p, perfil Limpo) · venceu 6 Stan And Deliver · "early pace, wide, baulked and led first"
+- 21:22 Shelbourne Park: previsto 5 Darraghs Cashout (149p, perfil Limpo) · venceu 6 Kilmore Tomahawk · "bumped first, led third"
+- 21:42 Shelbourne Park: previsto 4 Wishful Peggy (116p, perfil Trombador) · venceu 5 At Large · "early pace, led first"
