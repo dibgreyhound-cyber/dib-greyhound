@@ -1689,7 +1689,8 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
         ds_all = [r["dist"] for d in dogs for r in d["runs"] if r["dist"]]
         dist = float(pd.Series(ds_all).mode().iloc[0]) if ds_all else 480.0
     pp = _fmt_pp(pp_in) or _fmt_pp((meta_info or {}).get("post_pick", ""))
-    if not pp and not silencioso and time.time() > st.session_state.get("pp_pausa", 0):   # sem Post Pick no lote (8 pedidos extras por corrida)
+    _pp_pedido = bool(st.session_state.get("pp_auto")) or chave in st.session_state.get("pp_pedidos", set())
+    if not pp and not silencioso and _pp_pedido and time.time() > st.session_state.get("pp_pausa", 0):   # sem Post Pick no lote (8 pedidos extras por corrida)
         pp = _fmt_pp(buscar_post_pick(race_id, r_date)[0])
         if getattr(http().usuario, "ultimo_status", 200) in (580, 503, 429, 403):
             st.session_state["pp_pausa"] = time.time() + 180      # site limitando: não gasta pedidos com o Post Pick por 3 min
@@ -1905,7 +1906,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo novo-1g: Overall = soma de 4 critérios. Velocidade 0-100 = m/s das 5 últimas corridas na MESMA distância de hoje (sem HP, Trial entra), comparada linha a linha com cada adversário · Categoria 0-20 = média da escala (1=20…11=0) só das corridas da MESMA família de classe de hoje entre as últimas 5 (A com A, D com D…; as de outra família não entram na média) ± 2 pts pela última corrida vs hoje (+2 se vem de classe menor, -2 se vem de classe maior) · Média Split 30/25/20/15/10/5 pela posição · BRT 6/5/4/3/2/1 pela posição (BRT a mais de 3 s da Média Time é descartado). Dado faltando = 0 pontos. Chance = softmax do Overall (tau 50), sem ponte de largada. Corridas oficiais = mesma família de classe da corrida de hoje (A com A, D com D…); Confiança = 20 pts por corrida oficial na distância exata (máx. 100). AvB: obrigatórios = Overall do V maior, Média Time V pelo menos 0,10 s mais rápida, Tadj V pelo menos 0,10 s mais rápido, Confiança dos dois ≥ 40% e V sem passar de 15 dias sem correr; entre Categoria V ≥ D, Cons. Split/Time, Média Split (ou Recuperação), Recuperação e D não Trombador, no máximo 1 pode falhar; todos os pares aprovados aparecem, com o nº de critérios cumpridos (10/10 ou 9/10))")
+    txt.append("(Modelo novo-1i: Overall = soma de 4 critérios. Velocidade 0-100 = m/s das 5 últimas corridas na MESMA distância de hoje (sem HP, Trial entra), comparada linha a linha com cada adversário · Categoria 0-20 = média da escala (1=20…11=0) só das corridas da MESMA família de classe de hoje entre as últimas 5 (A com A, D com D…; as de outra família não entram na média) ± 2 pts pela última corrida vs hoje (+2 se vem de classe menor, -2 se vem de classe maior) · Média Split 30/25/20/15/10/5 pela posição · BRT 6/5/4/3/2/1 pela posição (BRT a mais de 3 s da Média Time é descartado). Dado faltando = 0 pontos. Chance = softmax do Overall (tau 50), sem ponte de largada. Corridas oficiais = mesma família de classe da corrida de hoje (A com A, D com D…); Confiança = 20 pts por corrida oficial na distância exata (máx. 100). AvB: obrigatórios = Overall do V maior, Média Time V pelo menos 0,10 s mais rápida, Tadj V pelo menos 0,10 s mais rápido, Confiança dos dois ≥ 40% e V sem passar de 15 dias sem correr; entre Categoria V ≥ D, Cons. Split/Time, Média Split (ou Recuperação), Recuperação e D não Trombador, no máximo 1 pode falhar; todos os pares aprovados aparecem, com o nº de critérios cumpridos (10/10 ou 9/10))")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -2116,7 +2117,13 @@ def analisar(c, classe_in, dist_in, pp_in):
     st.markdown(grafico_predictor(p["ds"]), unsafe_allow_html=True)
     with st.expander("📊 Planilha de Projeção (completa)"):
         st.markdown(dib.tabela_projecao(p["ds"]), unsafe_allow_html=True)
-    if not p["pp"]:
+    _chave_pp = f"{c['id']}|{c['data']}"
+    if not p["pp"] and not (st.session_state.get("pp_auto") or _chave_pp in st.session_state.get("pp_pedidos", set())):
+        st.caption("Post Pick não buscado (economiza pedidos ao site e evita o erro 580; ele não entra no cálculo). Você pode digitar em ⚙️ Ajustes (ex: 1-2-5).")
+        if st.button("🎯 Buscar o Post Pick desta corrida", key=f"btn_pp_{c['id']}"):
+            st.session_state.setdefault("pp_pedidos", set()).add(_chave_pp)
+            st.rerun()
+    elif not p["pp"]:
         st.caption("Post Pick não encontrado automaticamente. Você pode digitar em ⚙️ Ajustes (ex: 1-2-5).")
         with st.expander("🔎 Diagnóstico do Post Pick (copie e cole no chat)", expanded=True):
             diag = buscar_post_pick(c["id"], c["data"])[1]
@@ -2452,6 +2459,8 @@ def main():
         if st.button("🔄 Recarregar lista"):
             buscar_lista.clear()
             st.rerun()
+        st.checkbox("Buscar Post Pick automaticamente", key="pp_auto", value=False,
+                    help="Desligado por padrão: o Post Pick é só informativo (não entra no cálculo) e a busca gasta até 8 pedidos por corrida, o que causa o erro 580.")
         sel = st.session_state.get("sel")
         if not corridas:
             st.warning("Não consegui carregar a lista. Veja o diagnóstico abaixo.")
