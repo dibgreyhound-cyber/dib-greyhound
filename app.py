@@ -1689,8 +1689,7 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
         ds_all = [r["dist"] for d in dogs for r in d["runs"] if r["dist"]]
         dist = float(pd.Series(ds_all).mode().iloc[0]) if ds_all else 480.0
     pp = _fmt_pp(pp_in) or _fmt_pp((meta_info or {}).get("post_pick", ""))
-    _pp_pedido = bool(st.session_state.get("pp_auto")) or chave in st.session_state.get("pp_pedidos", set())
-    if not pp and not silencioso and _pp_pedido and time.time() > st.session_state.get("pp_pausa", 0):   # sem Post Pick no lote (8 pedidos extras por corrida)
+    if not pp and not silencioso and time.time() > st.session_state.get("pp_pausa", 0):   # sem Post Pick no lote (8 pedidos extras por corrida)
         pp = _fmt_pp(buscar_post_pick(race_id, r_date)[0])
         if getattr(http().usuario, "ultimo_status", 200) in (580, 503, 429, 403):
             st.session_state["pp_pausa"] = time.time() + 180      # site limitando: não gasta pedidos com o Post Pick por 3 min
@@ -2117,13 +2116,7 @@ def analisar(c, classe_in, dist_in, pp_in):
     st.markdown(grafico_predictor(p["ds"]), unsafe_allow_html=True)
     with st.expander("📊 Planilha de Projeção (completa)"):
         st.markdown(dib.tabela_projecao(p["ds"]), unsafe_allow_html=True)
-    _chave_pp = f"{c['id']}|{c['data']}"
-    if not p["pp"] and not (st.session_state.get("pp_auto") or _chave_pp in st.session_state.get("pp_pedidos", set())):
-        st.caption("Post Pick não buscado (economiza pedidos ao site e evita o erro 580; ele não entra no cálculo). Você pode digitar em ⚙️ Ajustes (ex: 1-2-5).")
-        if st.button("🎯 Buscar o Post Pick desta corrida", key=f"btn_pp_{c['id']}"):
-            st.session_state.setdefault("pp_pedidos", set()).add(_chave_pp)
-            st.rerun()
-    elif not p["pp"]:
+    if not p["pp"]:
         st.caption("Post Pick não encontrado automaticamente. Você pode digitar em ⚙️ Ajustes (ex: 1-2-5).")
         with st.expander("🔎 Diagnóstico do Post Pick (copie e cole no chat)", expanded=True):
             diag = buscar_post_pick(c["id"], c["data"])[1]
@@ -2459,8 +2452,6 @@ def main():
         if st.button("🔄 Recarregar lista"):
             buscar_lista.clear()
             st.rerun()
-        st.checkbox("Buscar Post Pick automaticamente", key="pp_auto", value=False,
-                    help="Desligado por padrão: o Post Pick é só informativo (não entra no cálculo) e a busca gasta até 8 pedidos por corrida, o que causa o erro 580.")
         sel = st.session_state.get("sel")
         if not corridas:
             st.warning("Não consegui carregar a lista. Veja o diagnóstico abaixo.")
