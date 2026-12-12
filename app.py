@@ -2324,6 +2324,13 @@ section[data-testid="stSidebar"] .stButton > button{padding:.35rem .4rem;min-hei
 span[data-baseweb="tag"]{background-color:#2F6BFF !important;color:#fff !important;}
 div[data-baseweb="slider"]{filter:hue-rotate(228deg) saturate(1.15);}
 section[data-testid="stSidebar"] .stButton > button p{font-size:.95rem;line-height:1.25;}
+/* seletor Corridas / Filtro / Replays: os 3 lado a lado, como botões compactos (sem a bolinha do rádio) */
+section[data-testid="stSidebar"] div[role="radiogroup"]{flex-wrap:nowrap !important;gap:.3rem !important;}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label{margin:0 !important;padding:.3rem .55rem !important;border:1px solid rgba(128,128,128,.4);border-radius:999px;white-space:nowrap;}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child{display:none !important;}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label p{font-size:.8rem !important;white-space:nowrap;}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked){background:#2F6BFF;border-color:#2F6BFF;}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p{color:#fff !important;}
 </style>"""
 
 
@@ -2490,6 +2497,7 @@ def main():
     # a página principal começa direto na análise (o logo agora fica no topo do menu lateral; o espaço do topo já é pequeno em dib_ui)
     with st.sidebar:
         dib.mostrar_logo()  # logo no topo do menu lateral (fundo branco no tema claro, preto no escuro; assets/logo_*.jpg)
+        st.markdown("<div style='height:22px'></div>", unsafe_allow_html=True)   # respiro: sem isso o logo cobre a primeira linha do menu
         modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro", "🎞️ Replays"], horizontal=True, label_visibility="collapsed")
         modo = "fil" if "Filtro" in modo_txt else ("rep" if "Replays" in modo_txt else "ana")
     if modo == "rep":
