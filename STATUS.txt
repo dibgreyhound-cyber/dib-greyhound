@@ -1,90 +1,38 @@
-Última atualização: 2026-12-11 22:12:30 UTC
-1108 analisadas · 1103 com resultado
+Última atualização: 2026-12-12 11:10:26 UTC
+1114 analisadas · 1108 com resultado
 
-20:45:03 12:46 Harlow: analisada e com resultado.
-20:46:36 20:52 Valley: analisada e com resultado.
-20:48:06 12:51 Central Park: analisada e com resultado.
-20:49:38 20:54 Newcastle: analisada e com resultado.
-20:51:07 12:54 Mullingar: analisada e com resultado.
-20:52:37 20:59 Hove: analisada e com resultado.
-20:54:06 12:59 Hove: analisada e com resultado.
-20:55:36 21:01 Enniscorthy: analisada e com resultado.
-20:57:09 13:03 Harlow: analisada e com resultado.
-20:58:42 21:02 Shelbourne Park: analisada e com resultado.
-21:00:12 13:08 Central Park: analisada e com resultado.
-21:01:44 21:04 Monmore: analisada e com resultado.
-21:03:12 13:12 Mullingar: analisada e com resultado.
-21:04:43 21:09 Valley: analisada e com resultado.
-21:06:13 13:17 Hove: analisada e com resultado.
-21:07:45 21:11 Newcastle: analisada e com resultado.
-21:09:16 13:19 Harlow: analisada e com resultado.
-21:10:46 21:12 Enniscorthy: analisada e com resultado.
-21:12:17 13:26 Central Park: analisada e com resultado.
-21:13:46 21:16 Hove: analisada e com resultado.
-21:15:16 13:33 Hove: analisada e com resultado.
-21:16:45 21:22 Shelbourne Park: analisada e com resultado.
-21:18:48 13:37 Harlow: analisada e com resultado.
-21:20:18 21:23 Monmore: analisada e com resultado.
-21:21:49 13:42 Central Park: analisada e com resultado.
-21:23:19 21:25 Enniscorthy: analisada e com resultado.
-21:24:49 13:51 Hove: analisada e com resultado.
-21:26:20 21:28 Newcastle: analisada e com resultado.
-21:27:45 13:54 Harlow: analisada e com resultado.
-21:29:14 21:42 Shelbourne Park: analisada e com resultado.
-21:30:44 13:59 Central Park: analisada e com resultado.
-21:32:14 21:46 Newcastle: analisada e com resultado.
-21:33:43 14:07 Hove: analisada e com resultado.
-21:35:14 22:02 Shelbourne Park: analisada e com resultado.
-21:36:46 14:11 Harlow: analisada e com resultado.
-21:38:14 19:58 Valley: analisada (remarks completados; 5 posições)
-21:39:45 14:14 Central Park: analisada e com resultado.
-21:41:14 20:19 Newcastle: analisada (remarks completados; 5 posições)
-21:42:44 14:23 Towcester: analisada e com resultado.
-21:43:59 ✅ Todas as corridas do dia foram analisadas e têm resultado.
-21:44:12 14:26 Star Pelaw: analisada e com resultado.
-21:45:44 14:29 Kinsley: analisada e com resultado.
-21:47:13 14:36 Newcastle: analisada e com resultado.
-21:48:43 14:41 Towcester: analisada e com resultado.
-21:50:12 14:44 Star Pelaw: analisada e com resultado.
-21:51:43 14:48 Kinsley: analisada e com resultado.
-21:53:12 14:54 Newcastle: analisada e com resultado.
-21:54:41 15:01 Towcester: analisada e com resultado.
-21:56:14 15:03 Star Pelaw: analisada e com resultado.
-21:57:44 15:07 Kinsley: analisada e com resultado.
-21:59:13 15:13 Newcastle: analisada e com resultado.
-22:00:45 15:19 Towcester: analisada e com resultado.
-22:02:14 15:22 Star Pelaw: analisada e com resultado.
-22:03:43 15:26 Kinsley: analisada e com resultado.
-22:05:15 15:32 Newcastle: analisada e com resultado.
-22:06:48 15:38 Towcester: analisada e com resultado.
-22:08:16 15:41 Star Pelaw: analisada e com resultado.
-22:09:46 15:44 Kinsley: analisada e com resultado.
-22:11:15 15:51 Newcastle: analisada e com resultado.
-22:12:30 Total guardado: 1108 corridas analisadas, 1103 com resultado.
+10:59:43 2026-12-11: 257 corridas na lista.
+11:00:00 15:57 Towcester: analisada e com resultado.
+11:01:19 2026-12-12: 295 corridas na lista.
+11:01:32 09:45 Thurles: analisada e com resultado.
+11:03:03 15:59 Star Pelaw: analisada e com resultado.
+11:04:30 09:58 Thurles: analisada e com resultado.
+11:06:01 16:03 Kinsley: analisada e com resultado.
+11:09:11 10:12 Thurles: analisada; resultado ainda não liberado (tento de novo em 5 min).
 
 Últimas respostas do site:
-22:06:47 /results/blocks.sd?race_id=2239600&track_id=98&r_date=2026-12-11&r_tim -> 200
-22:08:03 /card/race.sd?race_id=2239834&r_date=2026-12-11 -> 404
-22:08:04 /card/blocks.sd?race_id=2239834&r_date=2026-12-11&blocks=form -> 200
-22:08:06 /card/blocks.sd?race_id=2239834&r_date=2026-12-11&blocks=form -> 200
-22:08:07 /results/blocks.sd?race_id=2239834&track_id=86&r_date=2026-12-11&block -> 200
-22:08:10 /results/blocks.sd?track_id=86&r_date=2026-12-11&r_time=15%3A41&blocks -> 200
-22:08:11 /results/blocks.sd?race_id=2239834&track_id=86&r_date=2026-12-11&block -> 200
-22:08:13 /card/blocks.sd?race_id=2239834&track_id=86&r_date=2026-12-11&blocks=l -> 200
-22:08:16 /results/blocks.sd?race_id=2239834&track_id=86&r_date=2026-12-11&r_tim -> 200
-22:09:32 /card/race.sd?race_id=2239783&r_date=2026-12-11 -> 404
-22:09:33 /card/blocks.sd?race_id=2239783&r_date=2026-12-11&blocks=form -> 200
-22:09:35 /card/blocks.sd?race_id=2239783&r_date=2026-12-11&blocks=form -> 200
-22:09:37 /results/blocks.sd?race_id=2239783&track_id=76&r_date=2026-12-11&block -> 200
-22:09:39 /results/blocks.sd?track_id=76&r_date=2026-12-11&r_time=15%3A44&blocks -> 200
-22:09:40 /results/blocks.sd?race_id=2239783&track_id=76&r_date=2026-12-11&block -> 200
-22:09:42 /card/blocks.sd?race_id=2239783&track_id=76&r_date=2026-12-11&blocks=l -> 200
-22:09:46 /results/blocks.sd?race_id=2239783&track_id=76&r_date=2026-12-11&r_tim -> 200
-22:11:02 /card/race.sd?race_id=2239501&r_date=2026-12-11 -> 404
-22:11:03 /card/blocks.sd?race_id=2239501&r_date=2026-12-11&blocks=form -> 200
-22:11:04 /card/blocks.sd?race_id=2239501&r_date=2026-12-11&blocks=form -> 200
-22:11:06 /results/blocks.sd?race_id=2239501&track_id=6&r_date=2026-12-11&blocks -> 200
-22:11:08 /results/blocks.sd?track_id=6&r_date=2026-12-11&r_time=15%3A51&blocks= -> 200
-22:11:10 /results/blocks.sd?race_id=2239501&track_id=6&r_date=2026-12-11&blocks -> 200
-22:11:11 /card/blocks.sd?race_id=2239501&track_id=6&r_date=2026-12-11&blocks=li -> 200
-22:11:14 /results/blocks.sd?race_id=2239501&track_id=6&r_date=2026-12-11&r_time -> 200
+11:08:35 /results/blocks.sd?race_id=2240276&track_id=56&r_date=2026-12-12&r_tim -> 200
+11:08:37 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=list -> 200
+11:08:38 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=meetingHea -> 200
+11:08:40 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-mee -> 200
+11:08:42 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-mee -> 200
+11:08:43 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-mee -> 200
+11:08:44 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=results-do -> 200
+11:08:46 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=results-do -> 200
+11:08:48 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=results-do -> 200
+11:08:49 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=results-do -> 200
+11:08:50 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=results-do -> 200
+11:08:52 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=race-detai -> 200
+11:08:53 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-rac -> 200
+11:08:55 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-dog -> 200
+11:08:56 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result -> 200
+11:08:58 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=results -> 200
+11:08:59 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=meeting-re -> 200
+11:09:01 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=race-resul -> 200
+11:09:02 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-det -> 200
+11:09:04 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-lis -> 200
+11:09:05 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=header%2Cl -> 200
+11:09:07 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=header%2Cr -> 200
+11:09:08 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-hea -> 200
+11:09:09 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-pag -> 200
+11:09:11 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=card-pager -> 200
