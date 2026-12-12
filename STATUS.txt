@@ -1,4 +1,4 @@
-Última atualização: 2026-12-12 13:36:39 UTC
+Última atualização: 2026-12-12 13:49:39 UTC
 1154 analisadas · 1147 com resultado
 
 10:59:43 2026-12-11: 257 corridas na lista.
@@ -58,6 +58,7 @@
 13:35:22 Não consegui analisar 18:18 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 13:36:39 Não consegui analisar 18:23 Sunderland (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 13:36:39 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+13:49:39 Total guardado: 1154 corridas analisadas, 1147 com resultado.
 
 Últimas respostas do site:
 13:33:16 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=result-mee -> 200
