@@ -1,4 +1,4 @@
-Última atualização: 2026-12-12 11:10:26 UTC
+Última atualização: 2026-12-12 11:11:56 UTC
 1114 analisadas · 1108 com resultado
 
 10:59:43 2026-12-11: 257 corridas na lista.
@@ -9,12 +9,11 @@
 11:04:30 09:58 Thurles: analisada e com resultado.
 11:06:01 16:03 Kinsley: analisada e com resultado.
 11:09:11 10:12 Thurles: analisada; resultado ainda não liberado (tento de novo em 5 min).
+11:10:38 Não consegui analisar 16:09 Newcastle (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+11:11:56 Não consegui analisar 16:16 Towcester (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+11:11:56 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-11:08:35 /results/blocks.sd?race_id=2240276&track_id=56&r_date=2026-12-12&r_tim -> 200
-11:08:37 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=list -> 200
-11:08:38 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=meetingHea -> 200
-11:08:40 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-mee -> 200
 11:08:42 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-mee -> 200
 11:08:43 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-mee -> 200
 11:08:44 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=results-do -> 200
@@ -36,3 +35,7 @@
 11:09:08 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-hea -> 200
 11:09:09 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=result-pag -> 200
 11:09:11 /results/blocks.sd?race_id=2240276&r_date=2026-12-12&blocks=card-pager -> 200
+11:10:29 /card/race.sd?race_id=2239502&r_date=2026-12-11 -> 404
+11:10:38 /card/blocks.sd?race_id=2239502&r_date=2026-12-11&blocks=form -> 580
+11:11:47 /card/race.sd?race_id=2239602&r_date=2026-12-11 -> 580
+11:11:56 /card/blocks.sd?race_id=2239602&r_date=2026-12-11&blocks=form -> 580
