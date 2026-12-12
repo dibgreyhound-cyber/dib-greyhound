@@ -1206,6 +1206,20 @@ def fechar_sidebar():
         </script><!-- """ + str(time.time()) + " -->", height=0)
 
 
+URL_AO_VIVO = "https://greyhounds.attheraces.com/"
+
+
+def mostrar_ao_vivo():
+    """Transmissão do At The Races Greyhounds dentro do app. O site pode bloquear ser mostrado dentro de outra página (e a transmissão
+    pode depender de país/conta): por isso o botão de abrir em nova aba fica sempre à mostra, acima do quadro."""
+    try:
+        st.link_button("📺 Abrir a transmissão em nova aba", URL_AO_VIVO, use_container_width=True)
+    except Exception:
+        st.markdown(f"[📺 Abrir a transmissão em nova aba]({URL_AO_VIVO})")
+    components.iframe(URL_AO_VIVO, height=780, scrolling=True)
+    st.caption("Se o quadro acima ficar em branco, o site não permite ser mostrado aqui: use o botão acima (a transmissão abre em outra aba).")
+
+
 def abrir_sidebar():
     """Abre o menu lateral (botão da barra do topo). Mesmo cuidado do fechar_sidebar: carimbo de tempo para o script rodar sempre."""
     components.html(
@@ -2555,9 +2569,11 @@ def main():
         if st.session_state.pop("fechar", False):
             fechar_sidebar()   # recolhe o menu já, antes da análise carregar, para a tela abrir direto na corrida
         # só a vista escolhida é executada (com abas, a Análise e o Form rodavam juntos e o Form pedia o site de novo)
-        _nomes = ["📋 Análise", "📄 Form"]
+        _nomes = ["📋 Análise", "📄 Form", "📺 Ao vivo"]
         _vista = st.radio("Vista", _nomes, horizontal=True, key="vista_ana", label_visibility="collapsed")
-        if _vista == _nomes[1]:
+        if _vista == _nomes[2]:
+            mostrar_ao_vivo()
+        elif _vista == _nomes[1]:
             mostrar_form(sel)
         else:
             analisar(sel, classe_in, dist_in, pp_in)
@@ -2565,3 +2581,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
