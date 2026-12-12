@@ -1,4 +1,4 @@
-Última atualização: 2026-12-12 13:35:01 UTC
+Última atualização: 2026-12-12 13:36:39 UTC
 1154 analisadas · 1147 com resultado
 
 10:59:43 2026-12-11: 257 corridas na lista.
@@ -55,12 +55,11 @@
 13:29:03 11:54 Doncaster: analisada e com resultado.
 13:30:35 18:11 Harlow: analisada e com resultado.
 13:33:46 12:01 Romford: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:35:22 Não consegui analisar 18:18 Sheffield (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+13:36:39 Não consegui analisar 18:23 Sunderland (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
+13:36:39 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-13:33:09 /results/blocks.sd?race_id=2239907&track_id=11&r_date=2026-12-12&r_tim -> 200
-13:33:11 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=list -> 200
-13:33:12 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=meetingHea -> 200
-13:33:14 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=result-mee -> 200
 13:33:16 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=result-mee -> 200
 13:33:18 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=result-mee -> 200
 13:33:19 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=results-do -> 200
@@ -82,3 +81,7 @@
 13:33:43 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=result-hea -> 200
 13:33:44 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=result-pag -> 200
 13:33:46 /results/blocks.sd?race_id=2239907&r_date=2026-12-12&blocks=card-pager -> 200
+13:35:13 /card/race.sd?race_id=2239842&r_date=2026-12-11 -> 580
+13:35:21 /card/blocks.sd?race_id=2239842&r_date=2026-12-11&blocks=form -> 580
+13:36:30 /card/race.sd?race_id=2239651&r_date=2026-12-11 -> 580
+13:36:39 /card/blocks.sd?race_id=2239651&r_date=2026-12-11&blocks=form -> 580
