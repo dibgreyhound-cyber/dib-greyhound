@@ -1206,18 +1206,19 @@ def fechar_sidebar():
         </script><!-- """ + str(time.time()) + " -->", height=0)
 
 
-URL_AO_VIVO = "https://greyhounds.attheraces.com/"
+URL_REPLAYS = "https://greyhounds.attheraces.com/"
 
 
-def mostrar_ao_vivo():
-    """Transmissão do At The Races Greyhounds dentro do app. O site pode bloquear ser mostrado dentro de outra página (e a transmissão
-    pode depender de país/conta): por isso o botão de abrir em nova aba fica sempre à mostra, acima do quadro."""
+def mostrar_replays():
+    """Aba Replays: o site At The Races Greyhounds dentro do app (os replays tocam embutidos; navegue até a corrida no próprio quadro).
+    O botão de nova aba fica sempre à mostra, caso o site não permita ser mostrado aqui."""
+    st.markdown("### 🎞️ Replays")
     try:
-        st.link_button("📺 Abrir a transmissão em nova aba", URL_AO_VIVO, use_container_width=True)
+        st.link_button("Abrir o site dos replays em nova aba", URL_REPLAYS, use_container_width=True)
     except Exception:
-        st.markdown(f"[📺 Abrir a transmissão em nova aba]({URL_AO_VIVO})")
-    components.iframe(URL_AO_VIVO, height=780, scrolling=True)
-    st.caption("Se o quadro acima ficar em branco, o site não permite ser mostrado aqui: use o botão acima (a transmissão abre em outra aba).")
+        st.markdown(f"[Abrir o site dos replays em nova aba]({URL_REPLAYS})")
+    components.iframe(URL_REPLAYS, height=900, scrolling=True)
+    st.caption("Escolha a corrida no quadro acima. Se ele ficar em branco, o site não permite ser mostrado aqui: use o botão acima.")
 
 
 def abrir_sidebar():
@@ -2489,8 +2490,15 @@ def main():
     # a página principal começa direto na análise (o logo agora fica no topo do menu lateral; o espaço do topo já é pequeno em dib_ui)
     with st.sidebar:
         dib.mostrar_logo()  # logo no topo do menu lateral (fundo branco no tema claro, preto no escuro; assets/logo_*.jpg)
-        modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro"], horizontal=True, label_visibility="collapsed")
-        modo = "fil" if "Filtro" in modo_txt else "ana"
+        modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro", "🎞️ Replays"], horizontal=True, label_visibility="collapsed")
+        modo = "fil" if "Filtro" in modo_txt else ("rep" if "Replays" in modo_txt else "ana")
+    if modo == "rep":
+        if st.session_state.get("modo_ant") != "rep":
+            fechar_sidebar()   # no celular o menu cobre a tela: fecha para mostrar os replays
+        st.session_state["modo_ant"] = "rep"
+        mostrar_replays()
+        return
+    with st.sidebar:
         data = st.date_input("Data", value=agora_uk().date())
         data_str = data.strftime("%Y-%m-%d")
         ocultar = st.checkbox("Ocultar corridas já realizadas", value=True) if modo == "ana" else False
@@ -2569,11 +2577,9 @@ def main():
         if st.session_state.pop("fechar", False):
             fechar_sidebar()   # recolhe o menu já, antes da análise carregar, para a tela abrir direto na corrida
         # só a vista escolhida é executada (com abas, a Análise e o Form rodavam juntos e o Form pedia o site de novo)
-        _nomes = ["📋 Análise", "📄 Form", "📺 Ao vivo"]
+        _nomes = ["📋 Análise", "📄 Form"]
         _vista = st.radio("Vista", _nomes, horizontal=True, key="vista_ana", label_visibility="collapsed")
-        if _vista == _nomes[2]:
-            mostrar_ao_vivo()
-        elif _vista == _nomes[1]:
+        if _vista == _nomes[1]:
             mostrar_form(sel)
         else:
             analisar(sel, classe_in, dist_in, pp_in)
@@ -2581,4 +2587,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
