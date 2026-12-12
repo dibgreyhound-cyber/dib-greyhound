@@ -35,7 +35,12 @@ _CSS = """<style>
   }
 }
 .stApp{background:var(--dib-bg) !important}
-.block-container{padding-top:2.6rem !important;padding-bottom:2rem !important}
+.block-container{padding-top:3.9rem !important;padding-bottom:2rem !important}
+/* blocos invisíveis (scripts de altura 0 e <style>) não ocupam espaço nem somam o espaçamento entre elementos: a análise sobe para o topo */
+div[data-testid="stElementContainer"]:has(iframe[height="0"]),
+div[data-testid="stElementContainer"]:has(> div[data-testid="stMarkdown"] style):not(:has(table)),
+div.element-container:has(iframe[height="0"]),
+div.element-container:has(> div[data-testid="stMarkdown"] style):not(:has(table)){position:absolute !important;height:0 !important;width:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important}
 div[data-testid="stTabs"] [role="tablist"]{margin-top:-4px}
 img{max-width:100%}
 div[data-testid="stVerticalBlock"]{gap:.7rem !important}
