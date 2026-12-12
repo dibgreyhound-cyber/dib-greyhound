@@ -1180,18 +1180,30 @@ def escolher(c, data_str, modo):
 
 
 def fechar_sidebar():
+    """Recolhe o menu lateral no celular. O HTML leva um carimbo de tempo: sem ele o Streamlit reaproveita o iframe
+    idêntico da vez anterior e o script não roda de novo (por isso só funcionava na primeira corrida)."""
     components.html(
         """<script>
-        try {
-          const d = window.parent.document;
-          if (window.parent.innerWidth < 900) {
-            const b = d.querySelector('[data-testid="stSidebarCollapseButton"] button')
+        (function () {
+          var win, d;
+          try { win = window.parent; d = win.document; } catch (e) { return; }
+          function fechar() {
+            try {
+              if (win.innerWidth >= 900) return true;
+              var sb = d.querySelector('section[data-testid="stSidebar"]') || d.querySelector('[data-testid="stSidebar"]');
+              if (!sb) return false;
+              if (sb.getAttribute('aria-expanded') === 'false') return true;      // já recolhido
+              var b = d.querySelector('[data-testid="stSidebarCollapseButton"] button')
                    || d.querySelector('[data-testid="stSidebarCollapseButton"]')
-                   || d.querySelector('button[kind="header"]');
-            if (b) b.click();
+                   || sb.querySelector('button[data-testid="stBaseButton-headerNoPadding"]')
+                   || sb.querySelector('button[kind="headerNoPadding"]');
+              if (b) { b.click(); return false; }
+            } catch (e) {}
+            return false;
           }
-        } catch (e) {}
-        </script>""", height=0)
+          [0, 120, 350, 800, 1500].forEach(function (ms) { setTimeout(fechar, ms); });
+        })();
+        </script><!-- """ + str(time.time()) + " -->", height=0)
 
 
 def tabela_html(headers, rows):
@@ -2506,6 +2518,8 @@ def main():
 
     sel = st.session_state.get("sel")
     if sel:
+        if st.session_state.pop("fechar", False):
+            fechar_sidebar()   # recolhe o menu já, antes da análise carregar, para a tela abrir direto na corrida
         # só a vista escolhida é executada (com abas, a Análise e o Form rodavam juntos e o Form pedia o site de novo)
         _nomes = ["📋 Análise", "📄 Form"]
         _vista = st.radio("Vista", _nomes, horizontal=True, key="vista_ana", label_visibility="collapsed")
@@ -2513,8 +2527,6 @@ def main():
             mostrar_form(sel)
         else:
             analisar(sel, classe_in, dist_in, pp_in)
-        if st.session_state.pop("fechar", False):
-            fechar_sidebar()
 
 
 if not _HEADLESS:
