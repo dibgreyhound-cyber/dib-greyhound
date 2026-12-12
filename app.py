@@ -1206,6 +1206,40 @@ def fechar_sidebar():
         </script><!-- """ + str(time.time()) + " -->", height=0)
 
 
+def abrir_sidebar():
+    """Abre o menu lateral (botão da barra do topo). Mesmo cuidado do fechar_sidebar: carimbo de tempo para o script rodar sempre."""
+    components.html(
+        """<script>
+        (function () {
+          var win, d;
+          try { win = window.parent; d = win.document; } catch (e) { return; }
+          function abrir() {
+            try {
+              var sb = d.querySelector('section[data-testid="stSidebar"]') || d.querySelector('[data-testid="stSidebar"]');
+              if (sb && sb.getAttribute('aria-expanded') === 'true') return true;
+              var b = d.querySelector('[data-testid="stExpandSidebarButton"]')
+                   || d.querySelector('[data-testid="stSidebarCollapsedControl"] button')
+                   || d.querySelector('[data-testid="stSidebarCollapsedControl"]')
+                   || d.querySelector('[data-testid="collapsedControl"] button')
+                   || d.querySelector('[data-testid="collapsedControl"]');
+              if (b) { b.click(); return true; }
+            } catch (e) {}
+            return false;
+          }
+          [0, 120, 350, 800, 1500].forEach(function (ms) { setTimeout(abrir, ms); });
+        })();
+        </script><!-- """ + str(time.time()) + " -->", height=0)
+
+
+def barra_topo():
+    """Faixa compacta no lugar do logo quando já há corrida escolhida (ou no Filtro): botão que abre o menu de corridas/filtro."""
+    if st.button("☰  Corridas / Filtro", key="btn_abrir_menu", use_container_width=True):
+        st.session_state["abrir_menu"] = True
+        st.rerun()
+    if st.session_state.pop("abrir_menu", False):
+        abrir_sidebar()
+
+
 def tabela_html(headers, rows):
     st.markdown(dib.tbl(headers, rows), unsafe_allow_html=True)
 
@@ -2437,10 +2471,10 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
 def main():
     worker_acomp()          # inicia o acompanhamento em segundo plano (uma vez por servidor)
     dib_ui.aplicar_tema()
-    dib.mostrar_logo()  # logo: fundo branco no tema claro, fundo preto no tema escuro (assets/logo_*.jpg)
-
     st.markdown(_CSS_SIDEBAR, unsafe_allow_html=True)
+    # a página principal começa direto na análise (o logo agora fica no topo do menu lateral; o espaço do topo já é pequeno em dib_ui)
     with st.sidebar:
+        dib.mostrar_logo()  # logo no topo do menu lateral (fundo branco no tema claro, preto no escuro; assets/logo_*.jpg)
         modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro"], horizontal=True, label_visibility="collapsed")
         modo = "fil" if "Filtro" in modo_txt else "ana"
         data = st.date_input("Data", value=agora_uk().date())
