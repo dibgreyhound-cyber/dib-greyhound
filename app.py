@@ -12,6 +12,7 @@ import re
 import time
 import threading
 import json
+import urllib.parse
 import os
 import csv
 from urllib.parse import quote
@@ -1287,6 +1288,24 @@ def _url_video_no_json(js):
         elif isinstance(o, list):
             for v in o: walk(v)
 
+    def walk_rp(o):
+        """O Racing Post entrega o endereço do replay (ATR) em races[].raceReplayFileName, codificado (https%3A%2F%2F...m3u8)."""
+        if achado:
+            return
+        if isinstance(o, dict):
+            v = o.get("raceReplayFileName")
+            if isinstance(v, str):
+                dec = urllib.parse.unquote(v)
+                if dec.startswith("http") and (".m3u8" in dec or ".mp4" in dec):
+                    achado.append(dec)
+                    return
+            for x in o.values(): walk_rp(x)
+        elif isinstance(o, list):
+            for x in o: walk_rp(x)
+
+    walk_rp(js)
+    if achado:
+        return achado[0]
     walk(js)
     if achado:
         return achado[0]
@@ -1295,7 +1314,6 @@ def _url_video_no_json(js):
     return m.group(0) if m else ""
 
 
-@st.cache_data(ttl=600, show_spinner=False)
 def _achar_video_no_json(js, race_id):
     """Para o diagnóstico: campos de vídeo/replay da corrida e qualquer texto com m3u8/fastly/token (com o caminho dentro do JSON)."""
     achados, ok = [], False
@@ -1316,6 +1334,7 @@ def _achar_video_no_json(js, race_id):
     return " || ".join(achados[:6])[:3000]
 
 
+@st.cache_data(ttl=300, show_spinner=False)
 def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
     """Procura o endereço do vídeo (HLS .m3u8 com token) do replay da corrida. Retorna (url_do_video, testes).
     1) O código do replay (clipId/videoid) vem na lista de resultados do encontro (/results/blocks.sd ... blocks=header,list),
@@ -1387,11 +1406,13 @@ def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_vid
 def _player_hls(url, altura=300):
     """Toca o vídeo HLS (.m3u8) com hls.js; no Chrome do Android/Safari o player nativo também funciona."""
     html = f"""<video id="v" controls playsinline style="width:100%;max-height:{altura}px;background:#000"></video>
+<p id="msg" style="display:none;font:13px sans-serif;color:#b00020;margin:4px 0"></p>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
 <script>
 var url = {json.dumps(url)}; var v = document.getElementById('v');
 if (v.canPlayType('application/vnd.apple.mpegurl')) {{ v.src = url; }}
-else if (window.Hls && Hls.isSupported()) {{ var h = new Hls(); h.loadSource(url); h.attachMedia(v); }}
+else if (window.Hls && Hls.isSupported()) {{ var h = new Hls(); h.loadSource(url); h.attachMedia(v);
+  h.on(Hls.Events.ERROR, function(ev, d) {{ if (d.fatal) {{ var m = document.getElementById('msg'); m.style.display='block'; m.textContent = 'Erro ao carregar o vídeo (' + d.type + ' / ' + d.details + (d.response && d.response.code ? ' / HTTP ' + d.response.code : '') + ').'; }} }}); }}
 else {{ v.outerHTML = '<p>Seu navegador não toca este vídeo aqui. Use o botão para abrir em outra aba.</p>'; }}
 </script>"""
     components.html(html, height=altura + 20)
@@ -2682,4 +2703,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
