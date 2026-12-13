@@ -1,4 +1,4 @@
-Última atualização: 2026-12-13 04:38:38 UTC
+Última atualização: 2026-12-13 05:18:58 UTC
 1165 analisadas · 1157 com resultado
 
 04:18:43 2026-12-12: 295 corridas na lista.
@@ -28,10 +28,9 @@
 04:37:20 Não consegui analisar 12:51 Romford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 04:38:38 Não consegui analisar 12:59 Monmore (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 04:38:38 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+05:18:58 Não consegui analisar 13:03 Doncaster (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
-04:35:17 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=result-mee -> 200
-04:35:19 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=result-mee -> 200
 04:35:21 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=results-do -> 200
 04:35:22 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=results-do -> 200
 04:35:23 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=results-do -> 200
@@ -55,3 +54,5 @@
 04:37:20 /card/blocks.sd?race_id=2239910&r_date=2026-12-12&blocks=form -> 580
 04:38:29 /card/race.sd?race_id=2239814&r_date=2026-12-12 -> 580
 04:38:37 /card/blocks.sd?race_id=2239814&r_date=2026-12-12&blocks=form -> 580
+05:18:49 /card/race.sd?race_id=2239974&r_date=2026-12-12 -> 580
+05:18:58 /card/blocks.sd?race_id=2239974&r_date=2026-12-12&blocks=form -> 580
