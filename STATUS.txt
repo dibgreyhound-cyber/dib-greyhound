@@ -1,5 +1,5 @@
-Última atualização: 2026-12-13 05:20:10 UTC
-1165 analisadas · 1157 com resultado
+Última atualização: 2026-12-13 06:01:40 UTC
+1166 analisadas · 1158 com resultado
 
 04:18:43 2026-12-12: 295 corridas na lista.
 04:18:59 12:04 Thurles: analisada e com resultado.
@@ -31,16 +31,10 @@
 05:18:58 Não consegui analisar 13:03 Doncaster (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 05:20:10 Não consegui analisar 13:08 Romford (HTTP Error 580: Unknown Error). O site está limitando (580); espero mais tempo antes de tentar de novo.
 05:20:10 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+06:00:25 13:10 Youghal: analisada e com resultado.
+06:01:40 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 
 Últimas respostas do site:
-04:35:23 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=results-do -> 200
-04:35:25 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=results-do -> 200
-04:35:26 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=results-do -> 200
-04:35:28 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=race-detai -> 200
-04:35:29 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=result-rac -> 200
-04:35:30 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=result-dog -> 200
-04:35:32 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=result -> 200
-04:35:33 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=results -> 200
 04:35:35 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=meeting-re -> 200
 04:35:36 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=race-resul -> 200
 04:35:37 /results/blocks.sd?race_id=2239973&r_date=2026-12-12&blocks=result-det -> 200
@@ -58,3 +52,11 @@
 05:18:58 /card/blocks.sd?race_id=2239974&r_date=2026-12-12&blocks=form -> 580
 05:20:01 /card/race.sd?race_id=2239911&r_date=2026-12-12 -> 404
 05:20:10 /card/blocks.sd?race_id=2239911&r_date=2026-12-12&blocks=form -> 580
+06:00:12 /card/race.sd?race_id=2239135&r_date=2026-12-12 -> 404
+06:00:13 /card/blocks.sd?race_id=2239135&r_date=2026-12-12&blocks=form -> 200
+06:00:15 /card/blocks.sd?race_id=2239135&r_date=2026-12-12&blocks=form -> 200
+06:00:17 /results/blocks.sd?race_id=2239135&track_id=59&r_date=2026-12-12&block -> 200
+06:00:19 /results/blocks.sd?track_id=59&r_date=2026-12-12&r_time=13%3A10&blocks -> 200
+06:00:20 /results/blocks.sd?race_id=2239135&track_id=59&r_date=2026-12-12&block -> 200
+06:00:22 /card/blocks.sd?race_id=2239135&track_id=59&r_date=2026-12-12&blocks=l -> 200
+06:00:24 /results/blocks.sd?race_id=2239135&track_id=59&r_date=2026-12-12&r_tim -> 200
