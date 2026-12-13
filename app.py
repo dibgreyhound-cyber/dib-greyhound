@@ -1298,43 +1298,47 @@ def _url_video_no_json(js):
 @st.cache_data(ttl=600, show_spinner=False)
 def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
     """Procura o endereço do vídeo (HLS .m3u8 com token) do replay da corrida. Retorna (url_do_video, testes).
-    O link que o próprio site monta (#result-video/...&videoFileName=<m3u8>&atr=true&video_id=<clip>) mostra que o pedido do vídeo usa
-    video_id + atr=true; e o endereço pode também vir no cabeçalho do resultado. Tenta as duas rotas."""
+    1) O código do replay (clipId/videoid) vem na lista de resultados do encontro (/results/blocks.sd ... blocks=header,list),
+       onde cada corrida traz raceReplayATR=true e clipId. 2) Com o código, pede o vídeo em /video/blocks.sd com video_id + atr=true
+       (os mesmos parâmetros do link #result-video do site)."""
     testes = []
-    vals = {"race_id": race_id, "clip_id": clip, "video_id": clip, "r_date": data_str, "track_id": track_id,
+    vals = {"race_id": race_id, "video_id": clip, "r_date": data_str, "track_id": track_id,
             "r_time": (r_time or "").replace(":", "%3A"), "atr": "true"}
-    conj = [("race_id", "video_id", "r_date", "atr"), ("video_id", "atr"), ("race_id", "video_id", "r_date", "track_id", "r_time", "atr")]
     t0 = time.time()
 
     def tenta(u):
         status, js, resposta = _testar_url(u)
         url = _url_video_no_json(js) if js is not None else ""
-        amostra = json.dumps(js, ensure_ascii=False)[:2500] if js not in (None, [], {}) else resposta
+        amostra = json.dumps(js, ensure_ascii=False)[:1500] if js not in (None, [], {}) else resposta
         testes.append({"Status": status, "Amostra": amostra, "Endereço": u.replace(BASE, "")})
-        return url
+        return url, js
 
+    # 1) código do replay na lista de resultados do encontro
+    if track_id:
+        for u in (f"{BASE}/results/blocks.sd?track_id={track_id}&r_date={data_str}&r_time={vals['r_time']}&blocks=header%2Clist",
+                  f"{BASE}/results/blocks.sd?race_id={race_id}&track_id={track_id}&r_date={data_str}&r_time={vals['r_time']}&blocks=header"):
+            url, js = tenta(u)
+            if url:
+                return url, testes
+            if not clip and js is not None:
+                clip = _clip_do_json(js, race_id) or _clip_do_json(js, str(race_id))
+                if clip:
+                    vals["video_id"] = clip
+                    testes.append({"Status": "-", "Amostra": f"clip encontrado: {clip}", "Endereço": "(código do replay)"})
+                    break
+    # 2) endereço do vídeo com o código
     if clip:
+        conj = [("race_id", "video_id", "r_date", "atr"), ("video_id", "atr"), ("race_id", "video_id", "r_date", "track_id", "r_time", "atr")]
         for ps in conj:
             if any(k in ("track_id", "r_time") for k in ps) and not track_id:
                 continue
             for bl in ("video-urls%2Ccontent", "video-urls"):
-                if time.time() - t0 > 15:
-                    break
+                if time.time() - t0 > 30:
+                    return "", testes
                 u = f"{BASE}/video/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={bl}"
-                url = tenta(u)
+                url, _js = tenta(u)
                 if url:
                     return url, testes
-    # rota 2: o cabeçalho/lista do resultado pode trazer o videoFileName da própria corrida
-    if track_id:
-        for u in (f"{BASE}/results/blocks.sd?track_id={track_id}&r_date={data_str}&r_time={vals['r_time']}&blocks=header%2Clist",
-                  f"{BASE}/results/blocks.sd?race_id={race_id}&track_id={track_id}&r_date={data_str}&r_time={vals['r_time']}&blocks=header",
-                  f"{BASE}/results/blocks.sd?race_id={race_id}&track_id={track_id}&r_date={data_str}&blocks=list",
-                  f"{BASE}/card/blocks.sd?race_id={race_id}&r_date={data_str}&blocks=header"):
-            if time.time() - t0 > 25:
-                break
-            url = tenta(u)
-            if url:
-                return url, testes
     return "", testes
 
 
@@ -2616,3 +2620,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
