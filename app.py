@@ -1279,7 +1279,7 @@ def _url_video_no_json(js):
             return
         if isinstance(o, dict):
             for k, v in o.items():
-                if str(k).lower() in ("hlsurl", "hls_url", "hls", "videourl", "video_url", "mp4url", "url") \
+                if str(k).lower() in ("hlsurl", "hls_url", "hls", "videourl", "video_url", "mp4url", "url", "videofilename", "video_file_name", "videofile") \
                         and isinstance(v, str) and v.startswith(("http", "//")):
                     achado.append("https:" + v if v.startswith("//") else v)
                     return
@@ -1297,25 +1297,42 @@ def _url_video_no_json(js):
 
 @st.cache_data(ttl=600, show_spinner=False)
 def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
-    """Pede o endereço do vídeo ao site (/video/blocks.sd, blocos 'video-urls,content', cacheBy race_id).
-    Retorna (url_do_video, testes)."""
+    """Procura o endereço do vídeo (HLS .m3u8 com token) do replay da corrida. Retorna (url_do_video, testes).
+    O link que o próprio site monta (#result-video/...&videoFileName=<m3u8>&atr=true&video_id=<clip>) mostra que o pedido do vídeo usa
+    video_id + atr=true; e o endereço pode também vir no cabeçalho do resultado. Tenta as duas rotas."""
     testes = []
-    conj = [("race_id", "clip_id", "r_date"), ("race_id", "clip_id"), ("clip_id",), ("race_id",),
-            ("race_id", "clip_id", "r_date", "track_id", "r_time")]
-    vals = {"race_id": race_id, "clip_id": clip, "r_date": data_str, "track_id": track_id,
-            "r_time": (r_time or "").replace(":", "%3A")}
+    vals = {"race_id": race_id, "clip_id": clip, "video_id": clip, "r_date": data_str, "track_id": track_id,
+            "r_time": (r_time or "").replace(":", "%3A"), "atr": "true"}
+    conj = [("race_id", "video_id", "r_date", "atr"), ("video_id", "atr"), ("race_id", "video_id", "r_date", "track_id", "r_time", "atr")]
     t0 = time.time()
-    for ps in conj:
-        if "track_id" in ps and not track_id:
-            continue
-        for b in ("video-urls%2Ccontent", "video-urls", "header%2Cvideo-urls", "video-urls%2Cheader"):
-            if time.time() - t0 > 20:
-                return "", testes
-            u = f"{BASE}/video/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={b}"
-            status, js, resposta = _testar_url(u)
-            url = _url_video_no_json(js) if js is not None else ""
-            amostra = json.dumps(js, ensure_ascii=False)[:2500] if js not in (None, [], {}) else resposta
-            testes.append({"Status": status, "Amostra": amostra, "Endereço": u.replace(BASE, "")})
+
+    def tenta(u):
+        status, js, resposta = _testar_url(u)
+        url = _url_video_no_json(js) if js is not None else ""
+        amostra = json.dumps(js, ensure_ascii=False)[:2500] if js not in (None, [], {}) else resposta
+        testes.append({"Status": status, "Amostra": amostra, "Endereço": u.replace(BASE, "")})
+        return url
+
+    if clip:
+        for ps in conj:
+            if any(k in ("track_id", "r_time") for k in ps) and not track_id:
+                continue
+            for bl in ("video-urls%2Ccontent", "video-urls"):
+                if time.time() - t0 > 15:
+                    break
+                u = f"{BASE}/video/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={bl}"
+                url = tenta(u)
+                if url:
+                    return url, testes
+    # rota 2: o cabeçalho/lista do resultado pode trazer o videoFileName da própria corrida
+    if track_id:
+        for u in (f"{BASE}/results/blocks.sd?track_id={track_id}&r_date={data_str}&r_time={vals['r_time']}&blocks=header%2Clist",
+                  f"{BASE}/results/blocks.sd?race_id={race_id}&track_id={track_id}&r_date={data_str}&r_time={vals['r_time']}&blocks=header",
+                  f"{BASE}/results/blocks.sd?race_id={race_id}&track_id={track_id}&r_date={data_str}&blocks=list",
+                  f"{BASE}/card/blocks.sd?race_id={race_id}&r_date={data_str}&blocks=header"):
+            if time.time() - t0 > 25:
+                break
+            url = tenta(u)
             if url:
                 return url, testes
     return "", testes
@@ -1341,13 +1358,13 @@ else {{ v.outerHTML = '<p>Seu navegador não toca este vídeo aqui. Use o botão
 
 def mostrar_replay(c):
     clip = str(c.get("clip") or "").strip()
-    url_ok = ""
-    if clip:
-        try:
-            url_ok, _ = buscar_replay(clip, str(c["id"]), c["data"], c.get("tid", ""), c.get("hora", ""))
-        except Exception:
-            url_ok = ""
-    if clip and url_ok:
+    url_ok, testes = "", []
+    try:
+        url_ok, testes = buscar_replay(clip, str(c["id"]), c["data"], c.get("tid", ""), c.get("hora", ""))
+    except Exception:
+        url_ok = ""
+    pagina_rp = f"{BASE}/#result-meeting-result/race_id={c['id']}&track_id={c.get('tid', '')}&r_date={c['data']}&r_time={c.get('hora', '')}"
+    if url_ok:
         with st.expander("▶ Replay da corrida", expanded=True):
             if ".m3u8" in url_ok:
                 _player_hls(url_ok)
@@ -1356,18 +1373,17 @@ def mostrar_replay(c):
                     st.video(url_ok)
                 except Exception:
                     st.write("Não consegui incorporar o vídeo aqui.")
-            _link(url_ok, "Abrir o vídeo em outra aba")
-            st.caption(f"Código do replay: {clip}")
-    elif clip:
-        # O site NÃO entrega o link do vídeo (hlsUrl) para o app: a resposta de /video/blocks.sd vem sem ele
-        # (provavelmente exige a sessão/assinatura do navegador). Então abrimos o replay no próprio site.
-        st.caption(f"▶ Replay (código {clip}): o site não libera o vídeo para o app. Use o botão abaixo e toque em “Watch Replay” na página da corrida.")
+            from urllib.parse import quote
+            _link(f"{BASE}/#result-video/race_id={c['id']}&track_id={c.get('tid', '')}&r_date={c['data']}"
+                  f"&videoFileName={quote(url_ok, safe='')}&atr=true&video_id={clip}", "Se não tocar aqui: abrir o replay no Racing Post")
     else:
-        st.caption("▶ Replay: esta corrida ainda não trouxe o código do vídeo (clipId vazio na lista). "
-                   "Ele costuma aparecer depois que a corrida termina; toque em 🔄 para recarregar a lista.")
-    # único endereço que o usuário confirmou funcionar (abre a corrida; lá ficam o resultado completo e o Watch Replay)
-    _link(f"{BASE}/#result-meeting-result/race_id={c['id']}&track_id={c.get('tid', '')}&r_date={c['data']}&r_time={c.get('hora', '')}",
-          "Abrir o resultado desta corrida no site")
+        st.caption("▶ Replay: o site não entregou o endereço do vídeo ao app." if clip else
+                   "▶ Replay: o código do vídeo ainda não saiu (costuma aparecer depois da corrida; toque em 🔄 para recarregar a lista).")
+        _link(pagina_rp, "Abrir o resultado desta corrida no Racing Post (toque em Watch Replay)")
+        with st.expander("🔎 Diagnóstico do replay (copie e cole no chat)"):
+            linhas = [f"REPLAY clip={clip or '-'} race_id={c['id']} track_id={c.get('tid', '')} data={c['data']} hora={c.get('hora', '')}"]
+            linhas += [f"{t['Status']} | {t['Endereço']} | {t['Amostra'] if t['Amostra'] else '(vazio)'}" for t in (testes or [])[:30]]
+            botao_copiar("\n".join(linhas))
 
 
 # ---------------------------------------------------------------- descobrir enderecos
@@ -2143,6 +2159,10 @@ def analisar(c, classe_in, dist_in, pp_in):
     _n_esp = len([d for d in p["ds"] if d.get("name") != "vacant"])
     _real = resultado_corrida(c, _n_esp)
     if _real:
+        try:
+            mostrar_replay(c)   # replay do Racing Post logo acima do resultado
+        except Exception:
+            pass
         st.markdown(dib_ui.bloco_resultado(p, _real, badge), unsafe_allow_html=True)   # corrida finalizada: resultado logo abaixo do Post Pick
         if not any(l.get("split") for l in _real):
             try:
