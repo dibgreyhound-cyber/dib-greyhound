@@ -1357,30 +1357,31 @@ else {{ v.outerHTML = '<p>Seu navegador não toca este vídeo aqui. Use o botão
 
 
 def mostrar_replay(c):
+    """Botão "Watch Replay" (como no Racing Post) acima do resultado. O endereço do vídeo só é procurado quando o botão é tocado
+    (poupa pedidos ao site); o vídeo toca dentro do app."""
     clip = str(c.get("clip") or "").strip()
-    url_ok, testes = "", []
-    try:
-        url_ok, testes = buscar_replay(clip, str(c["id"]), c["data"], c.get("tid", ""), c.get("hora", ""))
-    except Exception:
-        url_ok = ""
-    pagina_rp = f"{BASE}/#result-meeting-result/race_id={c['id']}&track_id={c.get('tid', '')}&r_date={c['data']}&r_time={c.get('hora', '')}"
+    chave = f"rep_{c['id']}"
+    if st.button("▶  Watch Replay", key="btn_" + chave, use_container_width=True):
+        st.session_state[chave] = True
+    if not st.session_state.get(chave):
+        return
+    with st.spinner("Carregando o replay..."):
+        try:
+            url_ok, testes = buscar_replay(clip, str(c["id"]), c["data"], c.get("tid", ""), c.get("hora", ""))
+        except Exception:
+            url_ok, testes = "", []
     if url_ok:
-        with st.expander("▶ Replay da corrida", expanded=True):
-            if ".m3u8" in url_ok:
-                _player_hls(url_ok)
-            else:
-                try:
-                    st.video(url_ok)
-                except Exception:
-                    st.write("Não consegui incorporar o vídeo aqui.")
-            from urllib.parse import quote
-            _link(f"{BASE}/#result-video/race_id={c['id']}&track_id={c.get('tid', '')}&r_date={c['data']}"
-                  f"&videoFileName={quote(url_ok, safe='')}&atr=true&video_id={clip}", "Se não tocar aqui: abrir o replay no Racing Post")
+        if ".m3u8" in url_ok:
+            _player_hls(url_ok)
+        else:
+            try:
+                st.video(url_ok)
+            except Exception:
+                st.write("Não consegui incorporar o vídeo aqui.")
     else:
-        st.caption("▶ Replay: o site não entregou o endereço do vídeo ao app." if clip else
-                   "▶ Replay: o código do vídeo ainda não saiu (costuma aparecer depois da corrida; toque em 🔄 para recarregar a lista).")
-        _link(pagina_rp, "Abrir o resultado desta corrida no Racing Post (toque em Watch Replay)")
-        with st.expander("🔎 Diagnóstico do replay (copie e cole no chat)"):
+        st.warning("Não consegui carregar o replay desta corrida: o site não entregou o endereço do vídeo ao app. "
+                   "Abra o diagnóstico abaixo, toque em copiar e cole no chat que eu ajusto a busca.")
+        with st.expander("🔎 Diagnóstico do replay (copie e cole no chat)", expanded=True):
             linhas = [f"REPLAY clip={clip or '-'} race_id={c['id']} track_id={c.get('tid', '')} data={c['data']} hora={c.get('hora', '')}"]
             linhas += [f"{t['Status']} | {t['Endereço']} | {t['Amostra'] if t['Amostra'] else '(vazio)'}" for t in (testes or [])[:30]]
             botao_copiar("\n".join(linhas))
