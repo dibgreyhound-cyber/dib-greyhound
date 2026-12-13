@@ -1296,6 +1296,26 @@ def _url_video_no_json(js):
 
 
 @st.cache_data(ttl=600, show_spinner=False)
+def _achar_video_no_json(js, race_id):
+    """Para o diagnóstico: campos de vídeo/replay da corrida e qualquer texto com m3u8/fastly/token (com o caminho dentro do JSON)."""
+    achados, ok = [], False
+    def anda(o, caminho):
+        nonlocal ok
+        if isinstance(o, dict):
+            if str(o.get("raceId", "")) == race_id and ("videoid" in o or "clipId" in o):
+                ok = True
+                achados.append(f"RACE {caminho}: " + json.dumps({k: v for k, v in o.items() if re.search(r"vid|clip|replay|file|url|atr|tv|provider|sec", k, re.I)}, ensure_ascii=False))
+            for k, v in o.items():
+                anda(v, f"{caminho}/{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o[:300]):
+                anda(v, f"{caminho}[{i}]")
+        elif isinstance(o, str) and re.search(r"m3u8|fastly|token=|vod-sms", o, re.I):
+            achados.append(f"TEXTO {caminho}: {o[:400]}")
+    anda(js, "")
+    return " || ".join(achados[:6])[:3000]
+
+
 def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
     """Procura o endereço do vídeo (HLS .m3u8 com token) do replay da corrida. Retorna (url_do_video, testes).
     1) O código do replay (clipId/videoid) vem na lista de resultados do encontro (/results/blocks.sd ... blocks=header,list),
@@ -1311,6 +1331,13 @@ def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
         url = _url_video_no_json(js) if js is not None else ""
         amostra = json.dumps(js, ensure_ascii=False)[:1500] if js not in (None, [], {}) else resposta
         testes.append({"Status": status, "Amostra": amostra, "Endereço": u.replace(BASE, "")})
+        if js is not None:
+            try:
+                ach = _achar_video_no_json(js, str(race_id))
+                if ach:
+                    testes.append({"Status": "-", "Amostra": ach, "Endereço": "(campos de vídeo desta corrida e textos com m3u8/fastly/token)"})
+            except Exception:
+                pass
         return url, js
 
     # 1) código do replay na lista de resultados do encontro
@@ -1326,6 +1353,16 @@ def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
                     vals["video_id"] = clip
                     testes.append({"Status": "-", "Amostra": f"clip encontrado: {clip}", "Endereço": "(código do replay)"})
                     break
+    # 1b) bloco "player-data" da página #result-video (arquivo do vídeo)
+    if clip and track_id:
+        for ps in (("race_id", "track_id", "r_date", "video_id", "atr"), ("video_id", "r_date", "atr")):
+            for bl in ("header%2Cplayer-data", "player-data", "header%2Cplayer-data%2Clist"):
+                if time.time() - t0 > 30:
+                    return "", testes
+                u = f"{BASE}/results/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={bl}"
+                url, _js = tenta(u)
+                if url:
+                    return url, testes
     # 2) endereço do vídeo com o código
     if clip:
         conj = [("race_id", "video_id", "r_date", "atr"), ("video_id", "atr"), ("race_id", "video_id", "r_date", "track_id", "r_time", "atr")]
@@ -1371,8 +1408,8 @@ def _js_video_ctx():
             scripts.append(u)
     textos = {u: _baixar(u) for u in scripts[:8]}
     tudo = "\n".join(t for u, t in textos.items() if "MediaElement.js" not in t[:3000] and "jQuery" not in t[:3000])
-    pads = [r"videoFileName", r"video-urls|videoUrls|video_urls", r"result-video|resultVideo", r"hlsUrl|hls_url|\.m3u8|manifest",
-            r"atr\s*[=:]|atr=|isAtr|raceReplayATR", r"video_id|videoId"]
+    pads = [r"raceReplayFileName|raceReplayVideoUrl|raceReplayATR", r"result-video/|result-video\?|#result-video", r"videoFileName=|video_file_name|videoFile",
+            r"archive-player|player-data|playerData", r"fastly|token=|etime|vod-sms", r"\bATR Replay|replayUrl|replay_url|replayLink"]
     return {"scripts": [u.replace(BASE, "") for u in scripts], "chars": len(tudo),
             "ctx": [(p, _contextos(tudo, p, 260, 6)) for p in pads]}
 
@@ -1404,7 +1441,7 @@ def mostrar_replay(c):
                    "Abra o diagnóstico abaixo, toque em copiar e cole no chat que eu ajusto a busca.")
         with st.expander("🔎 Diagnóstico do replay (copie e cole no chat)", expanded=True):
             linhas = [f"REPLAY clip={clip or '-'} race_id={c['id']} track_id={c.get('tid', '')} data={c['data']} hora={c.get('hora', '')}"]
-            linhas += [f"{t['Status']} | {t['Endereço']} | {(t['Amostra'] or '(vazio)')[:300]}" for t in (testes or [])[:30]]
+            linhas += [f"{t['Status']} | {t['Endereço']} | {(t['Amostra'] or '(vazio)')[:3000] if ('campos de vídeo' in t['Endereço'] or 'player-data' in t['Endereço']) else (t['Amostra'] or '(vazio)')[:350]}" for t in (testes or [])[:30]]
             try:
                 jv = _js_video_ctx()
                 linhas.append(f"JS DO SITE: {len(jv['scripts'])} arquivos, {jv['chars']} caracteres: " + ", ".join(jv["scripts"]))
