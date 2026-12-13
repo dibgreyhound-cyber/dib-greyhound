@@ -1210,18 +1210,6 @@ def fechar_sidebar():
 URL_REPLAYS = "https://greyhounds.attheraces.com/"
 
 
-def mostrar_replays():
-    """Aba Replays: o site At The Races Greyhounds dentro do app (os replays tocam embutidos; navegue até a corrida no próprio quadro).
-    O botão de nova aba fica sempre à mostra, caso o site não permita ser mostrado aqui."""
-    st.markdown("### 🎞️ Replays")
-    try:
-        st.link_button("Abrir o site dos replays em nova aba", URL_REPLAYS, use_container_width=True)
-    except Exception:
-        st.markdown(f"[Abrir o site dos replays em nova aba]({URL_REPLAYS})")
-    components.iframe(URL_REPLAYS, height=900, scrolling=True)
-    st.caption("Escolha a corrida no quadro acima. Se ele ficar em branco, o site não permite ser mostrado aqui: use o botão acima.")
-
-
 def abrir_sidebar():
     """Abre o menu lateral (botão da barra do topo). Mesmo cuidado do fechar_sidebar: carimbo de tempo para o script rodar sempre."""
     components.html(
@@ -2448,7 +2436,7 @@ section[data-testid="stSidebar"] .stButton > button{padding:.35rem .4rem;min-hei
 span[data-baseweb="tag"]{background-color:#2F6BFF !important;color:#fff !important;}
 div[data-baseweb="slider"]{filter:hue-rotate(228deg) saturate(1.15);}
 section[data-testid="stSidebar"] .stButton > button p{font-size:.95rem;line-height:1.25;}
-/* seletor Corridas / Filtro / Replays: os 3 lado a lado, como botões compactos (sem a bolinha do rádio) */
+/* seletor Corridas / Filtro: lado a lado, como botões compactos (sem a bolinha do rádio) */
 section[data-testid="stSidebar"] div[role="radiogroup"]{flex-wrap:nowrap !important;gap:.3rem !important;}
 section[data-testid="stSidebar"] div[role="radiogroup"] > label{margin:0 !important;padding:.3rem .55rem !important;border:1px solid rgba(128,128,128,.4);border-radius:999px;white-space:nowrap;}
 section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child{display:none !important;}
@@ -2622,14 +2610,8 @@ def main():
     with st.sidebar:
         dib.mostrar_logo()  # logo no topo do menu lateral (fundo branco no tema claro, preto no escuro; assets/logo_*.jpg)
         st.markdown("<div style='height:22px'></div>", unsafe_allow_html=True)   # respiro: sem isso o logo cobre a primeira linha do menu
-        modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro", "🎞️ Replays"], horizontal=True, label_visibility="collapsed")
-        modo = "fil" if "Filtro" in modo_txt else ("rep" if "Replays" in modo_txt else "ana")
-    if modo == "rep":
-        if st.session_state.get("modo_ant") != "rep":
-            fechar_sidebar()   # no celular o menu cobre a tela: fecha para mostrar os replays
-        st.session_state["modo_ant"] = "rep"
-        mostrar_replays()
-        return
+        modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro"], horizontal=True, label_visibility="collapsed")
+        modo = "fil" if "Filtro" in modo_txt else "ana"
     with st.sidebar:
         data = st.date_input("Data", value=agora_uk().date())
         data_str = data.strftime("%Y-%m-%d")
@@ -2719,3 +2701,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
