@@ -575,6 +575,66 @@ def descobrir_chaves(dogs):
             break
 
 
+_RE_ODDS_FRAC = re.compile(r"^\s*(\d+(?:\.\d+)?/\d+(?:\.\d+)?|evens?|evs|ev)\s*[a-z]{0,3}\s*$", re.I)
+_RE_ODDS_DEC = re.compile(r"^\s*\d+\.\d+\s*$")
+_RE_CHAVE_ODDS = re.compile(r"odd|price|forecast|fcst|betting|startingprice|fract|^sp$|bsp", re.I)
+
+
+def _odds_valor(k, v):
+    if isinstance(v, bool) or not isinstance(v, (str, int, float)): return ""
+    t = str(v).strip()
+    if _RE_ODDS_FRAC.match(t): return t
+    if _RE_ODDS_DEC.match(t) and re.search(r"odd|price|bsp", str(k), re.I): return t
+    return ""
+
+
+def _odds_no_dict(d, _prof=0):
+    """Procura, num dict de um galgo, um campo de preço/odds (ex.: forecast '5/2'). Devolve o texto ou ''."""
+    if not isinstance(d, dict) or _prof > 2: return ""
+    for k, v in d.items():
+        if _RE_CHAVE_ODDS.search(str(k)):
+            r = _odds_valor(k, v)
+            if r: return r
+    for k, v in d.items():
+        if isinstance(v, dict) and _RE_CHAVE_ODDS.search(str(k)):
+            for k2, v2 in v.items():
+                r = _odds_valor(k, v2) or _odds_valor(k2, v2)
+                if r: return r
+            r = _odds_no_dict(v, _prof + 1)
+            if r: return r
+    return ""
+
+
+def odds_pre_por_trap(*fontes):
+    """{trap: texto da odd} lida dos JSONs do card (qualquer dict com trapNum e um campo de preço)."""
+    out = {}
+
+    def anda(o):
+        if isinstance(o, dict):
+            t = fin_num(o.get("trapNum") if "trapNum" in o else o.get("trap"))
+            if t and 1 <= t <= 6 and t not in out:
+                r = _odds_no_dict(o)
+                if r: out[t] = r
+            for v in o.values(): anda(v)
+        elif isinstance(o, list):
+            for v in o: anda(v)
+    for f in fontes: anda(f)
+    return out
+
+
+def corrida_ja_comecou(ctx):
+    """True se a hora da corrida (horário do Reino Unido/Irlanda, = UTC no inverno) já passou. Usado para não gravar odds/Post Pick depois do início."""
+    try:
+        d = str(ctx.get("today"))[:10]; hh = str(ctx.get("hora") or "")
+        m = re.search(r"(\d{1,2}):(\d{2})", hh)
+        if not m or not d: return False
+        h = int(m.group(1)); h = h + 12 if h < 10 else h   # o site mostra 1:01 para 13:01
+        ini = datetime.strptime(f"{d} {h:02d}:{m.group(2)}", "%Y-%m-%d %H:%M")
+        return datetime.utcnow() >= ini
+    except Exception:
+        return False
+
+
 def extrair_metadados_json(data, info_card, dogs):
     info = {"pista": "", "hora": "", "race": "", "classe": "", "post_pick": "", "going": "NORMAL", "dist": 0.0}
     fontes = [info_card] if isinstance(info_card, dict) else []
@@ -656,6 +716,8 @@ def extrair_dados_racingpost(url, silencioso=False, tentativas=1):
             if not silencioso: st.warning("Nenhum dado encontrado para esta corrida.")
             return None, None, None
         descobrir_chaves(dogs)
+        try: _odds_card = odds_pre_por_trap(info_card, data)
+        except Exception: _odds_card = {}
         out = []
         for dog in dogs:
             trap = fin_num(dog.get("trapNum"))
@@ -663,6 +725,7 @@ def extrair_dados_racingpost(url, silencioso=False, tentativas=1):
             out.append({
                 "name": dog.get("dogName", "Desconhecido"),
                 "trap": trap or 0, "peso_atual": to_float(dog.get("weight")), "runs": runs, "brt": extrair_brt(dog), "brt_txt": extrair_brt_txt(dog),
+                "odds_pre": _odds_no_dict(dog) or _odds_card.get(trap or 0, ""),
             })
         existing_traps = {d["trap"] for d in out}
         for t in range(1, 7):
@@ -847,6 +910,7 @@ def analisar_galgo(dog, ctx):
                      if not str(r["grade"] or "").strip().upper().startswith("HP") and r.get("caltm") and r["caltm"] > 0
                      and r.get("dist") and abs(r["dist"] - D) < 1][:5]
 
+    d["odds_pre"] = dog.get("odds_pre", "") or ""
     d["peso"] = dog.get("peso_atual") or R[0]["weight"]  # None se não houver (a tabela mostra "-")
 
     # --- Tempo equivalente na distância de hoje (fator de distância medido quando existir) ---
@@ -1442,7 +1506,8 @@ _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "pais", "hora", "r
 _OVR_COLS = (["corrida_id", "registrado_em", "data", "pista", "pais", "hora", "race", "race_id", "classe", "dist",
               "galgo", "trap", "overall", "pos_prev", "p_vit", "p_top3"] + ["pt_" + k for k, _, _, _ in PONTOS_CRIT_ANT] + ["pt_" + k for k, _, _, _ in PONTOS_CRIT] +
              ["cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf",
-              "estilo", "saida", "saida_pos", "risco", "pos1_real", "pos_real", "margem_corpos", "tempo_real", "sp_real", "odds_dec", "rank_mercado", "p_mercado", "versao"])
+              "estilo", "saida", "saida_pos", "risco", "pos1_real", "pos_real", "margem_corpos", "tempo_real", "sp_real", "odds_dec", "rank_mercado", "p_mercado", "versao",
+              "pp_pos", "pp_lista", "odds_pre", "odds_pre_dec", "odds_pre_em"])
 
 
 def _df_resolvidos(path=None, versao="atual"):
@@ -1566,6 +1631,18 @@ def registrar_overall(rank, ctx):
         for k in ("cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf"): novo[k] = fmt(d.get(k))
         lt = d.get("leit") or {}
         novo["estilo"], novo["saida"], novo["saida_pos"], novo["risco"] = lt.get("estilo") or "", fmt(lt.get("saida")), lt.get("saida_pos", ""), fmt(lt.get("risco"))
+        # Post Pick do site e odd de ANTES da corrida (só enquanto a corrida não começou; depois dela mantém o que já estava gravado)
+        if not corrida_ja_comecou(ctx):
+            ppl = [int(t) for t in (ctx.get("post_pick") or [])]
+            novo["pp_lista"] = "-".join(str(t) for t in ppl)
+            novo["pp_pos"] = (ppl.index(int(d["trap"])) + 1) if ppl and int(d["trap"]) in ppl else ""
+            op = str(d.get("odds_pre") or "")
+            if op:
+                dec = sp_para_decimal(op)
+                novo["odds_pre"], novo["odds_pre_dec"] = op, ("" if dec is None else dec)
+                novo["odds_pre_em"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        elif antigo:
+            for k in ("pp_lista", "pp_pos", "odds_pre", "odds_pre_dec", "odds_pre_em"): novo[k] = antigo.get(k, "")
         if antigo: antigo.update(novo)
         else:
             rows.append(novo); idx[chave] = novo; novos += 1
