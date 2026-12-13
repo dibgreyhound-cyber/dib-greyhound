@@ -1360,6 +1360,23 @@ else {{ v.outerHTML = '<p>Seu navegador não toca este vídeo aqui. Use o botão
     components.html(html, height=altura + 20)
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def _js_video_ctx():
+    """Lê o JavaScript do site e devolve os trechos que falam do vídeo/replay (para descobrir de onde vem o endereço do vídeo)."""
+    html = _baixar(BASE + "/")
+    scripts = []
+    for u in re.findall(r"""<script[^>]+src=["']([^"']+)["']""", html):
+        u = "https:" + u if u.startswith("//") else (BASE + u if u.startswith("/") else (u if u.startswith("http") else BASE + "/" + u))
+        if "racingpost" in u and u not in scripts:
+            scripts.append(u)
+    textos = {u: _baixar(u) for u in scripts[:8]}
+    tudo = "\n".join(t for u, t in textos.items() if "MediaElement.js" not in t[:3000] and "jQuery" not in t[:3000])
+    pads = [r"videoFileName", r"video-urls|videoUrls|video_urls", r"result-video|resultVideo", r"hlsUrl|hls_url|\.m3u8|manifest",
+            r"atr\s*[=:]|atr=|isAtr|raceReplayATR", r"video_id|videoId"]
+    return {"scripts": [u.replace(BASE, "") for u in scripts], "chars": len(tudo),
+            "ctx": [(p, _contextos(tudo, p, 260, 6)) for p in pads]}
+
+
 def mostrar_replay(c):
     """Botão "Watch Replay" (como no Racing Post) acima do resultado. O endereço do vídeo só é procurado quando o botão é tocado
     (poupa pedidos ao site); o vídeo toca dentro do app."""
@@ -1387,7 +1404,15 @@ def mostrar_replay(c):
                    "Abra o diagnóstico abaixo, toque em copiar e cole no chat que eu ajusto a busca.")
         with st.expander("🔎 Diagnóstico do replay (copie e cole no chat)", expanded=True):
             linhas = [f"REPLAY clip={clip or '-'} race_id={c['id']} track_id={c.get('tid', '')} data={c['data']} hora={c.get('hora', '')}"]
-            linhas += [f"{t['Status']} | {t['Endereço']} | {t['Amostra'] if t['Amostra'] else '(vazio)'}" for t in (testes or [])[:30]]
+            linhas += [f"{t['Status']} | {t['Endereço']} | {(t['Amostra'] or '(vazio)')[:300]}" for t in (testes or [])[:30]]
+            try:
+                jv = _js_video_ctx()
+                linhas.append(f"JS DO SITE: {len(jv['scripts'])} arquivos, {jv['chars']} caracteres: " + ", ".join(jv["scripts"]))
+                for p_, ctxs in jv["ctx"]:
+                    linhas.append(f"JS CONTEXTO [{p_}] ({len(ctxs)}):")
+                    linhas += ctxs
+            except Exception as e_:
+                linhas.append(f"JS DO SITE: erro {type(e_).__name__}")
             botao_copiar("\n".join(linhas))
 
 
