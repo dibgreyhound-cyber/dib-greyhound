@@ -1,90 +1,40 @@
-Última atualização: 2026-12-13 07:09:31 UTC
-1211 analisadas · 1203 com resultado
+Última atualização: 2026-12-13 21:33:17 UTC
+1219 analisadas · 1211 com resultado
 
-06:24:31 14:28 Newcastle: analisada e com resultado.
-06:25:46 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:26:01 14:38 Towcester: analisada e com resultado.
-06:27:16 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:27:29 14:44 Youghal: analisada e com resultado.
-06:28:44 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:28:57 14:48 Newcastle: analisada e com resultado.
-06:30:12 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:30:26 14:58 Towcester: analisada e com resultado.
-06:31:41 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:31:54 15:03 Youghal: analisada e com resultado.
-06:33:09 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:33:26 15:08 Newcastle: analisada e com resultado.
-06:34:41 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:34:55 15:18 Towcester: analisada e com resultado.
-06:36:10 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:36:24 15:22 Youghal: analisada e com resultado.
-06:37:39 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:37:53 15:28 Newcastle: analisada e com resultado.
-06:39:08 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:39:23 15:38 Towcester: analisada e com resultado.
-06:40:38 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:40:51 15:41 Youghal: analisada e com resultado.
-06:42:06 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:42:20 15:48 Newcastle: analisada e com resultado.
-06:43:35 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:43:52 15:58 Towcester: analisada e com resultado.
-06:45:07 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:45:20 15:59 Youghal: analisada e com resultado.
-06:46:35 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:46:48 16:08 Newcastle: analisada e com resultado.
-06:48:03 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:48:17 16:18 Towcester: analisada e com resultado.
-06:49:32 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:49:46 16:28 Newcastle: analisada e com resultado.
-06:51:01 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:51:16 16:38 Towcester: analisada e com resultado.
-06:52:31 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:52:45 16:48 Newcastle: analisada e com resultado.
-06:54:00 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:54:18 16:58 Towcester: analisada e com resultado.
-06:55:34 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:55:48 17:08 Newcastle: analisada e com resultado.
-06:57:03 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:57:17 17:18 Towcester: analisada e com resultado.
-06:58:32 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:58:46 17:24 Newcastle: analisada e com resultado.
-07:00:01 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:00:17 17:30 Central Park: analisada e com resultado.
-07:01:32 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:02:13 17:36 Towcester: analisada e com resultado.
-07:03:29 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:03:43 17:43 Newcastle: analisada e com resultado.
-07:04:58 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:05:17 17:50 Central Park: analisada e com resultado.
-07:06:32 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:06:47 17:55 Towcester: analisada e com resultado.
-07:08:02 Tudo em dia. 118 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:08:16 18:01 Newcastle: analisada e com resultado.
-07:09:31 Total guardado: 1211 corridas analisadas, 1203 com resultado.
+21:21:10 2026-12-12: 295 corridas na lista.
+21:21:27 18:04 Star Pelaw: analisada e com resultado.
+21:22:46 2026-12-13: 118 corridas na lista.
+21:23:01 10:11 Valley: analisada e com resultado.
+21:24:32 18:06 Hove: analisada e com resultado.
+21:26:02 10:26 Valley: analisada e com resultado.
+21:27:33 18:10 Central Park: analisada e com resultado.
+21:29:02 10:32 Doncaster: analisada e com resultado.
+21:30:32 18:11 Doncaster: analisada e com resultado.
+21:32:02 10:41 Valley: analisada e com resultado.
 
 Últimas respostas do site:
-07:03:42 /results/blocks.sd?race_id=2240230&track_id=6&r_date=2026-12-12&r_time -> 200
-07:05:01 /card/race.sd?race_id=2239620&r_date=2026-12-12 -> 404
-07:05:02 /card/blocks.sd?race_id=2239620&r_date=2026-12-12&blocks=form -> 200
-07:05:06 /card/blocks.sd?race_id=2239620&r_date=2026-12-12&blocks=form -> 200
-07:05:08 /results/blocks.sd?race_id=2239620&track_id=70&r_date=2026-12-12&block -> 200
-07:05:10 /results/blocks.sd?track_id=70&r_date=2026-12-12&r_time=17%3A50&blocks -> 200
-07:05:11 /results/blocks.sd?race_id=2239620&track_id=70&r_date=2026-12-12&block -> 200
-07:05:13 /card/blocks.sd?race_id=2239620&track_id=70&r_date=2026-12-12&blocks=l -> 200
-07:05:16 /results/blocks.sd?race_id=2239620&track_id=70&r_date=2026-12-12&r_tim -> 200
-07:06:33 /card/race.sd?race_id=2240171&r_date=2026-12-12 -> 404
-07:06:34 /card/blocks.sd?race_id=2240171&r_date=2026-12-12&blocks=form -> 200
-07:06:36 /card/blocks.sd?race_id=2240171&r_date=2026-12-12&blocks=form -> 200
-07:06:38 /results/blocks.sd?race_id=2240171&track_id=98&r_date=2026-12-12&block -> 200
-07:06:40 /results/blocks.sd?track_id=98&r_date=2026-12-12&r_time=17%3A55&blocks -> 200
-07:06:41 /results/blocks.sd?race_id=2240171&track_id=98&r_date=2026-12-12&block -> 200
-07:06:43 /card/blocks.sd?race_id=2240171&track_id=98&r_date=2026-12-12&blocks=l -> 200
-07:06:46 /results/blocks.sd?race_id=2240171&track_id=98&r_date=2026-12-12&r_tim -> 200
-07:08:02 /card/race.sd?race_id=2240231&r_date=2026-12-12 -> 404
-07:08:03 /card/blocks.sd?race_id=2240231&r_date=2026-12-12&blocks=form -> 200
-07:08:05 /card/blocks.sd?race_id=2240231&r_date=2026-12-12&blocks=form -> 200
-07:08:07 /results/blocks.sd?race_id=2240231&track_id=6&r_date=2026-12-12&blocks -> 200
-07:08:09 /results/blocks.sd?track_id=6&r_date=2026-12-12&r_time=18%3A01&blocks= -> 200
-07:08:11 /results/blocks.sd?race_id=2240231&track_id=6&r_date=2026-12-12&blocks -> 200
-07:08:12 /card/blocks.sd?race_id=2240231&track_id=6&r_date=2026-12-12&blocks=li -> 200
-07:08:15 /results/blocks.sd?race_id=2240231&track_id=6&r_date=2026-12-12&r_time -> 200
+21:27:32 /results/blocks.sd?race_id=2239621&track_id=70&r_date=2026-12-12&r_tim -> 200
+21:28:48 /card/race.sd?race_id=2239984&r_date=2026-12-13 -> 404
+21:28:50 /card/blocks.sd?race_id=2239984&r_date=2026-12-13&blocks=form -> 200
+21:28:52 /card/blocks.sd?race_id=2239984&r_date=2026-12-13&blocks=form -> 200
+21:28:53 /results/blocks.sd?race_id=2239984&track_id=66&r_date=2026-12-13&block -> 200
+21:28:56 /results/blocks.sd?track_id=66&r_date=2026-12-13&r_time=10%3A32&blocks -> 200
+21:28:57 /results/blocks.sd?race_id=2239984&track_id=66&r_date=2026-12-13&block -> 200
+21:28:59 /card/blocks.sd?race_id=2239984&track_id=66&r_date=2026-12-13&blocks=l -> 200
+21:29:02 /results/blocks.sd?race_id=2239984&track_id=66&r_date=2026-12-13&r_tim -> 200
+21:30:18 /card/race.sd?race_id=2239976&r_date=2026-12-12 -> 404
+21:30:19 /card/blocks.sd?race_id=2239976&r_date=2026-12-12&blocks=form -> 200
+21:30:20 /card/blocks.sd?race_id=2239976&r_date=2026-12-12&blocks=form -> 200
+21:30:22 /results/blocks.sd?race_id=2239976&track_id=66&r_date=2026-12-12&block -> 200
+21:30:25 /results/blocks.sd?track_id=66&r_date=2026-12-12&r_time=18%3A11&blocks -> 200
+21:30:27 /results/blocks.sd?race_id=2239976&track_id=66&r_date=2026-12-12&block -> 200
+21:30:28 /card/blocks.sd?race_id=2239976&track_id=66&r_date=2026-12-12&blocks=l -> 200
+21:30:32 /results/blocks.sd?race_id=2239976&track_id=66&r_date=2026-12-12&r_tim -> 200
+21:31:48 /card/race.sd?race_id=2240210&r_date=2026-12-13 -> 404
+21:31:49 /card/blocks.sd?race_id=2240210&r_date=2026-12-13&blocks=form -> 200
+21:31:51 /card/blocks.sd?race_id=2240210&r_date=2026-12-13&blocks=form -> 200
+21:31:52 /results/blocks.sd?race_id=2240210&track_id=73&r_date=2026-12-13&block -> 200
+21:31:54 /results/blocks.sd?track_id=73&r_date=2026-12-13&r_time=10%3A41&blocks -> 200
+21:31:56 /results/blocks.sd?race_id=2240210&track_id=73&r_date=2026-12-13&block -> 200
+21:31:58 /card/blocks.sd?race_id=2240210&track_id=73&r_date=2026-12-13&blocks=l -> 200
+21:32:01 /results/blocks.sd?race_id=2240210&track_id=73&r_date=2026-12-13&r_tim -> 200
