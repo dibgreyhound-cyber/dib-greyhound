@@ -1403,14 +1403,15 @@ def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_vid
     return testes, url
 
 
-def _player_hls(url, altura=300):
+def _player_hls(url, altura=200):
     """Toca o vídeo HLS (.m3u8) com hls.js (com recuperação de erros); mostra uma linha de estado embaixo para diagnóstico."""
-    html = f"""<video id="v" controls playsinline preload="auto" style="width:100%;max-height:{altura}px;background:#000"></video>
-<p id="msg" style="font:12px monospace;color:#666;margin:6px 0;word-break:break-all"></p>
+    html = f"""<style>html,body{{margin:0;padding:0;background:transparent}}</style>
+<div style="position:relative"><video id="v" controls playsinline preload="auto" style="display:block;width:100%;max-height:{altura}px;background:#000;border-radius:8px"></video>
+<p id="msg" style="display:none;position:absolute;left:6px;right:6px;bottom:44px;margin:0;padding:4px 6px;font:11px monospace;color:#fff;background:rgba(176,0,32,.85);border-radius:4px;word-break:break-all"></p></div>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
 <script>
 var url = {json.dumps(url)}; var v = document.getElementById('v'); var msg = document.getElementById('msg'); var _l = [];
-function log(t) {{ _l.push(t); if (_l.length > 4) _l.shift(); msg.textContent = _l.join(' | '); }}
+function log(t) {{ _l.push(t); if (_l.length > 3) _l.shift(); if (/FATAL|erro|Este navegador/.test(t)) {{ msg.style.display = 'block'; msg.textContent = _l.join(' | '); }} }}
 v.addEventListener('error', function() {{ log('video erro ' + (v.error ? v.error.code + ':' + (v.error.message || '') : '')); }});
 v.addEventListener('stalled', function() {{ log('stalled ' + v.currentTime.toFixed(1)); }});
 v.addEventListener('ended', function() {{ log('fim'); }});
@@ -1430,7 +1431,7 @@ if (window.Hls && Hls.isSupported()) {{
 }} else if (v.canPlayType('application/vnd.apple.mpegurl')) {{ v.src = url; log('player nativo'); }}
 else {{ log('Este navegador não toca este vídeo aqui.'); }}
 </script>"""
-    components.html(html, height=altura + 70)
+    components.html(html, height=altura + 4)
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -2718,4 +2719,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
