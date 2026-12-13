@@ -1404,18 +1404,33 @@ def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_vid
 
 
 def _player_hls(url, altura=300):
-    """Toca o vídeo HLS (.m3u8) com hls.js; no Chrome do Android/Safari o player nativo também funciona."""
+    """Toca o vídeo HLS (.m3u8) com hls.js (com recuperação de erros); mostra uma linha de estado embaixo para diagnóstico."""
     html = f"""<video id="v" controls playsinline preload="auto" style="width:100%;max-height:{altura}px;background:#000"></video>
-<p id="msg" style="display:none;font:13px sans-serif;color:#b00020;margin:4px 0"></p>
+<p id="msg" style="font:12px monospace;color:#666;margin:6px 0;word-break:break-all"></p>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
 <script>
-var url = {json.dumps(url)}; var v = document.getElementById('v');
-if (v.canPlayType('application/vnd.apple.mpegurl')) {{ v.src = url; }}
-else if (window.Hls && Hls.isSupported()) {{ var h = new Hls({{maxBufferLength: 120, maxMaxBufferLength: 180, maxBufferSize: 300*1000*1000, maxBufferHole: 0.5, backBufferLength: 90, startFragPrefetch: true}}); h.loadSource(url); h.attachMedia(v);
-  h.on(Hls.Events.ERROR, function(ev, d) {{ if (d.fatal) {{ var m = document.getElementById('msg'); m.style.display='block'; m.textContent = 'Erro ao carregar o vídeo (' + d.type + ' / ' + d.details + (d.response && d.response.code ? ' / HTTP ' + d.response.code : '') + ').'; }} }}); }}
-else {{ v.outerHTML = '<p>Seu navegador não toca este vídeo aqui. Use o botão para abrir em outra aba.</p>'; }}
+var url = {json.dumps(url)}; var v = document.getElementById('v'); var msg = document.getElementById('msg'); var _l = [];
+function log(t) {{ _l.push(t); if (_l.length > 4) _l.shift(); msg.textContent = _l.join(' | '); }}
+v.addEventListener('error', function() {{ log('video erro ' + (v.error ? v.error.code + ':' + (v.error.message || '') : '')); }});
+v.addEventListener('stalled', function() {{ log('stalled ' + v.currentTime.toFixed(1)); }});
+v.addEventListener('ended', function() {{ log('fim'); }});
+if (window.Hls && Hls.isSupported()) {{
+  var h = new Hls({{maxBufferLength: 120, maxMaxBufferLength: 180, maxBufferSize: 300*1000*1000, maxBufferHole: 1.0,
+                   nudgeOffset: 0.2, nudgeMaxRetry: 10, backBufferLength: 90, enableWorker: false}});
+  h.loadSource(url); h.attachMedia(v);
+  h.on(Hls.Events.MANIFEST_PARSED, function(e, d) {{ log('hls.js: ' + d.levels.length + ' nivel(is)'); }});
+  h.on(Hls.Events.LEVEL_LOADED, function(e, d) {{ log('segmentos ' + d.details.fragments.length + ', ' + d.details.totalduration.toFixed(1) + 's'); }});
+  h.on(Hls.Events.ERROR, function(ev, d) {{
+    log((d.fatal ? 'FATAL ' : '') + d.type + '/' + d.details + (d.response && d.response.code ? ' HTTP ' + d.response.code : ''));
+    if (d.fatal) {{
+      if (d.type === Hls.ErrorTypes.MEDIA_ERROR) {{ h.recoverMediaError(); }}
+      else if (d.type === Hls.ErrorTypes.NETWORK_ERROR) {{ h.startLoad(); }}
+    }}
+  }});
+}} else if (v.canPlayType('application/vnd.apple.mpegurl')) {{ v.src = url; log('player nativo'); }}
+else {{ log('Este navegador não toca este vídeo aqui.'); }}
 </script>"""
-    components.html(html, height=altura + 20)
+    components.html(html, height=altura + 70)
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
