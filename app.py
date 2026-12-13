@@ -1405,13 +1405,13 @@ def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_vid
 
 def _player_hls(url, altura=300):
     """Toca o vídeo HLS (.m3u8) com hls.js; no Chrome do Android/Safari o player nativo também funciona."""
-    html = f"""<video id="v" controls playsinline style="width:100%;max-height:{altura}px;background:#000"></video>
+    html = f"""<video id="v" controls playsinline preload="auto" style="width:100%;max-height:{altura}px;background:#000"></video>
 <p id="msg" style="display:none;font:13px sans-serif;color:#b00020;margin:4px 0"></p>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
 <script>
 var url = {json.dumps(url)}; var v = document.getElementById('v');
 if (v.canPlayType('application/vnd.apple.mpegurl')) {{ v.src = url; }}
-else if (window.Hls && Hls.isSupported()) {{ var h = new Hls(); h.loadSource(url); h.attachMedia(v);
+else if (window.Hls && Hls.isSupported()) {{ var h = new Hls({{maxBufferLength: 120, maxMaxBufferLength: 180, maxBufferSize: 300*1000*1000, maxBufferHole: 0.5, backBufferLength: 90, startFragPrefetch: true}}); h.loadSource(url); h.attachMedia(v);
   h.on(Hls.Events.ERROR, function(ev, d) {{ if (d.fatal) {{ var m = document.getElementById('msg'); m.style.display='block'; m.textContent = 'Erro ao carregar o vídeo (' + d.type + ' / ' + d.details + (d.response && d.response.code ? ' / HTTP ' + d.response.code : '') + ').'; }} }}); }}
 else {{ v.outerHTML = '<p>Seu navegador não toca este vídeo aqui. Use o botão para abrir em outra aba.</p>'; }}
 </script>"""
@@ -2703,3 +2703,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
