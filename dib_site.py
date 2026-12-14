@@ -225,8 +225,7 @@ _CACHE_FICHA = {}
 
 def _fmt_brt_data(iso):
     try:
-        d = datetime.strptime(iso, "%Y-%m-%d")
-        return f"{d.day}{_MES_N[d.month - 1]}{d.strftime('%y')}"
+        return f"{int(iso[8:10])}{_MES_N[int(iso[5:7]) - 1]}{iso[2:4]}"
     except Exception:
         return ""
 
@@ -250,7 +249,7 @@ def ler_ficha(h):
             if not iso:
                 continue
             runs.append({
-                "date": datetime.strptime(iso, "%Y-%m-%d"), "date_str": iso, "track": col(row, "track"),
+                "date": datetime(int(iso[:4]), int(iso[5:7]), int(iso[8:10])), "date_str": iso, "track": col(row, "track"),
                 "dist": _f(col(row, "dist")), "grade": col(row, "grade").strip().upper(), "trap": _int(col(row, "trp")),
                 "split": _f(col(row, "split")), "bends": re.sub(r"\D", "", col(row, "bends")),
                 "fin": _int(col(row, "pos")), "by": _lengths(col(row, "by")), "wntm": _f(col(row, "wntm")),
