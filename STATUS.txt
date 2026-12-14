@@ -1,9 +1,11 @@
-Última atualização: 2026-12-14 13:53:55 UTC
+Última atualização: 2026-12-14 14:34:16 UTC
 1324 analisadas · 1316 com resultado
 
 13:53:45 2026-12-13: lista de corridas indisponível; tento de novo mais tarde.
 13:53:55 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 13:53:55 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+14:34:06 2026-12-13: lista de corridas indisponível; tento de novo mais tarde.
+14:34:15 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 
 Últimas respostas do site:
 13:53:39 /meeting/blocks.sd?r_date=2026-12-13&blocks=header%2Clist -> 200
@@ -14,3 +16,11 @@
 13:53:51 /meeting/blocks.sd?r_date=2026-12-14&blocks=list -> 200
 13:53:53 /meeting-list/blocks.sd?r_date=2026-12-14&blocks=list -> 410
 13:53:55 /meeting/list.sd?r_date=2026-12-14 -> 200
+14:34:00 /meeting/blocks.sd?r_date=2026-12-13&blocks=header%2Clist -> 200
+14:34:02 /meeting/blocks.sd?r_date=2026-12-13&blocks=list -> 200
+14:34:04 /meeting-list/blocks.sd?r_date=2026-12-13&blocks=list -> 410
+14:34:06 /meeting/list.sd?r_date=2026-12-13 -> 200
+14:34:09 /meeting/blocks.sd?r_date=2026-12-14&blocks=header%2Clist -> 200
+14:34:11 /meeting/blocks.sd?r_date=2026-12-14&blocks=list -> 200
+14:34:13 /meeting-list/blocks.sd?r_date=2026-12-14&blocks=list -> 410
+14:34:15 /meeting/list.sd?r_date=2026-12-14 -> 200
