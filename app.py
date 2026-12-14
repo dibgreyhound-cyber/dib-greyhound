@@ -437,11 +437,11 @@ def tentar(urls, parser):
 
 @st.cache_data(ttl=120, show_spinner=False)
 def descobrir_site_novo(data_str):
-    """O Racing Post refez o site (links /racecards/AAAA-MM-DD/pista/id, sem track_id) e o blocks.sd passou a devolver só a
-    página em HTML. Esta rotina baixa a página nova e os arquivos de script dela e mostra onde o site busca os dados
-    (endereços de API, JSON embutido), para eu ajustar o app. Só leitura: não grava nada."""
+    """Site novo (Next.js): os dados vêm no HTML da página. Esta rotina mostra a estrutura da página do dia, de uma corrida
+    (cartão e resultado) e das poucas APIs, para eu escrever o leitor. Só leitura."""
+    import json as _j
     L, t0 = [], time.time()
-    def get(u, t=15):
+    def get(u, t=20):
         try:
             return http().get(u, timeout=t)
         except Exception as e:
@@ -449,72 +449,55 @@ def descobrir_site_novo(data_str):
             return None
     def corta(x, n=220):
         return re.sub(r"\s+", " ", x)[:n]
-    paginas = [f"{BASE}/racecards/{data_str}", f"{BASE}/results/{data_str}", f"{BASE}/racecards/2026-10-23/hove/2230675",
-               f"{BASE}/results/2026-10-23/hove/2230675", f"{BASE}/"]
-    scripts, vistos = [], set()
-    for u in paginas:
+    def texto(h):
+        h = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h)
+        h = re.sub(r"(?s)<[^>]+>", " ", h)
+        return re.sub(r"\s+", " ", h)
+    def payload(h):
+        partes = []
+        for m in re.finditer(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', h, re.S):
+            try:
+                partes.append(_j.loads('"' + m.group(1) + '"'))
+            except Exception:
+                pass
+        return "".join(partes)
+    def mostra_pagina(rotulo, u, chaves, n_txt=2500):
         r = get(u)
         if r is None:
-            continue
+            return ""
         h = r.text or ""
-        L.append(f"PAGINA {u.replace(BASE, '') or '/'} | status {r.status_code} | {len(h)} bytes | {r.headers.get('content-type', '')}")
-        L.append("  inicio: " + corta(h, 260))
-        for m in re.finditer(r"<script[^>]*>", h):
-            tag = m.group(0)
-            src = re.search(r'src=["\']([^"\']+)', tag)
-            if src:
-                su = src.group(1)
-                su = su if su.startswith("http") else (BASE + (su if su.startswith("/") else "/" + su))
-                if su not in vistos:
-                    vistos.add(su); scripts.append(su)
-        for m in re.finditer(r'<script[^>]*(?:type=["\']application/(?:json|ld\+json)["\']|id=["\']__NEXT_DATA__["\'])[^>]*>(.{0,500})', h, re.S):
-            L.append("  JSON embutido: " + corta(m.group(1), 300))
-        for pat in (r"window\.__[A-Z_]+__\s*=", r"__NUXT__", r"__APOLLO_STATE__", r"__remixContext", r"self\.__next_f"):
-            if re.search(pat, h):
-                L.append(f"  indicio de dados embutidos: {pat}")
-        for m in re.finditer(r'<link[^>]+(?:preload|prefetch|preconnect)[^>]*>', h):
-            L.append("  link: " + corta(m.group(0), 200))
-        for m in re.finditer(r'https?://[^"\'\s<>]+', h):
-            x = m.group(0)
-            if re.search(r"api|graphql|data|json|racing|rpost|sportradar|perform", x, re.I) and not x.endswith((".png", ".jpg", ".svg", ".css", ".woff2")):
-                L.append("  url na pagina: " + x[:200])
-        if time.time() - t0 > 40:
-            break
-    L.append(f"SCRIPTS ({len(scripts)}): " + " | ".join(s.replace(BASE, "") for s in scripts[:25]))
-    pad_api = re.compile(r"""["'`](/?(?:api|graphql|_next/data|v\d)/[^"'`\s]{2,120})["'`]|["'`](https?://[^"'`\s]*(?:api|graphql|/data/|\.json)[^"'`\s]{0,100})["'`]""")
-    achou = set()
-    for su in scripts[:14]:
-        if time.time() - t0 > 100:
-            L.append("(tempo esgotado, parei nos scripts)")
-            break
-        r = get(su, 20)
-        if r is None or r.status_code != 200:
-            L.append(f"SCRIPT {su.replace(BASE, '')} | status {r.status_code if r is not None else 'erro'}")
-            continue
-        js = r.text or ""
-        L.append(f"SCRIPT {su.replace(BASE, '')} | {len(js)} bytes")
-        n = 0
-        for m in pad_api.finditer(js):
-            x = (m.group(1) or m.group(2))
-            if x in achou:
-                continue
-            achou.add(x)
-            a, b = max(0, m.start() - 90), min(len(js), m.end() + 90)
-            L.append("   endereco: " + x[:160] + "  || contexto: " + corta(js[a:b], 200))
-            n += 1
-            if n >= 25:
-                break
-        for kw in ("blocks.sd", "racecards", "meeting", "videoFileName", "player-data"):
-            for m in list(re.finditer(re.escape(kw), js))[:2]:
-                a, b = max(0, m.start() - 100), min(len(js), m.end() + 140)
-                L.append(f"   [{kw}] " + corta(js[a:b], 260))
-    L.append("ADIVINHAS DE API")
-    for caminho in (f"/api/racecards/{data_str}", f"/api/racecards?date={data_str}", f"/api/v1/racecards/{data_str}",
-                    f"/api/meetings?date={data_str}", f"/api/races?date={data_str}", f"/racecards/{data_str}.json"):
-        r = get(BASE + caminho, 10)
-        if r is not None:
-            ct = r.headers.get("content-type", "")
-            L.append(f"  {r.status_code} | {ct[:40]} | {caminho} | {corta(r.text or '', 90)}")
+        L.append(f"=== {rotulo}: {u.replace(BASE, '')} | status {r.status_code} | {len(h)} bytes")
+        L.append("TEXTO VISIVEL: " + texto(h)[:n_txt])
+        p = payload(h)
+        L.append(f"PAYLOAD __next_f: {len(p)} caracteres")
+        for k in chaves:
+            i = p.find(k)
+            if i >= 0:
+                L.append(f"  [{k}] " + corta(p[max(0, i - 200):i + 700], 900))
+        return h
+    # 1) pagina do dia: links das corridas
+    r = get(f"{BASE}/racecards/{data_str}")
+    if r is not None:
+        h = r.text or ""
+        ancoras = re.findall(r'<a[^>]+href="(/racecards/%s/([a-z0-9-]+)/(\d+))"[^>]*>(.{0,200}?)</a>' % re.escape(data_str), h, re.S)
+        L.append(f"=== PAGINA DO DIA {data_str} | status {r.status_code} | {len(h)} bytes | links de corrida: {len(ancoras)}")
+        for href, pista, rid, cont in ancoras[:4]:
+            L.append(f"  link {href} | texto: {corta(texto(cont), 80)}")
+        i = h.find("/racecards/%s/" % data_str, h.find("/racecards/%s/" % data_str) + 1)
+        L.append("  HTML em volta do 1o link: " + corta(h[max(0, h.find('/racecards/%s/' % data_str) - 700):h.find('/racecards/%s/' % data_str) + 900], 1600))
+        L.append("  pistas distintas: " + ", ".join(sorted({a[1] for a in ancoras})[:30]))
+        L.append("  TEXTO DA PAGINA (inicio): " + texto(h)[:700])
+        exemplo = ancoras[0] if ancoras else None
+    # 2) corrida de exemplo (que o usuario mandou): cartao e resultado
+    ch = ["trap", "dogName", "runners", "remarks", "comment", "sectional", "split", "calcTime", "bestTime", "weight", "form", "sp\"", "grade", "distance"]
+    mostra_pagina("CARTAO", f"{BASE}/racecards/2026-10-23/hove/2230675", ch, 3000)
+    mostra_pagina("RESULTADO", f"{BASE}/results/2026-10-23/hove/2230675", ch + ["position", "finish", "time\""], 3000)
+    # 3) APIs achadas no JS
+    L.append("=== APIS")
+    for caminho in ("/api/replay/2230675", "/api/race-states/2230675", "/api/next-race", "/api/replay/1608255"):
+        rr = get(BASE + caminho, 12)
+        if rr is not None:
+            L.append(f"  {rr.status_code} | {rr.headers.get('content-type', '')[:30]} | {caminho} | {corta(rr.text or '', 400)}")
     L.append(f"(duração {time.time() - t0:.0f}s)")
     return "\n".join(L)
 
