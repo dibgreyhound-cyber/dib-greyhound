@@ -211,12 +211,6 @@ TRAP_EMOJI = {1: "🟥", 2: "🟦", 3: "⬜", 4: "⬛", 5: "🟧", 6: "🔳"}
 TRAP_EMOJI_TXT = dict(TRAP_EMOJI)   # cópia fixa para o texto exportado (o app.py troca TRAP_EMOJI por badges HTML)
 MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*",
-    "X-Requested-With": "XMLHttpRequest",
-    "Referer": "https://greyhoundbet.racingpost.com/",
-}
 
 
 
@@ -552,74 +546,16 @@ def norm_run(f):
     }
 
 
-GRADE_RE = re.compile(r"^(A\d{1,2}|T\d?|HP|OR|IT|S\d|D\d|B\d|ON\d)$")
 
 
-def descobrir_chaves(dogs):
-    vals = {}
-    for dog in dogs:
-        for f in dog.get("forms", []):
-            for k, v in f.items():
-                if isinstance(v, (str, int, float)) and v not in ("", None):
-                    vals.setdefault(k, []).append(v)
-    for k, vs in vals.items():
-        kl = str(k).lower()
-        if any(x in kl for x in ("btn", "beat", "weight", "time", "id")): continue
-        nums = [to_float(v) for v in vs]
-        if all(n is not None and 150 <= n <= 900 for n in nums) and len(set(nums)) <= 6:
-            if k not in FIELD_MAP["dist"]: FIELD_MAP["dist"].insert(0, k)
-            break
-    for k, vs in vals.items():
-        if sum(1 for v in vs if GRADE_RE.match(str(v).strip().upper())) >= 0.8 * len(vs):
-            if k not in FIELD_MAP["grade"]: FIELD_MAP["grade"].insert(0, k)
-            break
 
 
-_RE_ODDS_FRAC = re.compile(r"^\s*(\d+(?:\.\d+)?/\d+(?:\.\d+)?|evens?|evs|ev)\s*[a-z]{0,3}\s*$", re.I)
-_RE_ODDS_DEC = re.compile(r"^\s*\d+\.\d+\s*$")
-_RE_CHAVE_ODDS = re.compile(r"odd|price|forecast|fcst|betting|startingprice|fract|^sp$|bsp", re.I)
 
 
-def _odds_valor(k, v):
-    if isinstance(v, bool) or not isinstance(v, (str, int, float)): return ""
-    t = str(v).strip()
-    if _RE_ODDS_FRAC.match(t): return t
-    if _RE_ODDS_DEC.match(t) and re.search(r"odd|price|bsp", str(k), re.I): return t
-    return ""
 
 
-def _odds_no_dict(d, _prof=0):
-    """Procura, num dict de um galgo, um campo de preço/odds (ex.: forecast '5/2'). Devolve o texto ou ''."""
-    if not isinstance(d, dict) or _prof > 2: return ""
-    for k, v in d.items():
-        if _RE_CHAVE_ODDS.search(str(k)):
-            r = _odds_valor(k, v)
-            if r: return r
-    for k, v in d.items():
-        if isinstance(v, dict) and _RE_CHAVE_ODDS.search(str(k)):
-            for k2, v2 in v.items():
-                r = _odds_valor(k, v2) or _odds_valor(k2, v2)
-                if r: return r
-            r = _odds_no_dict(v, _prof + 1)
-            if r: return r
-    return ""
 
 
-def odds_pre_por_trap(*fontes):
-    """{trap: texto da odd} lida dos JSONs do card (qualquer dict com trapNum e um campo de preço)."""
-    out = {}
-
-    def anda(o):
-        if isinstance(o, dict):
-            t = fin_num(o.get("trapNum") if "trapNum" in o else o.get("trap"))
-            if t and 1 <= t <= 6 and t not in out:
-                r = _odds_no_dict(o)
-                if r: out[t] = r
-            for v in o.values(): anda(v)
-        elif isinstance(o, list):
-            for v in o: anda(v)
-    for f in fontes: anda(f)
-    return out
 
 
 def corrida_ja_comecou(ctx):
@@ -635,174 +571,19 @@ def corrida_ja_comecou(ctx):
         return False
 
 
-def extrair_metadados_json(data, info_card, dogs):
-    info = {"pista": "", "hora": "", "race": "", "classe": "", "post_pick": "", "going": "NORMAL", "dist": 0.0}
-    fontes = [info_card] if isinstance(info_card, dict) else []
-    for src in [data]:
-        if isinstance(src, dict):
-            fontes.append(src)
-            if isinstance(src.get("race"), dict): fontes.append(src["race"])
-            if isinstance(src.get("form"), dict):
-                fontes.append(src["form"])
-                if isinstance(src["form"].get("race"), dict): fontes.append(src["form"]["race"])
-    for src in fontes:
-        pista = pick(src, ["trackName", "track", "meetingName", "courseName"])
-        if pista: info["pista"] = str(pista).strip(); break
-    if not info["pista"] and dogs and dogs[0].get("runs"):
-        info["pista"] = str(dogs[0]["runs"][0].get("track", "Desconhecida")).strip()
-    for src in fontes:
-        for k in ["offTime", "scheduledTime", "displayTime", "time", "raceTime"]:
-            val = src.get(k)
-            if val:
-                m = re.search(r"\b([1-9]|1[0-2]):\d{2}\b", str(val))
-                if m: info["hora"] = m.group(0); break
-        if info["hora"]: break
-    for src in fontes:
-        r_num = pick(src, ["raceNum", "raceNumber", "rNum", "raceNumberDesc", "number"])
-        if r_num is not None:
-            info["race"] = str(r_num).replace("Race", "").strip(); break
-    for src in fontes:
-        grade = pick(src, ["raceClass", "grade", "class", "raceClassDesc", "raceGrade"])
-        if grade: info["classe"] = str(grade).strip().upper(); break
-    if not info["classe"] and dogs and dogs[0].get("runs"):
-        info["classe"] = str(dogs[0]["runs"][0].get("grade", "")).strip().upper()
-    for src in fontes:
-        pp = pick(src, ["postPick", "post_pick", "tips", "tip"])
-        if pp:
-            m = re.search(r"\b([1-6][-/.][1-6][-/.][1-6])\b", str(pp))
-            if m:
-                info["post_pick"] = m.group(1).strip().replace("/", "-").replace(".", "-"); break
-            elif re.search(r"[1-6]", str(pp)):
-                info["post_pick"] = str(pp).strip().replace("/", "-").replace(".", "-"); break
-    for src in fontes:
-        gng = pick(src, ["going", "goingType", "gng"])
-        if gng: info["going"] = str(gng).strip().upper(); break
-    # distancia da prova lida do proprio card (evita adivinhar pela moda das corridas dos galgos)
-    for src in fontes:
-        dv = to_float(pick(src, ["distMetres", "distMeters", "distance", "dist", "raceDistance"]))
-        if dv and 100 <= dv <= 1000:
-            info["dist"] = float(dv); break
-    return info
 
 
-def extrair_dados_racingpost(url, silencioso=False, tentativas=1):
-    try:
-        if not url.startswith("http"):
-            url = "https://greyhoundbet.racingpost.com/" + url
-        race_id_match = re.search(r"race_id=(\d+)", url)
-        r_date_match = re.search(r"r_date=([\d-]+)", url)
-        if not race_id_match or not r_date_match:
-            st.error("Não foi possível extrair o ID da corrida do link.")
-            return None, None, None
-        race_id, r_date_str = race_id_match.group(1), r_date_match.group(1)
-        card_api_url = f"https://greyhoundbet.racingpost.com/card/race.sd?race_id={race_id}&r_date={r_date_str}"
-        info_card = {}
-        try:
-            resp_card = requests.get(card_api_url, headers=HEADERS, timeout=10)
-            if resp_card.status_code == 200:
-                info_card = resp_card.json()
-        except Exception: pass
-        api_url = f"https://greyhoundbet.racingpost.com/card/blocks.sd?race_id={race_id}&r_date={r_date_str}&blocks=form"
-        resp = None
-        for _t in range(max(1, tentativas)):
-            resp = requests.get(api_url, headers=HEADERS, timeout=15)
-            if resp.status_code == 200 or _t == tentativas - 1:
-                break
-            time.sleep(2.0 * (_t + 1))   # 580/429/5xx: o site está limitando; espera e tenta de novo
-        resp.raise_for_status()
-        data = resp.json()
-        dogs = data.get("form", {}).get("dogs", [])
-        if not dogs:
-            if not silencioso: st.warning("Nenhum dado encontrado para esta corrida.")
-            return None, None, None
-        descobrir_chaves(dogs)
-        try: _odds_card = odds_pre_por_trap(info_card, data)
-        except Exception: _odds_card = {}
-        out = []
-        for dog in dogs:
-            trap = fin_num(dog.get("trapNum"))
-            runs = [norm_run(f) for f in dog.get("forms", [])]
-            out.append({
-                "name": dog.get("dogName", "Desconhecido"),
-                "trap": trap or 0, "peso_atual": to_float(dog.get("weight")), "runs": runs, "brt": extrair_brt(dog), "brt_txt": extrair_brt_txt(dog),
-                "odds_pre": _odds_no_dict(dog) or _odds_card.get(trap or 0, ""),
-            })
-        existing_traps = {d["trap"] for d in out}
-        for t in range(1, 7):
-            if t not in existing_traps:
-                out.append({"name": "vacant", "trap": t, "peso_atual": None, "runs": []})
-        out.sort(key=lambda x: x["trap"])
-        meta_info = extrair_metadados_json(data, info_card, out)
-        return out, {"r_date": r_date_str, "raw_first": dogs[0]}, meta_info
-    except Exception as e:
-        if not silencioso: st.error(f"Erro ao extrair dados: {e}")
-        else: ULTIMO_ERRO_EXTRAIR[0] = str(e)
-        return None, None, None
 
 
 ULTIMO_ERRO_EXTRAIR = [""]
-_BRT_KEYS = ("brt", "bestTime", "bestRTime", "bestTm", "bestTimeS", "bestRaceTime", "bestCalTime", "bestRaceTm")
 
 
-def extrair_brt(dog):
-    def _num(v):
-        m = re.search(r"\b(\d{2}\.\d{2})\b", str(v))
-        return float(m.group(1)) if m else None
-    for k in _BRT_KEYS:
-        if k in dog and dog[k] not in (None, ""):
-            n = _num(dog[k])
-            if n: return n
-    for k, v in dog.items():
-        kl = str(k).lower()
-        if ("brt" in kl or "best" in kl) and isinstance(v, (str, int, float)):
-            n = _num(v)
-            if n: return n
-    return None
 
 
-_MESES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-_RE_BRT_FULL = re.compile(r"(\d{2}\.\d{2})\s*([A-Za-z]{1,2}\d{0,2})?\s*\(?(\d{1,2}[A-Za-z]{3}\d{2})\)?")
 
 
-def _fmt_data_brt(v):
-    v = str(v or "").strip()
-    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", v)
-    if m: return f"{int(m.group(3))}{_MESES[int(m.group(2)) - 1]}{m.group(1)[2:]}"
-    m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", v)
-    if m: return f"{int(m.group(1))}{_MESES[int(m.group(2)) - 1]}{m.group(3)[-2:]}"
-    m = re.search(r"\d{1,2}[A-Za-z]{3}\d{2}", v)
-    return m.group(0) if m else ""
 
 
-def extrair_brt_txt(dog):
-    """Texto do BRT como no card: 'BRT: 27.39 A7 (1Aug26)'. Vazio se não achar."""
-    def varre(obj, depth=0):
-        if isinstance(obj, dict):
-            for v in obj.values():
-                r = varre(v, depth + 1)
-                if r: return r
-        elif isinstance(obj, (list, tuple)) and depth < 2:
-            for v in obj[:6]:
-                r = varre(v, depth + 1)
-                if r: return r
-        elif isinstance(obj, str):
-            m = _RE_BRT_FULL.search(obj)
-            if m: return m
-        return None
-    dog_sem_forms = {k: v for k, v in dog.items() if k != "forms"}
-    m = varre(dog_sem_forms)
-    if m:
-        t, g, dt = m.group(1), (m.group(2) or "").upper(), m.group(3)
-        return f"BRT: {t}" + (f" {g}" if g else "") + f" ({dt})"
-    brt = extrair_brt(dog)
-    if not brt: return ""
-    dt = ""
-    for k, v in dog.items():
-        kl = str(k).lower()
-        if ("brt" in kl or "best" in kl) and ("date" in kl or kl.endswith("dt")):
-            dt = _fmt_data_brt(v)
-            if dt: break
-    return f"BRT: {brt:.2f}" + (f" ({dt})" if dt else "")
 
 
 # =====================================================================
@@ -827,14 +608,8 @@ def oficial(r, ctx):
 _ESCALA_CAT = {i: 20 - 2 * (i - 1) for i in range(1, 12)}   # A1=20 ... A11=0
 
 
-def _grade_a(g):
-    m = re.fullmatch(r"A(\d{1,2})", str(g or "").strip().upper())
-    return int(m.group(1)) if m else None
 
 
-def _cat_pts(g):
-    n = _grade_a(g)
-    return _ESCALA_CAT.get(n, 0) if n else 0   # fora da escala (Trial, HP, OR, D, S, A12+) = 0
 
 
 def _grade_fam_num(g):
@@ -1045,14 +820,6 @@ def calibracao_bytes():
 
 
 
-# =====================================================================
-# OVERALL (TEMPO PROJETADO EM CORPOS) / RANKING
-# =====================================================================
-# =====================================================================
-# OVERALL POR PONTOS / CLASSIFICAÇÃO / CHANCE DE VITÓRIA
-# =====================================================================
-def _ref_nome():
-    return "o galgo mais lento do campo"
 
 
 def _fmt_ov(x):
@@ -1070,7 +837,6 @@ PONTOS_CRIT_ANT = [("largada", "Largada (leitura)", "Largada", True),
                ("mtime", "Média Time", "Md.Time", False), ("time", "Melhor Time", "M.Time", False),
                ("cons_time", "Cons. Time", "Cons.Time", False), ("cat", "Categoria", "Cat", True),
                ("transito", "Trânsito (hoje)", "Trânsito", False)]
-CRIT_CONS = ("cons_split", "cons_time")
 
 
 def _v4(x):
