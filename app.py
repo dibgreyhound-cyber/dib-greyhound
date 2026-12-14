@@ -70,12 +70,6 @@ import dib_ui
 import dib_rel
 
 BASE = "https://greyhoundbet.racingpost.com"
-LISTA_CANDIDATOS = [
-    BASE + "/meeting/blocks.sd?r_date={d}&blocks=header%2Clist",
-    BASE + "/meeting/blocks.sd?r_date={d}&blocks=list",
-    BASE + "/meeting-list/blocks.sd?r_date={d}&blocks=list",
-    BASE + "/meeting/list.sd?r_date={d}",
-]
 
 # [NOVO] Resultado: o site tem /results/blocks.sd e /card/blocks.sd. A pagina de resultado usa race_id + track_id + r_date + r_time.
 CTRLS_RES = ("results", "result", "result-meeting", "card")
@@ -94,9 +88,6 @@ BLOCOS_RES = (
     "card-pager%2Ccard-header%2Ccard-tabs%2Ccard-title%2Cresult",
 )
 RES_PADRAO_ARQ = "endereco_resultado.json"
-# Endereço descoberto pelo app (28-29/11/2026): o encontro inteiro vem em /results/blocks.sd com track_id + r_date + r_time.
-# Fica fixo aqui porque o arquivo salvo some quando o Streamlit Cloud reinicia.
-PADRAO_FIXO = {"ctrl": "results", "params": ["track_id", "r_date", "r_time"], "blocks": "header%2Clist"}
 
 # Blocos da própria ficha da corrida (card/blocks.sd com race_id): depois da corrida podem trazer posição/SP/tempo de todos os galgos.
 _RMR = ["result-meeting-result", "result-meeting-header%2Cresult-meeting-result", "result-meeting-result%2Cresult-meeting-header",
@@ -141,9 +132,6 @@ RES = {
     "coment": ["closeUpCmnt", "comment", "cmnt", "commentary", "description"],
     "split": ["sectionalTime", "sectionalTimeS", "split", "splitTime", "sectional"],
 }
-EXTRA = {"winsec": ["winnerOrSecond", "winSec", "wnSec", "winnerName", "secondName"],
-         "sp": ["SP", "sp", "startingPrice", "price"],
-         "trainer": ["trainerName", "trainer", "trainer_name"]}
 
 
 # ---------------------------------------------------------------- conexao com o site (CURL_CFFI LIMPO)
@@ -335,38 +323,8 @@ def _get(d, k, tabela=KEYS):
     return None
 
 
-def _hhmm(v):
-    m = re.search(r"(\d{1,2}):(\d{2})", str(v or ""))
-    return f"{int(m.group(1)):02d}:{m.group(2)}" if m else None
 
 
-def achar_corridas(obj):
-    achados = {}
-
-    def walk(o, pista_ctx, tid_ctx):
-        if isinstance(o, dict):
-            p = _get(o, "pista")
-            if isinstance(p, str): pista_ctx = p
-            t = _get(o, "tid")  # [NOVO] id da pista (track_id), herdado do encontro
-            if t is not None and re.fullmatch(r"\d{1,6}", str(t).strip()): tid_ctx = str(t).strip()
-            rid = _get(o, "id")
-            hora = _hhmm(_get(o, "hora"))
-            if rid is not None and re.fullmatch(r"\d{5,9}", str(rid)) and hora:
-                g, d = _get(o, "grade"), _get(o, "dist")
-                achados[str(rid)] = {
-                    "id": str(rid), "hora": hora, "pista": (pista_ctx or "?").title(),
-                    "num": str(_get(o, "num") or "").replace("Race", "").strip(),
-                    "grade": re.sub(r"[()\s]", "", str(g or "")).upper(),
-                    "dist": int(re.sub(r"\D", "", str(d))) if d and re.search(r"\d", str(d)) else 0,
-                    "clip": str(_get(o, "clip") or ""),
-                    "tid": tid_ctx,
-                }
-            for v in o.values(): walk(v, pista_ctx, tid_ctx)
-        elif isinstance(o, list):
-            for v in o: walk(v, pista_ctx, tid_ctx)
-
-    walk(obj, "", "")
-    return sorted(achados.values(), key=lambda c: (c["hora"], c["pista"]))
 
 
 def achar_resultados(obj, race_id=None):
@@ -411,164 +369,12 @@ def _chaves(js):
     return ", ".join(f"{k}{'(erro)' if isinstance(v, dict) and 'errorCode' in v else ''}" for k, v in js.items())[:90]
 
 
-def tentar(urls, parser):
-    tentativas, achado, primeira = [], [], None
-    for u in urls:
-        curto = u.replace(BASE, "")
-        time.sleep(0.5)
-        r = http().get(u, timeout=10)
-        js, resposta = None, ""
-        if r is not None and r.status_code == 200:
-            try:
-                js = r.json()
-            except Exception:
-                resposta = r.text[:90].replace("\n", " ")
-        status = r.status_code if r is not None else "Erro"
-        res = parser(js) if js is not None else []
-        tentativas.append({"Status": status, "Achados": len(res),
-                           "Chaves": _chaves(js) if js is not None else "", "Resposta": resposta,
-                           "Endereço": curto})
-        if primeira is None and js is not None and not res: primeira = js
-        if res:
-            achado = res
-            break
-    return achado, tentativas, primeira
 
 
-@st.cache_data(ttl=120, show_spinner=False)
-def descobrir_site_novo(data_str):
-    """Site novo (Next.js), rodada 3: mostra os dados dos galgos (cartão de uma corrida de hoje ainda não corrida), a ficha
-    do galgo (histórico/form), o resultado e como a página do dia informa classe e distância. Só leitura."""
-    import json as _j
-    L, t0 = [], time.time()
-    def get(u, t=20):
-        try:
-            return http().get(u, timeout=t)
-        except Exception as e:
-            L.append(f"ERRO {u}: {type(e).__name__}")
-            return None
-    def corta(x, n=220):
-        return re.sub(r"\s+", " ", x)[:n]
-    def texto(h):
-        h = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h)
-        h = re.sub(r"(?s)<[^>]+>", " ", h)
-        return re.sub(r"\s+", " ", h)
-    def payload(h):
-        partes = []
-        for m in re.finditer(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', h, re.S):
-            try:
-                partes.append(_j.loads('"' + m.group(1) + '"'))
-            except Exception:
-                pass
-        return "".join(partes)
-    RUIDO = {"children", "className", "href", "src", "alt", "style", "id", "key", "type", "aria", "role", "title", "name", "width",
-             "height", "viewBox", "fill", "stroke", "loading", "decoding", "async", "nonce", "rel", "content", "data", "label", "short"}
-    def chaves(p, n=170):
-        ks = {}
-        for m in re.finditer(r'"([a-z][A-Za-z0-9_]{2,32})":', p):
-            k = m.group(1)
-            if k not in RUIDO and not k.startswith(("aria", "data-", "on")):
-                ks[k] = ks.get(k, 0) + 1
-        return ", ".join(f"{k}({v})" for k, v in sorted(ks.items(), key=lambda x: -x[1])[:n])
-    def array_apos(p, chave):
-        i = p.find('"%s":[' % chave)
-        if i < 0:
-            return None
-        j = p.index("[", i)
-        d, k = 0, j
-        while k < len(p):
-            c = p[k]
-            if c == "[": d += 1
-            elif c == "]":
-                d -= 1
-                if d == 0:
-                    break
-            k += 1
-        try:
-            return _j.loads(p[j:k + 1])
-        except Exception:
-            return p[j:j + 1500]
-    r = get(f"{BASE}/racecards/{data_str}")
-    cartao_hoje = res_hoje = None
-    if r is not None:
-        h = r.text or ""
-        cartao = re.findall(r'href="(/racecards/%s/[a-z0-9-]+/\d+)"' % re.escape(data_str), h)
-        feito = re.findall(r'href="(/results/%s/[a-z0-9-]+/\d+)"' % re.escape(data_str), h)
-        L.append(f"=== DIA {data_str}: {len(cartao)} links de cartão (a correr), {len(feito)} de resultado (corridas feitas)")
-        cartao_hoje = cartao[-1] if cartao else None
-        res_hoje = feito[0] if feito else None
-        T = texto(h)
-        i = T.find("Racecards and meetings")
-        L.append("  TEXTO DA LISTA (trecho): " + corta(T[T.find("Monmore") - 200:T.find("Monmore") + 900] if "Monmore" in T else T[1500:2400], 1100))
-        for kw in ("Grade", "grade", "500m", "A5", "A6"):
-            j = h.find(kw)
-            if j >= 0:
-                L.append(f"  [dia:{kw}] " + corta(re.sub(r"<[^>]+>", " ", h[max(0, j - 200):j + 300]), 380))
-                break
-    # cartão de corrida ainda por correr
-    if cartao_hoje:
-        rr = get(BASE + cartao_hoje)
-        if rr is not None:
-            h = rr.text or ""
-            p = payload(h)
-            L.append(f"=== CARTAO DE HOJE {cartao_hoje} | {len(h)} bytes | payload {len(p)}")
-            L.append("  TEXTO: " + texto(h)[texto(h).find("Racecards >"):][:1500])
-            L.append("  CHAVES: " + chaves(p))
-            runners = array_apos(p, "runners")
-            if isinstance(runners, list) and runners:
-                L.append(f"  RUNNERS: {len(runners)} | 1o galgo completo: " + _j.dumps(runners[0], ensure_ascii=False)[:1800])
-                L.append("  2o galgo: " + _j.dumps(runners[1], ensure_ascii=False)[:900] if len(runners) > 1 else "")
-                dog = next((x for x in runners if isinstance(x, dict) and x.get("dogId")), None)
-            else:
-                L.append("  RUNNERS (texto): " + str(runners)[:800])
-                dog = None
-            if dog:
-                for pt in (f"/dogs/{dog['dogId']}/{dog.get('dogSlug', 'dog')}", f"/dogs/{dog['dogId']}"):
-                    rd = get(BASE + pt)
-                    if rd is not None:
-                        hd = rd.text or ""
-                        pd_ = payload(hd)
-                        L.append(f"=== FICHA {pt} | status {rd.status_code} | {len(hd)} bytes")
-                        L.append("  TEXTO: " + texto(hd)[texto(hd).find(dog.get('dogName', 'zzzz')):][:2200])
-                        L.append("  CHAVES: " + chaves(pd_, 120))
-                        for k in ("runs", "form", "history", "results", "races", "formRuns", "previousRuns"):
-                            arr = array_apos(pd_, k)
-                            if isinstance(arr, list) and arr:
-                                L.append(f"  [{k}] {len(arr)} itens | 1o: " + _j.dumps(arr[0], ensure_ascii=False)[:1400])
-                                break
-                        break
-    # resultado de uma corrida feita hoje
-    if res_hoje:
-        rr = get(BASE + res_hoje)
-        if rr is not None:
-            h = rr.text or ""
-            p = payload(h)
-            T = texto(h)
-            L.append(f"=== RESULTADO DE HOJE {res_hoje} | {len(h)} bytes")
-            L.append("  TEXTO: " + T[T.find("Results >"):][:1800])
-            L.append("  CHAVES: " + chaves(p))
-            for k in ("results", "finishers", "runners", "finishingOrder", "dogs"):
-                arr = array_apos(p, k)
-                if isinstance(arr, list) and arr:
-                    L.append(f"  [{k}] {len(arr)} itens | 1o: " + _j.dumps(arr[0], ensure_ascii=False)[:1600])
-                    break
-    L.append(f"(duração {time.time() - t0:.0f}s)")
-    return "\n".join(L)
 
 
-def buscar_lista(data_str, url_custom):
-    urls = ([url_custom.replace("{data}", data_str)] if url_custom.strip() else []) \
-        + [u.format(d=data_str) for u in LISTA_CANDIDATOS]
-    return tentar(urls, achar_corridas)
 
 
-# ---------------------------------------------------------------- [NOVO] resultado da corrida
-def _ler_padrao():
-    try:
-        with open(RES_PADRAO_ARQ, encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return None
 
 
 def _gravar_padrao(p):
@@ -656,7 +462,6 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
     return testes, melhor[0], melhor[1]
 
 
-_GRID_TS = {"t": 0.0}
 
 
 def _form_fresco(race_id, data_str):
@@ -670,182 +475,20 @@ def _form_fresco(race_id, data_str):
     return []
 
 
-def _split_da_linha(f, n):
-    """Split (sectional) da linha do Form: campo normal ou, se faltar, qualquer campo cujo nome lembre split/sectional."""
-    if n.get("split"):
-        return n["split"]
-    for k, v in (f or {}).items():
-        if re.search(r"split|sect", str(k), re.I) and v not in (None, "", 0, "0"):
-            x = dib.to_float(v)
-            if x:
-                return x
-    return None
 
 
-def _resultado_do_form(race_id, data_str, fresco=False):
-    """Resultado COMPLETO (todos os galgos, com SP, tempo, margem e comentário) lido do Form: depois que a corrida acontece,
-    ela aparece nas corridas anteriores de cada galgo, com a data dela."""
-    try:
-        raw = _form_fresco(race_id, data_str) if fresco else buscar_form_raw(race_id, data_str)
-    except Exception:
-        raw = None
-    linhas = []
-    for dog in raw or []:
-        trap_dog = dib.fin_num(dog.get("trapNum"))
-        for f in dog.get("forms", []):
-            n = dib.norm_run(f)
-            mesma = str(f.get("raceId", f.get("race_id", ""))) == str(race_id)
-            if (n["date_str"] != data_str and not mesma) or not n["fin"]:
-                continue
-            if n["trap"] and trap_dog and int(n["trap"]) != int(trap_dog):
-                continue
-            tempo = n["caltm"] or n["wntm"]
-            linhas.append({"pos": int(n["fin"]), "trap": int(trap_dog) if trap_dog else None, "nome": dog.get("dogName", "?"),
-                           "rid": str(race_id), "sp": str(_get(f, "sp", EXTRA) or ""),
-                           "tempo": f"{tempo:.2f}" if tempo else "", "margem": "" if n["by"] is None else str(n["by"]),
-                           "coment": n["remarks"], "bends": n["bends"], "split": _split_da_linha(f, n)})
-            break
-    return sorted(linhas, key=lambda x: x["pos"])
 
 
-def _clip_do_json(js, race_id):
-    """Procura clipId (replay) de uma corrida no JSON (dict com raceId igual ao pedido)."""
-    achado = []
-
-    def walk(o, rid):
-        if achado:
-            return
-        if isinstance(o, dict):
-            r_own = o.get("raceId", o.get("race_id"))
-            if r_own not in (None, ""): rid = str(r_own)
-            if rid == str(race_id):
-                c = _get(o, "clip")
-                if c: achado.append(str(c)); return
-            for k, v in o.items():
-                walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
-        elif isinstance(o, list):
-            for v in o: walk(v, rid)
-
-    walk(js, None)
-    return achado[0] if achado else ""
 
 
-def _fragmento_corrida(js, race_id, limite=3500):
-    """Trecho do JSON que diz respeito a esta corrida (para diagnóstico quando faltam colunas)."""
-    partes = []
-
-    def walk(o, rid):
-        if isinstance(o, dict):
-            r_own = o.get("raceId", o.get("race_id"))
-            if r_own not in (None, ""): rid = str(r_own)
-            if rid == str(race_id) and not any(isinstance(v, (dict, list)) for v in o.values()):
-                partes.append(o)
-            for k, v in o.items():
-                walk(v, str(k) if re.fullmatch(r"\d{6,}", str(k)) else rid)
-        elif isinstance(o, list):
-            for v in o: walk(v, rid)
-
-    walk(js, None)
-    txt = json.dumps(partes[:12], ensure_ascii=False)
-    return {"linhas_da_corrida": partes[:12]} if len(txt) < limite else {"(cortado)": txt[:limite]}
 
 
-@st.cache_data(ttl=60, show_spinner=False)
-def buscar_resultado(race_id, data_str, track_id="", r_time=""):
-    """Devolve (linhas, tentativas, extra). extra = {'json': trecho do JSON, 'clip': código do replay}.
-    Usa o endereço descoberto (endereco_resultado.json) e o endereço fixo; fica com o que trouxer mais galgos."""
-    cands = []
-    for pad in (_ler_padrao(), CAND_CARD[0], PADRAO_FIXO, *CAND_CARD[1:]):
-        if pad and pad not in cands:
-            cands.append(pad)
-    melhor, tent, extra = [], [], {"json": None, "clip": ""}
-    for padrao in cands:
-        u = _url_res(padrao["ctrl"], tuple(padrao["params"]), padrao["blocks"], race_id, data_str, track_id, r_time)
-        if not u:
-            continue
-        status, js, resposta = _testar_url(u)
-        linhas = _linhas_da_corrida(js, race_id) if js is not None else []
-        tent.append({"Status": status, "Achados": len(linhas), "Chaves": _chaves(js) if js is not None else "",
-                     "Resposta": resposta, "Endereço": u.replace(BASE, "")})
-        if js is not None:
-            extra["clip"] = extra["clip"] or _clip_do_json(js, race_id)
-            if extra["json"] is None or len(linhas) > len(melhor):
-                extra["json"] = _fragmento_corrida(js, race_id) if linhas else js
-        if len(linhas) > len(melhor):
-            melhor = linhas
-        if len(melhor) >= 4 and any(l.get("tempo") or l.get("sp") for l in melhor):
-            break
-    if len(melhor) < 4 or not any(l.get("tempo") or l.get("sp") for l in melhor):
-        do_form = _resultado_do_form(race_id, data_str)
-        if len(do_form) > len(melhor) or (do_form and not any(l.get("tempo") or l.get("sp") for l in melhor)):
-            tent.append({"Status": 200, "Achados": len(do_form), "Chaves": "", "Resposta": "resultado lido do Form dos galgos",
-                         "Endereço": "(Form)"})
-            melhor = do_form
-    if melhor:
-        return melhor, tent, extra
-    if time.time() - _GRID_TS["t"] < 600:
-        return [], tent + [{"Status": "-", "Achados": 0, "Chaves": "", "Resposta": "Varredura recente sem sucesso; use o botão de descoberta abaixo.",
-                            "Endereço": ""}], extra
-    _GRID_TS["t"] = time.time()
-    testes, padrao, linhas = varredura_resultado(race_id, data_str, track_id, r_time, completo=False)
-    if padrao and linhas:
-        _gravar_padrao(padrao)
-    tent += [{"Status": t["Status"], "Achados": t["Galgos"], "Chaves": t["Chaves"], "Resposta": t["Amostra"][:60],
-              "Endereço": t["Endereço"]} for t in testes[-12:]]
-    return linhas, tent, extra
 
 
-@st.cache_data(ttl=300, show_spinner=False)
-def buscar_form_raw(race_id, data_str):
-    try:
-        r = http().get(f"{BASE}/card/blocks.sd?race_id={race_id}&r_date={data_str}&blocks=form", timeout=15)
-        if r is not None:
-            r.raise_for_status()
-            return r.json().get("form", {}).get("dogs", [])
-    except Exception:
-        pass
-    return []
 
 
-def _dogs_da_corrida(race_id, data_str):
-    out = []
-    for dog in buscar_form_raw(race_id, data_str) or []:
-        t = dib.fin_num(dog.get("trapNum"))
-        out.append({"trap": int(t) if t else None, "nome": dog.get("dogName", "?"),
-                    "dog_id": str(dog.get("dogId", dog.get("dog_id", "")) or "")})
-    return out
 
 
-@st.cache_data(ttl=300, show_spinner=False)
-def completar_campo(race_id, data_str, track_id, r_time, vistos):
-    """Galgos da corrida que o resultado do site não trouxe (só vem o top 3). Tenta buscar a linha de cada um pelo dogId;
-    se não achar, devolve o galgo sem posição. Retorna (linhas, relatorio)."""
-    vistos = set(vistos)
-    falta = [d for d in _dogs_da_corrida(race_id, data_str) if d["nome"] not in vistos]
-    rel, out, t0 = [], [], time.time()
-    for d in falta:
-        achada = None
-        if d["dog_id"]:
-            for ctrl, qs, blocos in (("results", "race_id={r}&dog_id={d}&r_date={dt}", "results-dog-header%2Cresults-dog"),
-                                     ("results", "dog_id={d}&race_id={r}", "results-dog-header"),
-                                     ("dog", "dog_id={d}", "dog-header"), ("dog", "dog_id={d}", "header"),
-                                     ("dog", "dog_id={d}", "form"), ("dog", "dog_id={d}", "dog-form"),
-                                     ("dog", "dog_id={d}", "results"), ("dog", "dog_id={d}", "profile"),
-                                     ("dog", "dog_id={d}", "dog-details"), ("dog", "dog_id={d}", "details")):
-                if time.time() - t0 > 25:
-                    break
-                u = f"{BASE}/{ctrl}/blocks.sd?" + qs.format(r=race_id, d=d["dog_id"], dt=data_str) + f"&blocks={blocos}"
-                status, js, resposta = _testar_url(u)
-                achou = [l for l in (_linhas_da_corrida(js, race_id) if js is not None else []) if l["nome"] == d["nome"]]
-                rel.append(f"{status} | {d['nome']} | {'achou' if achou else (str(js)[:120] if js not in (None, [], {}) else resposta or 'vazio')} | {u.replace(BASE, '')}")
-                if achou:
-                    achada = achou[0]
-                    break
-                if js not in (None, [], {}) and not (isinstance(js, dict) and any(isinstance(v, dict) and "errorCode" in v for v in js.values())):
-                    rel.append("    RESPOSTA: " + json.dumps(js, ensure_ascii=False)[:700])
-        out.append(achada or {"pos": None, "trap": d["trap"], "nome": d["nome"], "rid": str(race_id), "sp": "", "tempo": "",
-                              "margem": "", "coment": "", "dog_id": d["dog_id"]})
-    return out, rel
 
 
 # ---------------------------------------------------------------- acompanhamento: análise + resultado, corrida a corrida
@@ -869,14 +512,6 @@ def _aco_gravar(dados):
         pass
 
 
-def _aco_mesclar(dados, novos):
-    """Junta um backup nos dados atuais; uma corrida que já tem resultado não é sobrescrita."""
-    for dia, corr in (novos or {}).items():
-        d = dados.setdefault(dia, {})
-        for rid, e in (corr or {}).items():
-            if rid not in d or (e.get("real") and not d[rid].get("real")) or (e.get("rank") and not d[rid].get("rank")):
-                d[rid] = e
-    return dados
 
 
 def _aco_devida(c, data_str):
@@ -1134,129 +769,10 @@ def worker_acomp():
     return estado
 
 
-def _aco_escolher(rid):
-    st.session_state["aco_sel"] = rid
-    st.session_state["fechar"] = True
 
 
-def mostrar_acomp(e):
-    from datetime import datetime as _dt
-    st.markdown(f"#### {e.get('pista', '')} {e.get('hora', '')} (BR {hora_br(e['hora'], True) if e.get('hora') else ''}) · R{e.get('num') or '?'} · {e.get('grade') or '?'} · {e.get('dist') or '?'}m")
-    real = {r["trap"]: r for r in (e.get("real") or []) if r.get("trap")}
-    rows = []
-    for d in sorted(e.get("rank") or [], key=lambda d: d["pos"]):
-        r = real.get(d["trap"])
-        rows.append([f"{d['pos']}º", f"{badge(d['trap'])} {d['name']}", f"{d['overall']:.0f}", f"{(d.get('p_vit') or 0):.0f}%",
-                     d.get("perfil") or "-", (f"{r['pos']}º" if r else ("fora do top 3" if real else "—")), ((r.get("sp") or "-") if r else "-")])
-    tabela_html(["Prev.", "Galgo", "Pts", "Chance", "Perfil", "Real", "SP"], rows)
-    if e.get("real"):
-        st.markdown("**Resultado do site (top 3)**")
-        tabela_html(["Pos", "Galgo", "SP", "Tempo", "Margem"],
-                    [[f"{r['pos']}º", f"{badge(r['trap']) if r.get('trap') else ''} {r.get('nome', '')}", r.get("sp") or "-", r.get("tempo") or "-", r.get("margem") or "-"]
-                     for r in e["real"]])
-    else:
-        st.caption("⏳ Resultado ainda não liberado pelo site.")
-    if e.get("avbs"):
-        st.markdown("**AvBs desta corrida**")
-        pos = {t: int(r["pos"]) for t, r in real.items()}
-        rows = []
-        for a_ in e["avbs"]:
-            r_ = dib_rel._res_avb(a_, pos) if real else None
-            rows.append([a_["tipo"], f"{badge(a_['vt'])} {a_['vn']}", f"{badge(a_['dt'])} {a_['dn']}", f"{a_['chance']:.0f}%", f"{a_['n']}/{dib.N_CRIT}",
-                         ("✅ acertou" if r_ == 1 else "❌ errou" if r_ == 0 else ("—" if real else "⏳"))])
-        tabela_html(["Tipo", "Vencedor", "Desafiante", "Chance", "Crit.", "Resultado"], rows)
-    else:
-        st.caption("Nenhum AvB aprovado nesta corrida.")
 
 
-def painel_acomp(corridas, data_str):
-    st.markdown(f"### 📈 Acompanhamento · {data_str}")
-    st.caption("O app trabalha sozinho em segundo plano: 10 min depois da largada de cada corrida ele analisa (só com corridas anteriores) e busca o resultado, "
-               "uma por vez, mesmo com esta tela fechada, enquanto o app estiver ativo. Escolha as pistas no menu para acompanhar menos corridas.")
-    dados = _aco_ler()
-    est = dados.get(data_str, {})
-    ids = {c["id"] for c in corridas}
-    ana = [e for k, e in est.items() if e.get("rank") and (not ids or k in ids)]
-    com = [e for e in ana if e.get("real")]
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Corridas", len(corridas))
-    c2.metric("Analisadas", len(ana))
-    c3.metric("Com resultado", len(com))
-    w = worker_acomp()
-    cA, cB = st.columns([3, 2])
-    ts = w.get("ts") or 0
-    cA.caption(("🟢 Em segundo plano" if w.get("ligado", True) else "⏸️ Pausado") + (f" · última verificação há {int(time.time() - ts)} s" if ts else "") + f"\n\n{w.get('msg', '')}")
-    if cB.button("⏸️ Pausar" if w.get("ligado", True) else "▶️ Retomar", key="aco_pausa"):
-        w["ligado"] = not w.get("ligado", True)
-        st.rerun()
-    if data_str != agora_uk().strftime("%Y-%m-%d"):
-        if data_str in w.get("extras", []):
-            st.info(f"📥 {data_str} está na fila de recuperação: o app analisa e busca o resultado dessas corridas (uma a cada ~30 s) quando não há nada para fazer hoje.")
-        elif st.button(f"📥 Coletar este dia também ({data_str})", key="aco_extra"):
-            w.setdefault("extras", []).append(data_str)
-            st.rerun()
-    auto = st.checkbox("Atualizar esta tela a cada 30 s", value=True, key="aco_auto")
-    with st.expander("🔧 Diagnóstico do acompanhamento (copie e cole no chat se travar)"):
-        _hh = lambda t: datetime.fromtimestamp(t).strftime("%H:%M:%S")
-        vivo = any(t.name == "acompanhamento" and t.is_alive() for t in threading.enumerate())
-        st.write(f"Thread de fundo viva: {'sim' if vivo else 'NÃO'} · ligado: {w.get('ligado', True)} · falhas seguidas: {w.get('falhas', 0)} · "
-                 + (f"freio até {_hh(w['ate'])}" if time.time() < w.get("ate", 0) else "sem freio"))
-        if st.button("🔓 Liberar freio e tentar agora", key="aco_libera"):
-            w["ate"] = 0.0; w["falhas"] = 0
-            _d = _aco_ler()
-            for _e in _d.get(data_str, {}).values():
-                _e.pop("prox", None)
-            _aco_gravar(_d)
-            st.rerun()
-        linhas_d = ["Últimos passos:"] + [f"{_hh(t)} {m}" for t, m in (w.get("log") or [])[-10:]]
-        linhas_d += ["", "Últimas respostas do site (fundo):"] + [f"{_hh(t)} {u} → {c_}" for t, u, c_ in dib.HTTP_LOG[-12:]]
-        linhas_d += ["", "Corridas:"]
-        for k_, e_ in sorted(est.items(), key=lambda kv: (kv[1].get("hora", ""), kv[1].get("pista", ""))):
-            linhas_d.append(f"{e_.get('hora', '')} {e_.get('pista', '')}: " + ("analisada" if e_.get("rank") else "NÃO analisada")
-                            + (" · com resultado" if e_.get("real") else "") + f" · tentativas {e_.get('tent', 0)}"
-                            + (f" · falha: {e_['falha']}" if e_.get("falha") else "")
-                            + (f" · próxima tentativa em {max(0, int((e_['prox'] - time.time()) / 60))} min" if e_.get("prox") else ""))
-        st.text_area("Diagnóstico:", "\n".join(linhas_d), height=260)
-
-    if st.button("📑 Gerar relatório", help="Monta o relatório com as corridas já finalizadas e com resultado."):
-        entradas = sorted(com, key=lambda e: (e.get("hora", ""), e.get("pista", "")))
-        if not entradas:
-            st.session_state["aco_rel"] = (data_str, "")
-        else:
-            st.session_state["aco_rel"] = (data_str, dib_rel.gerar(entradas, data_str, getattr(dib, "CFG", {}).get("VERSAO", "")))
-    rel = st.session_state.get("aco_rel")
-    if rel and rel[0] == data_str:
-        if not rel[1]:
-            st.warning("Ainda não há corridas finalizadas com resultado para gerar o relatório.")
-        else:
-            st.success(f"Relatório com {len(com)} corrida(s) finalizada(s) com resultado.")
-            st.download_button("⬇️ Baixar relatório (.md)", rel[1].encode("utf-8"), file_name=f"relatorio_{data_str}.md", mime="text/markdown", key="dl_aco_rel")
-            with st.expander("Ver relatório"):
-                st.text_area("Copie e cole no chat se preferir:", rel[1], height=300)
-
-    with st.expander("💾 Backup dos dados (o disco do app é apagado quando ele reinicia)"):
-        st.download_button("⬇️ Baixar acompanhamento.json", json.dumps(dados, ensure_ascii=False, default=str).encode("utf-8"),
-                           file_name="acompanhamento.json", mime="application/json", key="dl_aco_json")
-        up = st.file_uploader("Restaurar backup (.json)", type="json", key="aco_up")
-        if up is not None and st.session_state.get("aco_up_feito") != (up.name, up.size):
-            try:
-                _aco_gravar(_aco_mesclar(_aco_ler(), json.loads(up.getvalue().decode("utf-8"))))
-                st.session_state["aco_up_feito"] = (up.name, up.size)
-                st.success("Backup restaurado.")
-                st.rerun()
-            except Exception as ex:
-                st.error(f"Não consegui ler o backup: {ex}")
-
-    sel = st.session_state.get("aco_sel")
-    if sel and sel in est and est[sel].get("rank"):
-        st.markdown("---")
-        mostrar_acomp(est[sel])
-    if st.session_state.pop("fechar", False):
-        fechar_sidebar()
-
-    if auto:
-        time.sleep(30)          # só atualiza a tela; quem trabalha é a thread de fundo
-        st.rerun()
 
 
 def _fechar_confrontos(data_str, linhas):
@@ -1327,183 +843,24 @@ def fechar_sidebar():
         </script><!-- """ + str(time.time()) + " -->", height=0)
 
 
-URL_REPLAYS = "https://greyhounds.attheraces.com/"
 
 
-def abrir_sidebar():
-    """Abre o menu lateral (botão da barra do topo). Mesmo cuidado do fechar_sidebar: carimbo de tempo para o script rodar sempre."""
-    components.html(
-        """<script>
-        (function () {
-          var win, d;
-          try { win = window.parent; d = win.document; } catch (e) { return; }
-          function abrir() {
-            try {
-              var sb = d.querySelector('section[data-testid="stSidebar"]') || d.querySelector('[data-testid="stSidebar"]');
-              if (sb && sb.getAttribute('aria-expanded') === 'true') return true;
-              var b = d.querySelector('[data-testid="stExpandSidebarButton"]')
-                   || d.querySelector('[data-testid="stSidebarCollapsedControl"] button')
-                   || d.querySelector('[data-testid="stSidebarCollapsedControl"]')
-                   || d.querySelector('[data-testid="collapsedControl"] button')
-                   || d.querySelector('[data-testid="collapsedControl"]');
-              if (b) { b.click(); return true; }
-            } catch (e) {}
-            return false;
-          }
-          [0, 120, 350, 800, 1500].forEach(function (ms) { setTimeout(abrir, ms); });
-        })();
-        </script><!-- """ + str(time.time()) + " -->", height=0)
 
 
-def barra_topo():
-    """Faixa compacta no lugar do logo quando já há corrida escolhida (ou no Filtro): botão que abre o menu de corridas/filtro."""
-    if st.button("☰  Corridas / Filtro", key="btn_abrir_menu", use_container_width=True):
-        st.session_state["abrir_menu"] = True
-        st.rerun()
-    if st.session_state.pop("abrir_menu", False):
-        abrir_sidebar()
 
 
 def tabela_html(headers, rows):
     st.markdown(dib.tbl(headers, rows), unsafe_allow_html=True)
 
 
-def _link(url, rotulo):
-    try:
-        st.link_button(rotulo, url)
-    except Exception:
-        st.markdown(f"[{rotulo}]({url})")
 
 
-# ---------------------------------------------------------------- replay
-_RE_VIDEO = re.compile(r"""https?:\\?/\\?/[^\s"'\\]+?\.(?:m3u8|mp4)[^\s"'\\]*|https?:\\?/\\?/(?:www\.)?(?:youtube\.com|youtu\.be|player\.vimeo\.com)[^\s"'\\]+""")
 
 
-def _url_video_no_json(js):
-    """Procura o endereço do vídeo no JSON do /video/blocks.sd. O site guarda em ['video-urls']['hlsUrl'] (HLS .m3u8)."""
-    achado = []
-
-    def walk(o):
-        if achado:
-            return
-        if isinstance(o, dict):
-            for k, v in o.items():
-                if str(k).lower() in ("hlsurl", "hls_url", "hls", "videourl", "video_url", "mp4url", "url", "videofilename", "video_file_name", "videofile") \
-                        and isinstance(v, str) and v.startswith(("http", "//")):
-                    achado.append("https:" + v if v.startswith("//") else v)
-                    return
-            for v in o.values(): walk(v)
-        elif isinstance(o, list):
-            for v in o: walk(v)
-
-    def walk_rp(o):
-        """O Racing Post entrega o endereço do replay (ATR) em races[].raceReplayFileName, codificado (https%3A%2F%2F...m3u8)."""
-        if achado:
-            return
-        if isinstance(o, dict):
-            v = o.get("raceReplayFileName")
-            if isinstance(v, str):
-                dec = urllib.parse.unquote(v)
-                if dec.startswith("http") and (".m3u8" in dec or ".mp4" in dec):
-                    achado.append(dec)
-                    return
-            for x in o.values(): walk_rp(x)
-        elif isinstance(o, list):
-            for x in o: walk_rp(x)
-
-    walk_rp(js)
-    if achado:
-        return achado[0]
-    walk(js)
-    if achado:
-        return achado[0]
-    txt = json.dumps(js, ensure_ascii=False) if js not in (None, [], {}) else ""
-    m = _RE_VIDEO.search(txt.replace("\\/", "/")) if txt else None
-    return m.group(0) if m else ""
 
 
-def _achar_video_no_json(js, race_id):
-    """Para o diagnóstico: campos de vídeo/replay da corrida e qualquer texto com m3u8/fastly/token (com o caminho dentro do JSON)."""
-    achados, ok = [], False
-    def anda(o, caminho):
-        nonlocal ok
-        if isinstance(o, dict):
-            if str(o.get("raceId", "")) == race_id and ("videoid" in o or "clipId" in o):
-                ok = True
-                achados.append(f"RACE {caminho}: " + json.dumps({k: v for k, v in o.items() if re.search(r"vid|clip|replay|file|url|atr|tv|provider|sec", k, re.I)}, ensure_ascii=False))
-            for k, v in o.items():
-                anda(v, f"{caminho}/{k}")
-        elif isinstance(o, list):
-            for i, v in enumerate(o[:300]):
-                anda(v, f"{caminho}[{i}]")
-        elif isinstance(o, str) and re.search(r"m3u8|fastly|token=|vod-sms", o, re.I):
-            achados.append(f"TEXTO {caminho}: {o[:400]}")
-    anda(js, "")
-    return " || ".join(achados[:6])[:3000]
 
 
-@st.cache_data(ttl=300, show_spinner=False)
-def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
-    """Procura o endereço do vídeo (HLS .m3u8 com token) do replay da corrida. Retorna (url_do_video, testes).
-    1) O código do replay (clipId/videoid) vem na lista de resultados do encontro (/results/blocks.sd ... blocks=header,list),
-       onde cada corrida traz raceReplayATR=true e clipId. 2) Com o código, pede o vídeo em /video/blocks.sd com video_id + atr=true
-       (os mesmos parâmetros do link #result-video do site)."""
-    testes = []
-    vals = {"race_id": race_id, "video_id": clip, "r_date": data_str, "track_id": track_id,
-            "r_time": (r_time or "").replace(":", "%3A"), "atr": "true"}
-    t0 = time.time()
-
-    def tenta(u):
-        status, js, resposta = _testar_url(u)
-        url = _url_video_no_json(js) if js is not None else ""
-        amostra = json.dumps(js, ensure_ascii=False)[:1500] if js not in (None, [], {}) else resposta
-        testes.append({"Status": status, "Amostra": amostra, "Endereço": u.replace(BASE, "")})
-        if js is not None:
-            try:
-                ach = _achar_video_no_json(js, str(race_id))
-                if ach:
-                    testes.append({"Status": "-", "Amostra": ach, "Endereço": "(campos de vídeo desta corrida e textos com m3u8/fastly/token)"})
-            except Exception:
-                pass
-        return url, js
-
-    # 1) código do replay na lista de resultados do encontro
-    if track_id:
-        for u in (f"{BASE}/results/blocks.sd?track_id={track_id}&r_date={data_str}&r_time={vals['r_time']}&blocks=header%2Clist",
-                  f"{BASE}/results/blocks.sd?race_id={race_id}&track_id={track_id}&r_date={data_str}&r_time={vals['r_time']}&blocks=header"):
-            url, js = tenta(u)
-            if url:
-                return url, testes
-            if not clip and js is not None:
-                clip = _clip_do_json(js, race_id) or _clip_do_json(js, str(race_id))
-                if clip:
-                    vals["video_id"] = clip
-                    testes.append({"Status": "-", "Amostra": f"clip encontrado: {clip}", "Endereço": "(código do replay)"})
-                    break
-    # 1b) bloco "player-data" da página #result-video (arquivo do vídeo)
-    if clip and track_id:
-        for ps in (("race_id", "track_id", "r_date", "video_id", "atr"), ("video_id", "r_date", "atr")):
-            for bl in ("header%2Cplayer-data", "player-data", "header%2Cplayer-data%2Clist"):
-                if time.time() - t0 > 30:
-                    return "", testes
-                u = f"{BASE}/results/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={bl}"
-                url, _js = tenta(u)
-                if url:
-                    return url, testes
-    # 2) endereço do vídeo com o código
-    if clip:
-        conj = [("race_id", "video_id", "r_date", "atr"), ("video_id", "atr"), ("race_id", "video_id", "r_date", "track_id", "r_time", "atr")]
-        for ps in conj:
-            if any(k in ("track_id", "r_time") for k in ps) and not track_id:
-                continue
-            for bl in ("video-urls%2Ccontent", "video-urls"):
-                if time.time() - t0 > 30:
-                    return "", testes
-                u = f"{BASE}/video/blocks.sd?" + "&".join(f"{k}={vals[k]}" for k in ps) + f"&blocks={bl}"
-                url, _js = tenta(u)
-                if url:
-                    return url, testes
-    return "", testes
 
 
 def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_video=()):
@@ -1814,88 +1171,12 @@ def grafico_predictor(ds):
             "<div style='height:6px'></div>" + "".join(linhas) + "</div>")
 
 
-# ---------------------------------------------------------------- post pick
-_RE_PP_TXT = re.compile(r"post\s*pick\s*[:\-]?\s*((?:[1-6]\s*[-,/]\s*)*[1-6])(?!\d)", re.I)
-_RE_SEQ = re.compile(r"[1-6](?:\s*[-,/]\s*[1-6]){1,5}")
-_TRAP_KEYS = ("trapNum", "trap", "dogTrap")
 
 
-def _nums_pp(v):
-    if isinstance(v, bool):
-        return []
-    if isinstance(v, int):
-        return [v] if 1 <= v <= 6 else []
-    if isinstance(v, str):
-        if re.fullmatch(r"[\s1-6,\-/]+", v):
-            return [int(x) for x in re.findall(r"[1-6]", v)]
-        m = _RE_PP_TXT.search(v)
-        return [int(x) for x in re.findall(r"[1-6]", m.group(1))] if m else []
-    if isinstance(v, dict):
-        for k in _TRAP_KEYS:
-            if k in v:
-                return _nums_pp(v[k])
-        return [n for x in v.values() for n in _nums_pp(x)]
-    if isinstance(v, list):
-        return [n for x in v for n in _nums_pp(x)]
-    return []
 
 
-def extrair_post_pick(obj):
-    n1, n2, n3, n4 = [], [], [], []
-
-    def walk(o, caminho):
-        if isinstance(o, dict):
-            for k, v in o.items():
-                nk = re.sub(r"[^a-z]", "", str(k).lower())
-                if "postpick" in nk:
-                    n = _nums_pp(v)
-                    if n: n1.append((n, f"{caminho}/{k}"))
-                elif "pick" in nk:
-                    n = _nums_pp(v)
-                    if n: n3.append((n, f"{caminho}/{k}"))
-                elif "tip" in nk and isinstance(v, (str, list)):
-                    if isinstance(v, str) and _RE_SEQ.fullmatch(v.strip()):
-                        n4.append((_nums_pp(v), f"{caminho}/{k}"))
-                walk(v, f"{caminho}/{k}")
-        elif isinstance(o, list):
-            for i, v in enumerate(o):
-                walk(v, f"{caminho}[{i}]")
-        elif isinstance(o, str):
-            m = _RE_PP_TXT.search(o)
-            if m:
-                n2.append(([int(x) for x in re.findall(r"[1-6]", m.group(1))], caminho + " (texto)"))
-
-    walk(obj, "")
-    for grupo in (n1, n2, n3, n4):
-        for n, onde in grupo:
-            n = list(dict.fromkeys(n))[:6]
-            if n:
-                return n, onde
-    return [], ""
 
 
-def pistas_post_pick(obj, limite=15):
-    res = []
-
-    def walk(o, caminho):
-        if len(res) >= limite:
-            return
-        if isinstance(o, dict):
-            for k, v in o.items():
-                nk = re.sub(r"[^a-z]", "", str(k).lower())
-                if any(x in nk for x in ("pick", "tip", "verdict", "forecast")) and not isinstance(v, (dict, list)):
-                    res.append(f"{caminho}/{k} = {str(v)[:60]}")
-                elif "pick" in nk:
-                    res.append(f"{caminho}/{k} = {str(v)[:60]}")
-                walk(v, f"{caminho}/{k}")
-        elif isinstance(o, list):
-            for i, v in enumerate(o[:12]):
-                walk(v, f"{caminho}[{i}]")
-        elif isinstance(o, str) and re.search(r"post\s*pick", o, re.I):
-            res.append(f"{caminho} = {o[:60]}")
-
-    walk(obj, "")
-    return res[:limite]
 
 
 def _corrida_no_json(obj, race_id):
@@ -1916,42 +1197,8 @@ def _corrida_no_json(obj, race_id):
     return achado[0] if achado else None
 
 
-_PP_BOM = [None]
 
 
-@st.cache_data(ttl=300, show_spinner=False)
-def buscar_post_pick(race_id, data_str):
-    diag = []
-    modelos = [f"{BASE}/card/blocks.sd?race_id={{r}}&r_date={{d}}&blocks={b}"
-               for b in ("card", "header%2Ccard", "card-header", "card-title",
-                         "card-pager%2Ccard-header%2Ccard-tabs%2Ccard-title%2Ccard", "form")]
-    modelos.append(f"{BASE}/meeting/blocks.sd?r_date={{d}}&blocks=header%2Clist")
-    modelos.append(f"{BASE}/meeting/blocks.sd?r_date={{d}}&blocks=list")
-    bom = _PP_BOM[0]
-    if bom in modelos:                      # velocidade: começa pelo endereço que funcionou na última corrida
-        modelos.remove(bom); modelos.insert(0, bom)
-    for _m in modelos:
-        u = _m.format(r=race_id, d=data_str)
-        curto = u.replace(BASE, "")
-        r = http().get(u, timeout=6)
-        js = None
-        if r is not None and r.status_code == 200:
-            try: js = r.json()
-            except Exception: pass
-            
-        alvo = js
-        if js is not None and "/meeting/" in u:
-            alvo = _corrida_no_json(js, race_id)
-        nums, onde = extrair_post_pick(alvo) if alvo is not None else ([], "")
-        diag.append({"Status": r.status_code if r else "Erro",
-                     "Achado": f"{'-'.join(map(str, nums))} em {onde}" if nums else "",
-                     "Chaves": _chaves(js) if js is not None else "",
-                     "Pistas": pistas_post_pick(alvo) if alvo is not None else [],
-                     "Endereço": curto})
-        if nums:
-            _PP_BOM[0] = _m
-            return "-".join(map(str, nums)), diag
-    return "", diag
 
 
 def _fmt_pp(pp):
@@ -2018,92 +1265,10 @@ def _pedir_resultado_agora(rid):
 _SPLIT_DIAG = {}
 
 
-def _achar_linha_corrida(obj, race_id, data_str):
-    """Procura, em qualquer lugar do JSON, a linha de corrida (dict) desta corrida (mesmo raceId ou mesma data) com posição final."""
-    achados = []
-
-    def walk(o):
-        if achados:
-            return
-        if isinstance(o, dict):
-            try:
-                n = dib.norm_run(o)
-                if n["fin"] and (str(o.get("raceId", o.get("race_id", ""))) == str(race_id) or n["date_str"] == data_str):
-                    achados.append(o); return
-            except Exception:
-                pass
-            for v in o.values():
-                walk(v)
-        elif isinstance(o, list):
-            for v in o:
-                walk(v)
-
-    walk(obj)
-    return achados[0] if achados else None
 
 
-def _split_por_galgo(race_id, data_str, dog_id, track_id, r_time):
-    """Split do galgo nesta corrida, lido da ficha do próprio galgo (aba Resultado do site: results-dog, coluna Split)."""
-    vars_ = (
-        ("results", f"race_id={race_id}&dog_id={dog_id}&r_date={data_str}&track_id={track_id}&r_time={quote(str(r_time), safe='')}", "results-dog-details"),
-        ("results", f"race_id={race_id}&dog_id={dog_id}&r_date={data_str}&track_id={track_id}&r_time={quote(str(r_time), safe='')}", "results-dog-header%2Cresults-dog-details"),
-        ("results", f"race_id={race_id}&dog_id={dog_id}&r_date={data_str}", "results-dog-details"),
-        ("results", f"dog_id={dog_id}&race_id={race_id}", "results-dog-details"),
-        ("card", f"race_id={race_id}&dog_id={dog_id}&r_date={data_str}", "card-dog"),
-    )
-    for ctrl, qs, bl in vars_:
-        u = f"{BASE}/{ctrl}/blocks.sd?{qs}&blocks={bl}"
-        status, js, resposta = _testar_url(u)
-        linha = _achar_linha_corrida(js, race_id, data_str) if js is not None else None
-        _SPLIT_DIAG.setdefault("tent", []).append(f"{status} | {'achou linha' if linha else (str(js)[:90] if js not in (None, [], {}) else 'vazio')} | {u.replace(BASE, '')}")
-        if linha:
-            sp = _split_da_linha(linha, dib.norm_run(linha))
-            if sp:
-                return sp
-    return None
 
 
-def _preencher_split(real, c):
-    """Resultados guardados sem 'split' (sectional): 1) Form em leitura fresca; 2) ficha de cada galgo (results-dog). No máx. 1 vez por sessão
-    e corrida; o que achar é gravado de volta no acompanhamento."""
-    if not real or all(l.get("split") for l in real):
-        return real
-    tent = st.session_state.setdefault("_split_tent", set())
-    if c["id"] in tent:
-        return real
-    tent.add(c["id"])
-    _SPLIT_DIAG["tent"] = []
-    try:
-        novo = {l.get("trap"): l.get("split") for l in (_resultado_do_form(c["id"], c["data"], fresco=True) or []) if l.get("split")}
-    except Exception:
-        novo = {}
-    falta = [l for l in real if not l.get("split") and not novo.get(l.get("trap"))]
-    if falta:
-        ids = {d["nome"]: d["dog_id"] for d in _dogs_da_corrida(c["id"], c["data"])}
-        t0 = time.time()
-        for l in falta:
-            did = ids.get(l.get("nome"))
-            if not did or time.time() - t0 > 40:
-                continue
-            try:
-                sp = _split_por_galgo(c["id"], c["data"], did, c.get("tid", ""), c.get("hora", ""))
-            except Exception:
-                sp = None
-            if sp:
-                novo[l.get("trap")] = sp
-            elif not novo:
-                break          # a 1ª ficha não deu em nenhum endereço: não insiste nas outras
-    out = [({**l, "split": novo[l.get("trap")]} if (novo.get(l.get("trap")) and not l.get("split")) else l) for l in real]
-    if out != real:
-        try:
-            dados = _aco_ler()
-            ent = (dados.get(c["data"]) or {}).get(c["id"])
-            if ent is not None:
-                ent["real"] = out
-                _aco_gravar(dados)
-        except Exception:
-            pass
-    return out
 
 
 def resultado_corrida(c, n_esp=None):
@@ -2436,117 +1601,10 @@ def analisar(c, classe_in, dist_in, pp_in):
     fixar_colunas()
 
 
-# ---------------------------------------------------------------- aba Form
-def mostrar_form(c):
-    raw = buscar_form_raw(c["id"], c["data"])
-    st.markdown(titulo_corrida(c, None, "📄 Form · "))
-    if not raw:
-        st.warning("Não consegui carregar o Form desta corrida.")
-        return
-    dib.descobrir_chaves(raw)
-    heads = ["Data", "Pista", "Dis", "Trp", "Split", "Bends", "Fin", "By", "Win/Sec", "Remarks",
-             "WnTm", "Gng", "Wght", "SP", "Grade", "CalTm"]
-    for dog in sorted(raw, key=lambda x: int(re.search(r"\d+", str(x.get("trapNum", 9))).group())
-                      if re.search(r"\d+", str(x.get("trapNum", ""))) else 9):
-        trap = re.search(r"\d+", str(dog.get("trapNum", "")))
-        trainer = _get(dog, "trainer", EXTRA) or ""
-        peso = dog.get("weight") or ""
-        st.markdown(f"{badge(trap.group()) if trap else ''} **{dog.get('dogName', '?')}**"
-                    f"{' · Tnr: ' + str(trainer) if trainer else ''}{' · ' + str(peso) + ' kg' if peso else ''}",
-                    unsafe_allow_html=True)
-        rows = []
-        for f in dog.get("forms", []):
-            n = dib.norm_run(f)
-            g = lambda k: dib.pick_fb(f, k)
-            data = n["date"].strftime("%d%b%y") if n["date"] else n["date_str"]
-            rows.append([data, n["track"], f"{int(n['dist'])}m" if n["dist"] else "", n["trap"] or "",
-                         g("split") or "", n["bends"], g("fin") or "", g("by") or "",
-                         _get(f, "winsec", EXTRA) or "", g("remarks") or "", g("wntm") or "",
-                         g("gng") or "", g("weight") or "", _get(f, "sp", EXTRA) or "",
-                         n["grade"], g("caltm") or ""])
-        if rows:
-            tabela_html(heads, rows)
-        else:
-            st.caption("Sem corridas anteriores (galgo vacant ou sem histórico).")
 
 
-# ---------------------------------------------------------------- resultados
-def _comparar_previsto_real(c, linhas, classe_in, dist_in, pp_in):
-    p = preparar(c["id"], c["data"], c, classe_in, dist_in, pp_in, so_antes=True)
-    if not p or not p["rank"]:
-        return
-    prev = {d["trap"]: d["pos"] for d in p["rank"]}
-    real = {l["trap"]: l["pos"] for l in linhas if l["trap"]}
-    st.markdown("#### 🔍 Previsto × Real (projeção só com corridas anteriores)")
-    tabela_html(["Real", "Galgo", "Previsto"],
-                [[f"{l['pos']}º", f"{badge(l['trap'])} {l['nome']}", f"{prev.get(l['trap'], '-')}º"]
-                 for l in linhas])
-    fav, venc = p["rank"][0], linhas[0]
-    top3_prev = {d["trap"] for d in p["rank"][:3]}
-    top3_real = {l["trap"] for l in linhas[:3] if l["trap"]}
-    st.markdown(f"- **Vencedor:** previsto {badge(fav['trap'])} {fav['name']} → "
-                f"{'✅ acertou' if fav['trap'] == venc['trap'] else '❌ venceu ' + venc['nome']}",
-                unsafe_allow_html=True)
-    st.markdown(f"- **Top 3:** {len(top3_prev & top3_real)} de 3 galgos previstos entre os 3 primeiros.")
-    if p["s1"]:
-        st.markdown("**AVBs aprovados:**")
-        for (V, D, prob, star) in p["s1"]:
-            pv, pd_ = real.get(V["trap"]), real.get(D["trap"])
-            ok = ("✅" if pv < pd_ else "❌") if (pv and pd_) else ("✅" if pv else ("❌" if pd_ else "—"))
-            st.markdown(f"- {ok} {badge(V['trap'])} {V['name']} ({pv or '-'}º) vence "
-                        f"{badge(D['trap'])} {D['name']} ({pd_ or '-'}º) · {dib.avb_info(V, D)[2]:.0f}%", unsafe_allow_html=True)
-    else:
-        st.markdown("- Nenhum AVB aprovado nesta corrida.")
 
 
-def mostrar_resultado(c, classe_in, dist_in, pp_in):
-    linhas, tent, extra = buscar_resultado(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""))
-    primeira = (extra or {}).get("json")
-    if not c.get("clip") and (extra or {}).get("clip"):
-        c = {**c, "clip": extra["clip"]}      # replay vindo do JSON do resultado
-    st.markdown(titulo_corrida(c, None, "📊 Resultado · "))
-    mostrar_replay(c)
-    if not linhas:
-        st.warning("Não consegui ler o resultado desta corrida (ela pode ainda não ter sido disputada, "
-                   "ou o endereço do resultado ainda não foi descoberto). Veja o diagnóstico abaixo.")
-        st.dataframe(pd.DataFrame(tent), use_container_width=True, hide_index=True)
-        if primeira is not None:
-            st.caption("Primeira resposta recebida:")
-            st.json(primeira if len(str(primeira)) < 6000 else {"(cortado)": str(primeira)[:6000]})
-        painel_descobrir(c)
-        return
-    try:
-        resto, rel_campo = completar_campo(c["id"], c["data"], c.get("tid", ""), c.get("hora", ""),
-                                           tuple(sorted(l["nome"] for l in linhas)))
-    except Exception:
-        resto, rel_campo = [], []
-    todas = list(linhas) + sorted(resto, key=lambda x: (x["pos"] is None, x["pos"] or 0, x["trap"] or 0))
-    tabela_html(["Pos", "Trap", "Galgo", "SP", "Tempo", "Margem", "Comentário"],
-                [[f"{l['pos']}º" if l["pos"] else "—", badge(l["trap"]), l["nome"], l["sp"], l["tempo"], l["margem"], l["coment"]]
-                 for l in todas])
-    if any(l["pos"] is None for l in resto):
-        st.caption("— = galgo que correu mas o site não entregou a linha dele (fora do top 3). Veja o relatório abaixo.")
-        with st.expander("🔎 Relatório dos galgos que faltaram (copie e cole no chat)"):
-            texto_rel = "\n".join(f"{t.get('Status')} | achou {t.get('Achados')} | {t.get('Chaves')} | {t.get('Endereço')}" for t in (tent or [])
-                                  if t.get("Achados", 0) or t.get("Chaves")) + "\n" + "\n".join(rel_campo)
-            botao_copiar(texto_rel)
-            st.text_area("Relatório:", texto_rel, height=220)
-    if len(linhas) < 4 or not any(l.get("tempo") or l.get("sp") for l in linhas):
-        st.caption("⚠️ Só vieram os primeiros colocados, sem SP/tempo/margem: o endereço ainda é o da lista do encontro, "
-                   "não o do resultado completo. Use o botão abaixo para procurar o endereço do resultado completo.")
-        with st.expander("🧬 O que o site devolveu para esta corrida"):
-            if primeira is not None:
-                st.json(primeira)
-        painel_descobrir(c)
-    # [NOVO] fecha os AvBs desta corrida sem digitar nada (antes e depois da comparacao, que tambem registra previsoes)
-    fechados = _fechar_confrontos(c["data"], linhas)
-    try:
-        _comparar_previsto_real(c, linhas, classe_in, dist_in, pp_in)
-    except Exception as e:
-        st.caption(f"Não foi possível comparar com a projeção: {e}")
-    fechados += _fechar_confrontos(c["data"], linhas)
-    if fechados:
-        st.caption(f"✅ {fechados} confrontos de AvB fechados automaticamente com este resultado.")
 
 
 # ---------------------------------------------------------------- tela
@@ -2794,9 +1852,11 @@ def _extrair_para_preparar(race_id, r_date, c, silencioso=False):
     try:
         return _extrair_cartao(race_id, r_date, (c or {}).get("slug", ""))
     except Exception as e:
-        dib.ULTIMO_ERRO_EXTRAIR[0] = f"{type(e).__name__}: {e}"
+        import traceback as _tb
+        _loc = " < ".join(f"{f.filename.split('/')[-1]}:{f.lineno} {f.name}" for f in _tb.extract_tb(e.__traceback__)[-4:])
+        dib.ULTIMO_ERRO_EXTRAIR[0] = f"{type(e).__name__}: {e} [{_loc}]"
         if not silencioso:
-            st.error(f"Erro ao ler a corrida no site novo: {e}")
+            st.error(f"Erro ao ler a corrida no site novo: {e}  [{_loc}]")
         return None
 
 
@@ -2825,12 +1885,6 @@ def buscar_post_pick(race_id, data_str):
     return "", []     # o Post Pick do site antigo não existe mais; o site novo ainda não foi mapeado
 
 
-def _dogs_da_corrida(race_id, data_str):
-    try:
-        dogs = _extrair_cartao(race_id, data_str)[0]
-    except Exception:
-        return []
-    return [{"trap": d["trap"], "nome": d["name"], "dog_id": ""} for d in dogs if d["name"] != "vacant"]
 
 
 @st.cache_data(ttl=120, show_spinner=False)
@@ -3024,4 +2078,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
