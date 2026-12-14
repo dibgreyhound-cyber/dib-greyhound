@@ -1,4 +1,4 @@
-Última atualização: 2026-12-14 15:55:04 UTC
+Última atualização: 2026-12-14 16:35:25 UTC
 1324 analisadas · 1316 com resultado
 
 13:53:45 2026-12-13: lista de corridas indisponível; tento de novo mais tarde.
@@ -13,16 +13,10 @@
 15:54:53 2026-12-13: lista de corridas indisponível; tento de novo mais tarde.
 15:55:02 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 15:55:04 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+16:35:15 2026-12-13: lista de corridas indisponível; tento de novo mais tarde.
+16:35:25 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 
 Últimas respostas do site:
-13:53:55 /meeting/list.sd?r_date=2026-12-14 -> 200
-14:34:00 /meeting/blocks.sd?r_date=2026-12-13&blocks=header%2Clist -> 200
-14:34:02 /meeting/blocks.sd?r_date=2026-12-13&blocks=list -> 200
-14:34:04 /meeting-list/blocks.sd?r_date=2026-12-13&blocks=list -> 410
-14:34:06 /meeting/list.sd?r_date=2026-12-13 -> 200
-14:34:09 /meeting/blocks.sd?r_date=2026-12-14&blocks=header%2Clist -> 200
-14:34:11 /meeting/blocks.sd?r_date=2026-12-14&blocks=list -> 200
-14:34:13 /meeting-list/blocks.sd?r_date=2026-12-14&blocks=list -> 410
 14:34:15 /meeting/list.sd?r_date=2026-12-14 -> 200
 15:14:24 /meeting/blocks.sd?r_date=2026-12-13&blocks=header%2Clist -> 200
 15:14:26 /meeting/blocks.sd?r_date=2026-12-13&blocks=list -> 200
@@ -40,3 +34,11 @@
 15:54:58 /meeting/blocks.sd?r_date=2026-12-14&blocks=list -> 200
 15:55:00 /meeting-list/blocks.sd?r_date=2026-12-14&blocks=list -> 410
 15:55:02 /meeting/list.sd?r_date=2026-12-14 -> 200
+16:35:09 /meeting/blocks.sd?r_date=2026-12-13&blocks=header%2Clist -> 200
+16:35:11 /meeting/blocks.sd?r_date=2026-12-13&blocks=list -> 200
+16:35:13 /meeting-list/blocks.sd?r_date=2026-12-13&blocks=list -> 410
+16:35:15 /meeting/list.sd?r_date=2026-12-13 -> 200
+16:35:18 /meeting/blocks.sd?r_date=2026-12-14&blocks=header%2Clist -> 200
+16:35:21 /meeting/blocks.sd?r_date=2026-12-14&blocks=list -> 200
+16:35:23 /meeting-list/blocks.sd?r_date=2026-12-14&blocks=list -> 410
+16:35:25 /meeting/list.sd?r_date=2026-12-14 -> 200
