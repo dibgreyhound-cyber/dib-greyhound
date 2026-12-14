@@ -1,0 +1,385 @@
+# -*- coding: utf-8 -*-
+"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js, dezembro/2026).
+
+O site antigo (blocks.sd) saiu do ar. No site novo os dados vêm no próprio HTML:
+  - página do dia      /racecards/AAAA-MM-DD            -> links /racecards|results/AAAA-MM-DD/<pista>/<id>
+  - cartão da corrida  /racecards/AAAA-MM-DD/<pista>/<id> -> bloco "runners" no payload do Next + texto "Race N Grade X Distance Ym"
+  - ficha do galgo     /dogs/<dogId>/<slug>              -> tabela "Career form" (o histórico que o modelo usa)
+  - resultado          /results/AAAA-MM-DD/<pista>/<id>  -> tabela "Finishing order"
+  - replay             /api/replay/<id>                  -> {"type":"hls","url":".../index.m3u8"}
+
+Tudo recebe uma função `get(url)` (a do app, com ritmo e nova tentativa) e devolve os mesmos formatos que o app já usava.
+"""
+import re, json, time, html as _html
+from datetime import datetime
+from html.parser import HTMLParser
+
+BASE = "https://greyhoundbet.racingpost.com"
+_MES = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
+_MES_N = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+# ---------------------------------------------------------------- utilidades de HTML
+def texto(h):
+    h = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h or "")
+    h = re.sub(r"(?s)<[^>]+>", " ", h)
+    return re.sub(r"\s+", " ", _html.unescape(h)).strip()
+
+
+def payload(h):
+    """Junta os pedaços self.__next_f.push([1,"..."]) do Next.js num texto só."""
+    partes = []
+    for m in re.finditer(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', h or "", re.S):
+        try:
+            partes.append(json.loads('"' + m.group(1) + '"'))
+        except Exception:
+            pass
+    return "".join(partes)
+
+
+def array_apos(p, chave):
+    """Lê o array JSON que vem depois de "chave":[ no payload (com contagem de colchetes, respeitando textos)."""
+    i = p.find('"%s":[' % chave)
+    if i < 0:
+        return None
+    j = p.index("[", i)
+    d, k, em_txt, esc = 0, j, False, False
+    while k < len(p):
+        c = p[k]
+        if em_txt:
+            if esc: esc = False
+            elif c == "\\": esc = True
+            elif c == '"': em_txt = False
+        else:
+            if c == '"': em_txt = True
+            elif c == "[": d += 1
+            elif c == "]":
+                d -= 1
+                if d == 0:
+                    break
+        k += 1
+    try:
+        return json.loads(p[j:k + 1])
+    except Exception:
+        return None
+
+
+class _Tabelas(HTMLParser):
+    """Extrai todas as <table> como listas de linhas de texto (cabeçalho = linha com <th>)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tabelas, self._t, self._lin, self._cel, self._eh = [], None, None, None, False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            self._t = {"head": [], "rows": []}
+        elif tag == "tr" and self._t is not None:
+            self._lin = {"th": [], "td": []}
+        elif tag in ("td", "th") and self._lin is not None:
+            self._cel, self._eh = [], (tag == "th")
+        elif tag in ("br", "p", "div") and self._cel is not None:
+            self._cel.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self._cel is not None and self._lin is not None:
+            t = re.sub(r"\s+", " ", "".join(self._cel)).strip()
+            self._lin["th" if self._eh else "td"].append(t)
+            self._cel = None
+        elif tag == "tr" and self._lin is not None and self._t is not None:
+            if self._lin["th"] and not self._lin["td"]:
+                self._t["head"] = self._lin["th"]
+            elif self._lin["td"]:
+                self._t["rows"].append(self._lin["td"] if not self._lin["th"] else self._lin["th"] + self._lin["td"])
+            self._lin = None
+        elif tag == "table" and self._t is not None:
+            self.tabelas.append(self._t)
+            self._t = None
+
+    def handle_data(self, data):
+        if self._cel is not None:
+            self._cel.append(data)
+
+
+def tabelas(h):
+    p = _Tabelas()
+    try:
+        p.feed(h or "")
+    except Exception:
+        pass
+    return p.tabelas
+
+
+def _f(x):
+    try:
+        s = re.sub(r"[^\d.\-+]", "", str(x).strip().replace(",", "."))
+        return float(s) if s not in ("", "+", "-", ".") else None
+    except Exception:
+        return None
+
+
+def _int(x):
+    m = re.search(r"\d+", str(x or ""))
+    return int(m.group()) if m else None
+
+
+def _hhmm(v):
+    m = re.search(r"(\d{1,2}):(\d{2})", str(v or ""))
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m else None
+
+
+def _lengths(x):
+    if x in (None, ""):
+        return None
+    s = str(x).strip().lower()
+    words = {"shd": 0.1, "hd": 0.2, "nk": 0.3, "dist": 30.0, "dis": 30.0}
+    if s in words:
+        return words[s]
+    s = s.replace("¼", ".25").replace("½", ".5").replace("¾", ".75")
+    try:
+        return float(s)
+    except Exception:
+        return None
+
+
+def _data_iso(s):
+    m = re.search(r"(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})", str(s or ""))
+    if m and m.group(2).title() in _MES:
+        return f"{int(m.group(3)):04d}-{_MES[m.group(2).title()]:02d}-{int(m.group(1)):02d}"
+    m = re.search(r"\d{4}-\d{2}-\d{2}", str(s or ""))
+    return m.group(0) if m else ""
+
+
+# ---------------------------------------------------------------- lista do dia
+def lista_dia(data_str, get):
+    """Retorna (corridas, tentativas, primeira) no mesmo formato do buscar_lista antigo.
+    corrida = {id, hora, pista, num, grade, dist, clip, tid, slug, feita}. grade/dist vêm depois (completar_meta)."""
+    url = f"{BASE}/racecards/{data_str}"
+    r = get(url)
+    status = r.status_code if r is not None else "Erro"
+    tent = [{"Status": status, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url.replace(BASE, "")}]
+    if r is None or r.status_code != 200:
+        return [], tent, None
+    h = r.text or ""
+    nomes = {}
+    for m in re.finditer(r'href="/racecards/%s/([a-z0-9-]+)"[^>]*>\s*([^<]{2,40}?)\s*</a>' % re.escape(data_str), h):
+        nomes.setdefault(m.group(1), _html.unescape(m.group(2)).strip())
+    achados = {}
+    for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", h, re.S):
+        attrs, inner = m.group(1), m.group(2)
+        mh = re.search(r'href="/(racecards|results)/%s/([a-z0-9-]+)/(\d+)"' % re.escape(data_str), attrs)
+        if not mh:
+            continue
+        kind, slug, rid = mh.group(1), mh.group(2), mh.group(3)
+        al = re.search(r'aria-label="([^"]*)"', attrs)
+        hora = _hhmm(al.group(1)) if al else None
+        if not hora:
+            hora = _hhmm(re.sub(r"<[^>]+>", " ", inner))
+        if not hora:
+            continue
+        e = achados.setdefault(rid, {"id": rid, "hora": hora, "slug": slug, "feita": kind == "results"})
+        if kind == "results":
+            e["feita"] = True
+    por_pista = {}
+    for e in achados.values():
+        por_pista.setdefault(e["slug"], []).append(e)
+    corridas = []
+    for slug, lst in por_pista.items():
+        lst.sort(key=lambda x: x["hora"])
+        for i, e in enumerate(lst, 1):
+            corridas.append({"id": e["id"], "hora": e["hora"], "pista": nomes.get(slug) or slug.replace("-", " ").title(),
+                             "num": str(i), "grade": "", "dist": 0, "clip": "", "tid": "", "slug": slug, "feita": e["feita"]})
+    corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+    tent[0]["Achados"] = len(corridas)
+    return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista)}
+
+
+_RE_META = re.compile(r"Race\s+(\d+)\s+Grade\s+([A-Za-z0-9]+)\s+Distance\s+(\d{3,4})\s*m", re.I)
+
+
+def meta_do_texto(t):
+    m = _RE_META.search(t or "")
+    if not m:
+        return None
+    return {"num": m.group(1), "grade": m.group(2).upper(), "dist": int(m.group(3))}
+
+
+def completar_meta_pista(corridas, data_str, slug, get):
+    """Tenta ler classe e distância de todas as corridas de uma pista numa só página (a da reunião)."""
+    r = get(f"{BASE}/racecards/{data_str}/{slug}")
+    if r is None or r.status_code != 200:
+        return 0
+    t = texto(r.text)
+    n = 0
+    por_hora = {c["hora"]: c for c in corridas if c.get("slug") == slug}
+    for m in re.finditer(r"(\d{1,2}:\d{2})\b(.{0,160}?)Grade\s+([A-Za-z0-9]+)(.{0,80}?)(\d{3,4})\s*m\b", t):
+        c = por_hora.get(_hhmm(m.group(1)))
+        if c and not c["grade"]:
+            c["grade"], c["dist"] = m.group(3).upper(), int(m.group(5))
+            n += 1
+    return n
+
+
+# ---------------------------------------------------------------- ficha do galgo (histórico)
+_CACHE_FICHA = {}
+
+
+def _fmt_brt_data(iso):
+    try:
+        d = datetime.strptime(iso, "%Y-%m-%d")
+        return f"{d.day}{_MES_N[d.month - 1]}{d.strftime('%y')}"
+    except Exception:
+        return ""
+
+
+def ler_ficha(h):
+    """Tabela 'Career form' -> lista de corridas já no formato do norm_run do app."""
+    runs = []
+    for tb in tabelas(h):
+        head = [x.strip() for x in tb["head"]]
+        hl = [x.lower() for x in head]
+        if "caltm" not in hl or "remarks" not in hl:
+            continue
+        ix = {n: hl.index(n) for n in hl}
+        def col(row, nome):
+            i = ix.get(nome)
+            return row[i] if i is not None and i < len(row) else ""
+        for row in tb["rows"]:
+            if len(row) < len(head) - 1:
+                continue
+            iso = _data_iso(col(row, "date"))
+            if not iso:
+                continue
+            runs.append({
+                "date": datetime.strptime(iso, "%Y-%m-%d"), "date_str": iso, "track": col(row, "track"),
+                "dist": _f(col(row, "dist")), "grade": col(row, "grade").strip().upper(), "trap": _int(col(row, "trp")),
+                "split": _f(col(row, "split")), "bends": re.sub(r"\D", "", col(row, "bends")),
+                "fin": _int(col(row, "pos")), "by": _lengths(col(row, "by")), "wntm": _f(col(row, "wntm")),
+                "gng": col(row, "gng"), "weight": _f(col(row, "wght")), "remarks": col(row, "remarks"),
+                "caltm": _f(col(row, "caltm")), "sp": col(row, "sp"),
+                "pos_txt": col(row, "pos"), "by_txt": col(row, "by"), "winsec": col(row, "1st/2nd"), "data_txt": col(row, "date"),
+            })
+        break
+    return runs
+
+
+def ficha_do_galgo(dog_id, slug, get, ttl=900):
+    chave = str(dog_id)
+    c = _CACHE_FICHA.get(chave)
+    if c and time.time() - c[0] < ttl:
+        return c[1]
+    r = get(f"{BASE}/dogs/{dog_id}/{slug or 'dog'}")
+    if r is None or r.status_code != 200:
+        r = get(f"{BASE}/dogs/{dog_id}")
+    runs = ler_ficha(r.text) if (r is not None and r.status_code == 200) else []
+    if runs:
+        _CACHE_FICHA[chave] = (time.time(), runs)
+    return runs
+
+
+# ---------------------------------------------------------------- cartão (extrair_dados_racingpost do site novo)
+def extrair_novo(race_id, r_date, slug, get, silencioso=False):
+    """Mesmo retorno de dib.extrair_dados_racingpost: (dogs, {"r_date","raw_first"}, meta_info) ou (None, None, None)."""
+    r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
+    if r is None or r.status_code != 200:
+        raise RuntimeError(f"cartão da corrida: status {r.status_code if r is not None else 'sem resposta'}")
+    h = r.text or ""
+    p = payload(h)
+    runners = array_apos(p, "runners")
+    if not isinstance(runners, list) or not runners:
+        raise RuntimeError("cartão sem lista de galgos (runners)")
+    t = texto(h)
+    meta = meta_do_texto(t) or {}
+    out = []
+    for rn in runners:
+        if not isinstance(rn, dict):
+            continue
+        trap = _int(rn.get("trap")) or 0
+        if rn.get("vacant") or not rn.get("dogId"):
+            continue
+        runs = ficha_do_galgo(rn.get("dogId"), rn.get("dogSlug"), get)
+        brt = _f(rn.get("bestTime"))
+        brt_txt = ""
+        if brt:
+            for x in runs:
+                if x.get("caltm") and abs(x["caltm"] - brt) < 0.005:
+                    brt_txt = f"BRT: {brt:.2f} {x.get('grade', '')} ({_fmt_brt_data(x['date_str'])})"
+                    break
+        out.append({"name": rn.get("dogName") or "Desconhecido", "trap": trap, "peso_atual": None, "runs": runs,
+                    "brt": brt, "brt_txt": brt_txt, "odds_pre": str(rn.get("forecast") or ""),
+                    "reserva": bool(rn.get("reserve") or rn.get("spare"))})
+    if not out:
+        raise RuntimeError("cartão sem galgos (todas as pistas vagas)")
+    existentes = {d["trap"] for d in out}
+    for tp in range(1, 7):
+        if tp not in existentes:
+            out.append({"name": "vacant", "trap": tp, "peso_atual": None, "runs": []})
+    out.sort(key=lambda x: x["trap"])
+    pista = ""
+    m = re.search(r'"trackName":"([^"]+)"', p)
+    if m:
+        pista = m.group(1)
+    hora = ""
+    m = re.search(r'"startsAt":"[^"]*?(\d{2}:\d{2})', p) or re.search(r'"off":"(\d{1,2}:\d{2})"', p)
+    meta_info = {"pista": pista, "hora": _hhmm(hora) or "", "race": meta.get("num", ""), "classe": meta.get("grade", ""),
+                 "post_pick": "", "going": "NORMAL", "dist": float(meta.get("dist") or 0)}
+    return out, {"r_date": r_date, "raw_first": runners[0]}, meta_info
+
+
+# ---------------------------------------------------------------- resultado
+_RE_LINHA = re.compile(
+    r"^(\d{1,2})(?:st|nd|rd|th)\s+([1-6])\s+(.+?)\s+((?:\d+/\d+|\d+\.\d+|evens?|evs)[A-Za-z]{0,2})\s+(?:(\S+)\s+)?(\d{2}\.\d{2})\s+(\d\.\d{2})\s*(.*)$",
+    re.I)
+_RE_LINHA_MIN = re.compile(r"^(\d{1,2})(?:st|nd|rd|th)\s+([1-6])\s+(.+?)\s+((?:\d+/\d+|\d+\.\d+|evens?|evs)[A-Za-z]{0,2})\b(.*)$", re.I)
+
+
+def ler_resultado(h):
+    """Texto da página de resultado -> [{pos, trap, nome, sp, tempo, margem, coment, bends, split}]."""
+    t = texto(h)
+    i = t.find("Finishing order")
+    seg = t[i:] if i >= 0 else t
+    pedacos = re.split(r"(?=\b\d{1,2}(?:st|nd|rd|th)\s+[1-6]\s+[A-Za-z])", seg)
+    linhas, vistos = [], set()
+    for ped in pedacos:
+        ped = ped.strip()
+        m = _RE_LINHA.match(ped)
+        if m:
+            pos, trap, nome, sp, dist, calc, sect, resto = m.groups()
+            rem = ""
+            mr = re.search(r"Sect\s+\d\.\d{2}\s+(.*)$", resto)
+            if mr:
+                rem = re.split(r"\s(?:Tricast|Forecast|Trifecta|Smart View|Race comments)\b", mr.group(1))[0].strip()[:170]
+            lin = {"pos": int(pos), "trap": int(trap), "nome": nome.strip(), "sp": sp.upper() if sp[-1:].islower() else sp,
+                   "tempo": float(calc), "margem": (dist or "").strip(), "coment": rem, "bends": "", "split": float(sect)}
+        else:
+            m2 = _RE_LINHA_MIN.match(ped)
+            if not m2:
+                continue
+            pos, trap, nome, sp, resto = m2.groups()
+            lin = {"pos": int(pos), "trap": int(trap), "nome": nome.strip(), "sp": sp, "tempo": None, "margem": "",
+                   "coment": "", "bends": "", "split": None}
+        if lin["trap"] in vistos:
+            continue
+        vistos.add(lin["trap"])
+        linhas.append(lin)
+    linhas.sort(key=lambda x: x["pos"])
+    return linhas
+
+
+def resultado_novo(race_id, r_date, slug, get):
+    r = get(f"{BASE}/results/{r_date}/{slug}/{race_id}")
+    if r is None or r.status_code != 200:
+        return [], f"status {r.status_code if r is not None else 'sem resposta'}"
+    return ler_resultado(r.text), "ok"
+
+
+# ---------------------------------------------------------------- replay
+def replay_novo(race_id, get):
+    """Retorna (url_do_video, detalhe). O site novo devolve direto o .m3u8 com token."""
+    r = get(f"{BASE}/api/replay/{race_id}")
+    if r is None:
+        return "", "sem resposta"
+    try:
+        js = r.json()
+    except Exception:
+        return "", f"status {r.status_code}"
+    return (js.get("url") or "", f"status {r.status_code} {str(js)[:120] if not js.get('url') else ''}")
