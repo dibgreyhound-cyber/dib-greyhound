@@ -437,8 +437,8 @@ def tentar(urls, parser):
 
 @st.cache_data(ttl=120, show_spinner=False)
 def descobrir_site_novo(data_str):
-    """Site novo (Next.js): os dados vêm no HTML da página. Esta rotina mostra a estrutura da página do dia, de uma corrida
-    (cartão e resultado) e das poucas APIs, para eu escrever o leitor. Só leitura."""
+    """Site novo (Next.js), rodada 3: mostra os dados dos galgos (cartão de uma corrida de hoje ainda não corrida), a ficha
+    do galgo (histórico/form), o resultado e como a página do dia informa classe e distância. Só leitura."""
     import json as _j
     L, t0 = [], time.time()
     def get(u, t=20):
@@ -461,43 +461,97 @@ def descobrir_site_novo(data_str):
             except Exception:
                 pass
         return "".join(partes)
-    def mostra_pagina(rotulo, u, chaves, n_txt=2500):
-        r = get(u)
-        if r is None:
-            return ""
-        h = r.text or ""
-        L.append(f"=== {rotulo}: {u.replace(BASE, '')} | status {r.status_code} | {len(h)} bytes")
-        L.append("TEXTO VISIVEL: " + texto(h)[:n_txt])
-        p = payload(h)
-        L.append(f"PAYLOAD __next_f: {len(p)} caracteres")
-        for k in chaves:
-            i = p.find(k)
-            if i >= 0:
-                L.append(f"  [{k}] " + corta(p[max(0, i - 200):i + 700], 900))
-        return h
-    # 1) pagina do dia: links das corridas
+    RUIDO = {"children", "className", "href", "src", "alt", "style", "id", "key", "type", "aria", "role", "title", "name", "width",
+             "height", "viewBox", "fill", "stroke", "loading", "decoding", "async", "nonce", "rel", "content", "data", "label", "short"}
+    def chaves(p, n=170):
+        ks = {}
+        for m in re.finditer(r'"([a-z][A-Za-z0-9_]{2,32})":', p):
+            k = m.group(1)
+            if k not in RUIDO and not k.startswith(("aria", "data-", "on")):
+                ks[k] = ks.get(k, 0) + 1
+        return ", ".join(f"{k}({v})" for k, v in sorted(ks.items(), key=lambda x: -x[1])[:n])
+    def array_apos(p, chave):
+        i = p.find('"%s":[' % chave)
+        if i < 0:
+            return None
+        j = p.index("[", i)
+        d, k = 0, j
+        while k < len(p):
+            c = p[k]
+            if c == "[": d += 1
+            elif c == "]":
+                d -= 1
+                if d == 0:
+                    break
+            k += 1
+        try:
+            return _j.loads(p[j:k + 1])
+        except Exception:
+            return p[j:j + 1500]
     r = get(f"{BASE}/racecards/{data_str}")
+    cartao_hoje = res_hoje = None
     if r is not None:
         h = r.text or ""
-        ancoras = re.findall(r'<a[^>]+href="(/racecards/%s/([a-z0-9-]+)/(\d+))"[^>]*>(.{0,200}?)</a>' % re.escape(data_str), h, re.S)
-        L.append(f"=== PAGINA DO DIA {data_str} | status {r.status_code} | {len(h)} bytes | links de corrida: {len(ancoras)}")
-        for href, pista, rid, cont in ancoras[:4]:
-            L.append(f"  link {href} | texto: {corta(texto(cont), 80)}")
-        i = h.find("/racecards/%s/" % data_str, h.find("/racecards/%s/" % data_str) + 1)
-        L.append("  HTML em volta do 1o link: " + corta(h[max(0, h.find('/racecards/%s/' % data_str) - 700):h.find('/racecards/%s/' % data_str) + 900], 1600))
-        L.append("  pistas distintas: " + ", ".join(sorted({a[1] for a in ancoras})[:30]))
-        L.append("  TEXTO DA PAGINA (inicio): " + texto(h)[:700])
-        exemplo = ancoras[0] if ancoras else None
-    # 2) corrida de exemplo (que o usuario mandou): cartao e resultado
-    ch = ["trap", "dogName", "runners", "remarks", "comment", "sectional", "split", "calcTime", "bestTime", "weight", "form", "sp\"", "grade", "distance"]
-    mostra_pagina("CARTAO", f"{BASE}/racecards/2026-10-23/hove/2230675", ch, 3000)
-    mostra_pagina("RESULTADO", f"{BASE}/results/2026-10-23/hove/2230675", ch + ["position", "finish", "time\""], 3000)
-    # 3) APIs achadas no JS
-    L.append("=== APIS")
-    for caminho in ("/api/replay/2230675", "/api/race-states/2230675", "/api/next-race", "/api/replay/1608255"):
-        rr = get(BASE + caminho, 12)
+        cartao = re.findall(r'href="(/racecards/%s/[a-z0-9-]+/\d+)"' % re.escape(data_str), h)
+        feito = re.findall(r'href="(/results/%s/[a-z0-9-]+/\d+)"' % re.escape(data_str), h)
+        L.append(f"=== DIA {data_str}: {len(cartao)} links de cartão (a correr), {len(feito)} de resultado (corridas feitas)")
+        cartao_hoje = cartao[-1] if cartao else None
+        res_hoje = feito[0] if feito else None
+        T = texto(h)
+        i = T.find("Racecards and meetings")
+        L.append("  TEXTO DA LISTA (trecho): " + corta(T[T.find("Monmore") - 200:T.find("Monmore") + 900] if "Monmore" in T else T[1500:2400], 1100))
+        for kw in ("Grade", "grade", "500m", "A5", "A6"):
+            j = h.find(kw)
+            if j >= 0:
+                L.append(f"  [dia:{kw}] " + corta(re.sub(r"<[^>]+>", " ", h[max(0, j - 200):j + 300]), 380))
+                break
+    # cartão de corrida ainda por correr
+    if cartao_hoje:
+        rr = get(BASE + cartao_hoje)
         if rr is not None:
-            L.append(f"  {rr.status_code} | {rr.headers.get('content-type', '')[:30]} | {caminho} | {corta(rr.text or '', 400)}")
+            h = rr.text or ""
+            p = payload(h)
+            L.append(f"=== CARTAO DE HOJE {cartao_hoje} | {len(h)} bytes | payload {len(p)}")
+            L.append("  TEXTO: " + texto(h)[texto(h).find("Racecards >"):][:1500])
+            L.append("  CHAVES: " + chaves(p))
+            runners = array_apos(p, "runners")
+            if isinstance(runners, list) and runners:
+                L.append(f"  RUNNERS: {len(runners)} | 1o galgo completo: " + _j.dumps(runners[0], ensure_ascii=False)[:1800])
+                L.append("  2o galgo: " + _j.dumps(runners[1], ensure_ascii=False)[:900] if len(runners) > 1 else "")
+                dog = next((x for x in runners if isinstance(x, dict) and x.get("dogId")), None)
+            else:
+                L.append("  RUNNERS (texto): " + str(runners)[:800])
+                dog = None
+            if dog:
+                for pt in (f"/dogs/{dog['dogId']}/{dog.get('dogSlug', 'dog')}", f"/dogs/{dog['dogId']}"):
+                    rd = get(BASE + pt)
+                    if rd is not None:
+                        hd = rd.text or ""
+                        pd_ = payload(hd)
+                        L.append(f"=== FICHA {pt} | status {rd.status_code} | {len(hd)} bytes")
+                        L.append("  TEXTO: " + texto(hd)[texto(hd).find(dog.get('dogName', 'zzzz')):][:2200])
+                        L.append("  CHAVES: " + chaves(pd_, 120))
+                        for k in ("runs", "form", "history", "results", "races", "formRuns", "previousRuns"):
+                            arr = array_apos(pd_, k)
+                            if isinstance(arr, list) and arr:
+                                L.append(f"  [{k}] {len(arr)} itens | 1o: " + _j.dumps(arr[0], ensure_ascii=False)[:1400])
+                                break
+                        break
+    # resultado de uma corrida feita hoje
+    if res_hoje:
+        rr = get(BASE + res_hoje)
+        if rr is not None:
+            h = rr.text or ""
+            p = payload(h)
+            T = texto(h)
+            L.append(f"=== RESULTADO DE HOJE {res_hoje} | {len(h)} bytes")
+            L.append("  TEXTO: " + T[T.find("Results >"):][:1800])
+            L.append("  CHAVES: " + chaves(p))
+            for k in ("results", "finishers", "runners", "finishingOrder", "dogs"):
+                arr = array_apos(p, k)
+                if isinstance(arr, list) and arr:
+                    L.append(f"  [{k}] {len(arr)} itens | 1o: " + _j.dumps(arr[0], ensure_ascii=False)[:1600])
+                    break
     L.append(f"(duração {time.time() - t0:.0f}s)")
     return "\n".join(L)
 
@@ -2774,4 +2828,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
