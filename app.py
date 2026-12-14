@@ -1965,7 +1965,7 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
         cache = st.session_state.setdefault("cache_corridas", {})
     chave = f"{race_id}|{r_date}"
     if chave not in cache:
-        res = dib.extrair_dados_racingpost(f"{BASE}/#card/race_id={race_id}&r_date={r_date}", silencioso=silencioso, tentativas=1)
+        res = _extrair_para_preparar(race_id, r_date, c, silencioso)
         if not res or not res[0]:
             return None
         cache[chave] = res
@@ -2722,6 +2722,199 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
     fixar_colunas()
 
 
+# ====================================================================== SITE NOVO (dez/2026)
+# O Racing Post refez o site (Next.js). Estas definições SUBSTITUEM as antigas (blocks.sd) e usam dib_site.py.
+import dib_site
+import copy as _copy
+
+
+def _gt(u, t=20):
+    return http().get(u, timeout=t)
+
+
+_SLUGS = {}          # data -> {id da corrida: slug da pista}
+_LISTA_C = {}        # data -> (hora, (corridas, tentativas, primeira))
+_META_DIA = {}       # data -> {(slug, hora): (classe, distancia)}
+_CARTAO_C = {}       # "id|data" -> (hora, resultado do extrair)
+
+
+def _achar_slug(race_id, data_str):
+    if str(race_id) not in _SLUGS.get(data_str, {}):
+        try:
+            buscar_lista(data_str, "")
+        except Exception:
+            pass
+    return _SLUGS.get(data_str, {}).get(str(race_id), "")
+
+
+def buscar_lista(data_str, url_custom=""):
+    ent = _LISTA_C.get(data_str)
+    if ent and time.time() - ent[0] < 60 and ent[1][0]:
+        return _copy.deepcopy(ent[1])
+    corridas, tent, prim = dib_site.lista_dia(data_str, _gt)
+    if corridas:
+        _SLUGS[data_str] = {c["id"]: c["slug"] for c in corridas}
+        meta = _META_DIA.setdefault(data_str, {})
+        t0 = time.time()
+        for slug in sorted({c["slug"] for c in corridas}):
+            if any((slug, c["hora"]) in meta for c in corridas if c["slug"] == slug):
+                continue
+            if time.time() - t0 > 25:
+                break
+            try:
+                dib_site.completar_meta_pista(corridas, data_str, slug, _gt)
+            except Exception:
+                pass
+            for c in corridas:
+                if c["slug"] == slug and c["grade"]:
+                    meta[(slug, c["hora"])] = (c["grade"], c["dist"])
+        for c in corridas:
+            g = meta.get((c["slug"], c["hora"]))
+            if g and not c["grade"]:
+                c["grade"], c["dist"] = g
+        _LISTA_C[data_str] = (time.time(), (corridas, tent, prim))
+    return _copy.deepcopy((corridas, tent, prim))
+
+
+def _extrair_cartao(race_id, r_date, slug=""):
+    """Cartão + ficha de cada galgo (guardado 5 min). Levanta erro com o motivo se falhar."""
+    chave = f"{race_id}|{r_date}"
+    ent = _CARTAO_C.get(chave)
+    if ent and time.time() - ent[0] < 300:
+        return ent[1]
+    slug = slug or _achar_slug(race_id, r_date)
+    if not slug:
+        raise RuntimeError("não achei a pista desta corrida na lista do dia")
+    res = dib_site.extrair_novo(race_id, r_date, slug, _gt)
+    _CARTAO_C[chave] = (time.time(), res)
+    return res
+
+
+def _extrair_para_preparar(race_id, r_date, c, silencioso=False):
+    try:
+        return _extrair_cartao(race_id, r_date, (c or {}).get("slug", ""))
+    except Exception as e:
+        dib.ULTIMO_ERRO_EXTRAIR[0] = f"{type(e).__name__}: {e}"
+        if not silencioso:
+            st.error(f"Erro ao ler a corrida no site novo: {e}")
+        return None
+
+
+def _resultado_do_form(race_id, data_str, fresco=False):
+    slug = _achar_slug(race_id, data_str)
+    if not slug:
+        return []
+    try:
+        return dib_site.resultado_novo(race_id, data_str, slug, _gt)[0]
+    except Exception:
+        return []
+
+
+def buscar_resultado(race_id, data_str, track_id="", r_time=""):
+    slug = _achar_slug(race_id, data_str)
+    linhas, det = ([], "sem pista") if not slug else dib_site.resultado_novo(race_id, data_str, slug, _gt)
+    tent = [{"Status": det, "Galgos": len(linhas), "Endereço": f"/results/{data_str}/{slug}/{race_id}"}]
+    return linhas, tent, {"json": "", "clip": ""}
+
+
+def _preencher_split(real, c):
+    return real       # o resultado do site novo já traz o split (coluna Sect)
+
+
+def buscar_post_pick(race_id, data_str):
+    return "", []     # o Post Pick do site antigo não existe mais; o site novo ainda não foi mapeado
+
+
+def _dogs_da_corrida(race_id, data_str):
+    try:
+        dogs = _extrair_cartao(race_id, data_str)[0]
+    except Exception:
+        return []
+    return [{"trap": d["trap"], "nome": d["name"], "dog_id": ""} for d in dogs if d["name"] != "vacant"]
+
+
+@st.cache_data(ttl=120, show_spinner=False)
+def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
+    url, det = dib_site.replay_novo(race_id, _gt)
+    return url, [{"Status": "-", "Amostra": det, "Endereço": f"/api/replay/{race_id}"}]
+
+
+def mostrar_form(c):
+    st.markdown(titulo_corrida(c, None, "📄 Form · "))
+    try:
+        dogs = _extrair_cartao(c["id"], c["data"], c.get("slug", ""))[0]
+    except Exception as e:
+        st.warning(f"Não consegui carregar o Form desta corrida: {e}")
+        return
+    heads = ["Data", "Pista", "Dis", "Trp", "Split", "Bends", "Fin", "By", "Win/Sec", "Remarks", "WnTm", "Gng", "Wght", "SP", "Grade", "CalTm"]
+    for dog in dogs:
+        if dog["name"] == "vacant":
+            continue
+        st.markdown(f"{badge(dog['trap'])} **{dog['name']}**" + (f" · {dog['brt_txt']}" if dog.get("brt_txt") else ""), unsafe_allow_html=True)
+        rows = []
+        for n in dog["runs"]:
+            rows.append([n.get("data_txt") or n["date_str"], n["track"], f"{int(n['dist'])}m" if n["dist"] else "", n["trap"] or "",
+                         n["split"] or "", n["bends"], n.get("pos_txt", ""), n.get("by_txt", ""), n.get("winsec", ""), n["remarks"],
+                         n["wntm"] or "", n["gng"], n["weight"] or "", n.get("sp", ""), n["grade"], n["caltm"] or ""])
+        if rows:
+            tabela_html(heads, rows)
+        else:
+            st.caption("Sem corridas anteriores.")
+
+
+def autoteste_site_novo(data_str):
+    """Roda o leitor novo ao vivo e mostra o que ele entendeu (e trechos do site quando não entende)."""
+    L, t0 = [], time.time()
+    corridas, tent, _ = dib_site.lista_dia(data_str, _gt)
+    L.append(f"LISTA: {len(corridas)} corridas, {len({c['slug'] for c in corridas})} pistas | status {tent[0]['Status']}")
+    for c in corridas[:3]:
+        L.append("  " + str(c))
+    if not corridas:
+        return "\n".join(L)
+    slug0 = corridas[0]["slug"]
+    r = _gt(f"{BASE}/racecards/{data_str}/{slug0}")
+    if r is not None:
+        T = dib_site.texto(r.text)
+        n = dib_site.completar_meta_pista(corridas, data_str, slug0, _gt)
+        L.append(f"PAGINA DA PISTA /racecards/{data_str}/{slug0}: status {r.status_code}, {len(r.text)} bytes, classe/distância lidas: {n}")
+        j = T.find("Grade")
+        L.append("  TEXTO (trecho com 'Grade'): " + (T[max(0, j - 250):j + 450] if j >= 0 else T[900:1700]))
+        L.append("  ex.: " + str([c for c in corridas if c["slug"] == slug0][:2]))
+    cartao = next((c for c in corridas if not c["feita"]), None)
+    feita = next((c for c in corridas if c["feita"]), None)
+    if cartao:
+        try:
+            dogs, meta, mi = dib_site.extrair_novo(cartao["id"], data_str, cartao["slug"], _gt)
+            L.append(f"CARTAO {cartao['pista']} {cartao['hora']} ({cartao['id']}): meta {mi}")
+            for d in dogs:
+                if d["name"] != "vacant":
+                    ult = d["runs"][0] if d["runs"] else {}
+                    L.append(f"  T{d['trap']} {d['name']} | {len(d['runs'])} corridas | BRT {d['brt']} {d['brt_txt']} | odds {d['odds_pre']} | última: "
+                             f"{ {k: ult.get(k) for k in ('date_str', 'track', 'dist', 'grade', 'split', 'bends', 'fin', 'caltm', 'remarks')} }")
+        except Exception as e:
+            L.append(f"CARTAO {cartao['id']}: ERRO {type(e).__name__}: {e}")
+    if feita:
+        try:
+            lin, det = dib_site.resultado_novo(feita["id"], data_str, feita["slug"], _gt)
+            L.append(f"RESULTADO {feita['pista']} {feita['hora']} ({feita['id']}): {len(lin)} linhas ({det})")
+            for x in lin:
+                L.append("  " + str(x))
+            if not lin:
+                rr = _gt(f"{BASE}/results/{data_str}/{feita['slug']}/{feita['id']}")
+                T = dib_site.texto(rr.text) if rr is not None else ""
+                j = T.find("Finishing order")
+                L.append("  TEXTO: " + T[j:j + 1500])
+                trs = re.findall(r"<tr\b.*?</tr>", rr.text or "", re.S)[:3] if rr is not None else []
+                for tr in trs:
+                    L.append("  <tr>: " + re.sub(r"\s+", " ", tr)[:700])
+            L.append("REPLAY: " + str(dib_site.replay_novo(feita["id"], _gt))[:200])
+        except Exception as e:
+            L.append(f"RESULTADO: ERRO {type(e).__name__}: {e}")
+    L.append(f"(duração {time.time() - t0:.0f}s)")
+    return "\n".join(L)
+# ====================================================================== FIM SITE NOVO
+
+
 def main():
     worker_acomp()          # inicia o acompanhamento em segundo plano (uma vez por servidor)
     dib_ui.aplicar_tema()
@@ -2780,11 +2973,11 @@ def main():
             if not corridas and primeira is not None:
                 st.caption("Resposta recebida:")
                 st.json(primeira if len(str(primeira)) < 6000 else {"(cortado)": str(primeira)[:6000]})
-        with st.expander("🔬 Site novo: descobrir como buscar os dados"):
+        with st.expander("🔬 Site novo: testar o leitor"):
             st.caption("O Racing Post refez o site. Toque no botão, espere cerca de 1 minuto e copie o relatório para o chat.")
-            if st.button("🔬 Descobrir agora", key="btn_site_novo"):
-                with st.spinner("Lendo o site novo..."):
-                    st.session_state["rel_site_novo"] = descobrir_site_novo(data_str)
+            if st.button("🔬 Testar agora", key="btn_site_novo"):
+                with st.spinner("Testando o leitor do site novo..."):
+                    st.session_state["rel_site_novo"] = autoteste_site_novo(data_str)
             if st.session_state.get("rel_site_novo"):
                 st.code(st.session_state["rel_site_novo"], language=None)
         with st.expander("🔗 Usar link manual"):
@@ -2792,12 +2985,15 @@ def main():
             if st.button("Analisar link") and link:
                 rid = re.search(r"race_id=(\d+)", link)
                 rd = re.search(r"r_date=([\d-]+)", link)
+                _mn = re.search(r"/(?:racecards|results)/(\d{4}-\d{2}-\d{2})/([a-z0-9-]+)/(\d+)", link)
+                if _mn:
+                    rid, rd = re.search(r"(\d+)$", _mn.group(3)), re.search(r"([\d-]+)", _mn.group(1))
                 tid_m = re.search(r"track_id=(\d+)", link)
                 rt_m = re.search(r"r_time=(\d{1,2}(?::|%3A)\d{2})", link)
                 if rid and rd:
                     escolher({"id": rid.group(1), "hora": (rt_m.group(1).replace("%3A", ":") if rt_m else ""),
                               "pista": "", "num": "", "grade": "", "dist": 0,
-                              "tid": (tid_m.group(1) if tid_m else "")},
+                              "tid": (tid_m.group(1) if tid_m else ""), "slug": (_mn.group(2) if _mn else "")},
                              rd.group(1), "ana")
                     st.rerun()
                 else:
@@ -2828,3 +3024,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
