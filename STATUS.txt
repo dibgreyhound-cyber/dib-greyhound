@@ -1,90 +1,16 @@
-Última atualização: 2026-12-14 00:12:14 UTC
+Última atualização: 2026-12-14 13:53:55 UTC
 1324 analisadas · 1316 com resultado
 
-22:43:01 19:14 Monmore: analisada e com resultado.
-22:44:30 12:29 Doncaster: analisada e com resultado.
-22:46:02 19:14 Star Pelaw: analisada e com resultado.
-22:47:31 12:34 Sunderland: analisada e com resultado.
-22:48:59 19:17 Valley: analisada e com resultado.
-22:50:28 12:38 Valley: analisada e com resultado.
-22:51:57 19:18 Nottingham: analisada e com resultado.
-22:53:27 12:42 Yarmouth: analisada e com resultado.
-22:54:58 19:22 Romford: analisada e com resultado.
-22:56:28 12:46 Doncaster: analisada e com resultado.
-22:58:02 19:24 Doncaster: analisada e com resultado.
-22:59:32 12:51 Sunderland: analisada e com resultado.
-23:01:02 19:25 Yarmouth: analisada e com resultado.
-23:02:32 12:54 Valley: analisada e com resultado.
-23:04:02 19:26 Hove: analisada e com resultado.
-23:05:32 12:59 Yarmouth: analisada e com resultado.
-23:07:01 19:30 Central Park: analisada e com resultado.
-23:08:31 13:03 Doncaster: analisada e com resultado.
-23:10:29 19:30 Sheffield: analisada e com resultado.
-23:12:00 13:08 Sunderland: analisada e com resultado.
-23:13:29 19:31 Star Pelaw: analisada e com resultado.
-23:14:59 13:12 Valley: analisada e com resultado.
-23:16:32 19:34 Monmore: analisada e com resultado.
-23:18:02 13:17 Yarmouth: analisada e com resultado.
-23:19:31 19:34 Valley: analisada e com resultado.
-23:21:01 13:26 Sunderland: analisada e com resultado.
-23:22:32 19:35 Cork: analisada e com resultado.
-23:24:02 13:33 Yarmouth: analisada e com resultado.
-23:25:30 19:35 Waterford: analisada e com resultado.
-23:26:59 13:42 Sunderland: analisada e com resultado.
-23:28:28 19:38 Nottingham: analisada e com resultado.
-23:29:59 13:51 Yarmouth: analisada e com resultado.
-23:31:29 19:39 Limerick: analisada e com resultado.
-23:32:58 13:59 Sunderland: analisada e com resultado.
-23:34:29 19:40 Lifford: analisada e com resultado.
-23:35:58 14:07 Yarmouth: analisada e com resultado.
-23:37:27 19:41 Yarmouth: analisada e com resultado.
-23:38:57 14:14 Sunderland: analisada e com resultado.
-23:40:28 19:42 Doncaster: analisada e com resultado.
-23:41:58 14:23 Hove: analisada e com resultado.
-23:43:29 19:42 Romford: analisada e com resultado.
-23:44:57 14:26 Lifford: analisada e com resultado.
-23:46:30 19:42 Shelbourne Park: analisada e com resultado.
-23:47:59 14:29 Sheffield: analisada e com resultado.
-23:49:29 19:46 Hove: analisada e com resultado.
-23:51:29 14:36 Towcester: analisada e com resultado.
-23:52:57 19:46 Sheffield: analisada e com resultado.
-23:54:26 14:41 Hove: analisada e com resultado.
-23:55:56 19:46 Tralee: analisada e com resultado.
-23:57:26 14:44 Lifford: analisada e com resultado.
-23:59:00 19:48 Valley: analisada e com resultado.
-00:00:31 14:48 Sheffield: analisada e com resultado.
-00:02:01 19:50 Central Park: analisada e com resultado.
-00:03:31 14:54 Towcester: analisada e com resultado.
-00:04:58 19:50 Dundalk: analisada e com resultado.
-00:06:30 15:01 Hove: analisada e com resultado.
-00:07:59 19:50 Galway: analisada e com resultado.
-00:09:27 15:03 Lifford: analisada e com resultado.
-00:10:59 19:50 Mullingar: analisada e com resultado.
-00:12:14 Total guardado: 1324 corridas analisadas, 1316 com resultado.
+13:53:45 2026-12-13: lista de corridas indisponível; tento de novo mais tarde.
+13:53:55 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:53:55 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-00:06:29 /results/blocks.sd?race_id=2240234&track_id=5&r_date=2026-12-13&r_time -> 200
-00:07:45 /card/race.sd?race_id=2239199&r_date=2026-12-12 -> 404
-00:07:47 /card/blocks.sd?race_id=2239199&r_date=2026-12-12&blocks=form -> 200
-00:07:48 /card/blocks.sd?race_id=2239199&r_date=2026-12-12&blocks=form -> 200
-00:07:49 /results/blocks.sd?race_id=2239199&track_id=49&r_date=2026-12-12&block -> 200
-00:07:51 /results/blocks.sd?track_id=49&r_date=2026-12-12&r_time=19%3A50&blocks -> 200
-00:07:53 /results/blocks.sd?race_id=2239199&track_id=49&r_date=2026-12-12&block -> 200
-00:07:55 /card/blocks.sd?race_id=2239199&track_id=49&r_date=2026-12-12&blocks=l -> 200
-00:07:58 /results/blocks.sd?race_id=2239199&track_id=49&r_date=2026-12-12&r_tim -> 200
-00:09:14 /card/race.sd?race_id=2240120&r_date=2026-12-13 -> 404
-00:09:15 /card/blocks.sd?race_id=2240120&r_date=2026-12-13&blocks=form -> 200
-00:09:17 /card/blocks.sd?race_id=2240120&r_date=2026-12-13&blocks=form -> 200
-00:09:18 /results/blocks.sd?race_id=2240120&track_id=51&r_date=2026-12-13&block -> 200
-00:09:20 /results/blocks.sd?track_id=51&r_date=2026-12-13&r_time=15%3A03&blocks -> 200
-00:09:22 /results/blocks.sd?race_id=2240120&track_id=51&r_date=2026-12-13&block -> 200
-00:09:24 /card/blocks.sd?race_id=2240120&track_id=51&r_date=2026-12-13&blocks=l -> 200
-00:09:27 /results/blocks.sd?race_id=2240120&track_id=51&r_date=2026-12-13&r_tim -> 200
-00:10:46 /card/race.sd?race_id=2239207&r_date=2026-12-12 -> 404
-00:10:47 /card/blocks.sd?race_id=2239207&r_date=2026-12-12&blocks=form -> 200
-00:10:48 /card/blocks.sd?race_id=2239207&r_date=2026-12-12&blocks=form -> 200
-00:10:50 /results/blocks.sd?race_id=2239207&track_id=53&r_date=2026-12-12&block -> 200
-00:10:52 /results/blocks.sd?track_id=53&r_date=2026-12-12&r_time=19%3A50&blocks -> 200
-00:10:54 /results/blocks.sd?race_id=2239207&track_id=53&r_date=2026-12-12&block -> 200
-00:10:55 /card/blocks.sd?race_id=2239207&track_id=53&r_date=2026-12-12&blocks=l -> 200
-00:10:58 /results/blocks.sd?race_id=2239207&track_id=53&r_date=2026-12-12&r_tim -> 200
+13:53:39 /meeting/blocks.sd?r_date=2026-12-13&blocks=header%2Clist -> 200
+13:53:41 /meeting/blocks.sd?r_date=2026-12-13&blocks=list -> 200
+13:53:43 /meeting-list/blocks.sd?r_date=2026-12-13&blocks=list -> 410
+13:53:45 /meeting/list.sd?r_date=2026-12-13 -> 200
+13:53:48 /meeting/blocks.sd?r_date=2026-12-14&blocks=header%2Clist -> 200
+13:53:51 /meeting/blocks.sd?r_date=2026-12-14&blocks=list -> 200
+13:53:53 /meeting-list/blocks.sd?r_date=2026-12-14&blocks=list -> 410
+13:53:55 /meeting/list.sd?r_date=2026-12-14 -> 200
