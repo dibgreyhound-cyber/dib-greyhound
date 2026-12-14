@@ -1,8 +1,6 @@
-Última atualização: 2026-12-14 00:10:42 UTC
-1323 analisadas · 1315 com resultado
+Última atualização: 2026-12-14 00:12:14 UTC
+1324 analisadas · 1316 com resultado
 
-22:39:59 19:10 Central Park: analisada e com resultado.
-22:41:28 12:26 Yarmouth: analisada e com resultado.
 22:43:01 19:14 Monmore: analisada e com resultado.
 22:44:30 12:29 Doncaster: analisada e com resultado.
 22:46:02 19:14 Star Pelaw: analisada e com resultado.
@@ -61,16 +59,10 @@
 00:06:30 15:01 Hove: analisada e com resultado.
 00:07:59 19:50 Galway: analisada e com resultado.
 00:09:27 15:03 Lifford: analisada e com resultado.
+00:10:59 19:50 Mullingar: analisada e com resultado.
+00:12:14 Total guardado: 1324 corridas analisadas, 1316 com resultado.
 
 Últimas respostas do site:
-00:04:58 /results/blocks.sd?race_id=2240058&track_id=45&r_date=2026-12-12&r_tim -> 200
-00:06:14 /card/race.sd?race_id=2240234&r_date=2026-12-13 -> 404
-00:06:16 /card/blocks.sd?race_id=2240234&r_date=2026-12-13&blocks=form -> 200
-00:06:18 /card/blocks.sd?race_id=2240234&r_date=2026-12-13&blocks=form -> 200
-00:06:19 /results/blocks.sd?race_id=2240234&track_id=5&r_date=2026-12-13&blocks -> 200
-00:06:22 /results/blocks.sd?track_id=5&r_date=2026-12-13&r_time=15%3A01&blocks= -> 200
-00:06:24 /results/blocks.sd?race_id=2240234&track_id=5&r_date=2026-12-13&blocks -> 200
-00:06:25 /card/blocks.sd?race_id=2240234&track_id=5&r_date=2026-12-13&blocks=li -> 200
 00:06:29 /results/blocks.sd?race_id=2240234&track_id=5&r_date=2026-12-13&r_time -> 200
 00:07:45 /card/race.sd?race_id=2239199&r_date=2026-12-12 -> 404
 00:07:47 /card/blocks.sd?race_id=2239199&r_date=2026-12-12&blocks=form -> 200
@@ -88,3 +80,11 @@
 00:09:22 /results/blocks.sd?race_id=2240120&track_id=51&r_date=2026-12-13&block -> 200
 00:09:24 /card/blocks.sd?race_id=2240120&track_id=51&r_date=2026-12-13&blocks=l -> 200
 00:09:27 /results/blocks.sd?race_id=2240120&track_id=51&r_date=2026-12-13&r_tim -> 200
+00:10:46 /card/race.sd?race_id=2239207&r_date=2026-12-12 -> 404
+00:10:47 /card/blocks.sd?race_id=2239207&r_date=2026-12-12&blocks=form -> 200
+00:10:48 /card/blocks.sd?race_id=2239207&r_date=2026-12-12&blocks=form -> 200
+00:10:50 /results/blocks.sd?race_id=2239207&track_id=53&r_date=2026-12-12&block -> 200
+00:10:52 /results/blocks.sd?track_id=53&r_date=2026-12-12&r_time=19%3A50&blocks -> 200
+00:10:54 /results/blocks.sd?race_id=2239207&track_id=53&r_date=2026-12-12&block -> 200
+00:10:55 /card/blocks.sd?race_id=2239207&track_id=53&r_date=2026-12-12&blocks=l -> 200
+00:10:58 /results/blocks.sd?race_id=2239207&track_id=53&r_date=2026-12-12&r_tim -> 200
