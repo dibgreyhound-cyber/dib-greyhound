@@ -220,6 +220,8 @@ def lista_dia(data_str, get):
             corridas.append({"id": e["id"], "hora": e["hora"], "pista": nomes.get(slug) or slug.replace("-", " ").title(),
                              "num": str(i), "grade": "", "dist": 0, "clip": "", "tid": "", "slug": slug, "feita": e["feita"]})
     corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+    for _c in corridas:
+        PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())     # ensina nomes completos de pistas novas
     tent[0]["Achados"] = len(corridas)
     return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista)}
 
@@ -288,6 +290,49 @@ def _fmt_brt_data(iso):
 
 FICHA_DIAG = {}    # amostra do que a ficha trouxe (aparece no teste do menu)
 
+# Nomes completos das pistas, como o histórico/calibração (site antigo) os gravou. A ficha nova usa abreviações ("Sheff", "Newc", "Notts (T)").
+PISTAS_CONHECIDAS = {
+    "CENTRAL PARK", "CLONMEL", "CORK", "DERRY", "DONCASTER", "DRUMBO PARK", "DUNDALK", "DUNSTALL PARK", "ENNISCORTHY", "GALWAY",
+    "HARLOW", "HOVE", "KILKENNY", "KINSLEY", "LIFFORD", "LIMERICK", "MONMORE", "MULLINGAR", "NEWBRIDGE", "NEWCASTLE", "NOTTINGHAM",
+    "ROMFORD", "SHEFFIELD", "SHELBOURNE PARK", "STAR PELAW", "SUNDERLAND", "THURLES", "TOWCESTER", "TRALEE", "VALLEY", "WATERFORD",
+    "YARMOUTH", "YOUGHAL", "PERRY BARR", "SWINDON", "PETERBOROUGH", "POOLE", "CRAYFORD", "HENLOW", "PELAW GRANGE", "BELLE VUE",
+    "OXFORD", "HALL GREEN", "MILDENHALL", "SUFFOLK DOWNS", "BRIGHTON", "CURRAGH", "HAROLDS CROSS", "LONGFORD", "ROSCOMMON", "KINSALE",
+    "TIPPERARY", "BRIDGEND", "OWLERTON", "PORTLAOISE", "ARDFERT", "BRIGHTON & HOVE"}
+_ALIAS_PISTA = {"NOTTS": "NOTTINGHAM", "SLAND": "SUNDERLAND", "WFORD": "WATERFORD", "CENPK": "CENTRAL PARK", "CPARK": "CENTRAL PARK",
+                "SPELAW": "STAR PELAW", "SHELPK": "SHELBOURNE PARK", "DUNPK": "DUNSTALL PARK", "DRUMBO": "DRUMBO PARK", "SHELB": "SHELBOURNE PARK",
+                "DUNST": "DUNSTALL PARK", "PBORO": "PETERBOROUGH", "OWLERTON": "SHEFFIELD", "BELLEV": "BELLE VUE"}
+PISTAS_SEM_MAPA = set()
+
+
+def pista_completa(txt):
+    """'Sheff' -> 'SHEFFIELD'; 'Notts (T)' -> 'NOTTINGHAM' (o '(T)' de trial sai: a classe T já marca isso). Sem correspondência única: devolve o texto em maiúsculas."""
+    raw = re.sub(r"\s*\(T\)\s*$", "", str(txt or "").strip(), flags=re.I)
+    k = re.sub(r"[^A-Za-z]", "", raw).upper()
+    if not k:
+        return ""
+    if k in _ALIAS_PISTA:
+        return _ALIAS_PISTA[k]
+    conhecidas = {re.sub(r"[^A-Z]", "", p): p for p in PISTAS_CONHECIDAS}
+    if k in conhecidas:
+        return conhecidas[k]
+    pref = [p for kk, p in conhecidas.items() if kk.startswith(k)]
+    if len(pref) == 1:
+        return pref[0]
+    sub = []
+    for kk, p in conhecidas.items():
+        if kk[0] != k[0]:
+            continue
+        i = 0
+        for ch in kk:
+            if i < len(k) and ch == k[i]:
+                i += 1
+        if i == len(k):
+            sub.append(p)
+    if len(sub) == 1:
+        return sub[0]
+    PISTAS_SEM_MAPA.add(raw)
+    return raw.upper()
+
 
 def ler_ficha(h, dist_ref=None):
     """Tabela 'Career form' -> lista de corridas já no formato do norm_run do app.
@@ -335,7 +380,7 @@ def ler_ficha(h, dist_ref=None):
                     d["dist"] = str(int(dist_ref))
                     FICHA_DIAG["dist_inferida"] = FICHA_DIAG.get("dist_inferida", 0) + 1
             runs.append({
-                "date": datetime(int(iso[:4]), int(iso[5:7]), int(iso[8:10])), "date_str": iso, "track": d["track"],
+                "date": datetime(int(iso[:4]), int(iso[5:7]), int(iso[8:10])), "date_str": iso, "track": pista_completa(d["track"]), "track_txt": d["track"],
                 "dist": _f(d["dist"]), "grade": d["grade"].strip().upper(), "trap": _int(d["trp"]),
                 "split": _f(d["split"]), "bends": re.sub(r"\D", "", d["bends"]),
                 "fin": _int(d["pos"]), "by": _lengths(d["by"]), "wntm": _f(d["wntm"]),
