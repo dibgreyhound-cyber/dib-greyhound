@@ -1914,7 +1914,7 @@ def mostrar_form(c):
         st.markdown(f"{badge(dog['trap'])} **{dog['name']}**" + (f" · {dog['brt_txt']}" if dog.get("brt_txt") else ""), unsafe_allow_html=True)
         rows = []
         for n in dog["runs"][:5]:    # como no site: só as 5 últimas corridas
-            rows.append([n.get("data_txt") or n["date_str"], n["track"], f"{int(n['dist'])}m" if n["dist"] else "", n["trap"] or "",
+            rows.append([n.get("data_txt") or n["date_str"], n.get("track_txt") or n["track"], f"{int(n['dist'])}m" if n["dist"] else "", n["trap"] or "",
                          n["split"] or "", n["bends"], n.get("pos_txt", ""), n.get("by_txt", ""), n.get("winsec", ""), n["remarks"],
                          n["wntm"] or "", n["gng"], n["weight"] or "", n.get("sp", ""), n["grade"], n["caltm"] or ""])
         if rows:
@@ -1959,6 +1959,7 @@ def autoteste_site_novo(data_str):
              + " | corridas lidas=" + str(dib_site.FICHA_DIAG.get("n_runs")))
     for _r in (dib_site.FICHA_DIAG.get("linhas") or [])[:3]:
         L.append(f"  linha ({len(_r)} células): {_r}")
+    L.append("PISTAS SEM MAPA (abreviação não reconhecida): " + str(sorted(dib_site.PISTAS_SEM_MAPA)))
     L.append("FICHA sem distância na tabela (linhas): " + str(dib_site.FICHA_DIAG.get("sem_dist")) + " | distância inferida pelo tempo: " + str(dib_site.FICHA_DIAG.get("dist_inferida")))
     L.append("FICHA HTML da 1ª linha: " + str(dib_site.FICHA_DIAG.get("html_linha")))
     if cartao:
