@@ -1,8 +1,6 @@
-Última atualização: 2026-12-15 13:34:25 UTC
-1349 analisadas · 1338 com resultado
+Última atualização: 2026-12-15 14:16:01 UTC
+1350 analisadas · 1339 com resultado
 
-12:15:54 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
-12:16:12 12:04 Tralee: analisada e com resultado.
 12:17:29 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 12:17:32 11:27 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
 12:18:50 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,17 +59,10 @@
 13:34:25 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 13:34:25 3 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 13:34:25 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+14:14:29 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+14:14:46 13:26 Newcastle: analisada e com resultado.
 
 Últimas respostas do site:
-13:23:58 /results/2026-12-15/newcastle/2240446 -> 200
-13:25:17 /racecards/2026-12-14 -> 200
-13:25:19 /results/2026-12-15/newcastle/2240444 -> 200
-13:25:20 /results/2026-12-15/newcastle/2240444 -> 200
-13:26:38 /racecards/2026-12-14 -> 200
-13:26:40 /results/2026-12-15/newcastle/2240448 -> 200
-13:26:41 /results/2026-12-15/newcastle/2240448 -> 200
-13:27:59 /racecards/2026-12-14 -> 200
-13:28:00 /racecards/2026-12-15/sheffield/2240545 -> 200
 13:28:02 /dogs/578338/dog -> 200
 13:28:05 /dogs/587310/dog -> 200
 13:28:07 /dogs/579391/dog -> 200
@@ -88,3 +79,12 @@
 13:32:05 /results/2026-12-15/newcastle/2240448 -> 200
 13:33:23 /racecards/2026-12-14 -> 200
 13:34:25 /racecards/2026-12-14 -> 200
+14:14:29 /racecards/2026-12-14 -> 200
+14:14:31 /racecards/2026-12-15/newcastle/2240451 -> 200
+14:14:33 /dogs/596231/dog -> 200
+14:14:35 /dogs/596206/dog -> 200
+14:14:37 /dogs/599877/dog -> 200
+14:14:39 /dogs/590967/dog -> 200
+14:14:41 /dogs/602615/dog -> 200
+14:14:43 /dogs/601235/dog -> 200
+14:14:46 /results/2026-12-15/newcastle/2240451 -> 200
