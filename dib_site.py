@@ -252,34 +252,50 @@ def _fmt_brt_data(iso):
         return ""
 
 
+FICHA_DIAG = {}    # amostra do que a ficha trouxe (aparece no teste do menu)
+
+
 def ler_ficha(h):
-    """Tabela 'Career form' -> lista de corridas já no formato do norm_run do app."""
+    """Tabela 'Career form' -> lista de corridas já no formato do norm_run do app.
+    Colunas do site: Date Track Dist Trp Split Bends Pos By 1st/2nd Remarks WnTm Gng Wght SP Grade CalTm.
+    Se a linha tiver número de células diferente do cabeçalho (células extras/mescladas), lê as 8 primeiras da esquerda e as 7 últimas da direita."""
     runs = []
+    FICHA_DIAG.clear()
     for tb in tabelas(h):
         head = [x.strip() for x in tb["head"]]
         hl = [x.lower() for x in head]
         if "caltm" not in hl or "remarks" not in hl:
             continue
+        FICHA_DIAG["head"] = head
+        FICHA_DIAG["linhas"] = [r for r in tb["rows"][:3]]
+        FICHA_DIAG["n_linhas"] = len(tb["rows"])
         ix = {n: hl.index(n) for n in hl}
-        def col(row, nome):
-            i = ix.get(nome)
-            return row[i] if i is not None and i < len(row) else ""
         for row in tb["rows"]:
-            if len(row) < len(head) - 1:
+            if len(row) < 15:
                 continue
-            iso = _data_iso(col(row, "date"))
+            if len(row) == len(head):
+                g = lambda nome: row[ix[nome]] if nome in ix else ""
+                d = {"date": g("date"), "track": g("track"), "dist": g("dist"), "trp": g("trp"), "split": g("split"),
+                     "bends": g("bends"), "pos": g("pos"), "by": g("by"), "winsec": g("1st/2nd"), "remarks": g("remarks"),
+                     "wntm": g("wntm"), "gng": g("gng"), "wght": g("wght"), "sp": g("sp"), "grade": g("grade"), "caltm": g("caltm")}
+            else:
+                d = {"date": row[0], "track": row[1], "dist": row[2], "trp": row[3], "split": row[4], "bends": row[5], "pos": row[6],
+                     "by": row[7], "winsec": " ".join(row[8:-7]), "remarks": row[-7], "wntm": row[-6], "gng": row[-5],
+                     "wght": row[-4], "sp": row[-3], "grade": row[-2], "caltm": row[-1]}
+            iso = _data_iso(d["date"])
             if not iso:
                 continue
             runs.append({
-                "date": datetime(int(iso[:4]), int(iso[5:7]), int(iso[8:10])), "date_str": iso, "track": col(row, "track"),
-                "dist": _f(col(row, "dist")), "grade": col(row, "grade").strip().upper(), "trap": _int(col(row, "trp")),
-                "split": _f(col(row, "split")), "bends": re.sub(r"\D", "", col(row, "bends")),
-                "fin": _int(col(row, "pos")), "by": _lengths(col(row, "by")), "wntm": _f(col(row, "wntm")),
-                "gng": col(row, "gng"), "weight": _f(col(row, "wght")), "remarks": col(row, "remarks"),
-                "caltm": _f(col(row, "caltm")), "sp": col(row, "sp"),
-                "pos_txt": col(row, "pos"), "by_txt": col(row, "by"), "winsec": col(row, "1st/2nd"), "data_txt": col(row, "date"),
+                "date": datetime(int(iso[:4]), int(iso[5:7]), int(iso[8:10])), "date_str": iso, "track": d["track"],
+                "dist": _f(d["dist"]), "grade": d["grade"].strip().upper(), "trap": _int(d["trp"]),
+                "split": _f(d["split"]), "bends": re.sub(r"\D", "", d["bends"]),
+                "fin": _int(d["pos"]), "by": _lengths(d["by"]), "wntm": _f(d["wntm"]),
+                "gng": d["gng"], "weight": _f(d["wght"]), "remarks": d["remarks"],
+                "caltm": _f(d["caltm"]), "sp": d["sp"],
+                "pos_txt": d["pos"], "by_txt": d["by"], "winsec": d["winsec"], "data_txt": d["date"],
             })
         break
+    FICHA_DIAG["n_runs"] = len(runs)
     return runs
 
 
