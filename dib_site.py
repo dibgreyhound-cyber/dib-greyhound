@@ -250,6 +250,31 @@ def completar_meta_pista(corridas, data_str, slug, get):
     return n
 
 
+# ---------------------------------------------------------------- Post Pick (página da reunião: "Post pick traps 6, 5, 1")
+_CACHE_PP = {}
+
+
+def post_pick_pista(data_str, slug, get, ttl=300):
+    """{'11:01': '6-5-1', ...} com o Post Pick de cada corrida da pista, lido da página da reunião."""
+    ch = (data_str, slug)
+    c = _CACHE_PP.get(ch)
+    if c and time.time() - c[0] < ttl:
+        return c[1]
+    r = get(f"{BASE}/racecards/{data_str}/{slug}")
+    out = {}
+    if r is not None and r.status_code == 200:
+        t = texto(r.text)
+        marcas = list(re.finditer(r"(\d{1,2}:\d{2})\s+Race\s+\d+", t))
+        for i, m in enumerate(marcas):
+            seg = t[m.end(): marcas[i + 1].start() if i + 1 < len(marcas) else len(t)]
+            p = re.search(r"Post pick:?\s*traps\s+([1-6])\s*,\s*([1-6])\s*,\s*([1-6])", seg, re.I)
+            if p:
+                out[_hhmm(m.group(1))] = "-".join(p.groups())
+        if out:
+            _CACHE_PP[ch] = (time.time(), out)
+    return out
+
+
 # ---------------------------------------------------------------- ficha do galgo (histórico)
 _CACHE_FICHA = {}
 
