@@ -37,9 +37,9 @@ def payload(h):
     return "".join(partes)
 
 
-def array_apos(p, chave):
+def array_apos(p, chave, inicio=0):
     """Lê o array JSON que vem depois de "chave":[ no payload (com contagem de colchetes, respeitando textos)."""
-    i = p.find('"%s":[' % chave)
+    i = p.find('"%s":[' % chave, inicio)
     if i < 0:
         return None
     j = p.index("[", i)
@@ -62,6 +62,44 @@ def array_apos(p, chave):
         return json.loads(p[j:k + 1])
     except Exception:
         return None
+
+
+def todos_arrays(p, chave):
+    """Todos os arrays "chave":[...] do payload (o site pode repetir a lista de galgos em formatos diferentes)."""
+    out, i = [], 0
+    while True:
+        i = p.find('"%s":[' % chave, i)
+        if i < 0:
+            break
+        a = array_apos(p, chave, i)
+        if isinstance(a, list):
+            out.append(a)
+        i += 1
+    return out
+
+
+N_RUNS_MODELO = 5   # o site antigo entregava só as 5 últimas corridas de cada galgo; todo o modelo foi validado assim. A ficha nova traz a carreira inteira: o app corta nas 5 últimas.
+
+NOME_DIAG = []     # de onde veio o nome de cada galgo quando não veio direto em dogName
+
+
+def _nome_galgo(rn, p):
+    """dogName -> outras chaves -> mesmo dogId em outro trecho do payload -> slug em maiúsculas/minúsculas."""
+    n = rn.get("dogName") or rn.get("name")
+    if isinstance(rn.get("dog"), dict):
+        n = n or rn["dog"].get("name") or rn["dog"].get("dogName")
+    if n:
+        return str(n), "direto"
+    did = str(rn.get("dogId") or "")
+    if did:
+        m = re.search(r'"dogId":"?%s"?[^{}]{0,400}?"(?:dogName|name)":"([^"]+)"' % re.escape(did), p) or \
+            re.search(r'"(?:dogName|name)":"([^"]+)"[^{}]{0,400}?"dogId":"?%s"?' % re.escape(did), p)
+        if m:
+            return m.group(1), "payload"
+    sl = str(rn.get("dogSlug") or "")
+    if sl:
+        return " ".join(w.capitalize() for w in sl.split("-")), "slug"
+    return "Desconhecido", "nenhum"
 
 
 class _Tabelas(HTMLParser):
@@ -415,9 +453,13 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
         raise RuntimeError(f"cartão da corrida: status {r.status_code if r is not None else 'sem resposta'}")
     h = r.text or ""
     p = payload(h)
-    runners = array_apos(p, "runners")
-    if not isinstance(runners, list) or not runners:
+    cand = [a for a in todos_arrays(p, "runners") if a and isinstance(a[0], dict)]
+    if not cand:
         raise RuntimeError("cartão sem lista de galgos (runners)")
+    # a lista mais completa (mais galgos com nome e melhor tempo) é a que vale
+    runners = max(cand, key=lambda a: (sum(1 for x in a if isinstance(x, dict) and x.get("dogName")),
+                                       sum(1 for x in a if isinstance(x, dict) and x.get("bestTime")), len(a)))
+    NOME_DIAG.clear()
     t = texto(h)
     meta = meta_do_texto(t) or {}
     out = []
@@ -427,15 +469,20 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
         trap = _int(rn.get("trap")) or 0
         if rn.get("vacant") or not rn.get("dogId"):
             continue
-        runs = ficha_do_galgo(rn.get("dogId"), rn.get("dogSlug"), get, dist_ref=float(meta.get("dist") or 0) or None)
+        runs_todas = ficha_do_galgo(rn.get("dogId"), rn.get("dogSlug"), get, dist_ref=float(meta.get("dist") or 0) or None)
+        runs_todas = sorted(runs_todas, key=lambda x: x.get("date_str") or "", reverse=True)
+        runs = runs_todas[:N_RUNS_MODELO]
         brt = _f(rn.get("bestTime"))
         brt_txt = ""
         if brt:
-            for x in runs:
+            for x in runs_todas:       # o BRT pode ser mais antigo que as 5 últimas corridas
                 if x.get("caltm") and abs(x["caltm"] - brt) < 0.005:
                     brt_txt = f"BRT: {brt:.2f} {x.get('grade', '')} ({_fmt_brt_data(x['date_str'])})"
                     break
-        out.append({"name": rn.get("dogName") or "Desconhecido", "trap": trap, "peso_atual": None, "runs": runs,
+        _nome, _orig = _nome_galgo(rn, p)
+        if _orig != "direto":
+            NOME_DIAG.append(f"T{trap}: {_nome} ({_orig})")
+        out.append({"name": _nome, "trap": trap, "peso_atual": None, "runs": runs,
                     "brt": brt, "brt_txt": brt_txt, "odds_pre": str(rn.get("forecast") or ""),
                     "reserva": bool(rn.get("reserve") or rn.get("spare"))})
     if not out:
