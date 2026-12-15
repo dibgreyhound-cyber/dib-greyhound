@@ -502,8 +502,9 @@ def tempo_limpo(R, ctx, mtime=None):
     # SEM pisos nem travas: cada corrida recebe TODOS os descontos dos seus remarks (a maior interferência + interf_resto das demais; largada lenta; vale o maior).
     w = np.ones(len(vals)) / len(vals)   # SEM peso de recencia: media simples
     n_excl = (len(info) - len(usar) if len(usar) != len(info) else 0)
-    # TADJ = MELHOR tempo do galgo depois dos descontos: corrida limpa vale o tempo dela; corrida com trombada/bloqueio/largada lenta
-    # recebe o desconto da ocasião; o Tadj é o menor desses tempos (nunca maior que o melhor tempo real). Pisos acima continuam valendo.
+    # novo-1j: TADJ = MÉDIA dos tempos ajustados (cada corrida com TODOS os descontos dos seus remarks, sem teto) = tempo PROVÁVEL do galgo correndo livre.
+    #   Medido em 1.464 galgos (corrida livre seguinte): viés +0,01 s e erro médio 0,213 s; o "melhor ajustado" (mtime != None, abaixo) errava +0,20 s (otimista).
+    #   Nunca passa da Média Time (só há descontos). O app chama com mtime=None; o ramo "melhor ajustado" fica só para comparação.
     if mtime is not None:
         return min(vals), n_excl, float(np.mean(descs))
     v_med = float(np.dot(w, [D / t for t in vals]))
@@ -742,7 +743,7 @@ def analisar_galgo(dog, ctx):
     _b = dog.get("brt")
     d["brt_ov"] = _b if (_b and d.get("mtime") and abs(_b - d["mtime"]) <= 3.0) else None
 
-    d["tadj"], d["tadj_excl"], d["tadj_desc"] = tempo_limpo(R, ctx, d["mtime"])
+    d["tadj"], d["tadj_excl"], d["tadj_desc"] = tempo_limpo(R, ctx, None)   # novo-1j: Tadj = MÉDIA dos tempos ajustados (tempo provável correndo livre; viés +0,01 s contra +0,20 s do "melhor ajustado")
     d["tadj_excl"] = len(oficiais) - len(validas)
 
     # Recuperação: só corridas sem interferência
@@ -1153,7 +1154,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.10, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1i"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1j"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
