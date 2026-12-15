@@ -1226,7 +1226,7 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
         dist = float(pd.Series(ds_all).mode().iloc[0]) if ds_all else 480.0
     pp = _fmt_pp(pp_in) or _fmt_pp((meta_info or {}).get("post_pick", ""))
     if not pp and not silencioso and time.time() > st.session_state.get("pp_pausa", 0):   # sem Post Pick no lote (8 pedidos extras por corrida)
-        pp = _fmt_pp(buscar_post_pick(race_id, r_date)[0])
+        pp = _fmt_pp(buscar_post_pick(race_id, r_date, c)[0])
         if getattr(http().usuario, "ultimo_status", 200) in (580, 503, 429, 403):
             st.session_state["pp_pausa"] = time.time() + 180      # site limitando: não gasta pedidos com o Post Pick por 3 min
     ctx = {"dist": dist, "today": dib.parse_date(meta["r_date"]), "classe_n": dib.grade_num(classe),
@@ -1577,7 +1577,7 @@ def analisar(c, classe_in, dist_in, pp_in):
     if not p["pp"]:
         st.caption("Post Pick não encontrado automaticamente. Você pode digitar em ⚙️ Ajustes (ex: 1-2-5).")
         with st.expander("🔎 Diagnóstico do Post Pick (copie e cole no chat)", expanded=True):
-            diag = buscar_post_pick(c["id"], c["data"])[1]
+            diag = buscar_post_pick(c["id"], c["data"], c)[1]
             linhas = [f"corrida {c['id']} {c['data']}"]
             for d_ in diag:
                 linhas.append(f"{d_['Status']} | {d_['Endereço']} | chaves: {d_['Chaves']}")
@@ -1881,8 +1881,15 @@ def _preencher_split(real, c):
     return real       # o resultado do site novo já traz o split (coluna Sect)
 
 
-def buscar_post_pick(race_id, data_str):
-    return "", []     # o Post Pick do site antigo não existe mais; o site novo ainda não foi mapeado
+def buscar_post_pick(race_id, data_str, c=None):
+    """Post Pick do site novo: vem da página da reunião (já usada pela lista), um pedido por pista a cada 5 min."""
+    try:
+        if c and c.get("slug"):
+            pp = dib_site.post_pick_pista(data_str, c["slug"], _gt).get(c.get("hora") or "", "")
+            return pp, [{"Status": 200, "Endereço": f"/racecards/{data_str}/{c['slug']}", "Chaves": "Post pick", "Pistas": [f"{c.get('hora')}: {pp or '(não achei)'}"]}]
+    except Exception as e:
+        return "", [{"Status": "-", "Endereço": "post pick", "Chaves": f"erro {type(e).__name__}: {e}", "Pistas": []}]
+    return "", []
 
 
 
@@ -1906,7 +1913,7 @@ def mostrar_form(c):
             continue
         st.markdown(f"{badge(dog['trap'])} **{dog['name']}**" + (f" · {dog['brt_txt']}" if dog.get("brt_txt") else ""), unsafe_allow_html=True)
         rows = []
-        for n in dog["runs"]:
+        for n in dog["runs"][:5]:    # como no site: só as 5 últimas corridas
             rows.append([n.get("data_txt") or n["date_str"], n["track"], f"{int(n['dist'])}m" if n["dist"] else "", n["trap"] or "",
                          n["split"] or "", n["bends"], n.get("pos_txt", ""), n.get("by_txt", ""), n.get("winsec", ""), n["remarks"],
                          n["wntm"] or "", n["gng"], n["weight"] or "", n.get("sp", ""), n["grade"], n["caltm"] or ""])
