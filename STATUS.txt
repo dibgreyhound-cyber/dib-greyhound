@@ -1,5 +1,5 @@
-Última atualização: 2026-12-15 13:06:54 UTC
-1338 analisadas · 1328 com resultado
+Última atualização: 2026-12-15 13:17:56 UTC
+1345 analisadas · 1334 com resultado
 
 11:58:10 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 11:58:27 2026-12-15: 113 corridas na lista.
@@ -43,30 +43,44 @@
 12:25:18 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 13:05:22 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 13:05:39 12:18 Newcastle: analisada e com resultado.
+13:06:59 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:07:17 12:21 Tralee: analisada e com resultado.
+13:08:35 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:08:49 12:26 Sheffield: analisada e com resultado.
+13:10:07 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:10:22 12:34 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:11:39 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:11:56 12:38 Tralee: analisada e com resultado.
+13:13:13 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:13:28 12:42 Sheffield: analisada e com resultado.
+13:14:46 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:15:04 12:51 Newcastle: analisada e com resultado.
+13:16:21 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:16:40 12:54 Tralee: analisada e com resultado.
 
 Últimas respostas do site:
-12:19:53 /racecards/2026-12-15/sheffield/2240541 -> 200
-12:19:55 /dogs/593667/dog -> 200
-12:19:57 /dogs/592925/dog -> 200
-12:19:59 /dogs/603391/dog -> 200
-12:20:01 /dogs/597515/dog -> 200
-12:20:02 /dogs/581476/dog -> 200
-12:20:10 /dogs/596624/dog -> 200
-12:20:12 /results/2026-12-15/sheffield/2240541 -> 200
-12:21:34 /racecards/2026-12-14 -> 200
-12:21:35 /results/2026-12-15/newcastle/2240446 -> 200
-12:21:36 /results/2026-12-15/newcastle/2240446 -> 200
-12:22:55 /racecards/2026-12-14 -> 200
-12:22:57 /results/2026-12-15/newcastle/2240444 -> 200
-12:22:58 /results/2026-12-15/newcastle/2240444 -> 200
-12:24:16 /racecards/2026-12-14 -> 200
-12:25:18 /racecards/2026-12-14 -> 200
-13:05:22 /racecards/2026-12-14 -> 200
-13:05:24 /racecards/2026-12-15/newcastle/2240447 -> 200
-13:05:25 /dogs/593454/dog -> 200
-13:05:28 /dogs/588296/dog -> 200
-13:05:30 /dogs/598824/dog -> 200
-13:05:32 /dogs/580157/dog -> 200
-13:05:34 /dogs/590314/dog -> 200
-13:05:36 /dogs/591318/dog -> 200
-13:05:39 /results/2026-12-15/newcastle/2240447 -> 200
+13:13:17 /dogs/590436/dog -> 200
+13:13:19 /dogs/593936/dog -> 200
+13:13:21 /dogs/603393/dog -> 200
+13:13:23 /dogs/593562/dog -> 200
+13:13:25 /dogs/591258/dog -> 200
+13:13:28 /results/2026-12-15/sheffield/2240543 -> 200
+13:14:46 /racecards/2026-12-14 -> 200
+13:14:47 /racecards/2026-12-15/newcastle/2240449 -> 200
+13:14:49 /dogs/594934/dog -> 200
+13:14:52 /dogs/585909/dog -> 200
+13:14:54 /dogs/595262/dog -> 200
+13:14:56 /dogs/594147/dog -> 200
+13:14:58 /dogs/599344/dog -> 200
+13:15:01 /dogs/581772/dog -> 200
+13:15:04 /results/2026-12-15/newcastle/2240449 -> 200
+13:16:21 /racecards/2026-12-14 -> 200
+13:16:23 /racecards/2026-12-15/tralee/2240524 -> 200
+13:16:25 /dogs/598132/dog -> 200
+13:16:27 /dogs/593325/dog -> 200
+13:16:30 /dogs/586358/dog -> 200
+13:16:32 /dogs/598146/dog -> 200
+13:16:34 /dogs/594503/dog -> 200
+13:16:36 /dogs/599614/dog -> 200
+13:16:39 /results/2026-12-15/tralee/2240524 -> 200
+13:16:40 /results/2026-12-15/tralee/2240524 -> 200
