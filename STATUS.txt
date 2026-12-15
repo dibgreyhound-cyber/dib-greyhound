@@ -1,7 +1,6 @@
-Última atualização: 2026-12-15 14:48:00 UTC
+Última atualização: 2026-12-15 14:48:03 UTC
 1364 analisadas · 1353 com resultado
 
-13:28:17 13:17 Sheffield: analisada e com resultado.
 13:29:37 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 13:29:40 12:01 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
 13:30:58 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,6 +60,7 @@
 14:46:57 3 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 14:48:00 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 14:48:00 3 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+14:48:03 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
 14:38:46 /racecards/2026-12-14 -> 200
