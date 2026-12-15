@@ -290,15 +290,10 @@ def ler_ficha(h, dist_ref=None):
         for row in tb["rows"]:
             if len(row) < 15:
                 continue
-            if len(row) == len(head):
-                g = lambda nome: row[ix[nome]] if nome in ix else ""
-                d = {"date": g("date"), "track": g("track"), "dist": g("dist"), "trp": g("trp"), "split": g("split"),
-                     "bends": g("bends"), "pos": g("pos"), "by": g("by"), "winsec": g("1st/2nd"), "remarks": g("remarks"),
-                     "wntm": g("wntm"), "gng": g("gng"), "wght": g("wght"), "sp": g("sp"), "grade": g("grade"), "caltm": g("caltm")}
-            else:
-                d = {"date": row[0], "track": row[1], "dist": row[2], "trp": row[3], "split": row[4], "bends": row[5], "pos": row[6],
-                     "by": row[7], "winsec": " ".join(row[8:-7]), "remarks": row[-7], "wntm": row[-6], "gng": row[-5],
-                     "wght": row[-4], "sp": row[-3], "grade": row[-2], "caltm": row[-1]}
+            # posicional: o cabeçalho do site usa abreviações (Dis, Trp, Fin, Grd...) que não casam com os nomes; a ordem das colunas é fixa
+            d = {"date": row[0], "track": row[1], "dist": row[2], "trp": row[3], "split": row[4], "bends": row[5], "pos": row[6],
+                 "by": row[7], "winsec": " ".join(row[8:-7]), "remarks": row[-7], "wntm": row[-6], "gng": row[-5],
+                 "wght": row[-4], "sp": row[-3], "grade": row[-2], "caltm": row[-1]}
             iso = _data_iso(d["date"])
             if not iso:
                 continue
