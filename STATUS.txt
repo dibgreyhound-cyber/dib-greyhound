@@ -1,17 +1,6 @@
-Última atualização: 2026-12-15 13:29:32 UTC
+Última atualização: 2026-12-15 13:34:25 UTC
 1349 analisadas · 1338 com resultado
 
-12:06:41 11:29 Tralee: analisada e com resultado.
-12:07:59 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
-12:08:19 11:34 Sheffield: analisada e com resultado.
-12:09:40 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
-12:09:55 11:43 Newcastle: analisada e com resultado.
-12:11:12 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
-12:11:26 11:45 Tralee: analisada e com resultado.
-12:12:43 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
-12:13:02 11:52 Sheffield: analisada e com resultado.
-12:14:18 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
-12:14:37 12:01 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
 12:15:54 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 12:16:12 12:04 Tralee: analisada e com resultado.
 12:17:29 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,17 +50,19 @@
 13:26:41 12:34 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
 13:27:59 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 13:28:17 13:17 Sheffield: analisada e com resultado.
+13:29:37 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:29:40 12:01 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:30:58 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:30:58 3 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+13:32:00 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:32:05 12:34 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:33:23 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:33:23 3 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+13:34:25 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:34:25 3 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+13:34:25 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-13:22:28 /dogs/565320/loher-mabey -> 200
-13:22:30 /dogs/584271/outer-banks -> 200
-13:22:31 /dogs/583220/jasons-hope -> 200
-13:22:33 /dogs/574270/labana-curious -> 200
-13:22:35 /dogs/586363/toremore-duke -> 200
-13:22:37 /results/2026-12-15/tralee/2240525 -> 200
-13:22:38 /results/2026-12-15/tralee/2240525 -> 200
-13:23:56 /racecards/2026-12-14 -> 200
-13:23:57 /results/2026-12-15/newcastle/2240446 -> 200
 13:23:58 /results/2026-12-15/newcastle/2240446 -> 200
 13:25:17 /racecards/2026-12-14 -> 200
 13:25:19 /results/2026-12-15/newcastle/2240444 -> 200
@@ -88,3 +79,12 @@
 13:28:11 /dogs/597516/dog -> 200
 13:28:14 /dogs/594171/dog -> 200
 13:28:17 /results/2026-12-15/sheffield/2240545 -> 200
+13:29:37 /racecards/2026-12-14 -> 200
+13:29:39 /results/2026-12-15/newcastle/2240446 -> 200
+13:29:40 /results/2026-12-15/newcastle/2240446 -> 200
+13:30:58 /racecards/2026-12-14 -> 200
+13:32:00 /racecards/2026-12-14 -> 200
+13:32:04 /results/2026-12-15/newcastle/2240448 -> 200
+13:32:05 /results/2026-12-15/newcastle/2240448 -> 200
+13:33:23 /racecards/2026-12-14 -> 200
+13:34:25 /racecards/2026-12-14 -> 200
