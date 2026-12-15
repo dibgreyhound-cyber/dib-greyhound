@@ -1,4 +1,4 @@
-Última atualização: 2026-12-15 12:21:27 UTC
+Última atualização: 2026-12-15 12:25:18 UTC
 1337 analisadas · 1327 com resultado
 
 11:58:10 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
@@ -32,16 +32,17 @@
 12:18:50 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 12:19:52 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 12:20:12 12:09 Sheffield: analisada e com resultado.
+12:21:34 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+12:21:37 12:01 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
+12:22:55 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+12:22:58 11:27 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
+12:24:16 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+12:24:16 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+12:25:18 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+12:25:18 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+12:25:18 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-12:14:36 /results/2026-12-15/newcastle/2240446 -> 200
-12:14:37 /results/2026-12-15/newcastle/2240446 -> 200
-12:15:54 /racecards/2026-12-14 -> 200
-12:15:56 /racecards/2026-12-15/tralee/2240521 -> 200
-12:15:58 /dogs/565906/loher-tiger -> 200
-12:15:59 /dogs/588055/killahan-colin -> 200
-12:16:03 /dogs/597816/savage-girl -> 200
-12:16:05 /dogs/594546/shronedraugh-jim -> 200
 12:16:06 /dogs/597735/bowies-choice -> 200
 12:16:08 /dogs/565610/millridge-lily -> 200
 12:16:10 /results/2026-12-15/tralee/2240521 -> 200
@@ -59,3 +60,11 @@
 12:20:02 /dogs/581476/dog -> 200
 12:20:10 /dogs/596624/dog -> 200
 12:20:12 /results/2026-12-15/sheffield/2240541 -> 200
+12:21:34 /racecards/2026-12-14 -> 200
+12:21:35 /results/2026-12-15/newcastle/2240446 -> 200
+12:21:36 /results/2026-12-15/newcastle/2240446 -> 200
+12:22:55 /racecards/2026-12-14 -> 200
+12:22:57 /results/2026-12-15/newcastle/2240444 -> 200
+12:22:58 /results/2026-12-15/newcastle/2240444 -> 200
+12:24:16 /racecards/2026-12-14 -> 200
+12:25:18 /racecards/2026-12-14 -> 200
