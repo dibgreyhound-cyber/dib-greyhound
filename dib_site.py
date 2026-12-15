@@ -147,6 +147,15 @@ AVISOS = []    # textos de data estranhos vistos na ficha (aparecem no teste do 
 def _data_iso(s):
     """'10 Dec 2026' -> '2026-12-10' (valida o dia; se o texto vier com um número grudado, como '35 Dec 2026', usa o último dígito)."""
     txt = str(s or "")
+    m0 = re.search(r"(\d{2})/(\d{2})(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})", txt)   # '08/12' + '8 Dec 2026'
+    if m0:
+        mes0 = _MES.get(m0.group(4).title())
+        if mes0 and int(m0.group(2)) == mes0:
+            try:
+                datetime(int(m0.group(5)), mes0, int(m0.group(1)))
+                return f"{int(m0.group(5)):04d}-{mes0:02d}-{int(m0.group(1)):02d}"
+            except ValueError:
+                pass
     for m in re.finditer(r"(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})", txt):
         mes = _MES.get(m.group(2).title())
         if not mes:
@@ -255,7 +264,7 @@ def _fmt_brt_data(iso):
 FICHA_DIAG = {}    # amostra do que a ficha trouxe (aparece no teste do menu)
 
 
-def ler_ficha(h):
+def ler_ficha(h, dist_ref=None):
     """Tabela 'Career form' -> lista de corridas já no formato do norm_run do app.
     Colunas do site: Date Track Dist Trp Split Bends Pos By 1st/2nd Remarks WnTm Gng Wght SP Grade CalTm.
     Se a linha tiver número de células diferente do cabeçalho (células extras/mescladas), lê as 8 primeiras da esquerda e as 7 últimas da direita."""
@@ -267,6 +276,14 @@ def ler_ficha(h):
         if "caltm" not in hl or "remarks" not in hl:
             continue
         FICHA_DIAG["head"] = head
+        try:
+            _i = h.lower().find("caltm")
+            _t0 = h.rfind("<table", 0, _i)
+            _tr = re.findall(r"<tr\b.*?</tr>", h[_t0:_t0 + 60000], re.S | re.I)
+            _lin = next((x for x in _tr if "<td" in x.lower()), "")
+            FICHA_DIAG["html_linha"] = re.sub(r"\s+", " ", _lin)[:2200]
+        except Exception:
+            pass
         FICHA_DIAG["linhas"] = [r for r in tb["rows"][:3]]
         FICHA_DIAG["n_linhas"] = len(tb["rows"])
         ix = {n: hl.index(n) for n in hl}
@@ -285,6 +302,18 @@ def ler_ficha(h):
             iso = _data_iso(d["date"])
             if not iso:
                 continue
+            if _f(d["dist"]) is None:
+                FICHA_DIAG["sem_dist"] = FICHA_DIAG.get("sem_dist", 0) + 1
+                for _c in row[1:]:
+                    _m = re.fullmatch(r"(\d{3,4})\s*m?", _c.strip())
+                    if _m and 250 <= int(_m.group(1)) <= 1000:
+                        d["dist"] = _m.group(1)
+                        break
+                # ainda vazia: só se o tempo calculado for compatível com a distância de HOJE (14,8 a 17,8 m/s) assume essa distância
+                _ct = _f(d["caltm"])
+                if _f(d["dist"]) is None and dist_ref and _ct and 14.8 <= dist_ref / _ct <= 17.8:
+                    d["dist"] = str(int(dist_ref))
+                    FICHA_DIAG["dist_inferida"] = FICHA_DIAG.get("dist_inferida", 0) + 1
             runs.append({
                 "date": datetime(int(iso[:4]), int(iso[5:7]), int(iso[8:10])), "date_str": iso, "track": d["track"],
                 "dist": _f(d["dist"]), "grade": d["grade"].strip().upper(), "trap": _int(d["trp"]),
@@ -299,15 +328,15 @@ def ler_ficha(h):
     return runs
 
 
-def ficha_do_galgo(dog_id, slug, get, ttl=900):
-    chave = str(dog_id)
+def ficha_do_galgo(dog_id, slug, get, ttl=900, dist_ref=None):
+    chave = f"{dog_id}:{int(dist_ref or 0)}"
     c = _CACHE_FICHA.get(chave)
     if c and time.time() - c[0] < ttl:
         return c[1]
     r = get(f"{BASE}/dogs/{dog_id}/{slug or 'dog'}")
     if r is None or r.status_code != 200:
         r = get(f"{BASE}/dogs/{dog_id}")
-    runs = ler_ficha(r.text) if (r is not None and r.status_code == 200) else []
+    runs = ler_ficha(r.text, dist_ref) if (r is not None and r.status_code == 200) else []
     if runs:
         _CACHE_FICHA[chave] = (time.time(), runs)
     return runs
@@ -333,7 +362,7 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
         trap = _int(rn.get("trap")) or 0
         if rn.get("vacant") or not rn.get("dogId"):
             continue
-        runs = ficha_do_galgo(rn.get("dogId"), rn.get("dogSlug"), get)
+        runs = ficha_do_galgo(rn.get("dogId"), rn.get("dogSlug"), get, dist_ref=float(meta.get("dist") or 0) or None)
         brt = _f(rn.get("bestTime"))
         brt_txt = ""
         if brt:
