@@ -1,5 +1,5 @@
-Última atualização: 2026-12-15 12:25:18 UTC
-1337 analisadas · 1327 com resultado
+Última atualização: 2026-12-15 13:06:54 UTC
+1338 analisadas · 1328 com resultado
 
 11:58:10 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 11:58:27 2026-12-15: 113 corridas na lista.
@@ -41,17 +41,10 @@
 12:25:18 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
 12:25:18 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 12:25:18 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+13:05:22 2026-12-14: lista de corridas indisponível; tento de novo mais tarde.
+13:05:39 12:18 Newcastle: analisada e com resultado.
 
 Últimas respostas do site:
-12:16:06 /dogs/597735/bowies-choice -> 200
-12:16:08 /dogs/565610/millridge-lily -> 200
-12:16:10 /results/2026-12-15/tralee/2240521 -> 200
-12:16:11 /results/2026-12-15/tralee/2240521 -> 200
-12:17:29 /racecards/2026-12-14 -> 200
-12:17:31 /results/2026-12-15/newcastle/2240444 -> 200
-12:17:32 /results/2026-12-15/newcastle/2240444 -> 200
-12:18:50 /racecards/2026-12-14 -> 200
-12:19:52 /racecards/2026-12-14 -> 200
 12:19:53 /racecards/2026-12-15/sheffield/2240541 -> 200
 12:19:55 /dogs/593667/dog -> 200
 12:19:57 /dogs/592925/dog -> 200
@@ -68,3 +61,12 @@
 12:22:58 /results/2026-12-15/newcastle/2240444 -> 200
 12:24:16 /racecards/2026-12-14 -> 200
 12:25:18 /racecards/2026-12-14 -> 200
+13:05:22 /racecards/2026-12-14 -> 200
+13:05:24 /racecards/2026-12-15/newcastle/2240447 -> 200
+13:05:25 /dogs/593454/dog -> 200
+13:05:28 /dogs/588296/dog -> 200
+13:05:30 /dogs/598824/dog -> 200
+13:05:32 /dogs/580157/dog -> 200
+13:05:34 /dogs/590314/dog -> 200
+13:05:36 /dogs/591318/dog -> 200
+13:05:39 /results/2026-12-15/newcastle/2240447 -> 200
