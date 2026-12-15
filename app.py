@@ -1952,6 +1952,16 @@ def autoteste_site_novo(data_str):
              + " | corridas lidas=" + str(dib_site.FICHA_DIAG.get("n_runs")))
     for _r in (dib_site.FICHA_DIAG.get("linhas") or [])[:3]:
         L.append(f"  linha ({len(_r)} células): {_r}")
+    L.append("FICHA sem distância na tabela (linhas): " + str(dib_site.FICHA_DIAG.get("sem_dist")) + " | distância inferida pelo tempo: " + str(dib_site.FICHA_DIAG.get("dist_inferida")))
+    L.append("FICHA HTML da 1ª linha: " + str(dib_site.FICHA_DIAG.get("html_linha")))
+    if cartao:
+        for _suf in ("/form", "?tab=form", "/smart-view"):
+            try:
+                _rr = _gt(f"{BASE}/racecards/{data_str}/{cartao['slug']}/{cartao['id']}{_suf}")
+                _tt = dib_site.texto(_rr.text) if _rr is not None else ""
+                L.append(f"PROBE cartão{_suf}: status {_rr.status_code if _rr is not None else '-'} | {len(_tt)} car. | tem 'Best recent': {'Best recent' in _tt} | tem 'CALTM': {'CALTM' in _tt.upper()}")
+            except Exception as e:
+                L.append(f"PROBE cartão{_suf}: ERRO {type(e).__name__}")
     if feita:
         try:
             lin, det = dib_site.resultado_novo(feita["id"], data_str, feita["slug"], _gt)
