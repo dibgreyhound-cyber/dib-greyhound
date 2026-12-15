@@ -1948,6 +1948,10 @@ def autoteste_site_novo(data_str):
         except Exception as e:
             L.append(f"CARTAO {cartao['id']}: ERRO {type(e).__name__}: {e}")
     L.append("AVISOS DE DATA NA FICHA: " + str(dib_site.AVISOS[:6]))
+    L.append("FICHA (última lida): cabeçalho=" + str(dib_site.FICHA_DIAG.get("head")) + " | linhas na tabela=" + str(dib_site.FICHA_DIAG.get("n_linhas"))
+             + " | corridas lidas=" + str(dib_site.FICHA_DIAG.get("n_runs")))
+    for _r in (dib_site.FICHA_DIAG.get("linhas") or [])[:3]:
+        L.append(f"  linha ({len(_r)} células): {_r}")
     if feita:
         try:
             lin, det = dib_site.resultado_novo(feita["id"], data_str, feita["slug"], _gt)
