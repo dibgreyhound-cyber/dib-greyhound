@@ -141,12 +141,34 @@ def _lengths(x):
         return None
 
 
+AVISOS = []    # textos de data estranhos vistos na ficha (aparecem no teste do menu)
+
+
 def _data_iso(s):
-    m = re.search(r"(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})", str(s or ""))
-    if m and m.group(2).title() in _MES:
-        return f"{int(m.group(3)):04d}-{_MES[m.group(2).title()]:02d}-{int(m.group(1)):02d}"
-    m = re.search(r"\d{4}-\d{2}-\d{2}", str(s or ""))
-    return m.group(0) if m else ""
+    """'10 Dec 2026' -> '2026-12-10' (valida o dia; se o texto vier com um número grudado, como '35 Dec 2026', usa o último dígito)."""
+    txt = str(s or "")
+    for m in re.finditer(r"(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})", txt):
+        mes = _MES.get(m.group(2).title())
+        if not mes:
+            continue
+        dia, ano = int(m.group(1)), int(m.group(3))
+        if dia > 31 or dia < 1:
+            AVISOS.append(txt[:60])
+            dia = dia % 10
+        try:
+            datetime(ano, mes, dia)
+        except ValueError:
+            AVISOS.append(txt[:60])
+            continue
+        return f"{ano:04d}-{mes:02d}-{dia:02d}"
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", txt)
+    if m:
+        try:
+            datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            return m.group(0)
+        except ValueError:
+            pass
+    return ""
 
 
 # ---------------------------------------------------------------- lista do dia
