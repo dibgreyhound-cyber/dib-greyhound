@@ -11,6 +11,8 @@ Novidades desta versao:
 import re
 import time
 import threading
+from concurrent.futures import ThreadPoolExecutor
+import queue
 import json
 import urllib.parse
 import os
@@ -139,30 +141,53 @@ if not hasattr(dib, "HTTP_LOG"): dib.HTTP_LOG = []   # últimas respostas do sit
 
 
 class _Http:
+    """Conexão com o site. Várias sessões em reserva (uma por pedido simultâneo): as fichas dos galgos e o pré-carregamento
+    pedem em paralelo, e uma sessão do curl_cffi não deve atender duas threads ao mesmo tempo."""
+    MAX_RESERVA = 6
+
     def __init__(self):
-        # O impersonate="chrome120" já cuida de todo o disfarce de TLS e User-Agent perfeitamente
-        self.s = curl_requests.Session(impersonate="chrome120")
-        self.s.headers.update({
-            "Accept": "application/json, text/plain, */*",
-            "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8",
-            "Referer": BASE + "/",
-            "Origin": BASE,
-        })
-        self.pronto = False
+        self.pool = queue.LifoQueue()
         self.ultimo_status = None
         self.lock = threading.Lock()
         self.ult_pedido = 0.0
+        self.pool.put(self._criar(aquecer=False))      # a 1ª sessão é aquecida no 1º pedido (como antes)
+        self.pronto = False
 
-    def _nova_sessao(self):
-        self.s = curl_requests.Session(impersonate="chrome120")
-        self.s.headers.update({"Accept": "application/json, text/plain, */*", "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8",
-                               "Referer": BASE + "/", "Origin": BASE})
-        self.s.get(BASE + "/", timeout=10)
+    @staticmethod
+    def _criar(aquecer=True):
+        # O impersonate="chrome120" já cuida de todo o disfarce de TLS e User-Agent perfeitamente
+        s = curl_requests.Session(impersonate="chrome120")
+        s.headers.update({"Accept": "application/json, text/plain, */*", "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8",
+                          "Referer": BASE + "/", "Origin": BASE})
+        if aquecer:
+            try:
+                s.get(BASE + "/", timeout=10)     # visita a home primeiro para pegar os cookies de sessão do WAF
+            except Exception:
+                pass
+        return s
+
+    def _emprestar(self):
+        try:
+            s = self.pool.get_nowait()
+        except queue.Empty:
+            return self._criar(aquecer=True)
+        if not self.pronto:
+            self.pronto = True
+            try:
+                s.get(BASE + "/", timeout=10)
+                time.sleep(0.3)
+            except Exception:
+                pass
+        return s
+
+    def _devolver(self, s):
+        if self.pool.qsize() < self.MAX_RESERVA:
+            self.pool.put(s)
 
     def get(self, url, headers=None, timeout=15):
-        # ritmo: no mínimo 0,5 s entre pedidos (trocar de corrida rápido dispara o limite do site e dá erro 580)
+        # ritmo: no mínimo 0,15 s entre o INÍCIO de dois pedidos (antes 0,5 s; o pedido em si roda fora do lock, então as fichas dos galgos vão em paralelo)
         with self.lock:
-            esp = 0.5 - (time.time() - self.ult_pedido)
+            esp = 0.15 - (time.time() - self.ult_pedido)
             if esp > 0:
                 time.sleep(esp)
             self.ult_pedido = time.time()
@@ -171,49 +196,44 @@ class _Http:
         return r
 
     def _get(self, url, headers=None, timeout=15):
-        if not self.pronto:
-            try: 
-                # Visita a home page primeiro para capturar os cookies de sessão do WAF
-                self.s.get(BASE + "/", timeout=10)
-                time.sleep(1)
-            except Exception: 
-                pass
-            self.pronto = True
-
+        s = self._emprestar()
         try:
-            r = self.s.get(url, headers=headers, timeout=timeout)
-        except Exception as ex_:
-            if threading.current_thread().name == "acompanhamento":
-                dib.HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], "erro: " + str(ex_)[:60]))
-                del dib.HTTP_LOG[:-25]
-            return None
+            try:
+                r = s.get(url, headers=headers, timeout=timeout)
+            except Exception as ex_:
+                if threading.current_thread().name == "acompanhamento":
+                    dib.HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], "erro: " + str(ex_)[:60]))
+                    del dib.HTTP_LOG[:-25]
+                return None
 
-        if r.status_code in (580, 503):
-            # sessão recusada pelo site: sessão nova (cookies e conexão novos) e tenta de novo; se ainda recusar, espera mais e tenta uma última vez
-            for espera in (1.5, 7.0):
+            if r.status_code in (580, 503):
+                # sessão recusada pelo site: sessão nova (cookies e conexão novos) e tenta de novo; se ainda recusar, espera mais e tenta uma última vez
+                for espera in (1.5, 7.0):
+                    try:
+                        time.sleep(espera)
+                        s = self._criar(aquecer=True)
+                        r = s.get(url, headers=headers, timeout=timeout)
+                        if r.status_code not in (580, 503):
+                            break
+                    except Exception:
+                        pass
+            if r.status_code in (403, 406, 429):
+                time.sleep(2)
+                url_retry = url + ("&" if "?" in url else "?") + f"_={int(time.time()*1000)}"
                 try:
-                    time.sleep(espera)
-                    self._nova_sessao()
-                    r = self.s.get(url, headers=headers, timeout=timeout)
-                    if r.status_code not in (580, 503):
-                        break
+                    r = s.get(url_retry, headers=headers, timeout=timeout)
                 except Exception:
                     pass
-        if r.status_code in (403, 406, 429):
-            time.sleep(2)
-            url_retry = url + ("&" if "?" in url else "?") + f"_={int(time.time()*1000)}"
+
             try:
-                r = self.s.get(url_retry, headers=headers, timeout=timeout)
+                if threading.current_thread().name == "acompanhamento":
+                    dib.HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], getattr(r, "status_code", "sem resposta")))
+                    del dib.HTTP_LOG[:-25]
             except Exception:
                 pass
-        
-        try:
-            if threading.current_thread().name == "acompanhamento":
-                dib.HTTP_LOG.append((time.time(), re.sub(r"^https?://[^/]+", "", url)[:70], getattr(r, "status_code", "sem resposta")))
-                del dib.HTTP_LOG[:-25]
-        except Exception:
-            pass
-        return r
+            return r
+        finally:
+            self._devolver(s)
 
 
 class _Roteador:
@@ -1790,10 +1810,24 @@ def _gt(u, t=20):
     return http().get(u, timeout=t)
 
 
-_SLUGS = {}          # data -> {id da corrida: slug da pista}
-_LISTA_C = {}        # data -> (hora, (corridas, tentativas, primeira))
-_META_DIA = {}       # data -> {(slug, hora): (classe, distancia)}
-_CARTAO_C = {}       # "id|data" -> (hora, resultado do extrair)
+def _gt_com(h):
+    """get ligado a uma conexão já obtida (para threads: evita chamar o cache do Streamlit fora da thread principal)."""
+    return lambda u, t=20: h.get(u, timeout=t)
+
+
+@st.cache_resource
+def _caches_site():
+    # O Streamlit executa o app.py inteiro a cada toque: dicionários comuns eram recriados vazios e a lista do dia
+    # (1 página de 1 MB + 1 por pista) era baixada de novo a cada clique. Aqui eles ficam guardados no servidor.
+    return {"slugs": {}, "lista": {}, "meta": {}, "cartao": {}, "pref": set()}
+
+
+_CX = _caches_site()
+_SLUGS = _CX["slugs"]          # data -> {id da corrida: slug da pista}
+_LISTA_C = _CX["lista"]        # data -> (hora, (corridas, tentativas, primeira))
+_META_DIA = _CX["meta"]        # data -> {(slug, hora): (classe, distancia)}
+_CARTAO_C = _CX["cartao"]      # "id|data" -> (hora, resultado do extrair)
+_PREF_EM_CURSO = _CX["pref"]   # ids de corridas sendo pré-carregadas
 
 
 def _achar_slug(race_id, data_str):
@@ -1807,25 +1841,26 @@ def _achar_slug(race_id, data_str):
 
 def buscar_lista(data_str, url_custom=""):
     ent = _LISTA_C.get(data_str)
-    if ent and time.time() - ent[0] < 60 and ent[1][0]:
+    if ent and time.time() - ent[0] < 180 and ent[1][0]:
         return _copy.deepcopy(ent[1])
-    corridas, tent, prim = dib_site.lista_dia(data_str, _gt)
+    _g = _gt_com(http())
+    corridas, tent, prim = dib_site.lista_dia(data_str, _g)
     if corridas:
         _SLUGS[data_str] = {c["id"]: c["slug"] for c in corridas}
         meta = _META_DIA.setdefault(data_str, {})
-        t0 = time.time()
-        for slug in sorted({c["slug"] for c in corridas}):
-            if any((slug, c["hora"]) in meta for c in corridas if c["slug"] == slug):
-                continue
-            if time.time() - t0 > 25:
-                break
-            try:
-                dib_site.completar_meta_pista(corridas, data_str, slug, _gt)
-            except Exception:
-                pass
+        faltam = [slug for slug in sorted({c["slug"] for c in corridas})
+                  if not any((slug, c["hora"]) in meta for c in corridas if c["slug"] == slug)]
+        if faltam:       # uma página por pista, todas ao mesmo tempo (antes: uma depois da outra)
+            def _meta1(slug):
+                try:
+                    dib_site.completar_meta_pista(corridas, data_str, slug, _g)
+                except Exception:
+                    pass
+            with ThreadPoolExecutor(max_workers=4) as _ex:
+                list(_ex.map(_meta1, faltam, timeout=40))
             for c in corridas:
-                if c["slug"] == slug and c["grade"]:
-                    meta[(slug, c["hora"])] = (c["grade"], c["dist"])
+                if c["grade"]:
+                    meta[(c["slug"], c["hora"])] = (c["grade"], c["dist"])
         for c in corridas:
             g = meta.get((c["slug"], c["hora"]))
             if g and not c["grade"]:
@@ -1843,9 +1878,39 @@ def _extrair_cartao(race_id, r_date, slug=""):
     slug = slug or _achar_slug(race_id, r_date)
     if not slug:
         raise RuntimeError("não achei a pista desta corrida na lista do dia")
-    res = dib_site.extrair_novo(race_id, r_date, slug, _gt)
+    res = dib_site.extrair_novo(race_id, r_date, slug, _gt_com(http()))
     _CARTAO_C[chave] = (time.time(), res)
     return res
+
+
+def prefetch_proximas(lista, sel, data_str, n=2):
+    """Baixa em segundo plano o cartão e as fichas das próximas corridas da lista, para a troca de corrida ser instantânea."""
+    try:
+        if not sel or not lista:
+            return
+        ids = [c["id"] for c in lista]
+        if sel.get("id") not in ids:
+            return
+        i = ids.index(sel["id"])
+        alvo = [c for c in lista[i + 1:] if not c.get("feita") and c.get("slug")][:n]
+        alvo = [c for c in alvo if f"{c['id']}|{data_str}" not in _CARTAO_C and c["id"] not in _PREF_EM_CURSO]
+        if not alvo:
+            return
+        get = _gt_com(http())
+        for c in alvo:
+            _PREF_EM_CURSO.add(c["id"])
+
+        def _rodar():
+            for c in alvo:
+                try:
+                    _CARTAO_C[f"{c['id']}|{data_str}"] = (time.time(), dib_site.extrair_novo(c["id"], data_str, c["slug"], get))
+                except Exception:
+                    pass
+                finally:
+                    _PREF_EM_CURSO.discard(c["id"])
+        threading.Thread(target=_rodar, daemon=True, name="prefetch").start()
+    except Exception:
+        pass
 
 
 def _extrair_para_preparar(race_id, r_date, c, silencioso=False):
@@ -2023,7 +2088,7 @@ def main():
             st.error("O site recusou o acesso (bloqueio Anti-Bot). Costuma ser bloqueio temporário. "
                      "Espere alguns minutos, escolha o dia anterior ou toque em Tentar de novo.")
         if st.button("🔄 Recarregar lista"):
-            buscar_lista.clear()
+            _LISTA_C.clear()
             st.rerun()
         sel = st.session_state.get("sel")
         if not corridas:
@@ -2098,7 +2163,9 @@ def main():
             mostrar_form(sel)
         else:
             analisar(sel, classe_in, dist_in, pp_in)
+        prefetch_proximas(lista if corridas else [], sel, data_str)    # as 2 próximas corridas já vão sendo baixadas
 
 
 if not _HEADLESS:
     main()
+
