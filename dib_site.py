@@ -353,8 +353,15 @@ PISTAS_CONHECIDAS = {
     "TIPPERARY", "BRIDGEND", "OWLERTON", "PORTLAOISE", "ARDFERT", "BRIGHTON & HOVE"}
 _ALIAS_PISTA = {"NOTTS": "NOTTINGHAM", "SLAND": "SUNDERLAND", "WFORD": "WATERFORD", "CENPK": "CENTRAL PARK", "CPARK": "CENTRAL PARK",
                 "SPELAW": "STAR PELAW", "SHELPK": "SHELBOURNE PARK", "DUNPK": "DUNSTALL PARK", "DRUMBO": "DRUMBO PARK", "SHELB": "SHELBOURNE PARK",
-                "DUNST": "DUNSTALL PARK", "PBORO": "PETERBOROUGH", "OWLERTON": "SHEFFIELD", "BELLEV": "BELLE VUE"}
+                "DUNST": "DUNSTALL PARK", "PBORO": "PETERBOROUGH", "PERB": "PERRY BARR", "OWLERTON": "SHEFFIELD", "BELLEV": "BELLE VUE"}
 PISTAS_SEM_MAPA = set()
+
+
+def _sem_dup(txt):
+    """O site escreve a pista duas vezes no HTML (abreviação curta para celular + a normal): 'SheSheff' -> 'Sheff', 'NotNotts (T)' -> 'Notts (T)'."""
+    t = str(txt or "").strip()
+    m = re.match(r"^([A-Za-z]{3})(\1[A-Za-z]*)(.*)$", t, flags=re.I)
+    return (m.group(2) + m.group(3)).strip() if m else t
 
 
 def pista_completa(txt):
@@ -414,7 +421,7 @@ def ler_ficha(h, dist_ref=None):
             if len(row) < 15:
                 continue
             # posicional: o cabeçalho do site usa abreviações (Dis, Trp, Fin, Grd...) que não casam com os nomes; a ordem das colunas é fixa
-            d = {"date": row[0], "track": row[1], "dist": row[2], "trp": row[3], "split": row[4], "bends": row[5], "pos": row[6],
+            d = {"date": row[0], "track": _sem_dup(row[1]), "dist": row[2], "trp": row[3], "split": row[4], "bends": row[5], "pos": row[6],
                  "by": row[7], "winsec": " ".join(row[8:-7]), "remarks": row[-7], "wntm": row[-6], "gng": row[-5],
                  "wght": row[-4], "sp": row[-3], "grade": row[-2], "caltm": row[-1]}
             iso = _data_iso(d["date"])
