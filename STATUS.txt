@@ -1,55 +1,47 @@
-Última atualização: 2026-12-16 08:42:51 UTC
-1364 analisadas · 1353 com resultado
+Última atualização: 2026-12-16 17:14:16 UTC
+1372 analisadas · 1361 com resultado
 
-05:52:54 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-05:53:21 2026-12-16: 177 corridas na lista.
-05:53:21 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-05:54:24 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-05:54:24 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-05:54:24 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-06:34:31 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-06:34:31 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:35:35 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-06:35:35 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:35:35 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-07:15:40 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-07:15:40 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:16:45 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-07:16:45 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:16:45 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-07:56:49 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-07:56:49 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:57:55 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-07:57:55 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:57:55 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-08:37:59 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-08:37:59 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-08:39:05 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-08:39:05 Tudo em dia. 177 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-08:39:05 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-08:42:51 Total guardado: 1364 corridas analisadas, 1353 com resultado.
+17:03:12 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:03:17 2026-12-16: 177 corridas na lista.
+17:03:22 10:32 Harlow: analisada e com resultado.
+17:04:39 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:04:45 10:48 Harlow: analisada e com resultado.
+17:06:03 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:06:08 10:57 Kilkenny: analisada e com resultado.
+17:07:26 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:07:31 11:03 Monmore: analisada e com resultado.
+17:08:49 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:08:55 11:04 Harlow: analisada e com resultado.
+17:10:12 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:10:18 11:09 Nottingham: analisada e com resultado.
+17:11:34 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:11:38 11:13 Kilkenny: analisada e com resultado.
+17:12:56 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:13:01 11:14 Kinsley: analisada e com resultado.
 
 Últimas respostas do site:
-05:52:54 /racecards/2026-12-15 -> 200
-05:52:55 /racecards/2026-12-16 -> 200
-05:52:58 /racecards/2026-12-16/doncaster -> 200
-05:53:00 /racecards/2026-12-16/dunstall-park -> 200
-05:53:03 /racecards/2026-12-16/harlow -> 200
-05:53:05 /racecards/2026-12-16/hove -> 200
-05:53:07 /racecards/2026-12-16/kilkenny -> 200
-05:53:08 /racecards/2026-12-16/kinsley -> 200
-05:53:10 /racecards/2026-12-16/monmore -> 200
-05:53:13 /racecards/2026-12-16/mullingar -> 200
-05:53:15 /racecards/2026-12-16/newcastle -> 200
-05:53:17 /racecards/2026-12-16/nottingham -> 200
-05:53:19 /racecards/2026-12-16/romford -> 200
-05:53:21 /racecards/2026-12-16/sunderland -> 200
-05:54:24 /racecards/2026-12-15 -> 200
-06:34:31 /racecards/2026-12-15 -> 200
-06:35:35 /racecards/2026-12-15 -> 200
-07:15:40 /racecards/2026-12-15 -> 200
-07:16:45 /racecards/2026-12-15 -> 200
-07:56:49 /racecards/2026-12-15 -> 200
-07:57:55 /racecards/2026-12-15 -> 200
-08:37:59 /racecards/2026-12-15 -> 200
-08:39:05 /racecards/2026-12-15 -> 200
+17:03:12 /racecards/2026-12-15 -> 200
+17:03:12 /racecards/2026-12-16 -> 200
+17:03:18 /racecards/2026-12-16/harlow/2240396 -> 200
+17:03:21 /results/2026-12-16/harlow/2240396 -> 200
+17:04:39 /racecards/2026-12-15 -> 200
+17:04:40 /racecards/2026-12-16/harlow/2240397 -> 200
+17:04:44 /results/2026-12-16/harlow/2240397 -> 200
+17:06:03 /racecards/2026-12-15 -> 200
+17:06:04 /racecards/2026-12-16/kilkenny/2240731 -> 200
+17:06:08 /results/2026-12-16/kilkenny/2240731 -> 200
+17:07:26 /racecards/2026-12-15 -> 200
+17:07:27 /racecards/2026-12-16/monmore/2240617 -> 200
+17:07:30 /results/2026-12-16/monmore/2240617 -> 200
+17:08:49 /racecards/2026-12-15 -> 200
+17:08:50 /racecards/2026-12-16/harlow/2240398 -> 200
+17:08:54 /results/2026-12-16/harlow/2240398 -> 200
+17:10:12 /racecards/2026-12-15 -> 200
+17:10:13 /racecards/2026-12-16/nottingham/2240325 -> 200
+17:10:17 /results/2026-12-16/nottingham/2240325 -> 200
+17:11:34 /racecards/2026-12-15 -> 200
+17:11:35 /racecards/2026-12-16/kilkenny/2240732 -> 200
+17:11:38 /results/2026-12-16/kilkenny/2240732 -> 200
+17:12:56 /racecards/2026-12-15 -> 200
+17:12:57 /racecards/2026-12-16/kinsley/2240598 -> 200
+17:13:01 /results/2026-12-16/kinsley/2240598 -> 200
