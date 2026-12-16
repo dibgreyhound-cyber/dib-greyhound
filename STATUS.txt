@@ -1,13 +1,6 @@
-Última atualização: 2026-12-16 19:50:00 UTC
-1484 analisadas · 1469 com resultado
+Última atualização: 2026-12-16 19:54:11 UTC
+1487 analisadas · 1472 com resultado
 
-19:08:18 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-19:08:24 15:59 Valley: analisada e com resultado.
-19:09:41 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-19:09:47 16:03 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
-19:11:04 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-19:11:09 16:07 Doncaster: analisada e com resultado.
-19:12:26 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
 19:12:32 16:09 Sunderland: analisada e com resultado.
 19:13:49 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
 19:13:55 16:16 Hove: analisada e com resultado.
@@ -61,17 +54,15 @@
 19:47:22 17:54 Doncaster: analisada e com resultado.
 19:48:39 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
 19:48:45 17:56 Newcastle: analisada e com resultado.
+19:50:05 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+19:50:10 18:02 Sunderland: analisada e com resultado.
+19:51:27 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+19:51:33 18:11 Harlow: analisada e com resultado.
+19:52:50 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+19:52:56 18:14 Yarmouth: analisada e com resultado.
+19:54:11 Total guardado: 1487 corridas analisadas, 1472 com resultado.
 
 Últimas respostas do site:
-19:37:34 /results/2026-12-16/hove/2240575 -> 200
-19:38:55 /racecards/2026-12-15 -> 200
-19:38:56 /racecards/2026-12-16/harlow/2240630 -> 200
-19:39:01 /results/2026-12-16/harlow/2240630 -> 200
-19:40:19 /racecards/2026-12-15 -> 200
-19:40:20 /racecards/2026-12-16/newcastle/2240684 -> 200
-19:40:25 /results/2026-12-16/newcastle/2240684 -> 200
-19:41:43 /racecards/2026-12-15 -> 200
-19:41:45 /racecards/2026-12-16/doncaster/2240018 -> 200
 19:41:49 /results/2026-12-16/doncaster/2240018 -> 200
 19:43:06 /racecards/2026-12-15 -> 200
 19:43:07 /racecards/2026-12-16/sunderland/2240708 -> 200
@@ -88,3 +79,12 @@
 19:48:39 /racecards/2026-12-15 -> 200
 19:48:40 /racecards/2026-12-16/newcastle/2240685 -> 200
 19:48:44 /results/2026-12-16/newcastle/2240685 -> 200
+19:50:05 /racecards/2026-12-15 -> 200
+19:50:06 /racecards/2026-12-16/sunderland/2240709 -> 200
+19:50:09 /results/2026-12-16/sunderland/2240709 -> 200
+19:51:27 /racecards/2026-12-15 -> 200
+19:51:28 /racecards/2026-12-16/harlow/2240632 -> 200
+19:51:32 /results/2026-12-16/harlow/2240632 -> 200
+19:52:50 /racecards/2026-12-15 -> 200
+19:52:51 /racecards/2026-12-16/yarmouth/2240650 -> 200
+19:52:55 /results/2026-12-16/yarmouth/2240650 -> 200
