@@ -575,6 +575,24 @@ def resultado_novo(race_id, r_date, slug, get):
 
 
 # ---------------------------------------------------------------- replay
+def live_novo(get):
+    """Transmissão ao vivo do próprio Racing Post: procura um .m3u8 nas rotas /api/live e /api/next-race (como o replay).
+    Retorna (url, [{rota, status, amostra}]). Não contorna login, país nem licença: se o site não entregar o endereço, devolve vazio."""
+    det, url = [], ""
+    for rota in ("/api/live", "/api/next-race"):
+        r = get(f"{BASE}{rota}")
+        if r is None:
+            det.append({"rota": rota, "status": "sem resposta", "amostra": ""})
+            continue
+        txt = (r.text or "")
+        bruto = txt.replace("\\/", "/").replace("\\u0026", "&")
+        m = re.search(r'https?://[^"\s\\<>]+\.m3u8[^"\s\\<>]*', bruto)
+        det.append({"rota": rota, "status": r.status_code, "amostra": txt[:1500]})
+        if m and not url:
+            url = m.group(0)
+    return url, det
+
+
 def replay_novo(race_id, get):
     """Retorna (url_do_video, detalhe). O site novo devolve direto o .m3u8 com token."""
     r = get(f"{BASE}/api/replay/{race_id}")
