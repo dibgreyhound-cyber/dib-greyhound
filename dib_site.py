@@ -10,6 +10,7 @@ O site antigo (blocks.sd) saiu do ar. No site novo os dados vêm no próprio HTM
 
 Tudo recebe uma função `get(url)` (a do app, com ritmo e nova tentativa) e devolve os mesmos formatos que o app já usava.
 """
+from concurrent.futures import ThreadPoolExecutor
 import re, json, time, html as _html
 from datetime import datetime
 from html.parser import HTMLParser
@@ -274,12 +275,27 @@ def meta_do_texto(t):
     return {"num": m.group(1), "grade": m.group(2).upper(), "dist": int(m.group(3))}
 
 
-def completar_meta_pista(corridas, data_str, slug, get):
-    """Tenta ler classe e distância de todas as corridas de uma pista numa só página (a da reunião)."""
+_CACHE_REUNIAO = {}     # (data, pista) -> (hora, texto da página da reunião): meta e Post Pick usam o MESMO pedido
+
+
+def texto_reuniao(data_str, slug, get, ttl=300):
+    ch = (data_str, slug)
+    c = _CACHE_REUNIAO.get(ch)
+    if c and time.time() - c[0] < ttl:
+        return c[1]
     r = get(f"{BASE}/racecards/{data_str}/{slug}")
     if r is None or r.status_code != 200:
-        return 0
+        return None
     t = texto(r.text)
+    _CACHE_REUNIAO[ch] = (time.time(), t)
+    return t
+
+
+def completar_meta_pista(corridas, data_str, slug, get):
+    """Tenta ler classe e distância de todas as corridas de uma pista numa só página (a da reunião)."""
+    t = texto_reuniao(data_str, slug, get)
+    if t is None:
+        return 0
     n = 0
     por_hora = {c["hora"]: c for c in corridas if c.get("slug") == slug}
     for m in re.finditer(r"(\d{1,2}:\d{2})\b(.{0,160}?)Grade\s+([A-Za-z0-9]+)(.{0,80}?)(\d{3,4})\s*m\b", t):
@@ -300,10 +316,9 @@ def post_pick_pista(data_str, slug, get, ttl=300):
     c = _CACHE_PP.get(ch)
     if c and time.time() - c[0] < ttl:
         return c[1]
-    r = get(f"{BASE}/racecards/{data_str}/{slug}")
+    t = texto_reuniao(data_str, slug, get, ttl)
     out = {}
-    if r is not None and r.status_code == 200:
-        t = texto(r.text)
+    if t is not None:
         marcas = list(re.finditer(r"(\d{1,2}:\d{2})\s+Race\s+\d+", t))
         for i, m in enumerate(marcas):
             seg = t[m.end(): marcas[i + 1].start() if i + 1 < len(marcas) else len(t)]
@@ -463,13 +478,22 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     t = texto(h)
     meta = meta_do_texto(t) or {}
     out = []
+    _dref = float(meta.get("dist") or 0) or None
+    _validos = [rn for rn in runners if isinstance(rn, dict) and not rn.get("vacant") and rn.get("dogId")]
+    _fichas = {}
+    if _validos:       # as fichas dos galgos são pedidas ao mesmo tempo (antes: uma depois da outra)
+        with ThreadPoolExecutor(max_workers=min(6, len(_validos))) as _ex:
+            _fut = {rn.get("dogId"): _ex.submit(ficha_do_galgo, rn.get("dogId"), rn.get("dogSlug"), get, 900, _dref) for rn in _validos}
+            for _id, _f_ in _fut.items():
+                try: _fichas[_id] = _f_.result(timeout=60)
+                except Exception: _fichas[_id] = []
     for rn in runners:
         if not isinstance(rn, dict):
             continue
         trap = _int(rn.get("trap")) or 0
         if rn.get("vacant") or not rn.get("dogId"):
             continue
-        runs_todas = ficha_do_galgo(rn.get("dogId"), rn.get("dogSlug"), get, dist_ref=float(meta.get("dist") or 0) or None)
+        runs_todas = _fichas.get(rn.get("dogId"), [])
         runs_todas = sorted(runs_todas, key=lambda x: x.get("date_str") or "", reverse=True)
         runs = runs_todas[:N_RUNS_MODELO]
         brt = _f(rn.get("bestTime"))
