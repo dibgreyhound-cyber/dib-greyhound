@@ -1,5 +1,5 @@
-Última atualização: 2026-12-16 17:14:16 UTC
-1372 analisadas · 1361 com resultado
+Última atualização: 2026-12-16 17:25:28 UTC
+1380 analisadas · 1369 com resultado
 
 17:03:12 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
 17:03:17 2026-12-16: 177 corridas na lista.
@@ -18,30 +18,46 @@
 17:11:38 11:13 Kilkenny: analisada e com resultado.
 17:12:56 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
 17:13:01 11:14 Kinsley: analisada e com resultado.
+17:14:22 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:14:27 11:19 Monmore: analisada e com resultado.
+17:15:44 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:15:49 11:21 Harlow: analisada e com resultado.
+17:17:07 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:17:13 11:25 Nottingham: analisada e com resultado.
+17:18:29 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:18:40 11:29 Kilkenny: analisada e com resultado.
+17:19:57 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:20:07 11:30 Kinsley: analisada e com resultado.
+17:21:24 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:21:28 11:36 Monmore: analisada e com resultado.
+17:22:46 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:22:53 11:38 Harlow: analisada e com resultado.
+17:24:09 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+17:24:13 11:41 Nottingham: analisada e com resultado.
 
 Últimas respostas do site:
-17:03:12 /racecards/2026-12-15 -> 200
-17:03:12 /racecards/2026-12-16 -> 200
-17:03:18 /racecards/2026-12-16/harlow/2240396 -> 200
-17:03:21 /results/2026-12-16/harlow/2240396 -> 200
-17:04:39 /racecards/2026-12-15 -> 200
-17:04:40 /racecards/2026-12-16/harlow/2240397 -> 200
-17:04:44 /results/2026-12-16/harlow/2240397 -> 200
-17:06:03 /racecards/2026-12-15 -> 200
-17:06:04 /racecards/2026-12-16/kilkenny/2240731 -> 200
-17:06:08 /results/2026-12-16/kilkenny/2240731 -> 200
-17:07:26 /racecards/2026-12-15 -> 200
-17:07:27 /racecards/2026-12-16/monmore/2240617 -> 200
-17:07:30 /results/2026-12-16/monmore/2240617 -> 200
-17:08:49 /racecards/2026-12-15 -> 200
-17:08:50 /racecards/2026-12-16/harlow/2240398 -> 200
-17:08:54 /results/2026-12-16/harlow/2240398 -> 200
-17:10:12 /racecards/2026-12-15 -> 200
-17:10:13 /racecards/2026-12-16/nottingham/2240325 -> 200
-17:10:17 /results/2026-12-16/nottingham/2240325 -> 200
-17:11:34 /racecards/2026-12-15 -> 200
-17:11:35 /racecards/2026-12-16/kilkenny/2240732 -> 200
-17:11:38 /results/2026-12-16/kilkenny/2240732 -> 200
-17:12:56 /racecards/2026-12-15 -> 200
-17:12:57 /racecards/2026-12-16/kinsley/2240598 -> 200
 17:13:01 /results/2026-12-16/kinsley/2240598 -> 200
+17:14:22 /racecards/2026-12-15 -> 200
+17:14:23 /racecards/2026-12-16/monmore/2240618 -> 200
+17:14:27 /results/2026-12-16/monmore/2240618 -> 200
+17:15:44 /racecards/2026-12-15 -> 200
+17:15:45 /racecards/2026-12-16/harlow/2240399 -> 200
+17:15:49 /results/2026-12-16/harlow/2240399 -> 200
+17:17:07 /racecards/2026-12-15 -> 200
+17:17:08 /racecards/2026-12-16/nottingham/2240326 -> 200
+17:17:12 /results/2026-12-16/nottingham/2240326 -> 200
+17:18:29 /racecards/2026-12-15 -> 200
+17:18:30 /racecards/2026-12-16/kilkenny/2240733 -> 200
+17:18:39 /results/2026-12-16/kilkenny/2240733 -> 200
+17:19:57 /racecards/2026-12-15 -> 200
+17:19:58 /racecards/2026-12-16/kinsley/2240599 -> 200
+17:20:06 /results/2026-12-16/kinsley/2240599 -> 200
+17:21:24 /racecards/2026-12-15 -> 200
+17:21:25 /racecards/2026-12-16/monmore/2240619 -> 200
+17:21:28 /results/2026-12-16/monmore/2240619 -> 200
+17:22:46 /racecards/2026-12-15 -> 200
+17:22:47 /racecards/2026-12-16/harlow/2240400 -> 200
+17:22:52 /results/2026-12-16/harlow/2240400 -> 200
+17:24:09 /racecards/2026-12-15 -> 200
+17:24:10 /racecards/2026-12-16/nottingham/2240327 -> 200
+17:24:13 /results/2026-12-16/nottingham/2240327 -> 200
