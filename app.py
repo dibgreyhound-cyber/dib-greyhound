@@ -1886,43 +1886,18 @@ def _extrair_cartao(race_id, r_date, slug=""):
 URL_AO_VIVO = "https://greyhounds.attheraces.com/video/live-video"
 
 
-@st.cache_data(ttl=30, show_spinner=False)
-def buscar_live():
-    return dib_site.live_novo(_gt)
-
-
 def mostrar_ao_vivo():
-    """Transmissão ao vivo SÓ com o vídeo, como o replay: usa o endereço (.m3u8) que o próprio Racing Post entrega em /api/live.
-    O player do At The Races (greyhounds.attheraces.com) recusa tocar fora do site dele (licença), então não é incorporado."""
-    with st.spinner("Procurando a transmissão ao vivo..."):
-        try:
-            url, det = buscar_live()
-        except Exception as e:
-            url, det = "", [{"rota": "erro", "status": "-", "amostra": f"{type(e).__name__}: {e}"}]
-    if url:
-        _player_hls(url, altura=320)
-        st.caption("Ao vivo (Racing Post). Se o vídeo parar, toque em 🔄 abaixo.")
-        if st.button("🔄 Atualizar transmissão", key="live_atualizar", use_container_width=True):
-            buscar_live.clear()
-            st.rerun()
-    else:
-        st.warning("O Racing Post não entregou o endereço da transmissão ao vivo agora (pode não haver corrida ao vivo, "
-                   "ou a transmissão exigir login ou país). Abaixo está o que o site respondeu.")
-        with st.expander("🔎 Resposta do site (copie e cole no chat)", expanded=True):
-            st.code("\n\n".join(f"{t['rota']} | status {t['status']}\n{t['amostra'] or '(vazio)'}" for t in det), language=None)
-        if st.button("🔬 Descobrir como o site pede o ao vivo", key="live_js", use_container_width=True):
-            with st.spinner("Lendo o código do site (cerca de 1 minuto)..."):
-                try:
-                    ach = dib_site.contexto_js(agora_uk().strftime("%Y-%m-%d"), _gt_com(http()), ("api/live",))
-                except Exception as e:
-                    ach = [f"erro: {type(e).__name__}: {e}"]
-            st.session_state["live_js_rel"] = "\n\n".join(ach)
-        if st.session_state.get("live_js_rel"):
-            st.code(st.session_state["live_js_rel"], language=None)
-        if st.button("🔄 Tentar de novo", key="live_tentar", use_container_width=True):
-            buscar_live.clear()
-            st.rerun()
-    st.link_button("📺 Abrir o At The Races em nova aba", URL_AO_VIVO, use_container_width=True)
+    """A transmissão ao vivo é do At The Races e só toca no site dele (a licença do player não vale dentro de outro app).
+    O /api/live do Racing Post é só o fluxo de estados das corridas (Parading, Approaching...), sem vídeo."""
+    st.markdown("### 📺 Ao vivo")
+    st.caption("A transmissão é do At The Races e só toca no site deles: a licença do player não permite tocar dentro de outro app. "
+               "Dica: no celular, use a tela dividida (app de um lado, vídeo do outro).")
+    st.link_button("📺 Abrir a transmissão ao vivo", URL_AO_VIVO, use_container_width=True)
+    try:
+        js = _gt(f"{BASE}/api/next-race").json()
+        st.caption(f"Próxima corrida: {js.get('trackName', '')} {js.get('offTime', '')} (Reino Unido) · BR {hora_br(js.get('offTime', ''), True)}")
+    except Exception:
+        pass
 
 
 def prefetch_proximas(lista, sel, data_str, n=2):
