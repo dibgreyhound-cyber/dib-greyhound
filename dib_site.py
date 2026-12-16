@@ -575,22 +575,57 @@ def resultado_novo(race_id, r_date, slug, get):
 
 
 # ---------------------------------------------------------------- replay
+def _m3u8_em(txt):
+    bruto = (txt or "").replace("\\/", "/").replace("\\u0026", "&")
+    m = re.search(r'https?://[^"\s\\<>]+\.m3u8[^"\s\\<>]*', bruto)
+    return m.group(0) if m else ""
+
+
 def live_novo(get):
-    """Transmissão ao vivo do próprio Racing Post: procura um .m3u8 nas rotas /api/live e /api/next-race (como o replay).
+    """Transmissão ao vivo do próprio Racing Post: procura um .m3u8 em /api/live e /api/next-race (como o replay).
+    /api/live responde 400 "bad race count" sem parâmetro: testa algumas formas de informar a quantidade de corridas.
     Retorna (url, [{rota, status, amostra}]). Não contorna login, país nem licença: se o site não entregar o endereço, devolve vazio."""
     det, url = [], ""
-    for rota in ("/api/live", "/api/next-race"):
+    rotas = ["/api/live", "/api/next-race"]
+    rotas += [f"/api/live?{p}={n}" for p in ("count", "races", "n", "limit", "raceCount") for n in (1, 3)]
+    for rota in rotas:
         r = get(f"{BASE}{rota}")
         if r is None:
             det.append({"rota": rota, "status": "sem resposta", "amostra": ""})
             continue
-        txt = (r.text or "")
-        bruto = txt.replace("\\/", "/").replace("\\u0026", "&")
-        m = re.search(r'https?://[^"\s\\<>]+\.m3u8[^"\s\\<>]*', bruto)
-        det.append({"rota": rota, "status": r.status_code, "amostra": txt[:1500]})
-        if m and not url:
-            url = m.group(0)
+        txt = r.text or ""
+        det.append({"rota": rota, "status": r.status_code, "amostra": txt[:600]})
+        u = _m3u8_em(txt)
+        if u and not url:
+            url = u
+        if rota.startswith("/api/live?") and r.status_code == 200:
+            break          # achou uma forma que o site aceita: não precisa testar as outras
     return url, det
+
+
+def contexto_js(data_str, get, termos=("api/live",), max_scripts=80, largura=380):
+    """Baixa os scripts do site e mostra o trecho em volta de cada termo (para ver como o site chama uma rota)."""
+    r = get(f"{BASE}/racecards/{data_str}")
+    if r is None or r.status_code != 200:
+        return ["(não consegui abrir a página do dia)"]
+    srcs = list(dict.fromkeys(re.findall(r'src="(/_next/static/[^"]+\.js)"', r.text or "")))[:max_scripts]
+
+    def _um(u):
+        try:
+            rr = get(f"{BASE}{u}", 30)
+            return u, (rr.text if rr is not None and rr.status_code == 200 else "")
+        except Exception:
+            return u, ""
+    achados = []
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for u, t in ex.map(_um, srcs):
+            for termo in termos:
+                for m in re.finditer(re.escape(termo), t):
+                    i = max(0, m.start() - largura // 2)
+                    achados.append(f"[{u.split('/')[-1]}] ...{t[i:m.end() + largura]}...")
+                    if len(achados) >= 8:
+                        return achados
+    return achados or [f"(termo não encontrado em {len(srcs)} scripts)"]
 
 
 def replay_novo(race_id, get):
