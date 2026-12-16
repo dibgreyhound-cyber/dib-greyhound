@@ -1883,6 +1883,16 @@ def _extrair_cartao(race_id, r_date, slug=""):
     return res
 
 
+URL_AO_VIVO = "https://greyhounds.attheraces.com/video/live-video"
+
+
+def mostrar_ao_vivo():
+    """Transmissão ao vivo do At The Races dentro do app. O site pode recusar tocar fora do domínio dele (erro de licença)."""
+    st.link_button("📺 Abrir a transmissão em nova aba", URL_AO_VIVO, use_container_width=True)
+    st.caption("Transmissão do At The Races. Se o quadro abaixo ficar em branco ou mostrar erro de licença, o site não deixa tocar dentro de outro app: use o botão acima.")
+    components.iframe(URL_AO_VIVO, height=820, scrolling=True)
+
+
 def prefetch_proximas(lista, sel, data_str, n=2):
     """Baixa em segundo plano o cartão e as fichas das próximas corridas da lista, para a troca de corrida ser instantânea."""
     try:
@@ -2066,8 +2076,14 @@ def main():
     with st.sidebar:
         dib.mostrar_logo()  # logo no topo do menu lateral (fundo branco no tema claro, preto no escuro; assets/logo_*.jpg)
         st.markdown("<div style='height:22px'></div>", unsafe_allow_html=True)   # respiro: sem isso o logo cobre a primeira linha do menu
-        modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro"], horizontal=True, label_visibility="collapsed")
-        modo = "fil" if "Filtro" in modo_txt else "ana"
+        modo_txt = st.radio("Ver", ["🏁 Corridas", "🔎 Filtro", "📺 Ao vivo"], horizontal=True, label_visibility="collapsed")
+        modo = "fil" if "Filtro" in modo_txt else ("live" if "Ao vivo" in modo_txt else "ana")
+    if modo == "live":     # só a transmissão: não carrega lista nem análise
+        if st.session_state.get("modo_ant") != "live":
+            fechar_sidebar()   # no celular o menu cobre a tela: fecha para mostrar o vídeo
+        st.session_state["modo_ant"] = "live"
+        mostrar_ao_vivo()
+        return
     with st.sidebar:
         data = st.date_input("Data", value=agora_uk().date())
         data_str = data.strftime("%Y-%m-%d")
@@ -2168,4 +2184,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
