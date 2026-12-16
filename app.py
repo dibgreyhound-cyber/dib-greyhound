@@ -1910,6 +1910,15 @@ def mostrar_ao_vivo():
                    "ou a transmissão exigir login ou país). Abaixo está o que o site respondeu.")
         with st.expander("🔎 Resposta do site (copie e cole no chat)", expanded=True):
             st.code("\n\n".join(f"{t['rota']} | status {t['status']}\n{t['amostra'] or '(vazio)'}" for t in det), language=None)
+        if st.button("🔬 Descobrir como o site pede o ao vivo", key="live_js", use_container_width=True):
+            with st.spinner("Lendo o código do site (cerca de 1 minuto)..."):
+                try:
+                    ach = dib_site.contexto_js(agora_uk().strftime("%Y-%m-%d"), _gt_com(http()), ("api/live",))
+                except Exception as e:
+                    ach = [f"erro: {type(e).__name__}: {e}"]
+            st.session_state["live_js_rel"] = "\n\n".join(ach)
+        if st.session_state.get("live_js_rel"):
+            st.code(st.session_state["live_js_rel"], language=None)
         if st.button("🔄 Tentar de novo", key="live_tentar", use_container_width=True):
             buscar_live.clear()
             st.rerun()
