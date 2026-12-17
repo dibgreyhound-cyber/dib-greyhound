@@ -1,43 +1,14 @@
-Última atualização: 2026-12-17 02:47:37 UTC
+Última atualização: 2026-12-17 05:41:46 UTC
 1489 analisadas · 1474 com resultado
 
-23:57:40 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-23:57:45 2026-12-16: 177 corridas na lista.
-23:57:50 18:21 Mullingar: analisada e com resultado.
-23:59:07 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-23:59:12 18:26 Romford: analisada e com resultado.
-00:00:29 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-00:00:30 Não consegui analisar 18:29 Harlow (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
-00:00:30 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-00:40:35 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-00:40:36 Não consegui analisar 18:31 Yarmouth (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
-00:40:38 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-01:20:42 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-01:20:43 Não consegui analisar 18:37 Dunstall Park (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
-01:20:46 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-02:00:49 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-02:00:50 Não consegui analisar 18:39 Mullingar (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
-02:00:52 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-02:40:57 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
-02:40:59 Não consegui analisar 18:42 Romford (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
-02:41:01 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-02:47:37 Total guardado: 1489 corridas analisadas, 1474 com resultado.
+05:40:40 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+05:40:44 2026-12-17: 159 corridas na lista.
+05:40:44 Tudo em dia. 159 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+05:41:46 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+05:41:46 Tudo em dia. 159 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+05:41:46 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-23:57:40 /racecards/2026-12-15 -> 200
-23:57:40 /racecards/2026-12-16 -> 200
-23:57:46 /racecards/2026-12-16/mullingar/2240958 -> 200
-23:57:49 /results/2026-12-16/mullingar/2240958 -> 200
-23:59:07 /racecards/2026-12-15 -> 200
-23:59:08 /racecards/2026-12-16/romford/2240719 -> 200
-23:59:11 /results/2026-12-16/romford/2240719 -> 200
-00:00:29 /racecards/2026-12-15 -> 200
-00:00:30 /racecards/2026-12-16/harlow/2240633 -> 200
-00:40:35 /racecards/2026-12-15 -> 200
-00:40:36 /racecards/2026-12-16/yarmouth/2240651 -> 200
-01:20:42 /racecards/2026-12-15 -> 200
-01:20:43 /racecards/2026-12-16/dunstall-park/2240610 -> 200
-02:00:49 /racecards/2026-12-15 -> 200
-02:00:50 /racecards/2026-12-16/mullingar/2240959 -> 200
-02:40:57 /racecards/2026-12-15 -> 200
-02:40:58 /racecards/2026-12-16/romford/2240720 -> 200
+05:40:40 /racecards/2026-12-16 -> 200
+05:40:40 /racecards/2026-12-17 -> 200
+05:41:46 /racecards/2026-12-16 -> 200
