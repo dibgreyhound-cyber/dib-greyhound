@@ -1,5 +1,5 @@
-Última atualização: 2026-12-17 13:13:27 UTC
-1505 analisadas · 1488 com resultado
+Última atualização: 2026-12-17 13:24:20 UTC
+1513 analisadas · 1495 com resultado
 
 12:51:44 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 12:51:48 2026-12-17: 159 corridas na lista.
@@ -34,30 +34,46 @@
 13:10:51 12:03 Kinsley: analisada; resultado ainda não liberado (tento de novo em 5 min).
 13:12:08 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 13:12:12 12:04 Waterford: analisada e com resultado.
+13:13:32 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:13:37 12:09 Sheffield: analisada e com resultado.
+13:14:53 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:14:57 12:14 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:16:14 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:16:18 12:20 Kinsley: analisada e com resultado.
+13:17:34 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:17:38 12:21 Waterford: analisada e com resultado.
+13:18:55 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:19:00 12:26 Sheffield: analisada e com resultado.
+13:20:17 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:20:23 12:31 Nottingham: analisada e com resultado.
+13:21:39 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:21:44 12:37 Kinsley: analisada e com resultado.
+13:23:01 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:23:05 12:38 Waterford: analisada e com resultado.
 
 Últimas respostas do site:
-13:02:40 /racecards/2026-12-16 -> 200
-13:02:41 /racecards/2026-12-17/sheffield/2240847 -> 200
-13:02:44 /results/2026-12-17/sheffield/2240847 -> 200
-13:04:01 /racecards/2026-12-16 -> 200
-13:04:02 /racecards/2026-12-17/nottingham/2240664 -> 200
-13:04:05 /results/2026-12-17/nottingham/2240664 -> 200
-13:05:22 /racecards/2026-12-16 -> 200
-13:05:23 /racecards/2026-12-17/waterford/2241007 -> 200
-13:05:25 /results/2026-12-17/waterford/2241007 -> 200
-13:06:43 /racecards/2026-12-16 -> 200
-13:06:45 /racecards/2026-12-17/kinsley/2240787 -> 200
-13:06:47 /results/2026-12-17/kinsley/2240787 -> 200
-13:08:04 /racecards/2026-12-16 -> 200
-13:08:05 /racecards/2026-12-17/sheffield/2240848 -> 200
-13:08:08 /results/2026-12-17/sheffield/2240848 -> 200
-13:09:25 /racecards/2026-12-16 -> 200
-13:09:26 /racecards/2026-12-17/nottingham/2240665 -> 200
-13:09:30 /results/2026-12-17/nottingham/2240665 -> 200
-13:10:48 /racecards/2026-12-16 -> 200
-13:10:48 /racecards/2026-12-17/kinsley/2240788 -> 200
-13:10:51 /results/2026-12-17/kinsley/2240788 -> 200
-13:10:51 /results/2026-12-17/kinsley/2240788 -> 200
-13:12:08 /racecards/2026-12-16 -> 200
-13:12:09 /racecards/2026-12-17/waterford/2241008 -> 200
-13:12:11 /results/2026-12-17/waterford/2241008 -> 200
+13:13:32 /racecards/2026-12-16 -> 200
+13:13:33 /racecards/2026-12-17/sheffield/2240849 -> 200
+13:13:36 /results/2026-12-17/sheffield/2240849 -> 200
+13:14:53 /racecards/2026-12-16 -> 200
+13:14:54 /racecards/2026-12-17/nottingham/2240666 -> 200
+13:14:56 /results/2026-12-17/nottingham/2240666 -> 200
+13:14:57 /results/2026-12-17/nottingham/2240666 -> 200
+13:16:14 /racecards/2026-12-16 -> 200
+13:16:15 /racecards/2026-12-17/kinsley/2240789 -> 200
+13:16:17 /results/2026-12-17/kinsley/2240789 -> 200
+13:17:34 /racecards/2026-12-16 -> 200
+13:17:35 /racecards/2026-12-17/waterford/2241009 -> 200
+13:17:38 /results/2026-12-17/waterford/2241009 -> 200
+13:18:55 /racecards/2026-12-16 -> 200
+13:18:56 /racecards/2026-12-17/sheffield/2240850 -> 200
+13:19:00 /results/2026-12-17/sheffield/2240850 -> 200
+13:20:17 /racecards/2026-12-16 -> 200
+13:20:18 /racecards/2026-12-17/nottingham/2240667 -> 200
+13:20:22 /results/2026-12-17/nottingham/2240667 -> 200
+13:21:39 /racecards/2026-12-16 -> 200
+13:21:40 /racecards/2026-12-17/kinsley/2240790 -> 200
+13:21:44 /results/2026-12-17/kinsley/2240790 -> 200
+13:23:01 /racecards/2026-12-16 -> 200
+13:23:02 /racecards/2026-12-17/waterford/2241010 -> 200
+13:23:05 /results/2026-12-17/waterford/2241010 -> 200
