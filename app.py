@@ -813,6 +813,51 @@ def _fechar_confrontos(data_str, linhas):
     return n
 
 
+# ---- taxa de acerto dos AvBs por pista (atualiza sozinha: lê o CSV que o coletor mantém na branch "dados") ----
+AVB_RAW_URL = "https://raw.githubusercontent.com/dibgreyhound-cyber/dib-greyhound/dados/avb_previsoes.csv"
+AVB_VERSAO_MIN = "novo-1g"      # só contam as versões com a regra atual do AvB (1g em diante)
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _taxas_avb_pista():
+    """{pista: (acertos, pares)} dos AvBs APROVADOS já decididos. Baixa o CSV no máximo 1 vez por hora; se falhar, levanta erro (não guarda)."""
+    import io
+    import urllib.request
+    req = urllib.request.Request(AVB_RAW_URL, headers={"User-Agent": "dib-app"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        txt = r.read().decode("utf-8", "replace")
+    out = {}
+    for row in csv.DictReader(io.StringIO(txt)):
+        try:
+            if str(row.get("aprovado", "")).strip() not in ("1", "1.0"):
+                continue
+            ac = str(row.get("acertou", "")).strip()
+            if ac not in ("0", "1", "0.0", "1.0"):
+                continue
+            v = str(row.get("versao", "")).strip()
+            if not v.startswith("novo") or v < AVB_VERSAO_MIN:
+                continue
+            k = dib_site.pista_completa(dib_site._sem_dup(row.get("pista", "")))
+            if not k:
+                continue
+            a_, n_ = out.get(k, (0, 0))
+            out[k] = (a_ + (1 if ac in ("1", "1.0") else 0), n_ + 1)
+        except Exception:
+            continue
+    if not out:
+        raise ValueError("CSV sem AvBs decididos")
+    return out
+
+
+def taxa_avb_pista(pista):
+    """(acertos, pares) dos AvBs aprovados nesta pista, ou None se o CSV não pôde ser lido ou a pista não tem dados."""
+    try:
+        d = _taxas_avb_pista()
+        return d.get(dib_site.pista_completa(dib_site._sem_dup(pista)))
+    except Exception:
+        return None
+
+
 def hora_br(hhmm, h24=False):
     h, m = [int(x) for x in hhmm.split(":")]
     t = datetime(2000, 1, 1, h, m) - timedelta(hours=3)
@@ -1552,7 +1597,7 @@ def analisar(c, classe_in, dist_in, pp_in):
     p = preparar(c["id"], c["data"], c, classe_in, dist_in, pp_in, so_antes=_ja_correu(c, c["data"]))
     if not p:
         return
-    st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
+    st.markdown(dib_ui.cabecalho({**c, "avb_taxa": taxa_avb_pista(c.get("pista"))}, p, badge_g, hora_br), unsafe_allow_html=True)
     _n_esp = len([d for d in p["ds"] if d.get("name") != "vacant"])
     _real = resultado_corrida(c, _n_esp)
     if _real:
@@ -1589,7 +1634,7 @@ def analisar(c, classe_in, dist_in, pp_in):
                    + " · tento de novo sozinho a cada minuto que você mexer na tela.")
         st.button("🔄 Buscar resultado agora", key=f"btn_res_{c['id']}", on_click=_pedir_resultado_agora, args=(c["id"],))
     st.markdown(dib_ui.cards_top3(p["rank"], badge), unsafe_allow_html=True)
-    st.markdown(dib_ui.cabecalho_curto(c, p, hora_br), unsafe_allow_html=True)
+    st.markdown(dib_ui.cabecalho_curto({**c, "avb_taxa": taxa_avb_pista(c.get("pista"))}, p, hora_br), unsafe_allow_html=True)
     st.markdown(dib_ui.cards_avb(p["s1"], badge), unsafe_allow_html=True)
     st.markdown(grafico_predictor(p["ds"]), unsafe_allow_html=True)
     with st.expander("📊 Planilha de Projeção (completa)"):
@@ -2112,6 +2157,10 @@ def main():
                      "Espere alguns minutos, escolha o dia anterior ou toque em Tentar de novo.")
         if st.button("🔄 Recarregar lista"):
             _LISTA_C.clear()
+            try:
+                _taxas_avb_pista.clear()
+            except Exception:
+                pass
             st.rerun()
         sel = st.session_state.get("sel")
         if not corridas:
@@ -2191,3 +2240,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
