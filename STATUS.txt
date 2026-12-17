@@ -1,4 +1,4 @@
-Última atualização: 2026-12-17 02:00:53 UTC
+Última atualização: 2026-12-17 02:40:59 UTC
 1489 analisadas · 1474 com resultado
 
 23:57:40 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
@@ -18,6 +18,8 @@
 02:00:49 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
 02:00:50 Não consegui analisar 18:39 Mullingar (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 02:00:52 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+02:40:57 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+02:40:59 Não consegui analisar 18:42 Romford (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
 23:57:40 /racecards/2026-12-15 -> 200
@@ -35,3 +37,5 @@
 01:20:43 /racecards/2026-12-16/dunstall-park/2240610 -> 200
 02:00:49 /racecards/2026-12-15 -> 200
 02:00:50 /racecards/2026-12-16/mullingar/2240959 -> 200
+02:40:57 /racecards/2026-12-15 -> 200
+02:40:58 /racecards/2026-12-16/romford/2240720 -> 200
