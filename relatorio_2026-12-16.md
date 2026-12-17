@@ -1,62 +1,62 @@
 # Relatório do dia 2026-12-16 — modelo novo-1j
-Corridas analisadas: 119 · com resultado: 119 · sem resultado: 0
+Corridas analisadas: 121 · com resultado: 121 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **38/119 (32%)**
-- Vencedor real estava no nosso top 3: **88/119 (74%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.78 de 3**
-- Chance média que demos ao vencedor real: 21.7% (ao acaso seria ~17%) · log-loss 1.918 · Brier 0.869 (por corrida)
-- Posição prevista do vencedor real: 1º: 38 · 2º: 26 · 3º: 24 · 4º: 11 · 5º: 9 · 6º: 11
+- Nosso 1º colocado venceu: **39/121 (32%)**
+- Vencedor real estava no nosso top 3: **90/121 (74%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.79 de 3**
+- Chance média que demos ao vencedor real: 21.7% (ao acaso seria ~17%) · log-loss 1.908 · Brier 0.865 (por corrida)
+- Posição prevista do vencedor real: 1º: 39 · 2º: 27 · 3º: 24 · 4º: 11 · 5º: 9 · 6º: 11
 
 ## 1b. Modelo × mercado (SP, odds de partida)
-Corridas com SP completo: 117
-- Favorito do mercado venceu: **57/117 (49%)** · nosso 1º venceu: **38/117 (32%)**
-- Concordamos com o favorito em 41 corridas: venceu 26 (63%)
-- Discordamos em 76: nosso 1º venceu 12 (16%) · o favorito venceu 31 (41%)
-- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **-4.2** (-4%) · favorito **+16.7** (+14%) · só nas discordâncias **-22.7**
-- Log-loss no vencedor (menor = melhor): modelo 1.922 · mercado 1.495
+Corridas com SP completo: 119
+- Favorito do mercado venceu: **59/119 (50%)** · nosso 1º venceu: **39/119 (33%)**
+- Concordamos com o favorito em 42 corridas: venceu 27 (64%)
+- Discordamos em 77: nosso 1º venceu 12 (16%) · o favorito venceu 32 (42%)
+- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **-4.0** (-3%) · favorito **+19.7** (+17%) · só nas discordâncias **-23.7**
+- Log-loss no vencedor (menor = melhor): modelo 1.912 · mercado 1.490
 - (Amostra pequena engana: só dá para concluir com algumas centenas de corridas.)
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 82 | 7.8% | 8 | 10% |
-| 10–15% | 148 | 12.5% | 18 | 12% |
-| 15–20% | 145 | 17.3% | 23 | 16% |
-| 20–30% | 141 | 24.2% | 34 | 24% |
-| 30–100% | 93 | 36.6% | 28 | 30% |
+| 0–10% | 84 | 7.7% | 8 | 10% |
+| 10–15% | 151 | 12.4% | 18 | 12% |
+| 15–20% | 148 | 17.3% | 23 | 16% |
+| 20–30% | 144 | 24.2% | 35 | 24% |
+| 30–100% | 94 | 36.6% | 29 | 31% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| vel | 54.61 | 46.35 | +8.25 | 49.15 | 43.05 |
-| mspt | 18.53 | 17.66 | +0.87 | 17.80 | 17.48 |
-| catpt | 11.74 | 11.10 | +0.64 | 11.43 | 10.72 |
-| brtpt | 3.95 | 3.56 | +0.39 | 3.69 | 3.42 |
+| vel | 54.94 | 46.43 | +8.50 | 49.39 | 42.95 |
+| mspt | 18.60 | 17.65 | +0.94 | 17.85 | 17.42 |
+| catpt | 11.68 | 11.03 | +0.64 | 11.37 | 10.64 |
+| brtpt | 3.93 | 3.56 | +0.37 | 3.68 | 3.43 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 62 | 18 (29%) | 39 (63%) |
+| Limpo | 63 | 18 (29%) | 40 (63%) |
 | Irregular | 40 | 15 (38%) | 30 (75%) |
-| Trombador | 16 | 4 (25%) | 9 (56%) |
+| Trombador | 17 | 5 (29%) | 10 (59%) |
 | Sem dados | 1 | 1 (100%) | 1 (100%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 0 | 0 | 0 | - |
-| Padrão | 118 | 77 | 0 | 61% |
-| Pontos + Tempo concordam | 70 | 42 | 0 | 62% |
-| Todos | 118 | 77 | 0 | 61% |
+| Padrão | 127 | 77 | 0 | 62% |
+| Pontos + Tempo concordam | 75 | 42 | 0 | 64% |
+| Todos | 127 | 77 | 0 | 62% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
-| 9 | 84 | 55 | 0 |
-| 10 | 34 | 22 | 0 |
+| 9 | 91 | 55 | 0 |
+| 10 | 36 | 22 | 0 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -256,8 +256,17 @@ Por nº de critérios cumpridos:
 | 17:49 Hove | Padrão | 2 Jackpot Blue | 5 Kamikaze Star | 52% | 9 | 2º | 6º | ✅ acertou |
 | 17:51 Harlow | Padrão | 2 Savana Ohmy Jo | 5 Plaza Bruno | 56% | 10 | 3º | 1º | ❌ errou |
 | 18:02 Sunderland | Padrão | 4 Whitburnwarriors | 6 Homework Diary | 60% | 9 | 2º | 4º | ✅ acertou |
+| 18:21 Mullingar | Padrão | 4 Home Chase | 5 Thanks Da | 77% | 10 | 2º | 5º | ✅ acertou |
+| 18:21 Mullingar | Padrão | 6 Phoenix Duke | 5 Thanks Da | 72% | 9 | 1º | 5º | ✅ acertou |
+| 18:21 Mullingar | Padrão | 3 Trapper Rose | 5 Thanks Da | 69% | 9 | 3º | 5º | ✅ acertou |
+| 18:21 Mullingar | Padrão | 1 Breffni Sheila | 5 Thanks Da | 69% | 9 | 4º | 5º | ✅ acertou |
+| 18:26 Romford | Padrão | 5 Gosport Girl | 4 Moaning Dolly | 86% | 9 | 1º | 6º | ✅ acertou |
+| 18:26 Romford | Padrão | 1 Burgess Sharon | 4 Moaning Dolly | 78% | 9 | 2º | 6º | ✅ acertou |
+| 18:26 Romford | Padrão | 5 Gosport Girl | 6 Rising Chimes | 75% | 9 | 1º | 3º | ✅ acertou |
+| 18:26 Romford | Padrão | 6 Rising Chimes | 4 Moaning Dolly | 67% | 9 | 3º | 6º | ✅ acertou |
+| 18:26 Romford | Padrão | 1 Burgess Sharon | 6 Rising Chimes | 63% | 10 | 2º | 3º | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 38/119
+Corridas com resultado e sem nenhum AvB aprovado: 38/121
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
@@ -268,8 +277,10 @@ Corridas com resultado e sem nenhum AvB aprovado: 38/119
 | Kilkenny | 12 | 4 (33%) | 8 (67%) |
 | Kinsley | 12 | 1 (8%) | 6 (50%) |
 | Monmore | 12 | 4 (33%) | 9 (75%) |
+| Mullingar | 1 | 0 (0%) | 1 (100%) |
 | Newcastle | 9 | 4 (44%) | 6 (67%) |
 | Nottingham | 12 | 6 (50%) | 9 (75%) |
+| Romford | 1 | 1 (100%) | 1 (100%) |
 | Sunderland | 11 | 4 (36%) | 9 (82%) |
 | Valley | 9 | 3 (33%) | 7 (78%) |
 | Yarmouth | 1 | 0 (0%) | 1 (100%) |
@@ -285,19 +296,20 @@ Corridas com resultado e sem nenhum AvB aprovado: 38/119
 | 275 | 9 | 3 (33%) | 7 (78%) |
 | 285 | 2 | 0 (0%) | 2 (100%) |
 | 305 | 1 | 1 (100%) | 1 (100%) |
+| 400 | 1 | 1 (100%) | 1 (100%) |
 | 415 | 7 | 2 (29%) | 6 (86%) |
 | 450 | 11 | 2 (18%) | 9 (82%) |
 | 460 | 4 | 1 (25%) | 3 (75%) |
 | 462 | 8 | 1 (12%) | 4 (50%) |
-| 480 | 30 | 11 (37%) | 21 (70%) |
+| 480 | 31 | 11 (35%) | 22 (71%) |
 | 483 | 1 | 1 (100%) | 1 (100%) |
 | 500 | 18 | 7 (39%) | 12 (67%) |
 | 680 | 1 | 1 (100%) | 1 (100%) |
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 383 (0%)
-  - médio: 0 de 206 (0%)
+  - baixo: 0 de 388 (0%)
+  - médio: 0 de 213 (0%)
   - alto: 0 de 18 (0%)
 
 ## 7. Corrida a corrida
@@ -422,6 +434,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 38/119
 | 18:02 Sunderland R12 | A5 450m | 4 Whitburnwarriors 107p 36% > 3 Aulton Susie 91p 26% > 6 Homework Diary 87p 24% | 3 Aulton Susie 10/1 > 4 Whitburnwarriors 9/2 > 1 Noirs Rita 6/5F | ❌ | ✅ |
 | 18:11 Harlow R17 | A7 415m | 5 Hollywood Jive 109p 48% > 1 Kilgarran Rub 83p 29% > 4 Knockdrinna Java 72p 23% | 6 Yo Rons Wrecker 7/1 > 3 Savana Beth 4/6F > 4 Knockdrinna Java 4/1 | ❌ | ❌ |
 | 18:14 Yarmouth R1 | A4 462m | 5 Headford Rose 114p 37% > 4 Essjay Lola 97p 26% > 3 Hi Ricki 83p 20% | 4 Essjay Lola 6/5F > 1 Cape Bridge 13/2 > 2 Bruis Vapour 5/2 | ❌ | ✅ |
+| 18:21 Mullingar R1 | A4 480m | 4 Home Chase 112p 26% > 6 Phoenix Duke 99p 20% > 3 Trapper Rose 92p 17% | 6 Phoenix Duke 7/4F > 4 Home Chase 3/1 > 3 Trapper Rose 6/1 | ❌ | ✅ |
+| 18:26 Romford R1 | A12 400m | 5 Gosport Girl 116p 35% > 1 Burgess Sharon 89p 20% > 2 Pantone Alley 81p 17% | 5 Gosport Girl 5/4F > 1 Burgess Sharon 3/1 > 6 Rising Chimes (Res) 5/1 | ✅ | ✅ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:57 Kilkenny: previsto 4 Kiltegan Shiv (117p, perfil Trombador) · venceu 3 Chiltern Emmie · "fast away, always led"

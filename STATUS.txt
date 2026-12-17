@@ -1,4 +1,4 @@
-Última atualização: 2026-12-17 02:41:01 UTC
+Última atualização: 2026-12-17 02:47:37 UTC
 1489 analisadas · 1474 com resultado
 
 23:57:40 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
@@ -21,6 +21,7 @@
 02:40:57 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
 02:40:59 Não consegui analisar 18:42 Romford (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 02:41:01 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+02:47:37 Total guardado: 1489 corridas analisadas, 1474 com resultado.
 
 Últimas respostas do site:
 23:57:40 /racecards/2026-12-15 -> 200
