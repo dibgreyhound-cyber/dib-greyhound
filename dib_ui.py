@@ -38,8 +38,8 @@ _CSS = """<style>
 .block-container{padding-top:3.9rem !important;padding-bottom:2rem !important}
 /* blocos invisíveis (scripts de altura 0 e <style>) não ocupam espaço nem somam o espaçamento entre elementos: a análise sobe para o topo */
 div[data-testid="stElementContainer"]:has(iframe[height="0"]),
+div.element-container:has(iframe[height="0"]){position:absolute !important;height:1px !important;width:1px !important;margin:0 !important;padding:0 !important;overflow:hidden !important;opacity:0 !important;pointer-events:none !important}
 div[data-testid="stElementContainer"]:has(> div[data-testid="stMarkdown"] style):not(:has(table)),
-div.element-container:has(iframe[height="0"]),
 div.element-container:has(> div[data-testid="stMarkdown"] style):not(:has(table)){position:absolute !important;height:0 !important;width:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important}
 div[data-testid="stTabs"] [role="tablist"]{margin-top:-4px}
 img{max-width:100%}
@@ -165,6 +165,13 @@ def cabecalho(c, p, badge, hora_br):
     if num: chips.append(chip(f"Race {_e(num)}"))
     chips.append(chip(_e(p["classe"]), "acc"))
     chips.append(chip(f"{int(p['dist'])} m"))
+    _t = c.get("avb_taxa")      # (acertos, pares) dos AvBs aprovados desta pista (vem do CSV do coletor)
+    if _t and _t[1] > 0:
+        _pct = 100.0 * _t[0] / _t[1]
+        if _t[1] < 15:
+            chips.append(chip(f"AvB {_pct:.0f}% ({_t[1]}) · poucos dados", "mute"))
+        else:
+            chips.append(chip(f"AvB {_pct:.0f}% ({_t[1]})", "ok" if _pct >= 70 else ("warn" if _pct >= 60 else "bad")))
     seta = "<span class='arr'>›</span>"
     ordem = seta.join(badge(d["trap"]) for d in p["rank"])
     pp_nums = re.findall(r"[1-6]", p["pp"] or "")
