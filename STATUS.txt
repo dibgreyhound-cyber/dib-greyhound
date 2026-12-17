@@ -1,22 +1,6 @@
-Última atualização: 2026-12-17 20:58:42 UTC
-1609 analisadas · 1588 com resultado
+Última atualização: 2026-12-17 21:09:46 UTC
+1617 analisadas · 1596 com resultado
 
-20:17:16 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-20:17:22 17:31 Central Park: analisada e com resultado.
-20:18:38 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-20:18:46 17:37 Dunstall Park: analisada e com resultado.
-20:20:03 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-20:20:10 17:43 Towcester: analisada e com resultado.
-20:21:26 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-20:21:33 17:49 Central Park: analisada e com resultado.
-20:22:48 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-20:22:56 17:56 Dunstall Park: analisada e com resultado.
-20:24:13 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-20:24:18 18:02 Towcester: analisada e com resultado.
-20:25:40 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-20:25:45 18:08 Hove: analisada e com resultado.
-20:27:02 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-20:27:08 18:14 Monmore: analisada e com resultado.
 20:28:24 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 20:28:28 18:26 Hove: analisada e com resultado.
 20:29:45 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 20:56:03 19:50 Galway: analisada e com resultado.
 20:57:20 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 20:57:27 19:51 Enniscorthy: analisada e com resultado.
+20:58:47 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+20:58:55 19:56 Monmore: analisada e com resultado.
+21:00:12 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+21:00:18 20:00 Shelbourne Park: analisada e com resultado.
+21:01:35 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+21:01:41 20:01 Newcastle: analisada e com resultado.
+21:02:58 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+21:03:03 20:07 Hove: analisada e com resultado.
+21:04:19 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+21:04:25 20:09 Enniscorthy: analisada e com resultado.
+21:05:42 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+21:05:46 20:10 Galway: analisada e com resultado.
+21:07:03 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+21:07:08 20:13 Monmore: analisada e com resultado.
+21:08:25 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+21:08:31 20:18 Shelbourne Park: analisada e com resultado.
 
 Últimas respostas do site:
-20:46:17 /results/2026-12-17/newcastle/2240269 -> 200
-20:47:38 /racecards/2026-12-16 -> 200
-20:47:39 /racecards/2026-12-17/enniscorthy/2240991 -> 200
-20:47:43 /results/2026-12-17/enniscorthy/2240991 -> 200
-20:49:03 /racecards/2026-12-16 -> 200
-20:49:06 /racecards/2026-12-17/hove/2240763 -> 200
-20:49:09 /results/2026-12-17/hove/2240763 -> 200
-20:50:27 /racecards/2026-12-16 -> 200
-20:50:28 /racecards/2026-12-17/monmore/2240829 -> 200
-20:50:32 /results/2026-12-17/monmore/2240829 -> 200
-20:51:50 /racecards/2026-12-16 -> 200
-20:51:51 /racecards/2026-12-17/shelbourne-park/2240287 -> 200
-20:51:54 /results/2026-12-17/shelbourne-park/2240287 -> 200
-20:53:12 /racecards/2026-12-16 -> 200
-20:53:13 /racecards/2026-12-17/newcastle/2240838 -> 200
-20:53:16 /results/2026-12-17/newcastle/2240838 -> 200
-20:54:35 /racecards/2026-12-16 -> 200
-20:54:36 /racecards/2026-12-17/hove/2240764 -> 200
-20:54:39 /results/2026-12-17/hove/2240764 -> 200
-20:55:57 /racecards/2026-12-16 -> 200
-20:55:58 /racecards/2026-12-17/galway/2240419 -> 200
-20:56:03 /results/2026-12-17/galway/2240419 -> 200
-20:57:20 /racecards/2026-12-16 -> 200
-20:57:21 /racecards/2026-12-17/enniscorthy/2240992 -> 200
 20:57:26 /results/2026-12-17/enniscorthy/2240992 -> 200
+20:58:47 /racecards/2026-12-16 -> 200
+20:58:48 /racecards/2026-12-17/monmore/2240830 -> 200
+20:58:54 /results/2026-12-17/monmore/2240830 -> 200
+21:00:12 /racecards/2026-12-16 -> 200
+21:00:13 /racecards/2026-12-17/shelbourne-park/2240288 -> 200
+21:00:17 /results/2026-12-17/shelbourne-park/2240288 -> 200
+21:01:35 /racecards/2026-12-16 -> 200
+21:01:36 /racecards/2026-12-17/newcastle/2240270 -> 200
+21:01:40 /results/2026-12-17/newcastle/2240270 -> 200
+21:02:58 /racecards/2026-12-16 -> 200
+21:02:58 /racecards/2026-12-17/hove/2240765 -> 200
+21:03:02 /results/2026-12-17/hove/2240765 -> 200
+21:04:19 /racecards/2026-12-16 -> 200
+21:04:20 /racecards/2026-12-17/enniscorthy/2240993 -> 200
+21:04:24 /results/2026-12-17/enniscorthy/2240993 -> 200
+21:05:42 /racecards/2026-12-16 -> 200
+21:05:42 /racecards/2026-12-17/galway/2240420 -> 200
+21:05:46 /results/2026-12-17/galway/2240420 -> 200
+21:07:03 /racecards/2026-12-16 -> 200
+21:07:04 /racecards/2026-12-17/monmore/2240831 -> 200
+21:07:07 /results/2026-12-17/monmore/2240831 -> 200
+21:08:25 /racecards/2026-12-16 -> 200
+21:08:26 /racecards/2026-12-17/shelbourne-park/2240289 -> 200
+21:08:30 /results/2026-12-17/shelbourne-park/2240289 -> 200
