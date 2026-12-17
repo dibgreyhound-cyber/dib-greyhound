@@ -1,4 +1,4 @@
-Última atualização: 2026-12-17 00:40:38 UTC
+Última atualização: 2026-12-17 01:20:43 UTC
 1489 analisadas · 1474 com resultado
 
 23:57:40 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
@@ -12,6 +12,8 @@
 00:40:35 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
 00:40:36 Não consegui analisar 18:31 Yarmouth (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 00:40:38 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+01:20:42 2026-12-15: lista de corridas indisponível; tento de novo mais tarde.
+01:20:43 Não consegui analisar 18:37 Dunstall Park (RuntimeError: cartão sem lista de galgos (runners) [app.py:1935 _extrair_para_preparar < app.py:1881 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
 23:57:40 /racecards/2026-12-15 -> 200
@@ -25,3 +27,5 @@
 00:00:30 /racecards/2026-12-16/harlow/2240633 -> 200
 00:40:35 /racecards/2026-12-15 -> 200
 00:40:36 /racecards/2026-12-16/yarmouth/2240651 -> 200
+01:20:42 /racecards/2026-12-15 -> 200
+01:20:43 /racecards/2026-12-16/dunstall-park/2240610 -> 200
