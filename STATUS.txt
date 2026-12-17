@@ -1,8 +1,6 @@
-Última atualização: 2026-12-17 14:23:10 UTC
-1537 analisadas · 1516 com resultado
+Última atualização: 2026-12-17 15:04:35 UTC
+1538 analisadas · 1517 com resultado
 
-13:44:43 12:14 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
-13:46:03 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 13:46:08 13:36 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
 13:47:25 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 13:47:26 13:21 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
@@ -61,11 +59,10 @@
 14:23:10 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 14:23:10 6 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 14:23:10 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+15:03:15 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+15:03:20 14:14 Kinsley: analisada e com resultado.
 
 Últimas respostas do site:
-14:11:22 /racecards/2026-12-16 -> 200
-14:11:23 /results/2026-12-17/nottingham/2240671 -> 200
-14:11:23 /results/2026-12-17/nottingham/2240671 -> 200
 14:12:41 /racecards/2026-12-16 -> 200
 14:12:42 /results/2026-12-17/nottingham/2240672 -> 200
 14:12:42 /results/2026-12-17/nottingham/2240672 -> 200
@@ -88,3 +85,6 @@
 14:20:51 /results/2026-12-17/nottingham/2240672 -> 200
 14:22:08 /racecards/2026-12-16 -> 200
 14:23:10 /racecards/2026-12-16 -> 200
+15:03:15 /racecards/2026-12-16 -> 200
+15:03:16 /racecards/2026-12-17/kinsley/2240796 -> 200
+15:03:20 /results/2026-12-17/kinsley/2240796 -> 200
