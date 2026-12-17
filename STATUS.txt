@@ -1,22 +1,6 @@
-Última atualização: 2026-12-17 13:45:58 UTC
-1526 analisadas · 1507 com resultado
+Última atualização: 2026-12-17 13:56:35 UTC
+1528 analisadas · 1508 com resultado
 
-13:05:22 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-13:05:26 11:45 Waterford: analisada e com resultado.
-13:06:43 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-13:06:48 11:46 Kinsley: analisada e com resultado.
-13:08:04 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-13:08:09 11:52 Sheffield: analisada e com resultado.
-13:09:25 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-13:09:30 11:58 Nottingham: analisada e com resultado.
-13:10:48 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-13:10:51 12:03 Kinsley: analisada; resultado ainda não liberado (tento de novo em 5 min).
-13:12:08 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-13:12:12 12:04 Waterford: analisada e com resultado.
-13:13:32 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-13:13:37 12:09 Sheffield: analisada e com resultado.
-13:14:53 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-13:14:57 12:14 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
 13:16:14 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 13:16:18 12:20 Kinsley: analisada e com resultado.
 13:17:34 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 13:43:26 12:03 Kinsley: analisada; resultado ainda não liberado (tento de novo em 5 min).
 13:44:42 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 13:44:43 12:14 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:46:03 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:46:08 13:36 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:47:25 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:47:26 13:21 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:48:43 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:48:44 11:19 Sheffield: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:50:01 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:50:04 12:03 Kinsley: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:51:21 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:51:25 13:41 Kinsley: analisada e com resultado.
+13:52:41 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:52:43 13:36 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:54:00 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:54:01 12:14 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
+13:55:18 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+13:55:20 13:21 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
 
 Últimas respostas do site:
-13:35:21 /racecards/2026-12-17/sheffield/2240853 -> 200
-13:35:24 /results/2026-12-17/sheffield/2240853 -> 200
-13:36:41 /racecards/2026-12-16 -> 200
-13:36:42 /racecards/2026-12-17/nottingham/2240670 -> 200
-13:36:45 /results/2026-12-17/nottingham/2240670 -> 200
-13:36:46 /results/2026-12-17/nottingham/2240670 -> 200
-13:38:02 /racecards/2026-12-16 -> 200
-13:38:03 /racecards/2026-12-17/kinsley/2240793 -> 200
-13:38:06 /results/2026-12-17/kinsley/2240793 -> 200
-13:39:23 /racecards/2026-12-16 -> 200
-13:39:24 /racecards/2026-12-17/waterford/2241013 -> 200
-13:39:27 /results/2026-12-17/waterford/2241013 -> 200
-13:39:27 /results/2026-12-17/waterford/2241013 -> 200
-13:40:45 /racecards/2026-12-16 -> 200
-13:40:46 /results/2026-12-17/sheffield/2240846 -> 200
-13:40:46 /results/2026-12-17/sheffield/2240846 -> 200
-13:42:03 /racecards/2026-12-16 -> 200
-13:42:04 /racecards/2026-12-17/sheffield/2240854 -> 200
-13:42:07 /results/2026-12-17/sheffield/2240854 -> 200
-13:43:24 /racecards/2026-12-16 -> 200
-13:43:25 /results/2026-12-17/kinsley/2240788 -> 200
-13:43:25 /results/2026-12-17/kinsley/2240788 -> 200
-13:44:42 /racecards/2026-12-16 -> 200
-13:44:43 /results/2026-12-17/nottingham/2240666 -> 200
-13:44:43 /results/2026-12-17/nottingham/2240666 -> 200
+13:46:03 /racecards/2026-12-16 -> 200
+13:46:04 /racecards/2026-12-17/nottingham/2240671 -> 200
+13:46:07 /results/2026-12-17/nottingham/2240671 -> 200
+13:46:08 /results/2026-12-17/nottingham/2240671 -> 200
+13:47:25 /racecards/2026-12-16 -> 200
+13:47:25 /results/2026-12-17/nottingham/2240670 -> 200
+13:47:26 /results/2026-12-17/nottingham/2240670 -> 200
+13:48:43 /racecards/2026-12-16 -> 200
+13:48:43 /results/2026-12-17/sheffield/2240846 -> 200
+13:48:44 /results/2026-12-17/sheffield/2240846 -> 200
+13:50:01 /racecards/2026-12-16 -> 200
+13:50:03 /results/2026-12-17/kinsley/2240788 -> 200
+13:50:04 /results/2026-12-17/kinsley/2240788 -> 200
+13:51:21 /racecards/2026-12-16 -> 200
+13:51:21 /racecards/2026-12-17/kinsley/2240794 -> 200
+13:51:25 /results/2026-12-17/kinsley/2240794 -> 200
+13:52:41 /racecards/2026-12-16 -> 200
+13:52:42 /results/2026-12-17/nottingham/2240671 -> 200
+13:52:42 /results/2026-12-17/nottingham/2240671 -> 200
+13:54:00 /racecards/2026-12-16 -> 200
+13:54:00 /results/2026-12-17/nottingham/2240666 -> 200
+13:54:01 /results/2026-12-17/nottingham/2240666 -> 200
+13:55:18 /racecards/2026-12-16 -> 200
+13:55:19 /results/2026-12-17/nottingham/2240670 -> 200
+13:55:20 /results/2026-12-17/nottingham/2240670 -> 200
