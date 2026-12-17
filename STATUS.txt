@@ -1,5 +1,5 @@
-Última atualização: 2026-12-17 19:52:11 UTC
-1561 analisadas · 1540 com resultado
+Última atualização: 2026-12-17 20:03:24 UTC
+1569 analisadas · 1548 com resultado
 
 19:41:08 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 19:41:12 2026-12-17: 159 corridas na lista.
@@ -18,30 +18,46 @@
 19:49:34 15:59 Valley: analisada e com resultado.
 19:50:51 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 19:50:56 16:03 Dunstall Park: analisada e com resultado.
+19:52:17 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:52:24 16:09 Towcester: analisada e com resultado.
+19:53:40 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:53:47 16:16 Central Park: analisada e com resultado.
+19:55:07 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:55:14 16:18 Valley: analisada e com resultado.
+19:56:30 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:56:35 16:22 Dunstall Park: analisada e com resultado.
+19:57:52 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:57:59 16:28 Towcester: analisada e com resultado.
+19:59:16 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:59:22 16:34 Central Park: analisada e com resultado.
+20:00:40 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+20:00:46 16:37 Valley: analisada e com resultado.
+20:02:03 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+20:02:09 16:41 Dunstall Park: analisada e com resultado.
 
 Últimas respostas do site:
-19:41:08 /racecards/2026-12-16 -> 200
-19:41:09 /racecards/2026-12-17 -> 200
-19:41:14 /racecards/2026-12-17/towcester/2240873 -> 200
-19:41:17 /results/2026-12-17/towcester/2240873 -> 200
-19:42:35 /racecards/2026-12-16 -> 200
-19:42:36 /racecards/2026-12-17/central-park/2240862 -> 200
-19:42:40 /results/2026-12-17/central-park/2240862 -> 200
-19:43:58 /racecards/2026-12-16 -> 200
-19:43:59 /racecards/2026-12-17/valley/2240950 -> 200
-19:44:03 /results/2026-12-17/valley/2240950 -> 200
-19:45:20 /racecards/2026-12-16 -> 200
-19:45:21 /racecards/2026-12-17/dunstall-park/2240775 -> 200
-19:45:25 /results/2026-12-17/dunstall-park/2240775 -> 200
-19:46:43 /racecards/2026-12-16 -> 200
-19:46:44 /racecards/2026-12-17/towcester/2240874 -> 200
-19:46:49 /results/2026-12-17/towcester/2240874 -> 200
-19:48:06 /racecards/2026-12-16 -> 200
-19:48:07 /racecards/2026-12-17/central-park/2240863 -> 200
-19:48:10 /results/2026-12-17/central-park/2240863 -> 200
-19:49:28 /racecards/2026-12-16 -> 200
-19:49:29 /racecards/2026-12-17/valley/2240951 -> 200
-19:49:33 /results/2026-12-17/valley/2240951 -> 200
-19:50:51 /racecards/2026-12-16 -> 200
-19:50:52 /racecards/2026-12-17/dunstall-park/2240776 -> 200
 19:50:55 /results/2026-12-17/dunstall-park/2240776 -> 200
+19:52:17 /racecards/2026-12-16 -> 200
+19:52:19 /racecards/2026-12-17/towcester/2240875 -> 200
+19:52:23 /results/2026-12-17/towcester/2240875 -> 200
+19:53:40 /racecards/2026-12-16 -> 200
+19:53:42 /racecards/2026-12-17/central-park/2240864 -> 200
+19:53:46 /results/2026-12-17/central-park/2240864 -> 200
+19:55:07 /racecards/2026-12-16 -> 200
+19:55:08 /racecards/2026-12-17/valley/2240952 -> 200
+19:55:13 /results/2026-12-17/valley/2240952 -> 200
+19:56:30 /racecards/2026-12-16 -> 200
+19:56:31 /racecards/2026-12-17/dunstall-park/2240777 -> 200
+19:56:35 /results/2026-12-17/dunstall-park/2240777 -> 200
+19:57:52 /racecards/2026-12-16 -> 200
+19:57:54 /racecards/2026-12-17/towcester/2240876 -> 200
+19:57:59 /results/2026-12-17/towcester/2240876 -> 200
+19:59:16 /racecards/2026-12-16 -> 200
+19:59:17 /racecards/2026-12-17/central-park/2240865 -> 200
+19:59:22 /results/2026-12-17/central-park/2240865 -> 200
+20:00:40 /racecards/2026-12-16 -> 200
+20:00:41 /racecards/2026-12-17/valley/2240953 -> 200
+20:00:45 /results/2026-12-17/valley/2240953 -> 200
+20:02:03 /racecards/2026-12-16 -> 200
+20:02:04 /racecards/2026-12-17/dunstall-park/2240778 -> 200
+20:02:08 /results/2026-12-17/dunstall-park/2240778 -> 200
