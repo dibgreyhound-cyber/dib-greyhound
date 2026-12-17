@@ -1,90 +1,47 @@
-Última atualização: 2026-12-17 15:41:43 UTC
-1553 analisadas · 1532 com resultado
+Última atualização: 2026-12-17 19:52:11 UTC
+1561 analisadas · 1540 com resultado
 
-15:03:15 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:03:20 14:14 Kinsley: analisada e com resultado.
-15:04:41 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:04:45 14:23 Central Park: analisada e com resultado.
-15:06:02 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:06:07 14:26 Valley: analisada e com resultado.
-15:07:24 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:07:29 14:29 Dunstall Park: analisada e com resultado.
-15:08:45 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:08:50 14:36 Towcester: analisada e com resultado.
-15:10:06 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:10:10 14:41 Central Park: analisada e com resultado.
-15:11:27 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:11:31 14:44 Valley: analisada e com resultado.
-15:12:47 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:12:51 14:48 Dunstall Park: analisada e com resultado.
-15:14:09 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:14:13 14:54 Towcester: analisada e com resultado.
-15:15:33 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:15:38 15:01 Central Park: analisada e com resultado.
-15:16:55 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:16:59 15:03 Valley: analisada e com resultado.
-15:18:15 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:18:20 15:07 Dunstall Park: analisada e com resultado.
-15:19:37 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:19:39 11:19 Sheffield: analisada; resultado ainda não liberado (tento de novo em 5 min).
-15:20:55 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:20:57 12:03 Kinsley: analisada; resultado ainda não liberado (tento de novo em 5 min).
-15:22:14 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:22:15 12:14 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
-15:23:32 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:23:36 15:13 Towcester: analisada e com resultado.
-15:24:52 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:24:54 13:21 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
-15:26:15 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:26:16 13:36 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
-15:27:33 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:27:34 13:52 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
-15:28:51 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:28:53 11:36 Sheffield: analisada (remarks ainda não publicados; 5 posições)
-15:30:09 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:30:14 15:19 Central Park: analisada e com resultado.
-15:31:30 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:31:31 11:46 Kinsley: analisada (remarks ainda não publicados; 5 posições)
-15:32:48 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:32:53 15:22 Valley: analisada e com resultado.
-15:34:09 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:34:10 11:52 Sheffield: analisada (remarks ainda não publicados; 6 posições)
-15:35:27 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:35:29 12:09 Sheffield: analisada (remarks ainda não publicados; 5 posições)
-15:36:49 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:36:54 15:26 Dunstall Park: analisada e com resultado.
-15:38:10 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:38:11 12:20 Kinsley: analisada (remarks ainda não publicados; 6 posições)
-15:39:28 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:39:28 6 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
-15:40:30 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
-15:40:30 6 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
-15:40:30 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-15:41:43 Total guardado: 1553 corridas analisadas, 1532 com resultado.
+19:41:08 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:41:12 2026-12-17: 159 corridas na lista.
+19:41:18 15:32 Towcester: analisada e com resultado.
+19:42:35 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:42:40 15:38 Central Park: analisada e com resultado.
+19:43:58 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:44:04 15:41 Valley: analisada e com resultado.
+19:45:20 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:45:26 15:44 Dunstall Park: analisada e com resultado.
+19:46:43 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:46:49 15:51 Towcester: analisada e com resultado.
+19:48:06 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:48:11 15:57 Central Park: analisada e com resultado.
+19:49:28 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:49:34 15:59 Valley: analisada e com resultado.
+19:50:51 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
+19:50:56 16:03 Dunstall Park: analisada e com resultado.
 
 Últimas respostas do site:
-15:27:33 /racecards/2026-12-16 -> 200
-15:27:34 /results/2026-12-17/nottingham/2240672 -> 200
-15:27:34 /results/2026-12-17/nottingham/2240672 -> 200
-15:28:51 /racecards/2026-12-16 -> 200
-15:28:52 /results/2026-12-17/sheffield/2240847 -> 200
-15:30:09 /racecards/2026-12-16 -> 200
-15:30:10 /racecards/2026-12-17/central-park/2240861 -> 200
-15:30:13 /results/2026-12-17/central-park/2240861 -> 200
-15:31:30 /racecards/2026-12-16 -> 200
-15:31:31 /results/2026-12-17/kinsley/2240787 -> 200
-15:32:48 /racecards/2026-12-16 -> 200
-15:32:49 /racecards/2026-12-17/valley/2240949 -> 200
-15:32:52 /results/2026-12-17/valley/2240949 -> 200
-15:32:52 /results/2026-12-17/valley/2240949 -> 200
-15:34:09 /racecards/2026-12-16 -> 200
-15:34:10 /results/2026-12-17/sheffield/2240848 -> 200
-15:35:27 /racecards/2026-12-16 -> 200
-15:35:29 /results/2026-12-17/sheffield/2240849 -> 200
-15:36:49 /racecards/2026-12-16 -> 200
-15:36:50 /racecards/2026-12-17/dunstall-park/2240774 -> 200
-15:36:54 /results/2026-12-17/dunstall-park/2240774 -> 200
-15:38:10 /racecards/2026-12-16 -> 200
-15:38:11 /results/2026-12-17/kinsley/2240789 -> 200
-15:39:28 /racecards/2026-12-16 -> 200
-15:40:30 /racecards/2026-12-16 -> 200
+19:41:08 /racecards/2026-12-16 -> 200
+19:41:09 /racecards/2026-12-17 -> 200
+19:41:14 /racecards/2026-12-17/towcester/2240873 -> 200
+19:41:17 /results/2026-12-17/towcester/2240873 -> 200
+19:42:35 /racecards/2026-12-16 -> 200
+19:42:36 /racecards/2026-12-17/central-park/2240862 -> 200
+19:42:40 /results/2026-12-17/central-park/2240862 -> 200
+19:43:58 /racecards/2026-12-16 -> 200
+19:43:59 /racecards/2026-12-17/valley/2240950 -> 200
+19:44:03 /results/2026-12-17/valley/2240950 -> 200
+19:45:20 /racecards/2026-12-16 -> 200
+19:45:21 /racecards/2026-12-17/dunstall-park/2240775 -> 200
+19:45:25 /results/2026-12-17/dunstall-park/2240775 -> 200
+19:46:43 /racecards/2026-12-16 -> 200
+19:46:44 /racecards/2026-12-17/towcester/2240874 -> 200
+19:46:49 /results/2026-12-17/towcester/2240874 -> 200
+19:48:06 /racecards/2026-12-16 -> 200
+19:48:07 /racecards/2026-12-17/central-park/2240863 -> 200
+19:48:10 /results/2026-12-17/central-park/2240863 -> 200
+19:49:28 /racecards/2026-12-16 -> 200
+19:49:29 /racecards/2026-12-17/valley/2240951 -> 200
+19:49:33 /results/2026-12-17/valley/2240951 -> 200
+19:50:51 /racecards/2026-12-16 -> 200
+19:50:52 /racecards/2026-12-17/dunstall-park/2240776 -> 200
+19:50:55 /results/2026-12-17/dunstall-park/2240776 -> 200
