@@ -1,7 +1,6 @@
-Última atualização: 2026-12-17 15:40:30 UTC
+Última atualização: 2026-12-17 15:41:43 UTC
 1553 analisadas · 1532 com resultado
 
-14:23:10 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 15:03:15 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 15:03:20 14:14 Kinsley: analisada e com resultado.
 15:04:41 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,6 +60,7 @@
 15:40:30 2026-12-16: lista de corridas indisponível; tento de novo mais tarde.
 15:40:30 6 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 15:40:30 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+15:41:43 Total guardado: 1553 corridas analisadas, 1532 com resultado.
 
 Últimas respostas do site:
 15:27:33 /racecards/2026-12-16 -> 200
