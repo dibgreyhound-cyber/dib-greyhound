@@ -858,6 +858,31 @@ def taxa_avb_pista(pista):
         return None
 
 
+def reboot_app():
+    """Reboot leve: esvazia os caches, recarrega os módulos do app (dib_core, dib_site, dib_ui, dib_rel) e recomeça a tela.
+    Não reinicia o servidor do Streamlit Cloud, mas resolve a tela presa em versão antiga depois de subir arquivos novos."""
+    import importlib
+    try:
+        st.cache_data.clear()
+    except Exception:
+        pass
+    try:
+        st.cache_resource.clear()
+    except Exception:
+        pass
+    for m in (dib, dib_site, dib_ui, dib_rel):
+        try:
+            importlib.reload(m)
+        except Exception:
+            pass
+    for k in list(st.session_state.keys()):
+        try:
+            del st.session_state[k]
+        except Exception:
+            pass
+    st.rerun()
+
+
 def hora_br(hhmm, h24=False):
     h, m = [int(x) for x in hhmm.split(":")]
     t = datetime(2000, 1, 1, h, m) - timedelta(hours=3)
@@ -2182,6 +2207,10 @@ def main():
                          f"{c['grade'] or '?'} · {c['dist'] or '?'}m"
                 st.button(rotulo, key=f"{modo}_{c['id']}", use_container_width=True,
                           on_click=escolher, args=(c, data_str, modo))
+
+        if st.button("♻️ Reboot do app", key="btn_reboot", use_container_width=True,
+                     help="Limpa a memória e recarrega os arquivos do app (útil depois de subir uma versão nova)"):
+            reboot_app()
 
         with st.expander("🔎 Diagnóstico da lista"):
             st.dataframe(pd.DataFrame(tentativas), use_container_width=True, hide_index=True)
