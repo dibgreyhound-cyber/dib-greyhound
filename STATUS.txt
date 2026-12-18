@@ -1,5 +1,5 @@
-Última atualização: 2026-12-18 11:43:40 UTC
-1658 analisadas · 1635 com resultado
+Última atualização: 2026-12-18 11:47:29 UTC
+1659 analisadas · 1637 com resultado
 
 09:26:28 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 09:26:34 2026-12-18: 258 corridas na lista.
@@ -37,16 +37,17 @@
 11:41:02 11:27 Central Park: analisada e com resultado.
 11:42:19 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 11:42:25 11:29 Mullingar: analisada e com resultado.
+11:43:45 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:43:47 11:13 Mullingar: analisada e com resultado.
+11:45:04 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:45:09 11:34 Hove: analisada e com resultado.
+11:46:27 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:46:27 Tudo em dia. 247 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+11:47:29 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:47:29 Tudo em dia. 247 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+11:47:29 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-11:32:44 /racecards/2026-12-18/hove/2240918 -> 200
-11:32:48 /results/2026-12-18/hove/2240918 -> 200
-11:34:06 /racecards/2026-12-17 -> 200
-11:34:07 /racecards/2026-12-18/harlow/2240800 -> 200
-11:34:10 /results/2026-12-18/harlow/2240800 -> 200
-11:35:28 /racecards/2026-12-17 -> 200
-11:35:28 /racecards/2026-12-18/central-park/2240906 -> 200
-11:35:32 /results/2026-12-18/central-park/2240906 -> 200
 11:36:49 /racecards/2026-12-17 -> 200
 11:36:49 /racecards/2026-12-18/mullingar/2241247 -> 200
 11:36:52 /results/2026-12-18/mullingar/2241247 -> 200
@@ -64,3 +65,11 @@
 11:42:20 /racecards/2026-12-18/mullingar/2241248 -> 200
 11:42:24 /results/2026-12-18/mullingar/2241248 -> 200
 11:42:24 /results/2026-12-18/mullingar/2241248 -> 200
+11:43:45 /racecards/2026-12-17 -> 200
+11:43:46 /results/2026-12-18/mullingar/2241247 -> 200
+11:45:04 /racecards/2026-12-17 -> 200
+11:45:05 /racecards/2026-12-18/hove/2240920 -> 200
+11:45:08 /results/2026-12-18/hove/2240920 -> 200
+11:45:09 /results/2026-12-18/hove/2240920 -> 200
+11:46:27 /racecards/2026-12-17 -> 200
+11:47:29 /racecards/2026-12-17 -> 200
