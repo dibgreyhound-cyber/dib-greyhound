@@ -1,5 +1,5 @@
-Última atualização: 2026-12-18 11:32:38 UTC
-1650 analisadas · 1628 com resultado
+Última atualização: 2026-12-18 11:43:40 UTC
+1658 analisadas · 1635 com resultado
 
 09:26:28 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 09:26:34 2026-12-18: 258 corridas na lista.
@@ -21,18 +21,46 @@
 10:51:14 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 11:31:17 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 11:31:23 10:48 Harlow: analisada e com resultado.
+11:32:43 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:32:49 11:01 Hove: analisada e com resultado.
+11:34:06 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:34:11 11:04 Harlow: analisada e com resultado.
+11:35:28 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:35:32 11:09 Central Park: analisada e com resultado.
+11:36:49 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:36:53 11:13 Mullingar: analisada; resultado ainda não liberado (tento de novo em 5 min).
+11:38:10 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:38:15 11:18 Hove: analisada e com resultado.
+11:39:33 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:39:39 11:21 Harlow: analisada e com resultado.
+11:40:57 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:41:02 11:27 Central Park: analisada e com resultado.
+11:42:19 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:42:25 11:29 Mullingar: analisada e com resultado.
 
 Últimas respostas do site:
-09:26:28 /racecards/2026-12-17 -> 200
-09:26:28 /racecards/2026-12-18 -> 200
-09:27:37 /racecards/2026-12-17 -> 200
-10:07:41 /racecards/2026-12-17 -> 200
-10:08:43 /racecards/2026-12-17 -> 200
-10:48:46 /racecards/2026-12-17 -> 200
-10:48:47 /racecards/2026-12-18/harlow/2240798 -> 200
-10:48:50 /results/2026-12-18/harlow/2240798 -> 200
-10:50:12 /racecards/2026-12-17 -> 200
-10:51:14 /racecards/2026-12-17 -> 200
-11:31:17 /racecards/2026-12-17 -> 200
-11:31:18 /racecards/2026-12-18/harlow/2240799 -> 200
-11:31:22 /results/2026-12-18/harlow/2240799 -> 200
+11:32:44 /racecards/2026-12-18/hove/2240918 -> 200
+11:32:48 /results/2026-12-18/hove/2240918 -> 200
+11:34:06 /racecards/2026-12-17 -> 200
+11:34:07 /racecards/2026-12-18/harlow/2240800 -> 200
+11:34:10 /results/2026-12-18/harlow/2240800 -> 200
+11:35:28 /racecards/2026-12-17 -> 200
+11:35:28 /racecards/2026-12-18/central-park/2240906 -> 200
+11:35:32 /results/2026-12-18/central-park/2240906 -> 200
+11:36:49 /racecards/2026-12-17 -> 200
+11:36:49 /racecards/2026-12-18/mullingar/2241247 -> 200
+11:36:52 /results/2026-12-18/mullingar/2241247 -> 200
+11:36:52 /results/2026-12-18/mullingar/2241247 -> 200
+11:38:10 /racecards/2026-12-17 -> 200
+11:38:11 /racecards/2026-12-18/hove/2240919 -> 200
+11:38:14 /results/2026-12-18/hove/2240919 -> 200
+11:39:33 /racecards/2026-12-17 -> 200
+11:39:34 /racecards/2026-12-18/harlow/2240801 -> 200
+11:39:38 /results/2026-12-18/harlow/2240801 -> 200
+11:40:57 /racecards/2026-12-17 -> 200
+11:40:58 /racecards/2026-12-18/central-park/2240907 -> 200
+11:41:01 /results/2026-12-18/central-park/2240907 -> 200
+11:42:19 /racecards/2026-12-17 -> 200
+11:42:20 /racecards/2026-12-18/mullingar/2241248 -> 200
+11:42:24 /results/2026-12-18/mullingar/2241248 -> 200
+11:42:24 /results/2026-12-18/mullingar/2241248 -> 200
