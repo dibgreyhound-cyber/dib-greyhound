@@ -57,6 +57,14 @@ if not _HEADLESS:
             animation: runDog 0.4s infinite alternate;
         }
 
+        /* 3. Esconde os botões do canto inferior direito (Hosted with Streamlit / avatar do criador) */
+        [class*="_viewerBadge_"], [class*="_profileContainer_"], [class*="viewerBadge"],
+        [data-testid="appCreatorAvatar"], [data-testid="stAppViewerBadge"],
+        a[href*="streamlit.io/cloud"], a[href*="share.streamlit.io/user"] {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
         @keyframes runDog {
             from { transform: translateX(-3px); }
             to { transform: translateX(3px); }
