@@ -355,8 +355,8 @@ def _chip_taxa_avb(t):
         return ""
     pct = 100.0 * t[0] / t[1]
     if t[1] < 15:
-        return chip(f"AvB da pista: {pct:.0f}% ({t[1]}) · poucos dados", "mute")
-    return chip(f"AvB da pista: {pct:.0f}% ({t[1]})", "ok" if pct >= 70 else ("warn" if pct >= 60 else "bad"))
+        return chip(f"Taxa: {pct:.0f}% ({t[1]}) · poucos dados", "mute")
+    return chip(f"Taxa: {pct:.0f}% ({t[1]})", "ok" if pct >= 70 else ("warn" if pct >= 60 else "bad"))
 
 
 def cards_avb(lista, badge, taxa=None):
