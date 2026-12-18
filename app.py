@@ -1597,7 +1597,7 @@ def analisar(c, classe_in, dist_in, pp_in):
     p = preparar(c["id"], c["data"], c, classe_in, dist_in, pp_in, so_antes=_ja_correu(c, c["data"]))
     if not p:
         return
-    st.markdown(dib_ui.cabecalho({**c, "avb_taxa": taxa_avb_pista(c.get("pista"))}, p, badge_g, hora_br), unsafe_allow_html=True)
+    st.markdown(dib_ui.cabecalho(c, p, badge_g, hora_br), unsafe_allow_html=True)
     _n_esp = len([d for d in p["ds"] if d.get("name") != "vacant"])
     _real = resultado_corrida(c, _n_esp)
     if _real:
@@ -1634,8 +1634,8 @@ def analisar(c, classe_in, dist_in, pp_in):
                    + " · tento de novo sozinho a cada minuto que você mexer na tela.")
         st.button("🔄 Buscar resultado agora", key=f"btn_res_{c['id']}", on_click=_pedir_resultado_agora, args=(c["id"],))
     st.markdown(dib_ui.cards_top3(p["rank"], badge), unsafe_allow_html=True)
-    st.markdown(dib_ui.cabecalho_curto({**c, "avb_taxa": taxa_avb_pista(c.get("pista"))}, p, hora_br), unsafe_allow_html=True)
-    st.markdown(dib_ui.cards_avb(p["s1"], badge), unsafe_allow_html=True)
+    st.markdown(dib_ui.cabecalho_curto(c, p, hora_br), unsafe_allow_html=True)
+    st.markdown(dib_ui.cards_avb(p["s1"], badge, taxa_avb_pista(c.get("pista"))), unsafe_allow_html=True)
     st.markdown(grafico_predictor(p["ds"]), unsafe_allow_html=True)
     with st.expander("📊 Planilha de Projeção (completa)"):
         st.markdown(dib.tabela_projecao(p["ds"]), unsafe_allow_html=True)
@@ -2240,4 +2240,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
