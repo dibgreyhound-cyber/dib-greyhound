@@ -165,13 +165,6 @@ def cabecalho(c, p, badge, hora_br):
     if num: chips.append(chip(f"Race {_e(num)}"))
     chips.append(chip(_e(p["classe"]), "acc"))
     chips.append(chip(f"{int(p['dist'])} m"))
-    _t = c.get("avb_taxa")      # (acertos, pares) dos AvBs aprovados desta pista (vem do CSV do coletor)
-    if _t and _t[1] > 0:
-        _pct = 100.0 * _t[0] / _t[1]
-        if _t[1] < 15:
-            chips.append(chip(f"AvB {_pct:.0f}% ({_t[1]}) · poucos dados", "mute"))
-        else:
-            chips.append(chip(f"AvB {_pct:.0f}% ({_t[1]})", "ok" if _pct >= 70 else ("warn" if _pct >= 60 else "bad")))
     seta = "<span class='arr'>›</span>"
     ordem = seta.join(badge(d["trap"]) for d in p["rank"])
     pp_nums = re.findall(r"[1-6]", p["pp"] or "")
@@ -356,9 +349,19 @@ def _pos(d):
     return f"<span class='dib-pos'>{d['pos']}º</span>" if d.get('pos') else ''
 
 
-def cards_avb(lista, badge):
+def _chip_taxa_avb(t):
+    """Chip com a taxa de acerto dos AvBs aprovados da pista: t = (acertos, pares) ou None."""
+    if not t or t[1] <= 0:
+        return ""
+    pct = 100.0 * t[0] / t[1]
+    if t[1] < 15:
+        return chip(f"AvB da pista: {pct:.0f}% ({t[1]}) · poucos dados", "mute")
+    return chip(f"AvB da pista: {pct:.0f}% ({t[1]})", "ok" if pct >= 70 else ("warn" if pct >= 60 else "bad"))
+
+
+def cards_avb(lista, badge, taxa=None):
     if not lista:
-        return (secao("AvBs") + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
+        return (f"<div class='dib-sec'>AvBs {_chip_taxa_avb(taxa)}</div>" + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
                 "<small>Abra “Diagnóstico dos AvBs” mais abaixo para ver o motivo.</small></div>")
     cards = []
     for it in lista:
@@ -411,7 +414,7 @@ def cards_avb(lista, badge):
             f"<div class='dib-bar' style='margin-top:10px'><i style='width:{max(4.0, min(100.0, prob)):.0f}%;"
             f"background:linear-gradient(90deg,var(--dib-ok),#5BD68A)'></i></div>"
             f"<div style='position:relative' class='dib-sel'>{_selo}<details class='dib-det'><summary style='min-height:{_minh}px'>Comparar números</summary><table class='dib-mini'><tr><td></td><td>{badge(V['trap'])}<div class='dib-nm'>{_e(V['name'])}</div></td><td>{badge(D['trap'])}<div class='dib-nm'>{_e(D['name'])}</div></td></tr>{''.join(linhas)}</table></details></div></div>")
-    return secao("AvBs", f"{len(lista)} confronto(s) · maior probabilidade primeiro") + f"<div class='dib-grid'>{''.join(cards)}</div>"
+    return f"<div class='dib-sec'>AvBs {_chip_taxa_avb(taxa)}</div>" + f"<div class='dib-grid'>{''.join(cards)}</div>"
 
 
 # ------------------------------------------------------------------ Predictor
