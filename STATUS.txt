@@ -1,5 +1,5 @@
-Última atualização: 2026-12-18 22:03:50 UTC
-1790 analisadas · 1759 com resultado
+Última atualização: 2026-12-18 22:15:03 UTC
+1798 analisadas · 1766 com resultado
 
 21:52:34 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 21:52:42 2026-12-18: 258 corridas na lista.
@@ -18,30 +18,46 @@
 22:01:11 20:09 Clonmel: analisada e com resultado.
 22:02:28 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 22:02:34 20:10 Waterford: analisada e com resultado.
+22:03:56 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+22:04:04 20:12 Cork: analisada; resultado ainda não liberado (tento de novo em 5 min).
+22:05:20 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+22:05:27 20:13 Romford: analisada e com resultado.
+22:06:43 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+22:06:50 20:15 Lifford: analisada e com resultado.
+22:08:07 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+22:08:13 20:15 Limerick: analisada e com resultado.
+22:09:30 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+22:09:35 20:15 Newbridge: analisada e com resultado.
+22:10:51 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+22:10:59 20:16 Harlow: analisada e com resultado.
+22:12:18 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+22:12:25 20:18 Galway: analisada e com resultado.
+22:13:42 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+22:13:48 20:18 Sheffield: analisada e com resultado.
 
 Últimas respostas do site:
-21:52:34 /racecards/2026-12-17 -> 200
-21:52:34 /racecards/2026-12-18 -> 200
-21:52:43 /racecards/2026-12-18/newbridge/2240433 -> 200
-21:52:47 /results/2026-12-18/newbridge/2240433 -> 200
-21:54:05 /racecards/2026-12-17 -> 200
-21:54:07 /racecards/2026-12-18/shelbourne-park/2240436 -> 200
-21:54:11 /results/2026-12-18/shelbourne-park/2240436 -> 200
-21:55:31 /racecards/2026-12-17 -> 200
-21:55:32 /racecards/2026-12-18/sunderland/2240899 -> 200
-21:55:36 /results/2026-12-18/sunderland/2240899 -> 200
-21:56:55 /racecards/2026-12-17 -> 200
-21:56:56 /racecards/2026-12-18/tralee/2241072 -> 200
-21:57:01 /results/2026-12-18/tralee/2241072 -> 200
-21:58:19 /racecards/2026-12-17 -> 200
-21:58:21 /racecards/2026-12-18/dunstall-park/2241197 -> 200
-21:58:24 /results/2026-12-18/dunstall-park/2241197 -> 200
-21:59:43 /racecards/2026-12-17 -> 200
-21:59:44 /racecards/2026-12-18/kilkenny/2241042 -> 200
-21:59:48 /results/2026-12-18/kilkenny/2241042 -> 200
-22:01:05 /racecards/2026-12-17 -> 200
-22:01:07 /racecards/2026-12-18/clonmel/2241019 -> 200
-22:01:10 /results/2026-12-18/clonmel/2241019 -> 200
-22:02:28 /racecards/2026-12-17 -> 200
-22:02:29 /racecards/2026-12-18/waterford/2240582 -> 200
-22:02:34 /results/2026-12-18/waterford/2240582 -> 200
+22:03:56 /racecards/2026-12-17 -> 200
+22:03:58 /racecards/2026-12-18/cork/2240424 -> 200
+22:04:02 /results/2026-12-18/cork/2240424 -> 200
+22:04:03 /results/2026-12-18/cork/2240424 -> 200
+22:05:20 /racecards/2026-12-17 -> 200
+22:05:22 /racecards/2026-12-18/romford/2240751 -> 200
+22:05:26 /results/2026-12-18/romford/2240751 -> 200
+22:06:43 /racecards/2026-12-17 -> 200
+22:06:45 /racecards/2026-12-18/lifford/2241413 -> 200
+22:06:49 /results/2026-12-18/lifford/2241413 -> 200
+22:08:07 /racecards/2026-12-17 -> 200
+22:08:08 /racecards/2026-12-18/limerick/2241049 -> 200
+22:08:13 /results/2026-12-18/limerick/2241049 -> 200
+22:09:30 /racecards/2026-12-17 -> 200
+22:09:32 /racecards/2026-12-18/newbridge/2240434 -> 200
+22:09:34 /results/2026-12-18/newbridge/2240434 -> 200
+22:10:51 /racecards/2026-12-17 -> 200
+22:10:54 /racecards/2026-12-18/harlow/2240819 -> 200
+22:10:59 /results/2026-12-18/harlow/2240819 -> 200
+22:12:18 /racecards/2026-12-17 -> 200
+22:12:19 /racecards/2026-12-18/galway/2240578 -> 200
+22:12:24 /results/2026-12-18/galway/2240578 -> 200
+22:13:42 /racecards/2026-12-17 -> 200
+22:13:43 /racecards/2026-12-18/sheffield/2241217 -> 200
+22:13:47 /results/2026-12-18/sheffield/2241217 -> 200
