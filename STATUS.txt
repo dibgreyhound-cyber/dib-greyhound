@@ -1,22 +1,6 @@
-Última atualização: 2026-12-18 19:19:46 UTC
-1731 analisadas · 1705 com resultado
+Última atualização: 2026-12-18 19:30:50 UTC
+1739 analisadas · 1713 com resultado
 
-18:38:18 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-18:38:23 14:54 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
-18:39:39 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-18:39:45 15:01 Towcester: analisada e com resultado.
-18:41:01 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-18:41:06 15:03 Star Pelaw: analisada; resultado ainda não liberado (tento de novo em 5 min).
-18:42:22 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-18:42:31 15:07 Kinsley: analisada e com resultado.
-18:43:47 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-18:43:52 15:13 Newcastle: analisada e com resultado.
-18:45:09 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-18:45:14 15:19 Towcester: analisada e com resultado.
-18:46:34 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-18:46:41 15:22 Star Pelaw: analisada e com resultado.
-18:47:57 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-18:48:03 15:26 Kinsley: analisada e com resultado.
 18:49:20 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 18:49:26 15:32 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
 18:50:43 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 19:17:07 17:12 Towcester: analisada e com resultado.
 19:18:25 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 19:18:31 17:18 Kinsley: analisada e com resultado.
+19:19:52 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:19:58 17:24 Newcastle: analisada e com resultado.
+19:21:14 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:21:20 17:31 Towcester: analisada e com resultado.
+19:22:38 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:22:44 17:37 Kinsley: analisada e com resultado.
+19:24:01 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:24:06 17:43 Newcastle: analisada e com resultado.
+19:25:23 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:25:29 17:49 Towcester: analisada e com resultado.
+19:26:45 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:26:50 17:56 Kinsley: analisada e com resultado.
+19:28:07 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:28:12 18:02 Newcastle: analisada e com resultado.
+19:29:28 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:29:35 18:08 Dunstall Park: analisada e com resultado.
 
 Últimas respostas do site:
-19:08:45 /racecards/2026-12-17 -> 200
-19:08:48 /racecards/2026-12-18/star-pelaw/2241190 -> 200
-19:08:52 /results/2026-12-18/star-pelaw/2241190 -> 200
-19:10:10 /racecards/2026-12-17 -> 200
-19:10:12 /racecards/2026-12-18/kinsley/2241139 -> 200
-19:10:15 /results/2026-12-18/kinsley/2241139 -> 200
-19:11:32 /racecards/2026-12-17 -> 200
-19:11:33 /racecards/2026-12-18/newcastle/2240889 -> 200
-19:11:37 /results/2026-12-18/newcastle/2240889 -> 200
-19:11:37 /results/2026-12-18/newcastle/2240889 -> 200
-19:12:54 /racecards/2026-12-17 -> 200
-19:12:55 /racecards/2026-12-18/towcester/2241243 -> 200
-19:12:58 /results/2026-12-18/towcester/2241243 -> 200
-19:14:15 /racecards/2026-12-17 -> 200
-19:14:16 /racecards/2026-12-18/kinsley/2241140 -> 200
-19:14:21 /results/2026-12-18/kinsley/2241140 -> 200
-19:15:39 /racecards/2026-12-17 -> 200
-19:15:40 /racecards/2026-12-18/newcastle/2240890 -> 200
-19:15:44 /results/2026-12-18/newcastle/2240890 -> 200
-19:17:03 /racecards/2026-12-17 -> 200
-19:17:04 /racecards/2026-12-18/towcester/2241244 -> 200
-19:17:06 /results/2026-12-18/towcester/2241244 -> 200
-19:18:25 /racecards/2026-12-17 -> 200
-19:18:26 /racecards/2026-12-18/kinsley/2241141 -> 200
 19:18:30 /results/2026-12-18/kinsley/2241141 -> 200
+19:19:52 /racecards/2026-12-17 -> 200
+19:19:53 /racecards/2026-12-18/newcastle/2240891 -> 200
+19:19:57 /results/2026-12-18/newcastle/2240891 -> 200
+19:21:14 /racecards/2026-12-17 -> 200
+19:21:16 /racecards/2026-12-18/towcester/2241245 -> 200
+19:21:19 /results/2026-12-18/towcester/2241245 -> 200
+19:22:38 /racecards/2026-12-17 -> 200
+19:22:39 /racecards/2026-12-18/kinsley/2241142 -> 200
+19:22:43 /results/2026-12-18/kinsley/2241142 -> 200
+19:24:01 /racecards/2026-12-17 -> 200
+19:24:02 /racecards/2026-12-18/newcastle/2240892 -> 200
+19:24:05 /results/2026-12-18/newcastle/2240892 -> 200
+19:25:23 /racecards/2026-12-17 -> 200
+19:25:24 /racecards/2026-12-18/towcester/2241246 -> 200
+19:25:28 /results/2026-12-18/towcester/2241246 -> 200
+19:26:45 /racecards/2026-12-17 -> 200
+19:26:46 /racecards/2026-12-18/kinsley/2241143 -> 200
+19:26:49 /results/2026-12-18/kinsley/2241143 -> 200
+19:28:07 /racecards/2026-12-17 -> 200
+19:28:08 /racecards/2026-12-18/newcastle/2240893 -> 200
+19:28:11 /results/2026-12-18/newcastle/2240893 -> 200
+19:29:28 /racecards/2026-12-17 -> 200
+19:29:30 /racecards/2026-12-18/dunstall-park/2241191 -> 200
+19:29:34 /results/2026-12-18/dunstall-park/2241191 -> 200
