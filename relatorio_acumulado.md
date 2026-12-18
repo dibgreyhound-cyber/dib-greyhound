@@ -1,42 +1,42 @@
 # Relatório do dia acumulado — modelo novo-1j
-Corridas analisadas: 1626 · com resultado: 1626 · sem resultado: 0
+Corridas analisadas: 1637 · com resultado: 1637 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **464/1626 (29%)**
-- Vencedor real estava no nosso top 3: **1062/1626 (65%)**
+- Nosso 1º colocado venceu: **466/1637 (28%)**
+- Vencedor real estava no nosso top 3: **1068/1637 (65%)**
 - Média de galgos do nosso top 3 que ficaram no top 3 real: **1.81 de 3**
-- Chance média que demos ao vencedor real: 20.4% (ao acaso seria ~17%) · log-loss 2.079 · Brier 0.897 (por corrida)
-- Posição prevista do vencedor real: 1º: 464 · 2º: 331 · 3º: 267 · 4º: 235 · 5º: 220 · 6º: 109
+- Chance média que demos ao vencedor real: 20.4% (ao acaso seria ~17%) · log-loss 2.077 · Brier 0.897 (por corrida)
+- Posição prevista do vencedor real: 1º: 466 · 2º: 331 · 3º: 271 · 4º: 236 · 5º: 223 · 6º: 110
 
 ## 1b. Modelo × mercado (SP, odds de partida)
-Corridas com SP completo: 913
-- Favorito do mercado venceu: **373/913 (41%)** · nosso 1º venceu: **252/913 (28%)**
-- Concordamos com o favorito em 327 corridas: venceu 148 (45%)
-- Discordamos em 586: nosso 1º venceu 104 (18%) · o favorito venceu 225 (38%)
-- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **-47.2** (-5%) · favorito **+74.1** (+8%) · só nas discordâncias **-162.3**
-- Log-loss no vencedor (menor = melhor): modelo 2.228 · mercado 1.511
+Corridas com SP completo: 921
+- Favorito do mercado venceu: **374/921 (41%)** · nosso 1º venceu: **254/921 (28%)**
+- Concordamos com o favorito em 329 corridas: venceu 149 (45%)
+- Discordamos em 592: nosso 1º venceu 105 (18%) · o favorito venceu 225 (38%)
+- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **-46.7** (-5%) · favorito **+68.1** (+7%) · só nas discordâncias **-161.8**
+- Log-loss no vencedor (menor = melhor): modelo 2.224 · mercado 1.512
 - (Amostra pequena engana: só dá para concluir com algumas centenas de corridas.)
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 1325 | 7.7% | 134 | 10% |
-| 10–15% | 2055 | 12.6% | 281 | 14% |
-| 15–20% | 1841 | 17.4% | 311 | 17% |
-| 20–30% | 2053 | 24.3% | 450 | 22% |
-| 30–100% | 1048 | 39.3% | 308 | 29% |
+| 0–10% | 1334 | 7.7% | 136 | 10% |
+| 10–15% | 2066 | 12.6% | 285 | 14% |
+| 15–20% | 1855 | 17.4% | 311 | 17% |
+| 20–30% | 2068 | 24.3% | 453 | 22% |
+| 30–100% | 1056 | 39.2% | 310 | 29% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| vel | 50.37 | 44.03 | +6.34 | 47.49 | 40.00 |
+| vel | 50.35 | 44.08 | +6.27 | 47.51 | 40.08 |
 | tadj | 9.55 | 8.51 | +1.04 | 9.17 | 7.76 |
 | mtime | 7.25 | 6.42 | +0.82 | 6.93 | 5.85 |
-| mspt | 17.12 | 16.53 | +0.59 | 16.80 | 16.21 |
-| brtpt | 3.53 | 3.32 | +0.21 | 3.48 | 3.14 |
+| mspt | 17.14 | 16.55 | +0.59 | 16.83 | 16.23 |
+| brtpt | 3.54 | 3.33 | +0.22 | 3.48 | 3.15 |
 | time | 2.08 | 1.88 | +0.20 | 1.99 | 1.75 |
-| catpt | 9.92 | 9.73 | +0.20 | 9.84 | 9.60 |
+| catpt | 9.94 | 9.75 | +0.20 | 9.86 | 9.61 |
 | rec | 7.08 | 6.91 | +0.17 | 7.14 | 6.64 |
 | cat | 5.96 | 5.78 | +0.17 | 5.91 | 5.64 |
 | msplit | 5.10 | 4.96 | +0.14 | 5.00 | 4.92 |
@@ -50,9 +50,9 @@ Corridas com SP completo: 913
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 797 | 223 (28%) | 535 (67%) |
-| Irregular | 530 | 153 (29%) | 349 (66%) |
-| Trombador | 264 | 81 (31%) | 180 (68%) |
+| Limpo | 802 | 223 (28%) | 537 (67%) |
+| Irregular | 533 | 154 (29%) | 352 (66%) |
+| Trombador | 267 | 82 (31%) | 182 (68%) |
 | ? | 5 | 2 (40%) | 2 (40%) |
 | Sem dados | 30 | 5 (17%) | 20 (67%) |
 
@@ -60,18 +60,18 @@ Corridas com SP completo: 913
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 176 | 78 | 43 | 69% |
-| Padrão | 1118 | 499 | 90 | 69% |
-| Pontos + Tempo concordam | 930 | 372 | 90 | 71% |
-| Todos | 1294 | 577 | 133 | 69% |
+| Padrão | 1123 | 511 | 90 | 69% |
+| Pontos + Tempo concordam | 931 | 378 | 90 | 71% |
+| Todos | 1299 | 589 | 133 | 69% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
-| 9 | 608 | 271 | 31 |
+| 9 | 610 | 280 | 31 |
 | 8 | 219 | 90 | 29 |
 | 7 | 101 | 48 | 22 |
 | 6 | 201 | 86 | 48 |
-| 10 | 165 | 82 | 3 |
+| 10 | 168 | 85 | 3 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -2080,13 +2080,30 @@ Por nº de critérios cumpridos:
 | 21:48 Shelbourne Park | Padrão | 4 Vale Raven | 5 Taplagh Bonnie | 65% | 9 | 5º | 6º | ✅ acertou |
 | 21:48 Shelbourne Park | Padrão | 4 Vale Raven | 2 Tommys Gift | 62% | 9 | 5º | 1º | ❌ errou |
 | 21:50 Galway | Padrão | 6 Portumna Frankie | 5 Brynoffa Titch | 60% | 10 | 2º | 6º | ✅ acertou |
+| 10:48 Harlow | Padrão | 2 Rathmeehan Suzy | 5 Kiskillo | 74% | 9 | 1º | 6º | ✅ acertou |
+| 10:48 Harlow | Padrão | 1 Sunnyside Ellie | 5 Kiskillo | 64% | 9 | 4º | 6º | ✅ acertou |
+| 10:48 Harlow | Padrão | 4 Edanmount Lady | 5 Kiskillo | 61% | 10 | 2º | 6º | ✅ acertou |
+| 11:09 Central Park | Padrão | 4 Pearces Bluebell | 5 Havana Skater | 74% | 9 | 5º | 1º | ❌ errou |
+| 11:09 Central Park | Padrão | 3 Scary Moll Dolls | 5 Havana Skater | 64% | 9 | 4º | 1º | ❌ errou |
+| 11:09 Central Park | Padrão | 2 Always Bright | 5 Havana Skater | 61% | 9 | 6º | 1º | ❌ errou |
+| 11:09 Central Park | Padrão | 4 Pearces Bluebell | 6 Pearces Turbo | 61% | 9 | 5º | 3º | ❌ errou |
+| 11:09 Central Park | Padrão | 1 Scilly Paris | 5 Havana Skater | 51% | 9 | 2º | 1º | ❌ errou |
+| 11:13 Mullingar | Padrão | 6 Revilo Grace | 2 Downgraded | 81% | 9 | 5º | 2º | ❌ errou |
+| 11:13 Mullingar | Padrão | 1 Exiles Bucko | 2 Downgraded | 76% | 9 | 3º | 2º | ❌ errou |
+| 11:13 Mullingar | Padrão | 3 Killeshil Hazel | 5 Crunchie | 76% | 10 | 4º | 1º | ❌ errou |
+| 11:13 Mullingar | Padrão | 6 Revilo Grace | 5 Crunchie | 75% | 9 | 5º | 1º | ❌ errou |
+| 11:13 Mullingar | Padrão | 1 Exiles Bucko | 5 Crunchie | 69% | 10 | 3º | 1º | ❌ errou |
+| 11:21 Harlow | Padrão | 3 Market | 6 Hey Hurricane | 71% | 9 | 5º | 3º | ❌ errou |
+| 11:21 Harlow | Padrão | 5 Boreen Pearl | 6 Hey Hurricane | 68% | 10 | 4º | 3º | ❌ errou |
+| 11:21 Harlow | Padrão | 1 Makeit Sway | 6 Hey Hurricane | 64% | 10 | 1º | 3º | ✅ acertou |
+| 11:21 Harlow | Padrão | 2 Old Bed Forrest | 6 Hey Hurricane | 60% | 10 | 2º | 3º | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 800/1626
+Corridas com resultado e sem nenhum AvB aprovado: 807/1637
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
-| Central Park | 92 | 27 (29%) | 55 (60%) |
+| Central Park | 94 | 28 (30%) | 56 (60%) |
 | Clonmel | 12 | 3 (25%) | 6 (50%) |
 | Cork | 10 | 3 (30%) | 7 (70%) |
 | Doncaster | 90 | 30 (33%) | 64 (71%) |
@@ -2094,14 +2111,14 @@ Corridas com resultado e sem nenhum AvB aprovado: 800/1626
 | Dunstall Park | 59 | 13 (22%) | 37 (63%) |
 | Enniscorthy | 20 | 7 (35%) | 17 (85%) |
 | Galway | 16 | 7 (44%) | 14 (88%) |
-| Harlow | 96 | 28 (29%) | 59 (61%) |
-| Hove | 105 | 31 (30%) | 66 (63%) |
+| Harlow | 100 | 29 (29%) | 62 (62%) |
+| Hove | 108 | 31 (29%) | 67 (62%) |
 | Kilkenny | 24 | 8 (33%) | 16 (67%) |
 | Kinsley | 74 | 15 (20%) | 43 (58%) |
 | Lifford | 26 | 10 (38%) | 20 (77%) |
 | Limerick | 31 | 6 (19%) | 19 (61%) |
 | Monmore | 113 | 34 (30%) | 74 (65%) |
-| Mullingar | 34 | 11 (32%) | 22 (65%) |
+| Mullingar | 36 | 11 (31%) | 23 (64%) |
 | Newcastle | 104 | 25 (24%) | 64 (62%) |
 | Nottingham | 61 | 18 (30%) | 39 (64%) |
 | Romford | 74 | 19 (26%) | 54 (73%) |
@@ -2121,7 +2138,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 800/1626
 | Distância | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
 | 225 | 1 | 0 (0%) | 1 (100%) |
-| 238 | 47 | 15 (32%) | 30 (64%) |
+| 238 | 49 | 16 (33%) | 32 (65%) |
 | 245 | 13 | 3 (23%) | 9 (69%) |
 | 260 | 49 | 16 (33%) | 35 (71%) |
 | 261 | 9 | 3 (33%) | 6 (67%) |
@@ -2129,7 +2146,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 800/1626
 | 268 | 31 | 7 (23%) | 20 (65%) |
 | 270 | 61 | 18 (30%) | 38 (62%) |
 | 275 | 41 | 15 (37%) | 29 (71%) |
-| 277 | 50 | 19 (38%) | 33 (66%) |
+| 277 | 51 | 19 (37%) | 33 (65%) |
 | 280 | 22 | 7 (32%) | 16 (73%) |
 | 285 | 16 | 3 (19%) | 12 (75%) |
 | 290 | 6 | 1 (17%) | 2 (33%) |
@@ -2138,15 +2155,15 @@ Corridas com resultado e sem nenhum AvB aprovado: 800/1626
 | 320 | 6 | 2 (33%) | 6 (100%) |
 | 366 | 2 | 0 (0%) | 2 (100%) |
 | 400 | 64 | 17 (27%) | 46 (72%) |
-| 415 | 49 | 13 (27%) | 29 (59%) |
+| 415 | 51 | 13 (25%) | 30 (59%) |
 | 435 | 22 | 8 (36%) | 14 (64%) |
 | 450 | 100 | 21 (21%) | 64 (64%) |
 | 460 | 62 | 26 (42%) | 49 (79%) |
 | 462 | 96 | 21 (22%) | 53 (55%) |
-| 480 | 513 | 144 (28%) | 328 (64%) |
+| 480 | 515 | 144 (28%) | 329 (64%) |
 | 483 | 11 | 5 (45%) | 8 (73%) |
-| 491 | 49 | 11 (22%) | 29 (59%) |
-| 500 | 202 | 58 (29%) | 129 (64%) |
+| 491 | 50 | 12 (24%) | 30 (60%) |
+| 500 | 205 | 58 (28%) | 130 (63%) |
 | 503 | 2 | 1 (50%) | 1 (50%) |
 | 515 | 3 | 1 (33%) | 3 (100%) |
 | 526 | 5 | 1 (20%) | 4 (80%) |
@@ -2165,9 +2182,9 @@ Corridas com resultado e sem nenhum AvB aprovado: 800/1626
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 8 de 4427 (0%)
-  - médio: 0 de 1884 (0%)
-  - alto: 0 de 263 (0%)
+  - baixo: 8 de 4449 (0%)
+  - médio: 0 de 1910 (0%)
+  - alto: 0 de 267 (0%)
 
 ## 7. Corrida a corrida
 | Corrida | Classe/Dist | Previsto (trap nome pts chance) | Real (trap nome SP) | 1º ok | Vencedor no top 3 |
@@ -3798,6 +3815,17 @@ Corridas com resultado e sem nenhum AvB aprovado: 800/1626
 | 21:48 Shelbourne Park R8 | A4 480m | 1 Cue The Blue 139p 42% > 4 Vale Raven 92p 16% > 6 Ropewalk Eclipse 89p 15% | 2 Tommys Gift 4/1 > 1 Cue The Blue 6/4F > 3 Beebolt Sky 5/1 | ❌ | ❌ |
 | 21:50 Galway R7 | A6 480m | 3 Seekers Dream 122p 33% > 6 Portumna Frankie 97p 20% > 4 Bridgepark Flash 78p 14% | 3 Seekers Dream 29.55 > 6 Portumna Frankie 3 29.76 > 1 Bayview Spinner 1½ 29.86 | ✅ | ✅ |
 | 22:06 Shelbourne Park R9 | A3 480m | 2 Lolos Littler 142p 49% > 4 Aussie Alert 81p 14% > 3 Jacktavern Milo 79p 14% | 3 Jacktavern Milo 4/1 > 2 Lolos Littler 4/1 > 6 Appointment Only 7/2 | ❌ | ✅ |
+| 10:32 Harlow R1 | A7 415m | 1 Skidrow Jake 90p 20% > 4 My Fancy Ways 89p 20% > 2 Havana Belle 88p 19% | 6 Double Errill 3/1 > 2 Havana Belle 4/5F > 1 Skidrow Jake 11/2 | ❌ | ❌ |
+| 10:48 Harlow R2 | D5 238m | 2 Rathmeehan Suzy 114p 32% > 6 Jamaica Luna 93p 21% > 1 Sunnyside Ellie 89p 19% | 2 Rathmeehan Suzy 11/2 > 4 Edanmount Lady 9/4 > 6 Jamaica Luna 7/1 | ✅ | ✅ |
+| 11:01 Hove R1 | A9 500m | 5 Punkrockrhapsody 121p 40% > 4 Droopys Givitago 88p 21% > 6 Sharp Surprise 78p 17% | 2 Courancove Cat 11/4 > 1 Clairekeith Kiki 5/2 > 4 Droopys Givitago 5/4F | ❌ | ❌ |
+| 11:04 Harlow R3 | A7 415m | 6 Skidrow Strongbo 97p 31% > 3 Browns Barbie 90p 27% > 5 Me Bundee 82p 23% | 5 Me Bundee 11/10F > 6 Skidrow Strongbo 6/1 > 1 Blue Gemstone 2/1 | ❌ | ✅ |
+| 11:09 Central Park R1 | D3 277m | 4 Pearces Bluebell 117p 28% > 6 Pearces Turbo 96p 19% > 3 Scary Moll Dolls 94p 18% | 5 Havana Skater 11/2 > 1 Scilly Paris 17/2 > 6 Pearces Turbo 13/2 | ❌ | ❌ |
+| 11:13 Mullingar R1 | A6 480m | 4 Drumdoit Amad 116p 27% > 3 Killeshil Hazel 107p 23% > 6 Revilo Grace 105p 22% | 5 Crunchie 9/2 > 2 Downgraded 10/1 > 1 Exiles Bucko 5/4F | ❌ | ❌ |
+| 11:18 Hove R2 | A8 500m | 6 Coppice Gemini 96p 26% > 4 Stefans Bomb 90p 23% > 2 Draconian Times 89p 23% | 2 Draconian Times 3/1 > 5 Feelin Luckypunk 9/4F > 6 Coppice Gemini 11/4 | ❌ | ✅ |
+| 11:21 Harlow R4 | D5 238m | 3 Market 105p 28% > 5 Boreen Pearl 97p 24% > 1 Makeit Sway 89p 20% | 1 Makeit Sway 6/4 > 2 Old Bed Forrest 11/4 > 6 Hey Hurricane 11/8F | ❌ | ✅ |
+| 11:27 Central Park R2 | A3 491m | 1 Burgess Sophia 131p 41% > 5 Swift Quail 128p 39% > 3 Hollyoak Pablo 77p 14% | 1 Burgess Sophia EvsF > 4 Beach Trip 3/1 > 5 Swift Quail 13/2 | ✅ | ✅ |
+| 11:29 Mullingar R2 | A1 480m | 5 Pat The Doc 134p 32% > 6 Phoenix Lana 132p 31% > 2 Once Sober 91p 14% | 2 Once Sober 7/4 > 5 Pat The Doc 6/5F > 6 Phoenix Lana 9/4 | ❌ | ✅ |
+| 11:34 Hove R3 | A2 500m | 5 Pour Decisions 122p 33% > 1 Yougo Jazz 100p 22% > 2 Bless Ya Heart 86p 16% | 4 Chain Of Hope 11/2 > 3 Droopys Playgirl 9/4 > 5 Pour Decisions 7/2 | ❌ | ❌ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:48 Harlow: previsto 1 Harriestown Kate (61p, perfil Irregular) · venceu 2 Fenview Luca · ""
@@ -4340,3 +4368,7 @@ Corridas com resultado e sem nenhum AvB aprovado: 800/1626
 - 21:04 Monmore: previsto 5 Aero Ella (152p, perfil Irregular) · venceu 1 Dromano Echo · ""
 - 21:25 Enniscorthy: previsto 3 Lord Coby (126p, perfil Limpo) · venceu 1 Gimont Belle · "quick away, always led"
 - 21:46 Newcastle: previsto 6 Greenwell Bolt (121p, perfil Irregular) · venceu 1 Nanna Betty · "led run-in"
+- 11:01 Hove: previsto 5 Punkrockrhapsody (121p, perfil Limpo) · venceu 2 Courancove Cat · "middle to rails, ran on"
+- 11:09 Central Park: previsto 4 Pearces Bluebell (117p, perfil Limpo) · venceu 5 Havana Skater · ""
+- 11:13 Mullingar: previsto 4 Drumdoit Amad (116p, perfil Limpo) · venceu 5 Crunchie · "fast away, led third"
+- 11:21 Harlow: previsto 3 Market (105p, perfil Trombador) · venceu 1 Makeit Sway · ""
