@@ -1,22 +1,6 @@
-Última atualização: 2026-12-18 19:41:53 UTC
-1747 analisadas · 1721 com resultado
+Última atualização: 2026-12-18 19:52:58 UTC
+1755 analisadas · 1729 com resultado
 
-19:00:26 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-19:00:31 16:09 Newcastle: analisada e com resultado.
-19:01:49 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-19:01:54 16:16 Towcester: analisada e com resultado.
-19:03:10 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-19:03:16 16:18 Star Pelaw: analisada e com resultado.
-19:04:33 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-19:04:39 16:22 Kinsley: analisada e com resultado.
-19:05:57 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-19:06:02 16:28 Newcastle: analisada e com resultado.
-19:07:18 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-19:07:24 16:34 Towcester: analisada e com resultado.
-19:08:45 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-19:08:53 16:37 Star Pelaw: analisada e com resultado.
-19:10:10 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-19:10:16 16:41 Kinsley: analisada e com resultado.
 19:11:32 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 19:11:38 16:47 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
 19:12:54 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 19:39:16 18:38 Sheffield: analisada e com resultado.
 19:40:33 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 19:40:38 18:43 Sunderland: analisada e com resultado.
+19:41:59 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:42:06 18:46 Harlow: analisada e com resultado.
+19:43:22 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:43:28 18:48 Dunstall Park: analisada e com resultado.
+19:44:45 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:44:51 18:53 Romford: analisada e com resultado.
+19:46:07 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:46:12 18:58 Sheffield: analisada e com resultado.
+19:47:29 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:47:34 19:03 Sunderland: analisada e com resultado.
+19:48:51 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:48:56 19:04 Harlow: analisada e com resultado.
+19:50:13 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:50:19 19:08 Dunstall Park: analisada e com resultado.
+19:51:36 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+19:51:42 19:13 Romford: analisada e com resultado.
 
 Últimas respostas do site:
-19:29:34 /results/2026-12-18/dunstall-park/2241191 -> 200
-19:30:55 /racecards/2026-12-17 -> 200
-19:30:56 /racecards/2026-12-18/harlow/2240812 -> 200
-19:30:59 /results/2026-12-18/harlow/2240812 -> 200
-19:32:17 /racecards/2026-12-17 -> 200
-19:32:18 /racecards/2026-12-18/sheffield/2241211 -> 200
-19:32:22 /results/2026-12-18/sheffield/2241211 -> 200
-19:33:39 /racecards/2026-12-17 -> 200
-19:33:40 /racecards/2026-12-18/sunderland/2240894 -> 200
-19:33:44 /results/2026-12-18/sunderland/2240894 -> 200
-19:35:02 /racecards/2026-12-17 -> 200
-19:35:03 /racecards/2026-12-18/dunstall-park/2241192 -> 200
-19:35:08 /results/2026-12-18/dunstall-park/2241192 -> 200
-19:36:26 /racecards/2026-12-17 -> 200
-19:36:27 /racecards/2026-12-18/harlow/2240813 -> 200
-19:36:31 /results/2026-12-18/harlow/2240813 -> 200
-19:37:49 /racecards/2026-12-17 -> 200
-19:37:50 /racecards/2026-12-18/romford/2240746 -> 200
-19:37:53 /results/2026-12-18/romford/2240746 -> 200
-19:39:11 /racecards/2026-12-17 -> 200
-19:39:12 /racecards/2026-12-18/sheffield/2241212 -> 200
-19:39:15 /results/2026-12-18/sheffield/2241212 -> 200
-19:40:33 /racecards/2026-12-17 -> 200
-19:40:34 /racecards/2026-12-18/sunderland/2240895 -> 200
 19:40:37 /results/2026-12-18/sunderland/2240895 -> 200
+19:41:59 /racecards/2026-12-17 -> 200
+19:42:00 /racecards/2026-12-18/harlow/2240814 -> 200
+19:42:05 /results/2026-12-18/harlow/2240814 -> 200
+19:43:22 /racecards/2026-12-17 -> 200
+19:43:23 /racecards/2026-12-18/dunstall-park/2241193 -> 200
+19:43:27 /results/2026-12-18/dunstall-park/2241193 -> 200
+19:44:45 /racecards/2026-12-17 -> 200
+19:44:46 /racecards/2026-12-18/romford/2240747 -> 200
+19:44:50 /results/2026-12-18/romford/2240747 -> 200
+19:46:07 /racecards/2026-12-17 -> 200
+19:46:08 /racecards/2026-12-18/sheffield/2241213 -> 200
+19:46:11 /results/2026-12-18/sheffield/2241213 -> 200
+19:47:29 /racecards/2026-12-17 -> 200
+19:47:30 /racecards/2026-12-18/sunderland/2240896 -> 200
+19:47:33 /results/2026-12-18/sunderland/2240896 -> 200
+19:48:51 /racecards/2026-12-17 -> 200
+19:48:52 /racecards/2026-12-18/harlow/2240815 -> 200
+19:48:55 /results/2026-12-18/harlow/2240815 -> 200
+19:50:13 /racecards/2026-12-17 -> 200
+19:50:14 /racecards/2026-12-18/dunstall-park/2241194 -> 200
+19:50:18 /results/2026-12-18/dunstall-park/2241194 -> 200
+19:51:36 /racecards/2026-12-17 -> 200
+19:51:37 /racecards/2026-12-18/romford/2240748 -> 200
+19:51:41 /results/2026-12-18/romford/2240748 -> 200
