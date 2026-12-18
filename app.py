@@ -866,20 +866,6 @@ def taxa_avb_pista(pista):
         return None
 
 
-def reboot_duro():
-    """Reinício COMPLETO: limpa os caches e encerra o processo do app. O Streamlit Cloud sobe o app de novo sozinho (cerca de 30 a 60 s),
-    relendo TODOS os arquivos. Enquanto isso a página mostra desconectado: depois é só recarregar."""
-    try:
-        st.cache_data.clear()
-        st.cache_resource.clear()
-    except Exception:
-        pass
-    st.session_state.clear()
-    st.warning("♻️ Reiniciando o app... aguarde cerca de 1 minuto e recarregue a página.")
-    threading.Timer(1.5, lambda: os._exit(0)).start()
-    st.stop()
-
-
 def reboot_app():
     """Reboot leve: esvazia os caches, recarrega os módulos do app (dib_core, dib_site, dib_ui, dib_rel) e recomeça a tela.
     Não reinicia o servidor do Streamlit Cloud, mas resolve a tela presa em versão antiga depois de subir arquivos novos."""
@@ -2258,18 +2244,9 @@ def main():
                 st.button(rotulo, key=f"{modo}_{c['id']}", use_container_width=True,
                           on_click=escolher, args=(c, data_str, modo))
 
-        if st.session_state.get("_reboot_ask"):
-            st.warning("Reiniciar o app por completo? Ele fica fora do ar por uns 30 a 60 segundos; depois recarregue a página.")
-            _c1, _c2 = st.columns(2)
-            if _c1.button("✅ Sim, reiniciar", key="btn_reboot_sim", use_container_width=True):
-                reboot_duro()
-            if _c2.button("Cancelar", key="btn_reboot_nao", use_container_width=True):
-                st.session_state["_reboot_ask"] = False
-                st.rerun()
-        elif st.button("♻️ Reboot do app", key="btn_reboot", use_container_width=True,
-                       help="Reinicia o app por completo (esvazia a memória e recarrega todos os arquivos)"):
-            st.session_state["_reboot_ask"] = True
-            st.rerun()
+        if st.button("♻️ Reboot do app", key="btn_reboot", use_container_width=True,
+                     help="Limpa a memória e recarrega os arquivos do app (útil depois de subir uma versão nova)"):
+            reboot_app()
 
         with st.expander("🔎 Diagnóstico da lista"):
             st.dataframe(pd.DataFrame(tentativas), use_container_width=True, hide_index=True)
