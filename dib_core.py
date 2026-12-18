@@ -178,6 +178,7 @@ CFG = {
             "prob_min": 58.0, "forte_prob": 101.0, "forte_tempo": 60.0,   # AvB único: chance mínima (tau 30: 58% = ~9,5 pts de Overall). Nível Forte DESATIVADO (forte_prob > 100): nos dados o Forte não acertou mais que o Padrão
             "overall_dif_min": 10.0,  # Overall (0-100): V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
+            "max_falhas": 2,          # novo-1k: quantos dos critérios NÃO obrigatórios (Categoria, Cons. Time) podem falhar
             "dias_max": 15,           # ELIMINATÓRIO: V não pode estar há mais de 15 dias sem correr
             "tempo_dif_min": 0.10,    # Média Time e Tadj (novo-1e: 0,10 s): V precisa ser >= 0,25 s mais baixo que o desafiante (unico-13: com 0,15 s o acerto era 66%, com 0,25 s ~71%; testado em 448 corridas, nas duas metades)
             # --- usados só no tempo projetado antigo (mantido apenas como referência técnica; NÃO entra no Overall nem no AvB) ---
@@ -1119,15 +1120,18 @@ def projetar_tempo(d, ctx):
 AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr", "Média Split (ou Recuperação)"), ("c_trom", "Desafiante não Trombador"), ("c_split", "Melhor Split"), ("c_time", "Melhor Time"),
                   ("c_msplit", "Média Split"),
                   ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança"), ("c_dias", "Vencedor correu em até 15 dias"),
-                  ("c_larg", "Largada (leitura)")]
+                  ("c_larg", "Largada (leitura)"),
+                  ("c_btime", "Melhor Time V >= 0,10 s mais rápido"), ("c_ctime", "Cons. Time V ≤ D")]
 # unico-9: a largada (Melhor Split, Média Split, Largada da leitura) saiu da contagem. Em 1.090 pares reais, o V que cumpria esses critérios
 # acertou MENOS (55% contra 64-70% quando não cumpria), nos dois dias. Média Time e Tadj, ao contrário, separam bem (V >= 0,2 s melhor: 67%).
 # novo-1d: Overall, Categoria, Média Time e Confiança são obrigatórios; dos outros 4, até 1 pode falhar (dado ausente em V ou D conta como falha)
-AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_cat", "Categoria V ≥ D"), ("c_cons", "Cons. Split e Cons. Time V ≤ D"),
-            ("c_msr", "Média Split V menor (ou Recuperação maior)"), ("c_mtime", "Média Time V ≥ 0,10 s mais rápida"),
-            ("c_tadj", "Tadj V ≥ 0,10 s mais rápido"),
-            ("c_rec", "Recuperação V ≥ D"), ("c_trom", "Desafiante não é Trombador"), ("c_conf", "Confiança dos dois ≥ 40%"),
-            ("c_dias", "V correu nos últimos 15 dias")]
+# novo-1k: OBRIGATÓRIOS do V (Overall maior; Melhor Time, Média Time e Tadj >= 0,10 s mais rápidos; <= 15 dias sem correr) e dos DOIS (Confiança >= 40%);
+# NÃO obrigatórios: Categoria V >= D e Cons. Time V <= D (até CFG["AVB"]["max_falhas"] podem falhar). Saíram da aprovação (continuam gravados no CSV):
+# Cons. Split, Média Split/Recuperação, Recuperação >= D e "Desafiante não é Trombador".
+AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_btime", "Melhor Time V ≥ 0,10 s mais rápido"),
+            ("c_mtime", "Média Time V ≥ 0,10 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,10 s mais rápido"),
+            ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança dos dois ≥ 40%"),
+            ("c_cat", "Categoria V ≥ D"), ("c_ctime", "Cons. Time V ≤ D")]
 N_CRIT = len(AVB_CRIT)
 
 
@@ -1154,7 +1158,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.10, "corpos_m
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1j"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1k"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1194,15 +1198,15 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance(V, D), fl.get("p_tempo")
 
 
-AVB_OBRIGATORIOS = ("c_ov", "c_mtime", "c_tadj", "c_conf", "c_dias")   # Overall, Média Time, Tadj e Confiança: eliminatórios (Categoria entra entre os outros, com até 1 falha) (não podem falhar)
+AVB_OBRIGATORIOS = ("c_ov", "c_btime", "c_mtime", "c_tadj", "c_conf", "c_dias")   # Overall, Média Time, Tadj e Confiança: eliminatórios (Categoria entra entre os outros, com até 1 falha) (não podem falhar)
 
 
 def _aprova_flags(f):
-    """novo-1d: aprovado se Overall, Categoria, Média Time e Confiança forem cumpridos e, dos outros 4 critérios, no máximo 1 falhar."""
+    """novo-1k: aprovado se todos os OBRIGATÓRIOS (AVB_OBRIGATORIOS) forem cumpridos e, dos demais (Categoria, Cons. Time), no máximo CFG["AVB"]["max_falhas"] falharem."""
     n = sum(1 for k, _ in AVB_CRIT if f.get(k))
     obrig = all(f.get(k) for k in AVB_OBRIGATORIOS)
     falhas_outros = sum(1 for k, _ in AVB_CRIT if k not in AVB_OBRIGATORIOS and not f.get(k))
-    return bool(obrig and falhas_outros <= 1), n
+    return bool(obrig and falhas_outros <= CFG["AVB"].get("max_falhas", 2)), n
 
 
 def _ambos(V, D, k):
@@ -1218,6 +1222,7 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_cat": (V.get("cat") is not None and D.get("cat") is not None and _v4(V["cat"]) >= _v4(D["cat"])),
          "c_split": _le(V.get("split"), D.get("split")),
          "c_time": _le(V.get("time"), D.get("time")),
+         "c_btime": (V.get("time") is not None and D.get("time") is not None and _v4(V["time"]) <= _v4(D["time"]) - m + 1e-9),
          "c_msplit": _le(V.get("msplit"), D.get("msplit")),
          "c_mtime": (V.get("mtime") is not None and D.get("mtime") is not None and _v4(V["mtime"]) <= _v4(D["mtime"]) - m + 1e-9),
          "c_tadj": (V.get("tadj") is not None and D.get("tadj") is not None and _v4(V["tadj"]) <= _v4(D["tadj"]) - m + 1e-9),
@@ -1248,6 +1253,7 @@ def _avaliar_confronto(V, D, ctx=None):
         return a is not None and a <= b + 1e-9
     f["cons_alt_ok"] = _cmp2("cons_split") and _cmp2("cons_time")   # novo-1: V com Cons. Split e Cons. Time <= os do D (dado ausente reprova)
     f["c_cons"] = f["cons_alt_ok"]
+    f["c_ctime"] = _cmp2("cons_time")      # novo-1k: Cons. Time do V <= o do D (dado ausente reprova)
     f["princ"] = all((d.get(k) is not None and d[k] <= 3) for d in (V, D) for k in ("cons_split_pos", "cons_time_pos"))
     f["trombador_ok"] = D.get("perfil") != "Trombador"   # novo-1: o DESAFIANTE não pode ter perfil Trombador
     f["c_trom"] = f["trombador_ok"]
