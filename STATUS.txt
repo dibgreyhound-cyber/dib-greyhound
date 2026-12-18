@@ -1,5 +1,5 @@
-Última atualização: 2026-12-18 10:51:14 UTC
-1649 analisadas · 1627 com resultado
+Última atualização: 2026-12-18 11:32:38 UTC
+1650 analisadas · 1628 com resultado
 
 09:26:28 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 09:26:34 2026-12-18: 258 corridas na lista.
@@ -19,6 +19,8 @@
 10:51:14 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 10:51:14 Tudo em dia. 257 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 10:51:14 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+11:31:17 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+11:31:23 10:48 Harlow: analisada e com resultado.
 
 Últimas respostas do site:
 09:26:28 /racecards/2026-12-17 -> 200
@@ -31,3 +33,6 @@
 10:48:50 /results/2026-12-18/harlow/2240798 -> 200
 10:50:12 /racecards/2026-12-17 -> 200
 10:51:14 /racecards/2026-12-17 -> 200
+11:31:17 /racecards/2026-12-17 -> 200
+11:31:18 /racecards/2026-12-18/harlow/2240799 -> 200
+11:31:22 /results/2026-12-18/harlow/2240799 -> 200
