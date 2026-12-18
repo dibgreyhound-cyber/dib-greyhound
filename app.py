@@ -2153,10 +2153,38 @@ def autoteste_site_novo(data_str):
 # ====================================================================== FIM SITE NOVO
 
 
+_JS_SEM_BADGE = """<script>
+(function () {
+  var win, d;
+  try { win = window.parent; d = win.document; } catch (e) { return; }
+  var css = '[class*="_viewerBadge_"],[class*="_profileContainer_"],[class*="viewerBadge"],[class*="profileContainer"],' +
+            '[data-testid="appCreatorAvatar"],[data-testid="stAppViewerBadge"]{display:none!important;visibility:hidden!important;}';
+  if (!d.getElementById("dib-sem-badge")) {
+    var s = d.createElement("style"); s.id = "dib-sem-badge"; s.textContent = css; d.head.appendChild(s);
+  }
+  function esconde() {
+    try {
+      d.querySelectorAll('[class*="viewerBadge"],[class*="profileContainer"],[data-testid="appCreatorAvatar"]').forEach(function (e) {
+        e.style.setProperty("display", "none", "important");
+      });
+    } catch (e) {}
+  }
+  esconde();
+  var n = 0, t = win.setInterval(function () { esconde(); if (++n > 60) win.clearInterval(t); }, 1000);
+})();
+</script>"""
+
+
+def injetar_sem_badge():
+    """Esconde os botões do canto inferior direito do Streamlit Cloud (Hosted with Streamlit / Created by)."""
+    components.html(_JS_SEM_BADGE, height=0)
+
+
 def main():
     worker_acomp()          # inicia o acompanhamento em segundo plano (uma vez por servidor)
     dib_ui.aplicar_tema()
     st.markdown(_CSS_SIDEBAR, unsafe_allow_html=True)
+    injetar_sem_badge()
     # a página principal começa direto na análise (o logo agora fica no topo do menu lateral; o espaço do topo já é pequeno em dib_ui)
     with st.sidebar:
         dib.mostrar_logo()  # logo no topo do menu lateral (fundo branco no tema claro, preto no escuro; assets/logo_*.jpg)
@@ -2277,3 +2305,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
