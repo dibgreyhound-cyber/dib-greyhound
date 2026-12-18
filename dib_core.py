@@ -178,9 +178,10 @@ CFG = {
             "prob_min": 58.0, "forte_prob": 101.0, "forte_tempo": 60.0,   # AvB único: chance mínima (tau 30: 58% = ~9,5 pts de Overall). Nível Forte DESATIVADO (forte_prob > 100): nos dados o Forte não acertou mais que o Padrão
             "overall_dif_min": 10.0,  # Overall (0-100): V precisa ter >= 10 pontos a mais que o desafiante
             "corpos_min": 1.0,          # ELIMINATÓRIO: V precisa ter >= 1 corpo de vantagem sobre o desafiante
+            "btime_dif_min": 0.10,    # novo-1l: Melhor Time do V >= 0,10 s mais rápido que o D
             "max_falhas": 2,          # novo-1k: quantos dos critérios NÃO obrigatórios (Categoria, Cons. Time) podem falhar
             "dias_max": 15,           # ELIMINATÓRIO: V não pode estar há mais de 15 dias sem correr
-            "tempo_dif_min": 0.10,    # Média Time e Tadj (novo-1e: 0,10 s): V precisa ser >= 0,25 s mais baixo que o desafiante (unico-13: com 0,15 s o acerto era 66%, com 0,25 s ~71%; testado em 448 corridas, nas duas metades)
+            "tempo_dif_min": 0.15,    # novo-1l: margem da Média Time e do Tadj = 0,15 s (o Melhor Time usa "btime_dif_min" = 0,10 s). Antes: Média Time e Tadj (novo-1e: 0,10 s): V precisa ser >= 0,25 s mais baixo que o desafiante (unico-13: com 0,15 s o acerto era 66%, com 0,25 s ~71%; testado em 448 corridas, nas duas metades)
             # --- usados só no tempo projetado antigo (mantido apenas como referência técnica; NÃO entra no Overall nem no AvB) ---
             "w_tadj": 0.45, "w_mtime": 0.35, "w_brt": 0.20, "risk_k": 0.5,
             "brt_max_dias": 90, "brt_grade_gap": 2,
@@ -1125,11 +1126,11 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
 # unico-9: a largada (Melhor Split, Média Split, Largada da leitura) saiu da contagem. Em 1.090 pares reais, o V que cumpria esses critérios
 # acertou MENOS (55% contra 64-70% quando não cumpria), nos dois dias. Média Time e Tadj, ao contrário, separam bem (V >= 0,2 s melhor: 67%).
 # novo-1d: Overall, Categoria, Média Time e Confiança são obrigatórios; dos outros 4, até 1 pode falhar (dado ausente em V ou D conta como falha)
-# novo-1k: OBRIGATÓRIOS do V (Overall maior; Melhor Time, Média Time e Tadj >= 0,10 s mais rápidos; <= 15 dias sem correr) e dos DOIS (Confiança >= 40%);
+# novo-1l: OBRIGATÓRIOS do V (Overall maior; Melhor Time >= 0,10 s e Média Time e Tadj >= 0,15 s mais rápidos; <= 15 dias sem correr) e dos DOIS (Confiança >= 40%);
 # NÃO obrigatórios: Categoria V >= D e Cons. Time V <= D (até CFG["AVB"]["max_falhas"] podem falhar). Saíram da aprovação (continuam gravados no CSV):
 # Cons. Split, Média Split/Recuperação, Recuperação >= D e "Desafiante não é Trombador".
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_btime", "Melhor Time V ≥ 0,10 s mais rápido"),
-            ("c_mtime", "Média Time V ≥ 0,10 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,10 s mais rápido"),
+            ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,15 s mais rápido"),
             ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança dos dois ≥ 40%"),
             ("c_cat", "Categoria V ≥ D"), ("c_ctime", "Cons. Time V ≤ D")]
 N_CRIT = len(AVB_CRIT)
@@ -1152,13 +1153,13 @@ def avb_chance(V, D):
 
 # MODELO ÚNICO de AvB (unico-9): Overall do V >= D+5, 6 de 6 critérios de número/tempo, chance >= 58% (tau 30), cortes de qualidade
 # (Confiança, dias, Recuperação, Tadj, Média Time, tempo projetado, leitura). Cons. Split/Time, Corpos e Trombador não são mais eliminatórios.
-AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.10, "corpos_min": 0.0, "conf_min": 40.0}}
+AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_dif_min": 0.10, "corpos_min": 0.0, "conf_min": 40.0}}   # novo-1l: Média Time e Tadj 0,15 s; Melhor Time 0,10 s
 
 
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1k"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1l"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1222,7 +1223,7 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_cat": (V.get("cat") is not None and D.get("cat") is not None and _v4(V["cat"]) >= _v4(D["cat"])),
          "c_split": _le(V.get("split"), D.get("split")),
          "c_time": _le(V.get("time"), D.get("time")),
-         "c_btime": (V.get("time") is not None and D.get("time") is not None and _v4(V["time"]) <= _v4(D["time"]) - m + 1e-9),
+         "c_btime": (V.get("time") is not None and D.get("time") is not None and _v4(V["time"]) <= _v4(D["time"]) - A["btime_dif_min"] + 1e-9),
          "c_msplit": _le(V.get("msplit"), D.get("msplit")),
          "c_mtime": (V.get("mtime") is not None and D.get("mtime") is not None and _v4(V["mtime"]) <= _v4(D["mtime"]) - m + 1e-9),
          "c_tadj": (V.get("tadj") is not None and D.get("tadj") is not None and _v4(V["tadj"]) <= _v4(D["tadj"]) - m + 1e-9),
@@ -2336,4 +2337,3 @@ def _mostrar_logo(largura=None):
     maxw = f"max-width:{int(largura)}px;" if largura else ""
     st.markdown(f"<div style='margin:-6px 0 -2px 0;line-height:0'><img src='data:image/{mc};base64,{c}' style='display:block;width:100%;{maxw}height:auto'></div>",
                 unsafe_allow_html=True)
-
