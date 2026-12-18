@@ -1,22 +1,6 @@
-Última atualização: 2026-12-18 23:32:22 UTC
-1854 analisadas · 1818 com resultado
+Última atualização: 2026-12-18 23:43:28 UTC
+1862 analisadas · 1825 com resultado
 
-22:50:49 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-22:50:55 20:48 Galway: analisada e com resultado.
-22:52:12 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-22:52:18 20:48 Kilkenny: analisada e com resultado.
-22:53:35 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-22:53:39 20:50 Dundalk: analisada e com resultado.
-22:54:55 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-22:55:02 20:51 Limerick: analisada e com resultado.
-22:56:19 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-22:56:29 20:52 Cork: analisada; resultado ainda não liberado (tento de novo em 5 min).
-22:57:46 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-22:57:51 20:52 Harlow: analisada e com resultado.
-22:59:11 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-22:59:20 20:53 Romford: analisada e com resultado.
-23:00:37 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:00:42 20:55 Waterford: analisada e com resultado.
 23:01:58 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 23:02:05 20:57 Tralee: analisada e com resultado.
 23:03:22 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 23:29:44 21:18 Clonmel: analisada e com resultado.
 23:30:59 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 23:31:07 21:18 Sheffield: analisada; resultado ainda não liberado (tento de novo em 5 min).
+23:32:27 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+23:32:32 21:20 Dundalk: analisada e com resultado.
+23:33:49 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+23:33:55 21:22 Shelbourne Park: analisada e com resultado.
+23:35:11 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+23:35:16 21:23 Sunderland: analisada; resultado ainda não liberado (tento de novo em 5 min).
+23:36:33 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+23:36:39 21:24 Galway: analisada e com resultado.
+23:37:56 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+23:38:02 21:25 Limerick: analisada e com resultado.
+23:39:20 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+23:39:26 21:25 Waterford: analisada e com resultado.
+23:40:42 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+23:40:48 21:28 Dunstall Park: analisada e com resultado.
+23:42:06 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+23:42:13 21:30 Kilkenny: analisada e com resultado.
 
 Últimas respostas do site:
-23:21:26 /racecards/2026-12-18/cork/2241031 -> 200
-23:21:30 /results/2026-12-18/cork/2241031 -> 200
-23:21:31 /results/2026-12-18/cork/2241031 -> 200
-23:22:48 /racecards/2026-12-17 -> 200
-23:22:48 /racecards/2026-12-18/romford/2240754 -> 200
-23:22:52 /results/2026-12-18/romford/2240754 -> 200
-23:24:09 /racecards/2026-12-17 -> 200
-23:24:10 /racecards/2026-12-18/lifford/2241417 -> 200
-23:24:13 /results/2026-12-18/lifford/2241417 -> 200
-23:25:30 /racecards/2026-12-17 -> 200
-23:25:32 /racecards/2026-12-18/newbridge/2241060 -> 200
-23:25:35 /results/2026-12-18/newbridge/2241060 -> 200
-23:26:52 /racecards/2026-12-17 -> 200
-23:26:53 /racecards/2026-12-18/tralee/2241076 -> 200
-23:26:57 /results/2026-12-18/tralee/2241076 -> 200
-23:28:14 /racecards/2026-12-17 -> 200
-23:28:15 /racecards/2026-12-18/kilkenny/2241047 -> 200
-23:28:18 /results/2026-12-18/kilkenny/2241047 -> 200
-23:29:36 /racecards/2026-12-17 -> 200
-23:29:38 /racecards/2026-12-18/clonmel/2241023 -> 200
-23:29:43 /results/2026-12-18/clonmel/2241023 -> 200
-23:30:59 /racecards/2026-12-17 -> 200
-23:31:02 /racecards/2026-12-18/sheffield/2241220 -> 200
-23:31:06 /results/2026-12-18/sheffield/2241220 -> 200
-23:31:06 /results/2026-12-18/sheffield/2241220 -> 200
+23:32:27 /racecards/2026-12-17 -> 200
+23:32:27 /racecards/2026-12-18/dundalk/2241153 -> 200
+23:32:31 /results/2026-12-18/dundalk/2241153 -> 200
+23:33:49 /racecards/2026-12-17 -> 200
+23:33:50 /racecards/2026-12-18/shelbourne-park/2241068 -> 200
+23:33:54 /results/2026-12-18/shelbourne-park/2241068 -> 200
+23:35:11 /racecards/2026-12-17 -> 200
+23:35:12 /racecards/2026-12-18/sunderland/2240903 -> 200
+23:35:15 /results/2026-12-18/sunderland/2240903 -> 200
+23:35:16 /results/2026-12-18/sunderland/2240903 -> 200
+23:36:33 /racecards/2026-12-17 -> 200
+23:36:34 /racecards/2026-12-18/galway/2241039 -> 200
+23:36:38 /results/2026-12-18/galway/2241039 -> 200
+23:37:56 /racecards/2026-12-17 -> 200
+23:37:57 /racecards/2026-12-18/limerick/2241053 -> 200
+23:38:01 /results/2026-12-18/limerick/2241053 -> 200
+23:39:20 /racecards/2026-12-17 -> 200
+23:39:21 /racecards/2026-12-18/waterford/2241086 -> 200
+23:39:25 /results/2026-12-18/waterford/2241086 -> 200
+23:40:42 /racecards/2026-12-17 -> 200
+23:40:44 /racecards/2026-12-18/dunstall-park/2241201 -> 200
+23:40:47 /results/2026-12-18/dunstall-park/2241201 -> 200
+23:42:06 /racecards/2026-12-17 -> 200
+23:42:07 /racecards/2026-12-18/kilkenny/2241048 -> 200
+23:42:12 /results/2026-12-18/kilkenny/2241048 -> 200
