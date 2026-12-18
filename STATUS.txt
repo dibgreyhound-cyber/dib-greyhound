@@ -1,4 +1,4 @@
-Última atualização: 2026-12-18 01:09:27 UTC
+Última atualização: 2026-12-18 01:49:30 UTC
 1648 analisadas · 1626 com resultado
 
 00:27:12 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
@@ -12,6 +12,8 @@
 01:09:27 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 01:09:27 Tudo em dia. 258 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 01:09:27 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+01:49:30 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+01:49:30 Tudo em dia. 258 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 
 Últimas respostas do site:
 00:27:12 /racecards/2026-12-17 -> 200
@@ -19,3 +21,4 @@
 00:28:20 /racecards/2026-12-17 -> 200
 01:08:23 /racecards/2026-12-17 -> 200
 01:09:27 /racecards/2026-12-17 -> 200
+01:49:30 /racecards/2026-12-17 -> 200
