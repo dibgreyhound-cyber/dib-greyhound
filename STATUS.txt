@@ -1,8 +1,6 @@
-Última atualização: 2026-12-19 18:43:07 UTC
-1959 analisadas · 1919 com resultado
+Última atualização: 2026-12-19 19:24:34 UTC
+1960 analisadas · 1920 com resultado
 
-18:04:06 12:29 Doncaster: analisada (remarks ainda não publicados; 5 posições)
-18:05:23 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 18:05:29 17:55 Towcester: analisada e com resultado.
 18:06:47 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 18:06:49 12:34 Romford: analisada (remarks ainda não publicados; 6 posições)
@@ -61,11 +59,10 @@
 18:43:06 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 18:43:06 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 18:43:06 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+19:23:12 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+19:23:19 18:34 Monmore: analisada e com resultado.
 
 Últimas respostas do site:
-18:29:54 /results/2026-12-19/romford/2241267 -> 200
-18:31:12 /racecards/2026-12-18 -> 200
-18:31:13 /racecards/2026-12-19/nottingham/2240686 -> 200
 18:31:19 /results/2026-12-19/nottingham/2240686 -> 200
 18:32:37 /racecards/2026-12-18 -> 200
 18:32:38 /racecards/2026-12-19/star-pelaw/2241284 -> 200
@@ -88,3 +85,6 @@
 18:40:44 /results/2026-12-19/central-park/2240976 -> 200
 18:42:03 /racecards/2026-12-18 -> 200
 18:43:06 /racecards/2026-12-18 -> 200
+19:23:12 /racecards/2026-12-18 -> 200
+19:23:14 /racecards/2026-12-19/monmore/2241172 -> 200
+19:23:18 /results/2026-12-19/monmore/2241172 -> 200
