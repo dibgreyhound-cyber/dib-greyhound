@@ -1,22 +1,6 @@
-Última atualização: 2026-12-19 23:03:51 UTC
-2056 analisadas · 2016 com resultado
+Última atualização: 2026-12-19 23:15:08 UTC
+2064 analisadas · 2024 com resultado
 
-22:21:33 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-22:21:39 20:15 Limerick: analisada e com resultado.
-22:22:57 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-22:23:04 20:15 Thurles: analisada e com resultado.
-22:24:22 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-22:24:29 20:16 Doncaster: analisada e com resultado.
-22:25:46 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-22:25:52 20:16 Tralee: analisada e com resultado.
-22:27:10 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-22:27:16 20:17 Yarmouth: analisada e com resultado.
-22:28:33 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-22:28:40 20:18 Nottingham: analisada e com resultado.
-22:30:01 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-22:30:11 20:18 Shelbourne Park: analisada e com resultado.
-22:31:29 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-22:31:35 20:20 Dundalk: analisada e com resultado.
 22:32:54 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 22:33:00 20:20 Mullingar: analisada e com resultado.
 22:34:17 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 23:01:12 20:40 Sheffield: analisada e com resultado.
 23:02:29 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 23:02:36 20:40 Waterford: analisada e com resultado.
+23:03:57 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+23:04:05 20:42 Romford: analisada e com resultado.
+23:05:22 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+23:05:27 20:43 Star Pelaw: analisada e com resultado.
+23:06:45 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+23:06:53 20:45 Lifford: analisada e com resultado.
+23:08:10 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+23:08:19 20:46 Hove: analisada e com resultado.
+23:09:36 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+23:09:41 20:46 Tralee: analisada e com resultado.
+23:10:59 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+23:11:06 20:48 Shelbourne Park: analisada e com resultado.
+23:12:23 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+23:12:29 20:50 Central Park: analisada e com resultado.
+23:13:47 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+23:13:53 20:50 Dundalk: analisada e com resultado.
 
 Últimas respostas do site:
-22:51:15 /results/2026-12-19/limerick/2241096 -> 200
-22:52:38 /racecards/2026-12-18 -> 200
-22:52:39 /racecards/2026-12-19/monmore/2241177 -> 200
-22:52:43 /results/2026-12-19/monmore/2241177 -> 200
-22:54:01 /racecards/2026-12-18 -> 200
-22:54:04 /racecards/2026-12-19/dundalk/2240439 -> 200
-22:54:08 /results/2026-12-19/dundalk/2240439 -> 200
-22:55:26 /racecards/2026-12-18 -> 200
-22:55:28 /racecards/2026-12-19/mullingar/2240587 -> 200
-22:55:32 /results/2026-12-19/mullingar/2240587 -> 200
-22:56:50 /racecards/2026-12-18 -> 200
-22:56:51 /racecards/2026-12-19/yarmouth/2241208 -> 200
-22:56:55 /results/2026-12-19/yarmouth/2241208 -> 200
-22:58:14 /racecards/2026-12-18 -> 200
-22:58:17 /racecards/2026-12-19/cork/2241425 -> 200
-22:58:23 /results/2026-12-19/cork/2241425 -> 200
-22:59:41 /racecards/2026-12-18 -> 200
-22:59:43 /racecards/2026-12-19/nottingham/2240693 -> 200
-22:59:48 /results/2026-12-19/nottingham/2240693 -> 200
-23:01:06 /racecards/2026-12-18 -> 200
-23:01:08 /racecards/2026-12-19/sheffield/2241273 -> 200
-23:01:11 /results/2026-12-19/sheffield/2241273 -> 200
-23:02:29 /racecards/2026-12-18 -> 200
-23:02:31 /racecards/2026-12-19/waterford/2241468 -> 200
 23:02:35 /results/2026-12-19/waterford/2241468 -> 200
+23:03:57 /racecards/2026-12-18 -> 200
+23:03:59 /racecards/2026-12-19/romford/2241302 -> 200
+23:04:04 /results/2026-12-19/romford/2241302 -> 200
+23:05:22 /racecards/2026-12-18 -> 200
+23:05:23 /racecards/2026-12-19/star-pelaw/2241292 -> 200
+23:05:26 /results/2026-12-19/star-pelaw/2241292 -> 200
+23:06:45 /racecards/2026-12-18 -> 200
+23:06:47 /racecards/2026-12-19/lifford/2241442 -> 200
+23:06:52 /results/2026-12-19/lifford/2241442 -> 200
+23:08:10 /racecards/2026-12-18 -> 200
+23:08:13 /racecards/2026-12-19/hove/2241324 -> 200
+23:08:18 /results/2026-12-19/hove/2241324 -> 200
+23:09:36 /racecards/2026-12-18 -> 200
+23:09:38 /racecards/2026-12-19/tralee/2241460 -> 200
+23:09:41 /results/2026-12-19/tralee/2241460 -> 200
+23:10:59 /racecards/2026-12-18 -> 200
+23:11:01 /racecards/2026-12-19/shelbourne-park/2240536 -> 200
+23:11:05 /results/2026-12-19/shelbourne-park/2240536 -> 200
+23:12:23 /racecards/2026-12-18 -> 200
+23:12:24 /racecards/2026-12-19/central-park/2240981 -> 200
+23:12:28 /results/2026-12-19/central-park/2240981 -> 200
+23:13:47 /racecards/2026-12-18 -> 200
+23:13:48 /racecards/2026-12-19/dundalk/2241434 -> 200
+23:13:52 /results/2026-12-19/dundalk/2241434 -> 200
