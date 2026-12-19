@@ -1,8 +1,6 @@
-Última atualização: 2026-12-19 00:00:11 UTC
+Última atualização: 2026-12-19 00:40:22 UTC
 1874 analisadas · 1836 com resultado
 
-23:20:04 21:09 Harlow: analisada e com resultado.
-23:21:25 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 23:21:31 21:12 Cork: analisada; resultado ainda não liberado (tento de novo em 5 min).
 23:22:48 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 23:22:53 21:13 Romford: analisada e com resultado.
@@ -61,10 +59,10 @@
 00:00:10 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
 00:00:11 Não consegui analisar 21:45 Clonmel (RuntimeError: cartão sem lista de galgos (runners) [app.py:2013 _extrair_para_preparar < app.py:1959 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 00:00:11 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+00:40:21 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
+00:40:22 Não consegui analisar 21:45 Lifford (RuntimeError: cartão sem lista de galgos (runners) [app.py:2013 _extrair_para_preparar < app.py:1959 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
-23:49:08 /racecards/2026-12-18/romford/2240755 -> 200
-23:49:11 /results/2026-12-18/romford/2240755 -> 200
 23:50:28 /racecards/2026-12-17 -> 200
 23:50:30 /racecards/2026-12-18/tralee/2241077 -> 200
 23:50:33 /results/2026-12-18/tralee/2241077 -> 200
@@ -88,3 +86,5 @@
 23:58:52 /results/2026-12-18/sunderland/2240904 -> 200
 00:00:10 /racecards/2026-12-17 -> 200
 00:00:11 /racecards/2026-12-18/clonmel/2241025 -> 200
+00:40:21 /racecards/2026-12-17 -> 200
+00:40:22 /racecards/2026-12-18/lifford/2241419 -> 200
