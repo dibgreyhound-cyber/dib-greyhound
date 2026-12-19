@@ -1,5 +1,5 @@
-Última atualização: 2026-12-19 12:05:05 UTC
-1882 analisadas · 1844 com resultado
+Última atualização: 2026-12-19 12:14:32 UTC
+1888 analisadas · 1850 com resultado
 
 11:53:51 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 11:53:57 2026-12-19: 272 corridas na lista.
@@ -18,30 +18,47 @@
 12:02:26 11:21 Doncaster: analisada e com resultado.
 12:03:43 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 12:03:50 11:27 Romford: analisada e com resultado.
+12:05:10 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+12:05:16 11:34 Monmore: analisada e com resultado.
+12:06:32 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+12:06:37 11:38 Doncaster: analisada e com resultado.
+12:07:54 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+12:08:01 11:43 Romford: analisada e com resultado.
+12:09:18 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+12:09:23 11:52 Monmore: analisada e com resultado.
+12:10:41 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+12:10:47 11:54 Doncaster: analisada e com resultado.
+12:12:05 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+12:12:12 12:01 Romford: analisada e com resultado.
+12:13:29 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+12:13:29 Tudo em dia. 258 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+12:14:31 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+12:14:31 Tudo em dia. 258 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+12:14:31 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-11:53:51 /racecards/2026-12-18 -> 200
-11:53:51 /racecards/2026-12-19 -> 200
-11:53:58 /racecards/2026-12-19/doncaster/2241357 -> 200
-11:54:02 /results/2026-12-19/doncaster/2241357 -> 200
-11:55:20 /racecards/2026-12-18 -> 200
-11:55:21 /racecards/2026-12-19/doncaster/2241358 -> 200
-11:55:26 /results/2026-12-19/doncaster/2241358 -> 200
-11:56:44 /racecards/2026-12-18 -> 200
-11:56:45 /racecards/2026-12-19/monmore/2241159 -> 200
-11:56:50 /results/2026-12-19/monmore/2241159 -> 200
-11:58:09 /racecards/2026-12-18 -> 200
-11:58:10 /racecards/2026-12-19/doncaster/2241359 -> 200
-11:58:14 /results/2026-12-19/doncaster/2241359 -> 200
-11:59:31 /racecards/2026-12-18 -> 200
-11:59:33 /racecards/2026-12-19/romford/2241256 -> 200
-11:59:38 /results/2026-12-19/romford/2241256 -> 200
-12:00:56 /racecards/2026-12-18 -> 200
-12:00:58 /racecards/2026-12-19/monmore/2241160 -> 200
-12:01:02 /results/2026-12-19/monmore/2241160 -> 200
-12:02:20 /racecards/2026-12-18 -> 200
-12:02:21 /racecards/2026-12-19/doncaster/2241360 -> 200
 12:02:25 /results/2026-12-19/doncaster/2241360 -> 200
 12:03:43 /racecards/2026-12-18 -> 200
 12:03:44 /racecards/2026-12-19/romford/2241257 -> 200
 12:03:49 /results/2026-12-19/romford/2241257 -> 200
+12:05:10 /racecards/2026-12-18 -> 200
+12:05:11 /racecards/2026-12-19/monmore/2241161 -> 200
+12:05:15 /results/2026-12-19/monmore/2241161 -> 200
+12:06:32 /racecards/2026-12-18 -> 200
+12:06:33 /racecards/2026-12-19/doncaster/2241361 -> 200
+12:06:36 /results/2026-12-19/doncaster/2241361 -> 200
+12:07:54 /racecards/2026-12-18 -> 200
+12:07:55 /racecards/2026-12-19/romford/2241258 -> 200
+12:08:00 /results/2026-12-19/romford/2241258 -> 200
+12:09:18 /racecards/2026-12-18 -> 200
+12:09:19 /racecards/2026-12-19/monmore/2241162 -> 200
+12:09:22 /results/2026-12-19/monmore/2241162 -> 200
+12:10:41 /racecards/2026-12-18 -> 200
+12:10:43 /racecards/2026-12-19/doncaster/2241362 -> 200
+12:10:46 /results/2026-12-19/doncaster/2241362 -> 200
+12:12:05 /racecards/2026-12-18 -> 200
+12:12:06 /racecards/2026-12-19/romford/2241259 -> 200
+12:12:11 /results/2026-12-19/romford/2241259 -> 200
+12:12:11 /results/2026-12-19/romford/2241259 -> 200
+12:13:29 /racecards/2026-12-18 -> 200
+12:14:31 /racecards/2026-12-18 -> 200
