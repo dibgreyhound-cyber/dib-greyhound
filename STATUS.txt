@@ -1,11 +1,6 @@
-Última atualização: 2026-12-19 17:30:00 UTC
-1938 analisadas · 1897 com resultado
+Última atualização: 2026-12-19 17:40:56 UTC
+1942 analisadas · 1902 com resultado
 
-16:56:14 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-16:56:21 2026-12-19: 272 corridas na lista.
-16:56:27 14:18 Towcester: analisada e com resultado.
-16:57:44 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-16:57:51 14:26 Youghal: analisada e com resultado.
 16:59:08 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 16:59:15 14:28 Newcastle: analisada e com resultado.
 17:00:32 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
@@ -50,30 +45,46 @@
 17:27:20 16:38 Towcester: analisada e com resultado.
 17:28:38 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 17:28:45 16:48 Newcastle: analisada e com resultado.
+17:30:06 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+17:30:12 16:58 Towcester: analisada e com resultado.
+17:31:29 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+17:31:36 17:08 Newcastle: analisada e com resultado.
+17:32:53 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+17:32:59 17:18 Towcester: analisada e com resultado.
+17:34:16 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+17:34:23 17:24 Newcastle: analisada e com resultado.
+17:35:40 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+17:35:42 15:28 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
+17:36:59 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+17:37:02 16:08 Newcastle: analisada; resultado ainda não liberado (tento de novo em 5 min).
+17:38:18 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+17:38:21 13:22 Youghal: analisada e com resultado.
+17:39:38 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+17:39:41 10:48 Doncaster: analisada (remarks ainda não publicados; 5 posições)
 
 Últimas respostas do site:
-17:18:49 /racecards/2026-12-18 -> 200
-17:18:50 /racecards/2026-12-19/youghal/2241484 -> 200
-17:18:54 /results/2026-12-19/youghal/2241484 -> 200
-17:20:12 /racecards/2026-12-18 -> 200
-17:20:14 /racecards/2026-12-19/newcastle/2241564 -> 200
-17:20:18 /results/2026-12-19/newcastle/2241564 -> 200
-17:20:18 /results/2026-12-19/newcastle/2241564 -> 200
-17:21:36 /racecards/2026-12-18 -> 200
-17:21:37 /racecards/2026-12-19/towcester/2241334 -> 200
-17:21:42 /results/2026-12-19/towcester/2241334 -> 200
-17:23:01 /racecards/2026-12-18 -> 200
-17:23:02 /racecards/2026-12-19/youghal/2241485 -> 200
-17:23:07 /results/2026-12-19/youghal/2241485 -> 200
-17:24:25 /racecards/2026-12-18 -> 200
-17:24:26 /racecards/2026-12-19/newcastle/2241565 -> 200
-17:24:30 /results/2026-12-19/newcastle/2241565 -> 200
-17:25:49 /racecards/2026-12-18 -> 200
-17:25:50 /racecards/2026-12-19/youghal/2241486 -> 200
-17:25:55 /results/2026-12-19/youghal/2241486 -> 200
-17:27:14 /racecards/2026-12-18 -> 200
-17:27:15 /racecards/2026-12-19/towcester/2241335 -> 200
-17:27:19 /results/2026-12-19/towcester/2241335 -> 200
 17:28:38 /racecards/2026-12-18 -> 200
 17:28:39 /racecards/2026-12-19/newcastle/2241566 -> 200
 17:28:43 /results/2026-12-19/newcastle/2241566 -> 200
+17:30:06 /racecards/2026-12-18 -> 200
+17:30:07 /racecards/2026-12-19/towcester/2241336 -> 200
+17:30:11 /results/2026-12-19/towcester/2241336 -> 200
+17:31:29 /racecards/2026-12-18 -> 200
+17:31:30 /racecards/2026-12-19/newcastle/2241567 -> 200
+17:31:34 /results/2026-12-19/newcastle/2241567 -> 200
+17:32:53 /racecards/2026-12-18 -> 200
+17:32:54 /racecards/2026-12-19/towcester/2241337 -> 200
+17:32:57 /results/2026-12-19/towcester/2241337 -> 200
+17:34:16 /racecards/2026-12-18 -> 200
+17:34:17 /racecards/2026-12-19/newcastle/2241568 -> 200
+17:34:22 /results/2026-12-19/newcastle/2241568 -> 200
+17:35:40 /racecards/2026-12-18 -> 200
+17:35:41 /results/2026-12-19/newcastle/2241562 -> 200
+17:35:41 /results/2026-12-19/newcastle/2241562 -> 200
+17:36:59 /racecards/2026-12-18 -> 200
+17:37:01 /results/2026-12-19/newcastle/2241564 -> 200
+17:37:01 /results/2026-12-19/newcastle/2241564 -> 200
+17:38:18 /racecards/2026-12-18 -> 200
+17:38:20 /results/2026-12-19/youghal/2241475 -> 200
+17:39:38 /racecards/2026-12-18 -> 200
+17:39:40 /results/2026-12-19/doncaster/2241358 -> 200
