@@ -1,7 +1,6 @@
-Última atualização: 2026-12-19 19:47:17 UTC
+Última atualização: 2026-12-19 19:47:21 UTC
 1976 analisadas · 1936 com resultado
 
-18:27:16 13:59 Romford: analisada (remarks completados; 6 posições)
 18:28:33 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 18:28:35 14:08 Youghal: analisada (remarks completados; 6 posições)
 18:29:52 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,6 +60,7 @@
 19:44:38 19:10 Central Park: analisada e com resultado.
 19:45:56 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 19:46:02 19:14 Monmore: analisada e com resultado.
+19:47:21 Total guardado: 1976 corridas analisadas, 1936 com resultado.
 
 Últimas respostas do site:
 19:34:40 /results/2026-12-19/star-pelaw/2241286 -> 200
