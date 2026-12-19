@@ -1,4 +1,4 @@
-Última atualização: 2026-12-19 13:07:08 UTC
+Última atualização: 2026-12-19 13:08:16 UTC
 1897 analisadas · 1859 com resultado
 
 11:53:51 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
@@ -53,10 +53,13 @@
 13:04:30 12:46 Doncaster: analisada e com resultado.
 13:05:47 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 13:05:53 12:51 Romford: analisada e com resultado.
+13:07:14 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+13:07:14 Tudo em dia. 249 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+13:08:16 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+13:08:16 Tudo em dia. 249 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+13:08:16 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-12:54:41 /results/2026-12-19/monmore/2241163 -> 200
-12:56:03 /racecards/2026-12-18 -> 200
 12:56:04 /racecards/2026-12-19/doncaster/2241363 -> 200
 12:56:07 /results/2026-12-19/doncaster/2241363 -> 200
 12:57:25 /racecards/2026-12-18 -> 200
@@ -80,3 +83,5 @@
 13:05:47 /racecards/2026-12-18 -> 200
 13:05:48 /racecards/2026-12-19/romford/2241262 -> 200
 13:05:52 /results/2026-12-19/romford/2241262 -> 200
+13:07:14 /racecards/2026-12-18 -> 200
+13:08:16 /racecards/2026-12-18 -> 200
