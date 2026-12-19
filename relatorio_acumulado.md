@@ -1,45 +1,45 @@
-# Relatório do dia acumulado — modelo novo-1j
-Corridas analisadas: 1751 · com resultado: 1751 · sem resultado: 0
+# Relatório do dia acumulado — modelo novo-1l
+Corridas analisadas: 1836 · com resultado: 1836 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **494/1751 (28%)**
-- Vencedor real estava no nosso top 3: **1138/1751 (65%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.82 de 3**
-- Chance média que demos ao vencedor real: 20.3% (ao acaso seria ~17%) · log-loss 2.097 · Brier 0.903 (por corrida)
-- Posição prevista do vencedor real: 1º: 494 · 2º: 351 · 3º: 293 · 4º: 254 · 5º: 241 · 6º: 118
+- Nosso 1º colocado venceu: **514/1836 (28%)**
+- Vencedor real estava no nosso top 3: **1187/1836 (65%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.81 de 3**
+- Chance média que demos ao vencedor real: 20.2% (ao acaso seria ~17%) · log-loss 2.124 · Brier 0.905 (por corrida)
+- Posição prevista do vencedor real: 1º: 514 · 2º: 365 · 3º: 308 · 4º: 266 · 5º: 257 · 6º: 126
 
 ## 1b. Modelo × mercado (SP, odds de partida)
-Corridas com SP completo: 1027
-- Favorito do mercado venceu: **410/1027 (40%)** · nosso 1º venceu: **281/1027 (27%)**
-- Concordamos com o favorito em 373 corridas: venceu 165 (44%)
-- Discordamos em 654: nosso 1º venceu 116 (18%) · o favorito venceu 245 (37%)
-- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **-11.5** (-1%) · favorito **+155.8** (+15%) · só nas discordâncias **-173.4**
-- Log-loss no vencedor (menor = melhor): modelo 2.242 · mercado 1.522
+Corridas com SP completo: 1110
+- Favorito do mercado venceu: **448/1110 (40%)** · nosso 1º venceu: **299/1110 (27%)**
+- Concordamos com o favorito em 389 corridas: venceu 173 (44%)
+- Discordamos em 721: nosso 1º venceu 126 (17%) · o favorito venceu 275 (38%)
+- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **+37.6** (+3%) · favorito **+476.9** (+43%) · só nas discordâncias **-167.6**
+- Log-loss no vencedor (menor = melhor): modelo 2.277 · mercado 1.529
 - (Amostra pequena engana: só dá para concluir com algumas centenas de corridas.)
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 1424 | 7.8% | 149 | 10% |
-| 10–15% | 2200 | 12.6% | 304 | 14% |
-| 15–20% | 1961 | 17.4% | 331 | 17% |
-| 20–30% | 2185 | 24.3% | 476 | 22% |
-| 30–100% | 1156 | 39.4% | 333 | 29% |
+| 0–10% | 1497 | 7.7% | 157 | 10% |
+| 10–15% | 2290 | 12.6% | 321 | 14% |
+| 15–20% | 2053 | 17.4% | 344 | 17% |
+| 20–30% | 2282 | 24.3% | 492 | 22% |
+| 30–100% | 1212 | 39.5% | 348 | 29% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| vel | 49.99 | 44.12 | +5.87 | 47.54 | 40.10 |
+| vel | 49.45 | 43.73 | +5.71 | 47.14 | 39.75 |
 | tadj | 9.55 | 8.51 | +1.04 | 9.17 | 7.76 |
 | mtime | 7.25 | 6.42 | +0.82 | 6.93 | 5.85 |
-| mspt | 17.09 | 16.61 | +0.48 | 16.85 | 16.33 |
+| mspt | 16.91 | 16.48 | +0.43 | 16.69 | 16.24 |
 | time | 2.08 | 1.88 | +0.20 | 1.99 | 1.75 |
-| brtpt | 3.54 | 3.34 | +0.20 | 3.50 | 3.16 |
-| catpt | 10.14 | 9.97 | +0.18 | 10.08 | 9.84 |
+| brtpt | 3.50 | 3.31 | +0.19 | 3.47 | 3.13 |
 | rec | 7.08 | 6.91 | +0.17 | 7.14 | 6.64 |
 | cat | 5.96 | 5.78 | +0.17 | 5.91 | 5.64 |
 | msplit | 5.10 | 4.96 | +0.14 | 5.00 | 4.92 |
+| catpt | 10.12 | 9.99 | +0.13 | 10.06 | 9.91 |
 | cons_time | 2.00 | 1.90 | +0.10 | 1.95 | 1.84 |
 | largada | 5.77 | 5.67 | +0.09 | 5.62 | 5.73 |
 | split | 3.53 | 3.46 | +0.07 | 3.47 | 3.46 |
@@ -50,27 +50,27 @@ Corridas com SP completo: 1027
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 851 | 237 (28%) | 565 (66%) |
-| Irregular | 582 | 164 (28%) | 387 (66%) |
-| Trombador | 281 | 84 (30%) | 191 (68%) |
+| Limpo | 882 | 241 (27%) | 583 (66%) |
+| Irregular | 616 | 172 (28%) | 409 (66%) |
+| Trombador | 296 | 90 (30%) | 201 (68%) |
 | ? | 5 | 2 (40%) | 2 (40%) |
-| Sem dados | 32 | 7 (22%) | 22 (69%) |
+| Sem dados | 37 | 9 (24%) | 24 (65%) |
 
 ## 5. AvBs
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 176 | 78 | 43 | 69% |
-| Padrão | 1224 | 560 | 93 | 69% |
-| Pontos + Tempo concordam | 994 | 402 | 92 | 71% |
-| Todos | 1400 | 638 | 136 | 69% |
+| Padrão | 1329 | 595 | 93 | 69% |
+| Pontos + Tempo concordam | 1080 | 427 | 92 | 72% |
+| Todos | 1505 | 673 | 136 | 69% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
 | 9 | 691 | 316 | 33 |
-| 8 | 219 | 90 | 29 |
-| 7 | 101 | 48 | 22 |
-| 6 | 201 | 86 | 48 |
+| 8 | 264 | 100 | 29 |
+| 7 | 151 | 65 | 22 |
+| 6 | 211 | 94 | 48 |
 | 10 | 188 | 98 | 4 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
@@ -2250,40 +2250,181 @@ Por nº de critérios cumpridos:
 | 19:58 Galway | Padrão | 1 Heathlawn Cash | 3 Let Them Talk | 79% | 9 | 3º | 6º | ✅ acertou |
 | 19:58 Sheffield | Padrão | 3 Ridgedale Mazza | 1 Mistley Memory | 64% | 9 | 2º | 4º | ✅ acertou |
 | 19:58 Sheffield | Padrão | 3 Ridgedale Mazza | 6 Colrose Flyer | 58% | 9 | 2º | 6º | ✅ acertou |
+| 20:03 Sunderland | Padrão | 1 Maes Star | 4 Ballyquin Ash | 73% | 7 | 4º | 1º | ❌ errou |
+| 20:03 Sunderland | Padrão | 3 Baby Centurion | 4 Ballyquin Ash | 72% | 7 | 5º | 1º | ❌ errou |
+| 20:06 Tralee | Padrão | 5 Lissycasey Liam | 2 Canyoutell | 69% | 6 | 5º | 2º | ❌ errou |
+| 20:08 Dunstall Park | Padrão | 4 Swift Yanny | 3 Fast Walk | 89% | 8 | 2º | 4º | ✅ acertou |
+| 20:08 Dunstall Park | Padrão | 1 Holeinmybucket | 3 Fast Walk | 79% | 8 | 1º | 4º | ✅ acertou |
+| 20:08 Dunstall Park | Padrão | 6 Ballymac Arbac | 3 Fast Walk | 78% | 8 | 3º | 4º | ✅ acertou |
+| 20:08 Dunstall Park | Padrão | 5 Rathsilla Gizmo | 3 Fast Walk | 66% | 8 | 5º | 4º | ❌ errou |
+| 20:08 Kilkenny | Padrão | 5 Galeno | 3 Cashel Tom | 69% | 8 | 3º | 2º | ❌ errou |
+| 20:08 Kilkenny | Padrão | 2 Macs Rosie | 3 Cashel Tom | 56% | 8 | 4º | 2º | ❌ errou |
+| 20:10 Waterford | Padrão | 1 My Best Mate | 6 Charming Kat | 84% | 7 | 2º | 4º | ✅ acertou |
+| 20:10 Waterford | Padrão | 3 Caylas Hope | 6 Charming Kat | 74% | 6 | 3º | 4º | ✅ acertou |
+| 20:16 Harlow | Padrão | 3 Swift Zaylee | 2 Doreens Ash | 78% | 7 | 1º | 5º | ✅ acertou |
+| 20:20 Dundalk | Padrão | 6 Aunt Venus | 4 Abbeyville Japan | 75% | 8 | 4º | 5º | ✅ acertou |
+| 20:20 Dundalk | Padrão | 6 Aunt Venus | 1 Panda Jack | 72% | 7 | 4º | 6º | ✅ acertou |
+| 20:20 Dundalk | Padrão | 3 Domingo Bella | 1 Panda Jack | 56% | 6 | 1º | 6º | ✅ acertou |
+| 20:20 Dundalk | Padrão | 6 Aunt Venus | 5 Gwan Ar Tina | 55% | 7 | 4º | 2º | ❌ errou |
+| 20:22 Kilkenny | Padrão | 6 Eyeofthekiln | 2 Comer Hondo | 87% | 8 | 2º | 6º | ✅ acertou |
+| 20:22 Kilkenny | Padrão | 3 Foyle Hill | 2 Comer Hondo | 82% | 7 | 3º | 6º | ✅ acertou |
+| 20:22 Kilkenny | Padrão | 1 Community Sport | 2 Comer Hondo | 81% | 8 | 4º | 6º | ✅ acertou |
+| 20:22 Kilkenny | Padrão | 5 Swift Quiver | 2 Comer Hondo | 78% | 7 | 5º | 6º | ✅ acertou |
+| 20:22 Kilkenny | Padrão | 4 Lemon Gogo | 2 Comer Hondo | 76% | 8 | 1º | 6º | ✅ acertou |
+| 20:22 Kilkenny | Padrão | 3 Foyle Hill | 4 Lemon Gogo | 58% | 6 | 3º | 1º | ❌ errou |
+| 20:22 Kilkenny | Padrão | 3 Foyle Hill | 5 Swift Quiver | 55% | 6 | 3º | 5º | ✅ acertou |
+| 20:22 Kilkenny | Padrão | 1 Community Sport | 5 Swift Quiver | 54% | 7 | 4º | 5º | ✅ acertou |
+| 20:22 Tralee | Padrão | 5 Headleys Ronnie | 2 Cahirard Kango | 86% | 7 | 1º | 3º | ✅ acertou |
+| 20:22 Tralee | Padrão | 6 Daleroad Poppy | 2 Cahirard Kango | 80% | 7 | 6º | 3º | ❌ errou |
+| 20:22 Tralee | Padrão | 5 Headleys Ronnie | 4 Bounard Joanie | 79% | 8 | 1º | 2º | ✅ acertou |
+| 20:22 Tralee | Padrão | 1 Sign On Hugo | 2 Cahirard Kango | 78% | 7 | 5º | 3º | ❌ errou |
+| 20:22 Tralee | Padrão | 6 Daleroad Poppy | 4 Bounard Joanie | 70% | 8 | 6º | 2º | ❌ errou |
+| 20:22 Tralee | Padrão | 5 Headleys Ronnie | 3 Coolemore Cookie | 69% | 8 | 1º | 4º | ✅ acertou |
+| 20:22 Tralee | Padrão | 1 Sign On Hugo | 4 Bounard Joanie | 68% | 7 | 5º | 2º | ❌ errou |
+| 20:22 Tralee | Padrão | 6 Daleroad Poppy | 3 Coolemore Cookie | 59% | 8 | 6º | 4º | ❌ errou |
+| 20:22 Tralee | Padrão | 1 Sign On Hugo | 3 Coolemore Cookie | 56% | 8 | 5º | 4º | ❌ errou |
+| 20:23 Sunderland | Padrão | 6 Hollyhill Dave | 1 Toonarmy Pippin | 81% | 7 | 4º | 3º | ❌ errou |
+| 20:23 Sunderland | Padrão | 6 Hollyhill Dave | 4 Timahoe Shark | 76% | 7 | 4º | 1º | ❌ errou |
+| 20:23 Sunderland | Padrão | 5 Monadreen Jazz | 4 Timahoe Shark | 62% | 7 | 5º | 1º | ❌ errou |
+| 20:25 Waterford | Padrão | 2 Yonder Tara | 4 Coolemount Ger | 77% | 7 | 3º | 4º | ✅ acertou |
+| 20:25 Waterford | Padrão | 6 Famous Gus | 4 Coolemount Ger | 68% | 7 | 2º | 4º | ✅ acertou |
+| 20:28 Dunstall Park | Padrão | 2 Moyar Hill | 1 Al Be Chloe | 65% | 8 | 3º | 4º | ✅ acertou |
+| 20:33 Romford | Padrão | 1 Scooby Amethyst | 3 Skidroe Lady | 65% | 7 | 3º | 4º | ✅ acertou |
+| 20:35 Dundalk | Padrão | 4 Mandeville Pats | 3 Eglish Boy | 85% | 8 | 1º | 6º | ✅ acertou |
+| 20:38 Sheffield | Padrão | 5 Crystal Charlie | 4 Jacobs Charm | 78% | 8 | 4º | 5º | ✅ acertou |
+| 20:39 Tralee | Padrão | 3 Saleen Birdy | 4 In The Eyes | 68% | 7 | 3º | 6º | ✅ acertou |
+| 20:40 Waterford | Padrão | 5 Eyup Sam | 2 Maximus Jet | 78% | 8 | 1º | 5º | ✅ acertou |
+| 20:40 Waterford | Padrão | 5 Eyup Sam | 6 Billy Buster | 71% | 8 | 1º | 3º | ✅ acertou |
+| 20:40 Waterford | Padrão | 5 Eyup Sam | 1 Nans Sophie | 64% | 7 | 1º | 2º | ✅ acertou |
+| 20:40 Waterford | Padrão | 5 Eyup Sam | 3 Terrific Ted | 63% | 8 | 1º | 6º | ✅ acertou |
+| 20:40 Waterford | Padrão | 5 Eyup Sam | 4 Marys Fault | 57% | 8 | 1º | 4º | ✅ acertou |
+| 20:42 Shelbourne Park | Padrão | 2 Droopys Gameplan | 6 Tempted | 81% | 8 | 2º | fora top3 | ✅ acertou |
+| 20:42 Shelbourne Park | Padrão | 3 Manch Rocker | 6 Tempted | 77% | 8 | 5º | fora top3 | ✅ acertou |
+| 20:42 Shelbourne Park | Padrão | 4 Club Sandwiches | 6 Tempted | 75% | 8 | 1º | fora top3 | ✅ acertou |
+| 20:42 Shelbourne Park | Padrão | 2 Droopys Gameplan | 5 Crossfield Mikel | 72% | 7 | 2º | 4º | ✅ acertou |
+| 20:42 Shelbourne Park | Padrão | 3 Manch Rocker | 5 Crossfield Mikel | 66% | 7 | 5º | 4º | ❌ errou |
+| 20:42 Shelbourne Park | Padrão | 4 Club Sandwiches | 5 Crossfield Mikel | 64% | 7 | 1º | 4º | ✅ acertou |
+| 20:43 Clonmel | Padrão | 4 Keplar Schuman | 2 Please Kitty | 76% | 8 | 3º | 6º | ✅ acertou |
+| 20:43 Clonmel | Padrão | 4 Keplar Schuman | 5 Da White Flash | 76% | 8 | 3º | 5º | ✅ acertou |
+| 20:43 Clonmel | Padrão | 4 Keplar Schuman | 1 Giglis Freya | 71% | 7 | 3º | 4º | ✅ acertou |
+| 20:43 Clonmel | Padrão | 4 Keplar Schuman | 6 Slaneyside Fairy | 68% | 7 | 3º | 1º | ❌ errou |
+| 20:43 Sunderland | Padrão | 2 Fruity Pebbles | 5 Moyvane Alice | 76% | 6 | 6º | 5º | ❌ errou |
+| 20:43 Sunderland | Padrão | 1 Strike It Minton | 5 Moyvane Alice | 74% | 6 | 1º | 5º | ✅ acertou |
+| 20:43 Sunderland | Padrão | 4 Sunnyside Penny | 5 Moyvane Alice | 65% | 7 | 2º | 5º | ✅ acertou |
+| 20:48 Dunstall Park | Padrão | 4 Noels Supreme | 3 Swift Zilch | 79% | 7 | 1º | 5º | ✅ acertou |
+| 20:48 Dunstall Park | Padrão | 1 Dark Dreamer | 3 Swift Zilch | 79% | 8 | 2º | 5º | ✅ acertou |
+| 20:48 Dunstall Park | Padrão | 4 Noels Supreme | 5 Bower Lioness | 67% | 8 | 1º | 4º | ✅ acertou |
+| 20:48 Kilkenny | Padrão | 4 Deadly Ace | 5 Walkabout Murt | 79% | 8 | 2º | 4º | ✅ acertou |
+| 20:48 Kilkenny | Padrão | 4 Deadly Ace | 1 Walkabout Johnny | 67% | 7 | 2º | 3º | ✅ acertou |
+| 20:48 Kilkenny | Padrão | 4 Deadly Ace | 2 Edelweiss Melody | 66% | 7 | 2º | 5º | ✅ acertou |
+| 20:48 Kilkenny | Padrão | 4 Deadly Ace | 3 Spudz Are Rotten | 59% | 8 | 2º | 1º | ❌ errou |
+| 20:48 Kilkenny | Padrão | 4 Deadly Ace | 6 Kilgraney Bob | 57% | 7 | 2º | 6º | ✅ acertou |
+| 20:52 Harlow | Padrão | 2 Yo Ranger | 1 Sister Peg | 89% | 7 | 3º | 5º | ✅ acertou |
+| 20:55 Waterford | Padrão | 3 Rockmount Global | 6 Ballinabola Nyla | 82% | 8 | 3º | 6º | ✅ acertou |
+| 20:58 Sheffield | Padrão | 4 Finnery Wendy | 1 Honour Face | 88% | 7 | 6º | 5º | ❌ errou |
+| 20:58 Sheffield | Padrão | 6 Cotswold Prince | 1 Honour Face | 86% | 8 | 1º | 5º | ✅ acertou |
+| 20:58 Sheffield | Padrão | 2 Ast Milgi Du | 1 Honour Face | 86% | 7 | 4º | 5º | ✅ acertou |
+| 20:58 Sheffield | Padrão | 3 Jolly Arlo | 1 Honour Face | 80% | 7 | 3º | 5º | ✅ acertou |
+| 20:58 Sheffield | Padrão | 4 Finnery Wendy | 5 Honour Bellie | 79% | 6 | 6º | 2º | ❌ errou |
+| 20:58 Sheffield | Padrão | 6 Cotswold Prince | 5 Honour Bellie | 76% | 6 | 1º | 2º | ✅ acertou |
+| 20:58 Sheffield | Padrão | 2 Ast Milgi Du | 5 Honour Bellie | 76% | 6 | 4º | 2º | ❌ errou |
+| 20:58 Sheffield | Padrão | 3 Jolly Arlo | 5 Honour Bellie | 68% | 7 | 3º | 2º | ❌ errou |
+| 20:58 Sheffield | Padrão | 5 Honour Bellie | 1 Honour Face | 66% | 8 | 2º | 5º | ✅ acertou |
+| 20:58 Sheffield | Padrão | 6 Cotswold Prince | 3 Jolly Arlo | 61% | 7 | 1º | 3º | ✅ acertou |
+| 21:00 Lifford | Padrão | 2 Fantastic News | 4 Equity Cross | 64% | 8 | 4º | 5º | ✅ acertou |
+| 21:00 Newbridge | Padrão | 4 Jet Fighter | 5 Blessington Ace | 85% | 8 | 2º | 6º | ✅ acertou |
+| 21:00 Newbridge | Padrão | 4 Jet Fighter | 1 Daisy Call | 79% | 8 | 2º | 5º | ✅ acertou |
+| 21:00 Newbridge | Padrão | 6 Truly Julie | 5 Blessington Ace | 73% | 8 | 4º | 6º | ✅ acertou |
+| 21:00 Newbridge | Padrão | 3 Admiral Kidd | 5 Blessington Ace | 71% | 7 | 1º | 6º | ✅ acertou |
+| 21:00 Newbridge | Padrão | 6 Truly Julie | 1 Daisy Call | 66% | 7 | 4º | 5º | ✅ acertou |
+| 21:00 Newbridge | Padrão | 3 Admiral Kidd | 1 Daisy Call | 63% | 6 | 1º | 5º | ✅ acertou |
+| 21:00 Newbridge | Padrão | 2 Black Daimler | 1 Daisy Call | 60% | 6 | 3º | 5º | ✅ acertou |
+| 21:01 Clonmel | Padrão | 5 Pops Lottie | 4 Slaneyside Beth | 79% | 8 | 3º | 2º | ❌ errou |
+| 21:01 Clonmel | Padrão | 1 North Nifty | 4 Slaneyside Beth | 78% | 8 | 1º | 2º | ✅ acertou |
+| 21:01 Clonmel | Padrão | 5 Pops Lottie | 6 Popular Gem | 77% | 8 | 3º | 6º | ✅ acertou |
+| 21:01 Clonmel | Padrão | 1 North Nifty | 6 Popular Gem | 76% | 7 | 1º | 6º | ✅ acertou |
+| 21:01 Clonmel | Padrão | 3 Cloheena Skye | 4 Slaneyside Beth | 71% | 8 | 4º | 2º | ❌ errou |
+| 21:01 Clonmel | Padrão | 5 Pops Lottie | 2 Bionic Balor | 69% | 8 | 3º | 5º | ✅ acertou |
+| 21:01 Clonmel | Padrão | 3 Cloheena Skye | 6 Popular Gem | 69% | 7 | 4º | 6º | ✅ acertou |
+| 21:03 Sunderland | Padrão | 3 Sophias Hope | 1 Zesty Raspberry | 59% | 7 | 1º | 3º | ✅ acertou |
+| 21:06 Galway | Padrão | 4 Crafty Superhero | 5 Kazankina | 85% | 7 | 1º | 2º | ✅ acertou |
+| 21:06 Galway | Padrão | 4 Crafty Superhero | 1 Pierview Big Rob | 83% | 8 | 1º | 4º | ✅ acertou |
+| 21:06 Galway | Padrão | 4 Crafty Superhero | 2 Ozark Magic | 83% | 7 | 1º | 5º | ✅ acertou |
+| 21:06 Galway | Padrão | 4 Crafty Superhero | 3 Pierview Rocko | 77% | 8 | 1º | 3º | ✅ acertou |
+| 21:06 Galway | Padrão | 4 Crafty Superhero | 6 Balure Diamond | 74% | 7 | 1º | 6º | ✅ acertou |
+| 21:06 Galway | Padrão | 3 Pierview Rocko | 1 Pierview Big Rob | 60% | 7 | 3º | 4º | ✅ acertou |
+| 21:08 Dunstall Park | Padrão | 2 Mercia Raven | 1 Detroit Blu | 60% | 7 | 4º | 6º | ✅ acertou |
+| 21:08 Waterford | Padrão | 6 Bog Cush Billy | 1 Skahanrane Paddy | 76% | 7 | 2º | 4º | ✅ acertou |
+| 21:08 Waterford | Padrão | 6 Bog Cush Billy | 3 Forge Ruby | 72% | 7 | 2º | 5º | ✅ acertou |
+| 21:08 Waterford | Padrão | 6 Bog Cush Billy | 2 Roseville Gizmo | 70% | 6 | 2º | 6º | ✅ acertou |
+| 21:13 Romford | Padrão | 2 Mad For Cash | 6 Capel Fortuna | 75% | 7 | 1º | 2º | ✅ acertou |
+| 21:13 Romford | Padrão | 4 Droopys Rhona | 6 Capel Fortuna | 74% | 7 | 3º | 2º | ❌ errou |
+| 21:13 Romford | Padrão | 3 Finchogue Fury | 6 Capel Fortuna | 64% | 7 | 4º | 2º | ❌ errou |
+| 21:13 Romford | Padrão | 2 Mad For Cash | 3 Finchogue Fury | 63% | 7 | 1º | 4º | ✅ acertou |
+| 21:13 Romford | Padrão | 4 Droopys Rhona | 3 Finchogue Fury | 61% | 7 | 3º | 4º | ✅ acertou |
+| 21:18 Clonmel | Padrão | 3 Lacken Mandy | 1 Kevinsfort Trump | 84% | 8 | 1º | 6º | ✅ acertou |
+| 21:18 Clonmel | Padrão | 3 Lacken Mandy | 6 Freeway Luna | 83% | 8 | 1º | 3º | ✅ acertou |
+| 21:18 Clonmel | Padrão | 3 Lacken Mandy | 2 Beaky Blinders | 81% | 8 | 1º | 5º | ✅ acertou |
+| 21:18 Clonmel | Padrão | 4 Dakota Gift | 1 Kevinsfort Trump | 72% | 8 | 4º | 6º | ✅ acertou |
+| 21:18 Clonmel | Padrão | 5 Lennies Jamesmac | 1 Kevinsfort Trump | 68% | 7 | 2º | 6º | ✅ acertou |
+| 21:24 Galway | Padrão | 1 Hollywell Eagle | 2 Ozark Sassy | 81% | 8 | 1º | 3º | ✅ acertou |
+| 21:24 Galway | Padrão | 4 Westwood Jenson | 2 Ozark Sassy | 71% | 6 | 4º | 3º | ❌ errou |
+| 21:24 Galway | Padrão | 3 Inception | 2 Ozark Sassy | 59% | 8 | 2º | 3º | ✅ acertou |
+| 21:25 Limerick | Padrão | 1 Ballygibbon Smok | 6 Airfield Katie | 83% | 7 | 3º | 6º | ✅ acertou |
+| 21:25 Limerick | Padrão | 4 Feed Me Quavers | 6 Airfield Katie | 75% | 7 | 5º | 6º | ✅ acertou |
+| 21:25 Limerick | Padrão | 5 Coss Jane | 6 Airfield Katie | 70% | 7 | 4º | 6º | ✅ acertou |
+| 21:28 Dunstall Park | Padrão | 2 Swift Wag | 5 Racecourse Pluto | 82% | 8 | 2º | 4º | ✅ acertou |
+| 21:28 Dunstall Park | Padrão | 4 Sister Grace | 5 Racecourse Pluto | 78% | 8 | 1º | 4º | ✅ acertou |
+| 21:28 Dunstall Park | Padrão | 2 Swift Wag | 1 Ashtons Ollie | 77% | 7 | 2º | 5º | ✅ acertou |
+| 21:28 Dunstall Park | Padrão | 4 Sister Grace | 1 Ashtons Ollie | 72% | 6 | 1º | 5º | ✅ acertou |
+| 21:30 Kilkenny | Padrão | 4 Droopys Mezza | 6 Mission Control | 50% | 7 | 4º | 3º | ❌ errou |
+| 21:30 Newbridge | Padrão | 5 Cross Bono | 3 Shear Bear | 86% | 7 | 1º | 4º | ✅ acertou |
+| 21:30 Newbridge | Padrão | 5 Cross Bono | 1 Bawn Monk | 80% | 7 | 1º | 5º | ✅ acertou |
+| 21:30 Newbridge | Padrão | 5 Cross Bono | 2 Ridgemount Wind | 79% | 7 | 1º | 6º | ✅ acertou |
+| 21:30 Newbridge | Padrão | 6 Arrow Roxy | 3 Shear Bear | 70% | 7 | 2º | 4º | ✅ acertou |
+| 21:30 Newbridge | Padrão | 5 Cross Bono | 4 Mylerstown Lil | 67% | 8 | 1º | 3º | ✅ acertou |
+| 21:30 Newbridge | Padrão | 4 Mylerstown Lil | 2 Ridgemount Wind | 66% | 7 | 3º | 6º | ✅ acertou |
+| 21:30 Newbridge | Padrão | 6 Arrow Roxy | 2 Ridgemount Wind | 60% | 7 | 2º | 6º | ✅ acertou |
+| 21:35 Dundalk | Padrão | 1 Deckies Tornado | 2 Courtlough Lass | 58% | 7 | 5º | 4º | ❌ errou |
+| 21:40 Galway | Padrão | 1 No Nuggets | 2 Hollywell Mac | 82% | 6 | 3º | 6º | ✅ acertou |
+| 21:40 Galway | Padrão | 1 No Nuggets | 4 Rock Country | 74% | 6 | 3º | 1º | ❌ errou |
+| 21:40 Galway | Padrão | 6 Hanover Storm | 4 Rock Country | 68% | 8 | 5º | 1º | ❌ errou |
+| 21:40 Galway | Padrão | 5 Lady Belford | 4 Rock Country | 59% | 6 | 2º | 1º | ❌ errou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 856/1751
+Corridas com resultado e sem nenhum AvB aprovado: 900/1836
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
 | Central Park | 104 | 33 (32%) | 63 (61%) |
-| Clonmel | 14 | 3 (21%) | 7 (50%) |
+| Clonmel | 20 | 4 (20%) | 12 (60%) |
 | Cork | 10 | 3 (30%) | 7 (70%) |
 | Doncaster | 90 | 30 (33%) | 64 (71%) |
-| Dundalk | 11 | 2 (18%) | 7 (64%) |
-| Dunstall Park | 65 | 14 (22%) | 41 (63%) |
+| Dundalk | 17 | 4 (24%) | 9 (53%) |
+| Dunstall Park | 70 | 15 (21%) | 45 (64%) |
 | Enniscorthy | 20 | 7 (35%) | 17 (85%) |
-| Galway | 17 | 7 (41%) | 14 (82%) |
-| Harlow | 117 | 33 (28%) | 74 (63%) |
+| Galway | 23 | 10 (43%) | 19 (83%) |
+| Harlow | 121 | 34 (28%) | 77 (64%) |
 | Hove | 117 | 32 (27%) | 72 (62%) |
-| Kilkenny | 26 | 9 (35%) | 18 (69%) |
+| Kilkenny | 33 | 9 (27%) | 22 (67%) |
 | Kinsley | 86 | 19 (22%) | 51 (59%) |
-| Lifford | 28 | 11 (39%) | 21 (75%) |
-| Limerick | 33 | 6 (18%) | 20 (61%) |
+| Lifford | 34 | 11 (32%) | 22 (65%) |
+| Limerick | 39 | 7 (18%) | 23 (59%) |
 | Monmore | 113 | 34 (30%) | 74 (65%) |
 | Mullingar | 42 | 14 (33%) | 27 (64%) |
+| Newbridge | 7 | 1 (14%) | 3 (43%) |
 | Newcastle | 113 | 28 (25%) | 69 (61%) |
 | Nottingham | 61 | 18 (30%) | 39 (64%) |
-| Romford | 79 | 20 (25%) | 58 (73%) |
-| Sheffield | 77 | 20 (26%) | 54 (70%) |
-| Shelbourne Park | 28 | 5 (18%) | 20 (71%) |
+| Romford | 84 | 23 (27%) | 61 (73%) |
+| Sheffield | 81 | 21 (26%) | 56 (69%) |
+| Shelbourne Park | 34 | 5 (15%) | 23 (68%) |
 | Star Pelaw | 45 | 14 (31%) | 28 (62%) |
-| Sunderland | 75 | 15 (20%) | 46 (61%) |
+| Sunderland | 80 | 16 (20%) | 48 (60%) |
 | Thurles | 20 | 4 (20%) | 10 (50%) |
 | Towcester | 113 | 38 (34%) | 77 (68%) |
-| Tralee | 35 | 12 (34%) | 21 (60%) |
+| Tralee | 41 | 16 (39%) | 26 (63%) |
 | Valley | 87 | 29 (33%) | 64 (74%) |
-| Waterford | 35 | 8 (23%) | 20 (57%) |
+| Waterford | 41 | 9 (22%) | 24 (59%) |
 | Yarmouth | 62 | 17 (27%) | 38 (61%) |
 | Youghal | 28 | 9 (32%) | 17 (61%) |
 
@@ -2291,37 +2432,37 @@ Corridas com resultado e sem nenhum AvB aprovado: 856/1751
 | Distância | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
 | 225 | 2 | 0 (0%) | 2 (100%) |
-| 238 | 59 | 18 (31%) | 40 (68%) |
+| 238 | 61 | 18 (30%) | 42 (69%) |
 | 245 | 16 | 3 (19%) | 10 (62%) |
 | 260 | 49 | 16 (33%) | 35 (71%) |
-| 261 | 9 | 3 (33%) | 6 (67%) |
+| 261 | 10 | 3 (30%) | 6 (60%) |
 | 264 | 31 | 9 (29%) | 20 (65%) |
 | 268 | 36 | 7 (19%) | 22 (61%) |
 | 270 | 70 | 20 (29%) | 43 (61%) |
 | 275 | 41 | 15 (37%) | 29 (71%) |
 | 277 | 55 | 21 (38%) | 36 (65%) |
-| 280 | 24 | 7 (29%) | 16 (67%) |
+| 280 | 25 | 8 (32%) | 17 (68%) |
 | 285 | 18 | 3 (17%) | 13 (72%) |
 | 290 | 6 | 1 (17%) | 2 (33%) |
-| 297 | 9 | 4 (44%) | 7 (78%) |
+| 297 | 15 | 5 (33%) | 8 (53%) |
 | 305 | 12 | 4 (33%) | 8 (67%) |
-| 320 | 6 | 2 (33%) | 6 (100%) |
-| 366 | 2 | 0 (0%) | 2 (100%) |
-| 400 | 67 | 17 (25%) | 48 (72%) |
-| 415 | 58 | 15 (26%) | 34 (59%) |
+| 320 | 7 | 3 (43%) | 7 (100%) |
+| 366 | 3 | 0 (0%) | 2 (67%) |
+| 400 | 70 | 19 (27%) | 50 (71%) |
+| 415 | 60 | 16 (27%) | 35 (58%) |
 | 435 | 26 | 10 (38%) | 17 (65%) |
-| 450 | 104 | 22 (21%) | 67 (64%) |
+| 450 | 108 | 23 (21%) | 69 (64%) |
 | 460 | 66 | 26 (39%) | 49 (74%) |
 | 462 | 103 | 25 (24%) | 59 (57%) |
-| 480 | 543 | 152 (28%) | 346 (64%) |
+| 480 | 599 | 164 (27%) | 381 (64%) |
 | 483 | 11 | 5 (45%) | 8 (73%) |
 | 491 | 56 | 15 (27%) | 34 (61%) |
-| 500 | 217 | 58 (27%) | 138 (64%) |
+| 500 | 220 | 58 (26%) | 139 (63%) |
 | 503 | 2 | 1 (50%) | 1 (50%) |
 | 515 | 3 | 1 (33%) | 3 (100%) |
-| 526 | 5 | 1 (20%) | 4 (80%) |
+| 526 | 8 | 1 (12%) | 6 (75%) |
 | 549 | 2 | 0 (0%) | 2 (100%) |
-| 575 | 10 | 3 (30%) | 8 (80%) |
+| 575 | 11 | 4 (36%) | 9 (82%) |
 | 590 | 3 | 1 (33%) | 1 (33%) |
 | 630 | 9 | 1 (11%) | 6 (67%) |
 | 640 | 1 | 0 (0%) | 0 (0%) |
@@ -2332,12 +2473,13 @@ Corridas com resultado e sem nenhum AvB aprovado: 856/1751
 | 686 | 1 | 0 (0%) | 1 (100%) |
 | 695 | 6 | 3 (50%) | 5 (83%) |
 | 712 | 4 | 1 (25%) | 3 (75%) |
+| 750 | 1 | 0 (0%) | 0 (0%) |
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 8 de 4824 (0%)
-  - médio: 0 de 2049 (0%)
-  - alto: 0 de 283 (0%)
+  - baixo: 8 de 5079 (0%)
+  - médio: 0 de 2184 (0%)
+  - alto: 0 de 296 (0%)
 
 ## 7. Corrida a corrida
 | Corrida | Classe/Dist | Previsto (trap nome pts chance) | Real (trap nome SP) | 1º ok | Vencedor no top 3 |
@@ -4093,6 +4235,91 @@ Corridas com resultado e sem nenhum AvB aprovado: 856/1751
 | 19:58 Harlow R21 | D5 238m | 5 Jimbo Junior 130p 48% > 2 Savanalittlelegs 94p 23% > 6 Headford Oisin 83p 18% | 2 Savanalittlelegs 10/11F > 5 Jimbo Junior 2/1 > 1 Piercestown Post 9/2 | ❌ | ✅ |
 | 19:58 Sheffield R6 | A7 500m | 4 Jolly Busy Lizzy 144p 46% > 2 Castlehill Gift 86p 14% > 3 Ridgedale Mazza 81p 13% | 2 Castlehill Gift 15/8F > 3 Ridgedale Mazza 4/1 > 5 Crystal Keke 4/1 | ❌ | ✅ |
 | 20:00 Lifford R2 | A9 480m | 4 Lotus Fara 102p 73% > 6 Lotus Lexie 53p 27% > 1 Clear Water Dan 0p 0% | 2 Beetroot John 3/1 > 1 Clear Water Dan 4/1 > 3 Elles Besties 3/1 | ❌ | ❌ |
+| 20:00 Newbridge R1 | ON2 480m | 1 Croghan Stella 0p 0% > 2 Annual Hugo 0p 0% > 3 Ridgemount James 0p 0% | 3 Ridgemount James 5/2 > 4 A Lucky Prince 5/2 > 2 Annual Hugo EvsF | ❌ | ✅ |
+| 20:02 Shelbourne Park R2 | A1 480m | 1 Kobe The Star 147p 53% > 4 Itsnotanoption 111p 26% > 5 Overreacted 89p 17% | 3 Jacktavern Storm 4/1 > 1 Kobe The Star 7/4F > 5 Overreacted 3/1 | ❌ | ❌ |
+| 20:03 Sunderland R6 | A7 450m | 1 Maes Star 104p 29% > 3 Baby Centurion 103p 28% > 6 Droopys Fetch 78p 17% | 4 Ballyquin Ash 6/1 > 2 Balmoral Lacy 11/8F > 6 Droopys Fetch 5/1 | ❌ | ❌ |
+| 20:06 Tralee R2 | A1 480m | 6 Old Times 111p 24% > 5 Lissycasey Liam 109p 23% > 4 Millridge Mal 86p 15% | 4 Millridge Mal 11/4 > 2 Canyoutell 9/4F > 1 Garrison Storm 3/1 | ❌ | ✅ |
+| 20:08 Dunstall Park R7 | A8 480m | 4 Swift Yanny 132p 44% > 1 Holeinmybucket 93p 20% > 6 Ballymac Arbac 90p 19% | 1 Holeinmybucket 10/11F > 4 Swift Yanny 6/5 > 6 Ballymac Arbac 17/2 | ❌ | ✅ |
+| 20:08 Kilkenny R4 | A4 480m | 5 Galeno 107p 25% > 6 Lemon Alphonsus 89p 18% > 1 Supa Luna 86p 17% | 6 Lemon Alphonsus 5/1 > 3 Cashel Tom 6/1 > 5 Galeno 2/1 | ❌ | ✅ |
+| 20:09 Clonmel R3 | A4 480m | 1 Tullovin Kokoro 111p 32% > 5 Emers Luna 100p 25% > 2 Slaneyside Alert 79p 17% | 2 Slaneyside Alert 4/1 > 5 Emers Luna 9/4F > 3 Wilderness Odin 7/2 | ❌ | ✅ |
+| 20:10 Waterford R3 | A5 480m | 1 My Best Mate 125p 34% > 3 Caylas Hope 94p 18% > 2 Bang Bang Rosie 83p 15% | 2 Bang Bang Rosie 3/1 > 1 My Best Mate 4/6F > 3 Caylas Hope 3/1 | ❌ | ✅ |
+| 20:13 Romford R6 | OR 400m | 1 Gettobedbill 121p 38% > 5 Xtra Length 106p 28% > 4 Jacktavern Luna 80p 16% | 1 Gettobedbill 8/15F > 2 Hands Of Stone 13/2 > 4 Jacktavern Luna 10/1 | ✅ | ✅ |
+| 20:15 Lifford R3 | A8 480m | 3 Steves Sapphire 141p 67% > 5 Finnside Ruby 94p 26% > 2 Lotus Maggie 27p 7% | 5 Finnside Ruby 5/2 > 1 Mid Tipp Sassy 3/1 > 6 Halo Pat 6/4F | ❌ | ✅ |
+| 20:15 Limerick R3 | ON3 480m | 6 Orchid Dawn 113p 25% > 3 Tromora Solo 113p 25% > 1 Grangeview Finn 97p 18% | 5 Corcass Ivy 29.40 > 6 Orchid Dawn 2½ 29.57 > 1 Grangeview Finn 2 29.71 | ❌ | ❌ |
+| 20:15 Newbridge R2 | ON2 480m | 1 Clonearl Megan 0p 0% > 2 Clonkeen Bella 0p 0% > 3 Tick Tock Amy 0p 0% | 5 Annual Rossa 5/4F > 2 Clonkeen Bella 3/1 > 4 A Lucky Timer 3/1 | ❌ | ❌ |
+| 20:16 Harlow R22 | A5 415m | 3 Swift Zaylee 112p 31% > 4 Miss Pepsi 101p 25% > 6 Rileys Daughter 94p 22% | 3 Swift Zaylee 11/4 > 6 Rileys Daughter 7/4F > 4 Miss Pepsi 7/2 | ✅ | ✅ |
+| 20:18 Galway R2 | A4 480m | 6 Menlo Bishop 123p 32% > 1 Hanover Bluebird 113p 26% > 2 Sligo Sky 78p 13% | 1 Hanover Bluebird 13/2 > 5 Springwell Eddy 9/2 > 2 Sligo Sky 3/1 | ❌ | ✅ |
+| 20:18 Sheffield R7 | A3 500m | 6 Brinkleys Louis 118p 28% > 1 Lets Get Smashed 118p 28% > 2 Bonnet Lily 110p 24% | 4 Hollyhill Ace EvsF > 3 Rapido Ana 10/3 > 1 Lets Get Smashed 5/2 | ❌ | ❌ |
+| 20:20 Dundalk R1 | A4 480m | 6 Aunt Venus 118p 28% > 5 Gwan Ar Tina 108p 23% > 2 Lemon Biddy 86p 15% | 3 Domingo Bella 29.32 > 5 Gwan Ar Tina 1¾ 29.44 > 2 Lemon Biddy 1¾ 29.56 | ❌ | ❌ |
+| 20:22 Kilkenny R5 | A4 480m | 6 Eyeofthekiln 121p 29% > 3 Foyle Hill 100p 19% > 1 Community Sport 98p 18% | 4 Lemon Gogo 7/2 > 6 Eyeofthekiln 4/1 > 3 Foyle Hill 4/6F | ❌ | ❌ |
+| 20:22 Shelbourne Park R3 | A2 480m | 2 Droopys Jones 101p 24% > 4 Curraghmoredaisy 94p 21% > 1 Durty Mike 93p 20% | 1 Durty Mike 6/4F > 5 Borna Star 6/1 > 6 Oh My Island 5/2 | ❌ | ✅ |
+| 20:22 Tralee R3 | A3 480m | 5 Headleys Ronnie 129p 32% > 6 Daleroad Poppy 107p 21% > 1 Sign On Hugo 102p 19% | 5 Headleys Ronnie 7/4 > 4 Bounard Joanie 4/1 > 2 Cahirard Kango 10/1 | ✅ | ✅ |
+| 20:23 Sunderland R7 | D3 261m | 6 Hollyhill Dave 128p 38% > 5 Monadreen Jazz 95p 20% > 3 Ballyroe Blue 94p 20% | 4 Timahoe Shark 10/3 > 3 Ballyroe Blue 6/5F > 1 Toonarmy Pippin 5/1 | ❌ | ❌ |
+| 20:25 Waterford R4 | A5 480m | 2 Yonder Tara 133p 37% > 6 Famous Gus 108p 23% > 5 Nyro Nitro 81p 13% | 5 Nyro Nitro 3/1 > 6 Famous Gus 6/1 > 2 Yonder Tara 5/2 | ❌ | ✅ |
+| 20:26 Clonmel R4 | OR 480m | 3 Chasing Paul 119p 43% > 6 Mallogs Hardy 82p 20% > 4 Kerryroad Bobby 75p 18% | 6 Mallogs Hardy 9/2 > 3 Chasing Paul 11/4 > 5 Some Adventure 6/1 | ❌ | ✅ |
+| 20:28 Dunstall Park R8 | A6 480m | 2 Moyar Hill 124p 34% > 1 Al Be Chloe 94p 19% > 3 Coillbhui Boxer 86p 16% | 5 Portis Nel 9/4 > 4 Hello Mate 2/1F > 2 Moyar Hill 7/2 | ❌ | ❌ |
+| 20:30 Lifford R4 | S7 297m | 2 Sniper Jota 130p 56% > 1 My Favourite Bro 108p 36% > 4 Lotus River 32p 8% | 5 Fridays Ice 18.03 > 1 My Favourite Bro 1 18.10 > 2 Sniper Jota 5 18.45 | ❌ | ❌ |
+| 20:30 Newbridge R3 | ON2 480m | 1 Salsa Lullaby 0p 0% > 2 Russellstown Lad 0p 0% > 3 Bobelulu 0p 0% | 5 Lowtown Fury 5/1 > 2 Russellstown Lad 2/1 > 4 Desert Castle 4/6F | ❌ | ❌ |
+| 20:32 Galway R3 | A3 480m | 3 Run For Rum 113p 26% > 5 Grangeview Tango 110p 24% > 4 Five Alley Chief 89p 16% | 4 Five Alley Chief 100/30 > 5 Grangeview Tango 7/2 > 6 Zoomwood 7/4F | ❌ | ✅ |
+| 20:33 Limerick R4 | A4 480m | 1 Ballygibba Champ 103p 24% > 2 Ruthless Ruth 99p 22% > 3 Adamswood Swift 90p 18% | 4 Kitmins Amber 29.07 > 2 Ruthless Ruth 12 29.91 > 5 Thunderin Chuck 3½ 30.15 | ❌ | ❌ |
+| 20:33 Romford R7 | OR 400m | 1 Scooby Amethyst 86p 41% > 3 Skidroe Lady 56p 22% > 5 Distant Eve 39p 16% | 4 Zenith Impact 9/1 > 5 Distant Eve 18/1 > 1 Scooby Amethyst 2/7F | ❌ | ❌ |
+| 20:34 Harlow R23 | D4 238m | 5 Outdoor Tunnes 128p 46% > 4 Early Pace 102p 27% > 1 Savana Kayce 72p 15% | 4 Early Pace 7/4 > 1 Savana Kayce 7/2 > 6 Yo Coco 11/8F | ❌ | ✅ |
+| 20:35 Dundalk R2 | A3 480m | 4 Mandeville Pats 134p 36% > 5 Dominico 98p 18% > 2 Duggies Angel 92p 16% | 4 Mandeville Pats 28.99 > 1 Beretta Tanya shd 29.00 > 5 Dominico 2¾ 29.19 | ✅ | ✅ |
+| 20:36 Kilkenny R6 | A3 480m | 2 Dance Terence 126p 76% > 1 Sarahs Destiny 69p 24% > 3 Monagore Bog 0p 0% | 4 Clounbrane Olive 2/1J > 1 Sarahs Destiny 3/1 > 5 Ossoryhill 2/1J | ❌ | ❌ |
+| 20:38 Sheffield R8 | A5 500m | 5 Crystal Charlie 127p 46% > 2 Dip Yer Bread 103p 28% > 3 Slippy Noah 66p 13% | 1 Colliers Cashel 6/1 > 2 Dip Yer Bread 13/8 > 3 Slippy Noah 14/1 | ❌ | ❌ |
+| 20:39 Tralee R4 | OR 480m | 2 Sets Inthe City 105p 50% > 3 Saleen Birdy 86p 34% > 4 In The Eyes 49p 16% | 2 Sets Inthe City 4/1 > 5 Lisnaboy Bonnie 10/3J > 3 Saleen Birdy 7/2 | ✅ | ✅ |
+| 20:40 Waterford R5 | A4 480m | 5 Eyup Sam 116p 28% > 4 Marys Fault 101p 21% > 3 Terrific Ted 89p 16% | 5 Eyup Sam 4/6F > 1 Nans Sophie 3/1 > 6 Billy Buster 3/1 | ✅ | ✅ |
+| 20:42 Shelbourne Park R4 | ON1 480m | 2 Droopys Gameplan 118p 25% > 1 Droopys Airway 109p 21% > 3 Manch Rocker 106p 20% | 4 Club Sandwiches 5/4F > 2 Droopys Gameplan 4/1 > 1 Droopys Airway 4/1 | ❌ | ❌ |
+| 20:43 Clonmel R5 | A4 480m | 4 Keplar Schuman 124p 34% > 6 Slaneyside Fairy 87p 16% > 3 Emers Lolli 80p 14% | 6 Slaneyside Fairy 7/2 > 3 Emers Lolli 11/4F > 4 Keplar Schuman 3/1 | ❌ | ✅ |
+| 20:43 Sunderland R8 | A2 450m | 2 Fruity Pebbles 108p 23% > 1 Strike It Minton 104p 21% > 3 Leos Loki 98p 19% | 1 Strike It Minton 7/4F > 4 Sunnyside Penny 7/2 > 6 Westforth Avayla 11/2 | ❌ | ✅ |
+| 20:45 Lifford R5 | A7 480m | 5 Boston Burglar 111p 69% > 3 Do It Sera 71p 31% > 1 Stouke Rose 0p 0% | 2 Braveheart Di 1/2F > 1 Stouke Rose 2/1 > 4 Mineola Macho 6/1 | ❌ | ❌ |
+| 20:45 Newbridge R4 | S3 297m | 5 Mr Predictable 90p 24% > 3 Zooming Zoe 84p 22% > 4 Restin You Eyes 81p 20% | 2 Blacktrench Boy 3/1 > 6 Icecool Chanel 4/1 > 5 Mr Predictable 3/1 | ❌ | ❌ |
+| 20:48 Dunstall Park R9 | A1 480m | 4 Noels Supreme 116p 30% > 1 Dark Dreamer 115p 29% > 2 Ballymac Edlyn 95p 20% | 4 Noels Supreme 9/4 > 1 Dark Dreamer 5/6F > 2 Ballymac Edlyn 7/2 | ✅ | ✅ |
+| 20:48 Galway R4 | A3 480m | 4 Hanover Grace 98p 21% > 6 Hollywell Raven 97p 20% > 3 Up The Jimmys 95p 20% | 4 Hanover Grace 11/2 > 3 Up The Jimmys 9/4J > 6 Hollywell Raven 4/1 | ✅ | ✅ |
+| 20:48 Kilkenny R7 | A2 480m | 4 Deadly Ace 118p 27% > 6 Kilgraney Bob 105p 21% > 3 Spudz Are Rotten 100p 19% | 3 Spudz Are Rotten 2/1J > 4 Deadly Ace 2/1J > 1 Walkabout Johnny 4/1 | ❌ | ✅ |
+| 20:50 Dundalk R3 | A7 480m | 1 Yurumery 0p 0% > 2 Abbeyville Alley 0p 0% > 3 Proud Lucy 0p 0% | 1 Yurumery 29.64 > 6 Airspeed 6½ 30.09 > 5 Lastchancesaloon hd 30.10 | ✅ | ✅ |
+| 20:51 Limerick R5 | ON2 480m | 6 Starson Sally 154p 44% > 4 Starson Maximus 122p 23% > 5 Bathway Chief 95p 13% | 5 Bathway Chief 29.34 > 2 Bright Force 3½ 29.58 > 4 Starson Maximus 2½ 29.76 | ❌ | ✅ |
+| 20:52 Harlow R24 | A7 415m | 2 Yo Ranger 139p 66% > 6 Mulrankin Raven 93p 26% > 1 Sister Peg 32p 8% | 4 Ballybrennan Pat 3/1 > 3 Tyford Pet 8/1 > 2 Yo Ranger 7/4 | ❌ | ❌ |
+| 20:53 Romford R8 | OR 750m | 4 Scarty Mel 64p 39% > 5 Razldazl Paloma 55p 32% > 2 Voyage Mel 16p 15% | 1 Phoebes Buddy 30/100F > 4 Scarty Mel 6/1 > 5 Razldazl Paloma 10/1 | ❌ | ❌ |
+| 20:55 Waterford R6 | A5 480m | 3 Rockmount Global 137p 65% > 5 Greenhall Wigwam 82p 21% > 6 Ballinabola Nyla 61p 14% | 2 Bogger Digger 4/6F > 4 Money Due 3/1 > 3 Rockmount Global 3/1 | ❌ | ❌ |
+| 20:57 Tralee R5 | OR 297m | 2 Sign On Toney 116p 59% > 6 Shes Wonderfull 66p 22% > 4 Moybella Bigboy 58p 18% | 2 Sign On Toney 7/2 > 5 Ballymac Perris 11/8F > 1 Nabhfeardalohega 100/30 | ✅ | ✅ |
+| 20:58 Sheffield R9 | A5 500m | 4 Finnery Wendy 117p 27% > 6 Cotswold Prince 109p 23% > 2 Ast Milgi Du 109p 23% | 6 Cotswold Prince 7/2 > 5 Honour Bellie 13/2 > 3 Jolly Arlo 10/3 | ❌ | ✅ |
+| 21:00 Lifford R6 | A6 480m | 1 Infinitys Got It 105p 39% > 2 Fantastic News 76p 21% > 3 El Nido 74p 21% | 6 Mineola Mover 29.50 > 1 Infinitys Got It 1½ 29.60 > 5 Drumquin Wildcat 2½ 29.78 | ❌ | ❌ |
+| 21:00 Newbridge R5 | A3 480m | 4 Jet Fighter 134p 36% > 6 Truly Julie 99p 18% > 3 Admiral Kidd 94p 16% | 3 Admiral Kidd EvsF > 4 Jet Fighter 5/2 > 2 Black Daimler 2/1 | ❌ | ✅ |
+| 21:01 Clonmel R6 | A5 480m | 5 Pops Lottie 114p 28% > 1 North Nifty 111p 26% > 3 Cloheena Skye 93p 18% | 1 North Nifty 13/8F > 4 Slaneyside Beth 4/1 > 5 Pops Lottie 100/30 | ❌ | ✅ |
+| 21:02 Kilkenny R8 | A3 480m | 2 Boozed Akela 126p 33% > 1 Inisherin 98p 19% > 3 Kells Ruby 88p 15% | 3 Kells Ruby 7/4F > 5 Sunny Erne 5/1 > 4 Ambitious Shadow 5/1 | ❌ | ✅ |
+| 21:02 Shelbourne Park R5 | OR 526m | 6 Drumdoit Audrey 0p 17% > 5 Timmytuffnuckles 0p 17% > 2 Burgess Banker 0p 17% | 5 Timmytuffnuckles 4/1 > 6 Drumdoit Audrey EvsF > 2 Burgess Banker 6/1 | ❌ | ✅ |
+| 21:03 Sunderland R9 | A3 450m | 3 Sophias Hope 114p 35% > 1 Zesty Raspberry 97p 25% > 5 Zari Cora 91p 22% | 3 Sophias Hope 6/5F > 6 Allowdale Poppy 13/2 > 1 Zesty Raspberry 10/3 | ✅ | ✅ |
+| 21:05 Dundalk R4 | S4 366m | 2 Keikes Blossom 129p 41% > 6 Cashout Decision 108p 26% > 5 Rios Desire 84p 16% | 3 Woe Ellie 21.77 > 2 Keikes Blossom 1¾ 21.89 > 4 Rosies Cashout hd 21.90 | ❌ | ❌ |
+| 21:06 Galway R5 | A3 480m | 4 Crafty Superhero 147p 45% > 6 Balure Diamond 94p 16% > 3 Pierview Rocko 88p 14% | 4 Crafty Superhero 1/5F > 5 Kazankina 20/1 > 3 Pierview Rocko 5/1 | ✅ | ✅ |
+| 21:08 Dunstall Park R10 | A4 480m | 2 Mercia Raven 106p 27% > 6 Whitewood Frank 87p 19% > 4 Mohican Ruby 86p 19% | 4 Mohican Ruby 9/2 > 6 Whitewood Frank 2/1F > 5 Bower Bliss 11/2 | ❌ | ✅ |
+| 21:08 Limerick R6 | S5 320m | 5 Aussie Legend 130p 53% > 2 Cherrygrove Mona 115p 39% > 6 Rosshill Dane 30p 7% | 5 Aussie Legend 19.21 > 1 Ruffian Emma hd 19.22 > 2 Cherrygrove Mona 2 19.36 | ✅ | ✅ |
+| 21:08 Waterford R7 | A5 480m | 6 Bog Cush Billy 117p 29% > 4 Mitches Machine 108p 24% > 5 Gis A Break 77p 13% | 4 Mitches Machine 4/5F > 6 Bog Cush Billy 3/1 > 5 Gis A Break 3/1 | ❌ | ✅ |
+| 21:09 Harlow R25 | D5 238m | 2 Headford Duchess 114p 39% > 1 Britbull Poppy 91p 25% > 5 Meenagh Memphis 82p 21% | 1 Britbull Poppy 8/1 > 3 Cut The Ash 6/4 > 2 Headford Duchess 10/3 | ❌ | ✅ |
+| 21:13 Romford R9 | OR 575m | 2 Mad For Cash 106p 35% > 4 Droopys Rhona 102p 33% > 3 Finchogue Fury 78p 20% | 2 Mad For Cash 1/4F > 6 Capel Fortuna 33/1 > 4 Droopys Rhona 5/2 | ✅ | ✅ |
+| 21:15 Lifford R7 | S6 297m | 3 Kilbobbin Gerd 61p 40% > 5 Fridays Simba 42p 27% > 1 Ardevan Mary 22p 18% | 2 Bogger Chloe EvsF > 1 Ardevan Mary 2/1 > 4 Rains Joseph 6/1 | ❌ | ❌ |
+| 21:15 Newbridge R6 | S3 297m | 1 Sassy Sammy 138p 46% > 5 Destination Dan 91p 18% > 4 Blacktrench Oll 78p 14% | 6 Mulreilly 4/6F > 3 Junior Choice 4/1 > 2 Herecomeshavoc 5/1 | ❌ | ❌ |
+| 21:15 Tralee R6 | OR 480m | 4 Lissatouk Sydney 79p 25% > 6 Ardfert Sam 72p 22% > 1 Ballyverry Paris 68p 20% | 4 Lissatouk Sydney 15/2 > 6 Ardfert Sam 11/4F > 2 Ballymac Lix 4/1 | ✅ | ✅ |
+| 21:16 Kilkenny R9 | A3 480m | 6 Ambitious Sussie 110p 25% > 2 Ambitious Bear 95p 18% > 4 Rockpit Blackbob 93p 18% | 3 Comer Shannon 6/1 > 2 Ambitious Bear 5/2 > 1 Lemon Paris 7/2 | ❌ | ❌ |
+| 21:18 Clonmel R7 | OR 480m | 3 Lacken Mandy 124p 39% > 4 Dakota Gift 89p 20% > 5 Lennies Jamesmac 78p 16% | 3 Lacken Mandy 5/2 > 5 Lennies Jamesmac 15/8F > 6 Freeway Luna 6/1 | ✅ | ✅ |
+| 21:20 Dundalk R5 | A5 480m | 6 Highview Tips 127p 32% > 4 Crypto Currency 103p 20% > 5 Tolans Flash 100p 19% | 3 Two Old Street 29.20 > 4 Crypto Currency 2¼ 29.36 > 2 Brewers Blue ¾ 29.41 | ❌ | ❌ |
+| 21:22 Shelbourne Park R6 | OR 526m | 1 Doctor Dolittle 95p 41% > 4 Zippy Major 69p 24% > 6 Ballyhooly Cliff 35p 12% | 6 Ballyhooly Cliff EvsF > 2 Bockos Sapphire 5/1 > 4 Zippy Major 8/1 | ❌ | ✅ |
+| 21:24 Galway R6 | A5 480m | 1 Hollywell Eagle 123p 34% > 6 On The Latt 110p 26% > 4 Westwood Jenson 96p 20% | 1 Hollywell Eagle 11/8F > 3 Inception 11/4 > 2 Ozark Sassy 13/2 | ✅ | ✅ |
+| 21:25 Limerick R7 | A4 480m | 1 Ballygibbon Smok 125p 31% > 4 Feed Me Quavers 100p 19% > 2 Highview Speck 100p 19% | 2 Highview Speck 29.31 > 3 Knockanoura Jet 2 29.45 > 1 Ballygibbon Smok 1 29.52 | ❌ | ✅ |
+| 21:25 Waterford R8 | A1 526m | 6 Allstar Duffer 52p 33% > 4 Son Of Anarchy 20p 17% > 2 Stage Freddie 19p 17% | 3 Harlequin Diann 2/1 > 1 Gaston EvsF > 5 Cushie Lee 3/1 | ❌ | ❌ |
+| 21:28 Dunstall Park R11 | A5 480m | 2 Swift Wag 129p 44% > 4 Sister Grace 116p 34% > 1 Ashtons Ollie 68p 13% | 4 Sister Grace 13/8 > 2 Swift Wag 6/4F > 3 Wingates Angel 9/2 | ❌ | ✅ |
+| 21:30 Kilkenny R10 | OR 480m | 4 Droopys Mezza 88p 22% > 6 Mission Control 87p 22% > 3 Foyle Milo 86p 22% | 3 Foyle Milo 7/2 > 2 Da Bould Johnjoe 7/2 > 6 Mission Control 6/4J | ❌ | ✅ |
+| 21:30 Lifford R8 | S5 297m | 1 Drimeen Allia 113p 54% > 3 Knaphill 62p 20% > 6 Baltray Hope 59p 19% | 2 Maggies Meo 5/2 > 4 Snipernoreenbawn 3/1 > 5 Raising Mackey EvsF | ❌ | ❌ |
+| 21:30 Newbridge R7 | A3 480m | 5 Cross Bono 138p 39% > 4 Mylerstown Lil 102p 19% > 6 Arrow Roxy 90p 15% | 5 Cross Bono 4/6F > 6 Home Cathal (Res) 5/1 > 4 Mylerstown Lil 3/1 | ✅ | ✅ |
+| 21:31 Clonmel R8 | A1 480m | 5 Glenbervie Jess 120p 29% > 6 Cloheena Kenny 90p 16% > 2 Blackrose Silver 86p 15% | 3 Glencroft Avatar 7/2 > 2 Blackrose Silver 9/4F > 4 Kevinsfort Aldo 7/2 | ❌ | ❌ |
+| 21:33 Romford R10 | IV 400m | 1 Alien Tiger 0p 0% > 2 Always Wrighty 0p 0% > 3 Highway Bobby 0p 0% | 1 Alien Tiger 11/10F > 6 Grouchos Simon 4/1 > 5 Swift Jasper 40/1 | ✅ | ✅ |
+| 21:34 Tralee R7 | OR 480m | 2 Cosmic Dancer 82p 21% > 6 Magical Marty 79p 20% > 5 Montore Magic 70p 17% | 1 Solo And Go 6/5F > 6 Magical Marty 11/4 > 2 Cosmic Dancer 7/1 | ❌ | ❌ |
+| 21:35 Dundalk R6 | A6 480m | 1 Deckies Tornado 112p 38% > 2 Courtlough Lass 95p 27% > 4 Some Lashing 93p 26% | 3 Neverhadadream 29.35 > 4 Some Lashing 2½ 29.52 > 5 Bagatelle ½ 29.56 | ❌ | ❌ |
+| 21:38 Sheffield R11 | D2 280m | 1 A Kiss For Luck 116p 47% > 3 Dairyland Amelia 90p 28% > 4 Colliers Brynner 86p 26% | 1 A Kiss For Luck 4/1 > 5 Gallant Taylor 5/6F > 6 Kathy 9/2 | ✅ | ✅ |
+| 21:40 Galway R7 | A4 480m | 1 No Nuggets 120p 28% > 3 Glengar Sofia 108p 22% > 6 Hanover Storm 104p 20% | 4 Rock Country 11/2 > 5 Lady Belford 100/30 > 1 No Nuggets 2/1F | ❌ | ❌ |
+| 21:42 Limerick R8 | A3 480m | 3 Adamswood Duke 112p 27% > 1 Bright Pickle 107p 24% > 5 Racy Roxy 85p 15% | 2 Ballysloe Tash 29.22 > 3 Adamswood Duke ¾ 29.27 > 5 Racy Roxy 2 29.41 | ❌ | ❌ |
+| 21:42 Shelbourne Park R7 | OR 480m | 1 Oakwood Trent 91p 24% > 6 Badminton Folly 87p 22% > 4 Ashwood Ozzy 79p 19% | 5 Barntick Bucko 5/1 > 1 Rallying Billy (Res) 4/1 > 2 Goldmine Diamond 6/4F | ❌ | ❌ |
+| 21:43 Sunderland R11 | A5 450m | 1 Moonveen Hijack 105p 23% > 2 Balmoral Ella 104p 23% > 5 Fagans Diva 102p 22% | 4 Dellser King 5/1 > 5 Fagans Diva 7/2 > 1 Moonveen Hijack 13/2 | ❌ | ❌ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:48 Harlow: previsto 1 Harriestown Kate (61p, perfil Irregular) · venceu 2 Fenview Luca · ""
@@ -4679,3 +4906,36 @@ Corridas com resultado e sem nenhum AvB aprovado: 856/1751
 - 19:57 Limerick: previsto 5 Tyrap Jeff (114p, perfil Irregular) · venceu 4 Tromora Harry · ""
 - 19:58 Sheffield: previsto 4 Jolly Busy Lizzy (144p, perfil Irregular) · venceu 2 Castlehill Gift · "early pace, soon led"
 - 20:00 Lifford: previsto 4 Lotus Fara (102p, perfil Irregular) · venceu 2 Beetroot John · "early pace, always led"
+- 20:00 Newbridge: previsto 1 Croghan Stella (0p, perfil Sem dados) · venceu 3 Ridgemount James · "fast away, held on"
+- 20:03 Sunderland: previsto 1 Maes Star (104p, perfil Trombador) · venceu 4 Ballyquin Ash · "early pace, middle, soon led"
+- 20:06 Tralee: previsto 6 Old Times (111p, perfil Limpo) · venceu 4 Millridge Mal · "led second, came again"
+- 20:09 Clonmel: previsto 1 Tullovin Kokoro (111p, perfil Limpo) · venceu 2 Slaneyside Alert · "evenly away, led second"
+- 20:15 Lifford: previsto 3 Steves Sapphire (141p, perfil Irregular) · venceu 5 Finnside Ruby · "challenged half, finished well"
+- 20:15 Newbridge: previsto 1 Clonearl Megan (0p, perfil Sem dados) · venceu 5 Annual Rossa · "led first, drew clear"
+- 20:18 Galway: previsto 6 Menlo Bishop (123p, perfil Irregular) · venceu 1 Hanover Bluebird · "led half, stayed well"
+- 20:18 Sheffield: previsto 6 Brinkleys Louis (118p, perfil Limpo) · venceu 4 Hollyhill Ace · "quick away, always led"
+- 20:20 Dundalk: previsto 6 Aunt Venus (118p, perfil Limpo) · venceu 3 Domingo Bella · ""
+- 20:22 Shelbourne Park: previsto 2 Droopys Jones (101p, perfil Irregular) · venceu 1 Durty Mike · "led half, held on"
+- 20:23 Sunderland: previsto 6 Hollyhill Dave (128p, perfil Limpo) · venceu 4 Timahoe Shark · ""
+- 20:30 Newbridge: previsto 1 Salsa Lullaby (0p, perfil Sem dados) · venceu 5 Lowtown Fury · "challenged half, led fourth"
+- 20:32 Galway: previsto 3 Run For Rum (113p, perfil Limpo) · venceu 4 Five Alley Chief · "led first, stayed well"
+- 20:33 Limerick: previsto 1 Ballygibba Champ (103p, perfil Limpo) · venceu 4 Kitmins Amber · ""
+- 20:34 Harlow: previsto 5 Outdoor Tunnes (128p, perfil Limpo) · venceu 4 Early Pace · ""
+- 20:36 Kilkenny: previsto 2 Dance Terence (126p, perfil Irregular) · venceu 4 Clounbrane Olive · "quick away, always led"
+- 20:38 Sheffield: previsto 5 Crystal Charlie (127p, perfil Irregular) · venceu 1 Colliers Cashel · "early pace, led first"
+- 20:43 Sunderland: previsto 2 Fruity Pebbles (108p, perfil Trombador) · venceu 1 Strike It Minton · "rails, always led"
+- 20:45 Lifford: previsto 5 Boston Burglar (111p, perfil Irregular) · venceu 2 Braveheart Di · "crowded run-up, strong finish"
+- 20:51 Limerick: previsto 6 Starson Sally (154p, perfil Irregular) · venceu 5 Bathway Chief · ""
+- 20:58 Sheffield: previsto 4 Finnery Wendy (117p, perfil Limpo) · venceu 6 Cotswold Prince · "led quarter to three quarters and from run in"
+- 21:02 Kilkenny: previsto 2 Boozed Akela (126p, perfil Limpo) · venceu 3 Kells Ruby · "led third, clear run"
+- 21:08 Dunstall Park: previsto 2 Mercia Raven (106p, perfil Limpo) · venceu 4 Mohican Ruby · "early pace, middle, always led"
+- 21:15 Lifford: previsto 3 Kilbobbin Gerd (61p, perfil Irregular) · venceu 2 Bogger Chloe · "early pace, finished well"
+- 21:15 Newbridge: previsto 1 Sassy Sammy (138p, perfil Irregular) · venceu 6 Mulreilly · ""
+- 21:16 Kilkenny: previsto 6 Ambitious Sussie (110p, perfil Trombador) · venceu 3 Comer Shannon · "clear run, led near line"
+- 21:20 Dundalk: previsto 6 Highview Tips (127p, perfil Trombador) · venceu 3 Two Old Street · ""
+- 21:22 Shelbourne Park: previsto 1 Doctor Dolittle (95p, perfil Irregular) · venceu 6 Ballyhooly Cliff · "early pace, led first"
+- 21:25 Waterford: previsto 6 Allstar Duffer (52p, perfil Irregular) · venceu 3 Harlequin Diann · "quick away, led first"
+- 21:30 Kilkenny: previsto 4 Droopys Mezza (88p, perfil Limpo) · venceu 3 Foyle Milo · "quick away, always led"
+- 21:30 Lifford: previsto 1 Drimeen Allia (113p, perfil Irregular) · venceu 2 Maggies Meo · ""
+- 21:31 Clonmel: previsto 5 Glenbervie Jess (120p, perfil Limpo) · venceu 3 Glencroft Avatar · ""
+- 21:35 Dundalk: previsto 1 Deckies Tornado (112p, perfil Trombador) · venceu 3 Neverhadadream · ""
