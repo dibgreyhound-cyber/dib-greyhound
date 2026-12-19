@@ -1,7 +1,6 @@
-Última atualização: 2026-12-19 14:27:24 UTC
+Última atualização: 2026-12-19 14:43:49 UTC
 1914 analisadas · 1875 com resultado
 
-13:48:25 12:59 Monmore: analisada e com resultado.
 13:49:47 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 13:49:52 13:03 Doncaster: analisada e com resultado.
 13:51:09 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,6 +60,7 @@
 14:27:23 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 14:27:23 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 14:27:23 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+14:43:49 Total guardado: 1914 corridas analisadas, 1875 com resultado.
 
 Últimas respostas do site:
 14:14:27 /racecards/2026-12-18 -> 200
