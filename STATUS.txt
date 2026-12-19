@@ -1,90 +1,14 @@
-Última atualização: 2026-12-19 00:42:31 UTC
+Última atualização: 2026-12-19 04:59:17 UTC
 1874 analisadas · 1836 com resultado
 
-23:22:53 21:13 Romford: analisada e com resultado.
-23:24:09 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:24:14 21:15 Lifford: analisada e com resultado.
-23:25:30 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:25:36 21:15 Newbridge: analisada e com resultado.
-23:26:52 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:26:58 21:15 Tralee: analisada e com resultado.
-23:28:14 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:28:19 21:16 Kilkenny: analisada e com resultado.
-23:29:36 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:29:44 21:18 Clonmel: analisada e com resultado.
-23:30:59 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:31:07 21:18 Sheffield: analisada; resultado ainda não liberado (tento de novo em 5 min).
-23:32:27 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:32:32 21:20 Dundalk: analisada e com resultado.
-23:33:49 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:33:55 21:22 Shelbourne Park: analisada e com resultado.
-23:35:11 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:35:16 21:23 Sunderland: analisada; resultado ainda não liberado (tento de novo em 5 min).
-23:36:33 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:36:39 21:24 Galway: analisada e com resultado.
-23:37:56 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:38:02 21:25 Limerick: analisada e com resultado.
-23:39:20 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:39:26 21:25 Waterford: analisada e com resultado.
-23:40:42 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:40:48 21:28 Dunstall Park: analisada e com resultado.
-23:42:06 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:42:13 21:30 Kilkenny: analisada e com resultado.
-23:43:33 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:43:39 21:30 Lifford: analisada e com resultado.
-23:44:55 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:45:02 21:30 Newbridge: analisada e com resultado.
-23:46:18 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:46:25 21:31 Clonmel: analisada e com resultado.
-23:47:41 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:47:50 21:32 Cork: analisada; resultado ainda não liberado (tento de novo em 5 min).
-23:49:07 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:49:12 21:33 Romford: analisada e com resultado.
-23:50:28 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:50:34 21:34 Tralee: analisada e com resultado.
-23:51:51 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:51:56 21:35 Dundalk: analisada e com resultado.
-23:53:12 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:53:18 21:38 Sheffield: analisada e com resultado.
-23:54:39 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:54:45 21:40 Galway: analisada e com resultado.
-23:56:02 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:56:08 21:42 Limerick: analisada e com resultado.
-23:57:25 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:57:31 21:42 Shelbourne Park: analisada e com resultado.
-23:58:47 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-23:58:53 21:43 Sunderland: analisada e com resultado.
-00:00:10 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-00:00:11 Não consegui analisar 21:45 Clonmel (RuntimeError: cartão sem lista de galgos (runners) [app.py:2013 _extrair_para_preparar < app.py:1959 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
-00:00:11 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-00:40:21 2026-12-17: lista de corridas indisponível; tento de novo mais tarde.
-00:40:22 Não consegui analisar 21:45 Lifford (RuntimeError: cartão sem lista de galgos (runners) [app.py:2013 _extrair_para_preparar < app.py:1959 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
-00:40:25 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-00:42:31 Total guardado: 1874 corridas analisadas, 1836 com resultado.
+04:58:12 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+04:58:16 2026-12-19: 272 corridas na lista.
+04:58:16 Tudo em dia. 272 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+04:59:17 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+04:59:17 Tudo em dia. 272 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+04:59:17 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-23:50:28 /racecards/2026-12-17 -> 200
-23:50:30 /racecards/2026-12-18/tralee/2241077 -> 200
-23:50:33 /results/2026-12-18/tralee/2241077 -> 200
-23:51:51 /racecards/2026-12-17 -> 200
-23:51:52 /racecards/2026-12-18/dundalk/2241154 -> 200
-23:51:55 /results/2026-12-18/dundalk/2241154 -> 200
-23:53:12 /racecards/2026-12-17 -> 200
-23:53:13 /racecards/2026-12-18/sheffield/2241221 -> 200
-23:53:17 /results/2026-12-18/sheffield/2241221 -> 200
-23:54:39 /racecards/2026-12-17 -> 200
-23:54:40 /racecards/2026-12-18/galway/2241040 -> 200
-23:54:44 /results/2026-12-18/galway/2241040 -> 200
-23:56:02 /racecards/2026-12-17 -> 200
-23:56:03 /racecards/2026-12-18/limerick/2241054 -> 200
-23:56:08 /results/2026-12-18/limerick/2241054 -> 200
-23:57:25 /racecards/2026-12-17 -> 200
-23:57:26 /racecards/2026-12-18/shelbourne-park/2241069 -> 200
-23:57:30 /results/2026-12-18/shelbourne-park/2241069 -> 200
-23:58:47 /racecards/2026-12-17 -> 200
-23:58:49 /racecards/2026-12-18/sunderland/2240904 -> 200
-23:58:52 /results/2026-12-18/sunderland/2240904 -> 200
-00:00:10 /racecards/2026-12-17 -> 200
-00:00:11 /racecards/2026-12-18/clonmel/2241025 -> 200
-00:40:21 /racecards/2026-12-17 -> 200
-00:40:22 /racecards/2026-12-18/lifford/2241419 -> 200
+04:58:12 /racecards/2026-12-18 -> 200
+04:58:13 /racecards/2026-12-19 -> 200
+04:59:17 /racecards/2026-12-18 -> 200
