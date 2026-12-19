@@ -1,90 +1,47 @@
-Última atualização: 2026-12-19 19:47:21 UTC
-1976 analisadas · 1936 com resultado
+Última atualização: 2026-12-19 21:22:26 UTC
+1984 analisadas · 1944 com resultado
 
-18:28:33 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:28:35 14:08 Youghal: analisada (remarks completados; 6 posições)
-18:29:52 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:29:55 14:14 Romford: analisada (remarks completados; 5 posições)
-18:31:12 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:31:20 18:20 Nottingham: analisada e com resultado.
-18:32:37 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:32:42 18:21 Star Pelaw: analisada e com resultado.
-18:33:59 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:34:01 14:44 Youghal: analisada (remarks ainda não publicados; 6 posições)
-18:35:22 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:35:27 15:18 Towcester: analisada (remarks ainda não publicados; 6 posições)
-18:36:44 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:36:51 18:26 Hove: analisada e com resultado.
-18:38:08 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:38:09 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
-18:39:11 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:39:20 18:29 Doncaster: analisada e com resultado.
-18:40:38 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:40:45 18:30 Central Park: analisada e com resultado.
-18:42:03 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:42:03 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
-18:43:06 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-18:43:06 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
-18:43:06 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-19:23:12 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:23:19 18:34 Monmore: analisada e com resultado.
-19:24:38 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:24:45 18:38 Nottingham: analisada e com resultado.
-19:26:03 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:26:10 18:39 Star Pelaw: analisada e com resultado.
-19:27:28 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:27:35 18:42 Romford: analisada e com resultado.
-19:28:52 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:29:00 18:46 Doncaster: analisada e com resultado.
-19:30:17 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:30:24 18:46 Hove: analisada e com resultado.
-19:31:41 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:31:49 18:50 Central Park: analisada e com resultado.
-19:33:07 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:33:18 18:54 Monmore: analisada e com resultado.
-19:34:35 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:34:42 18:56 Star Pelaw: analisada e com resultado.
-19:36:03 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:36:10 18:58 Nottingham: analisada e com resultado.
-19:37:28 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:37:36 19:00 Thurles: analisada e com resultado.
-19:38:53 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:39:01 19:02 Romford: analisada e com resultado.
-19:40:18 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:40:25 19:04 Doncaster: analisada e com resultado.
-19:41:43 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:41:50 19:06 Hove: analisada e com resultado.
-19:43:08 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:43:15 19:08 Yarmouth: analisada e com resultado.
-19:44:32 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:44:38 19:10 Central Park: analisada e com resultado.
-19:45:56 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-19:46:02 19:14 Monmore: analisada e com resultado.
-19:47:21 Total guardado: 1976 corridas analisadas, 1936 com resultado.
+21:11:06 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+21:11:15 2026-12-19: 273 corridas na lista.
+21:11:23 19:14 Star Pelaw: analisada e com resultado.
+21:12:41 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+21:12:49 19:15 Thurles: analisada e com resultado.
+21:14:07 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+21:14:13 19:18 Nottingham: analisada e com resultado.
+21:15:31 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+21:15:37 19:22 Romford: analisada e com resultado.
+21:16:55 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+21:17:01 19:24 Doncaster: analisada e com resultado.
+21:18:18 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+21:18:24 19:25 Sheffield: analisada e com resultado.
+21:19:42 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+21:19:49 19:25 Yarmouth: analisada e com resultado.
+21:21:06 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+21:21:11 19:26 Hove: analisada e com resultado.
 
 Últimas respostas do site:
-19:34:40 /results/2026-12-19/star-pelaw/2241286 -> 200
-19:36:03 /racecards/2026-12-18 -> 200
-19:36:04 /racecards/2026-12-19/nottingham/2240688 -> 200
-19:36:08 /results/2026-12-19/nottingham/2240688 -> 200
-19:37:28 /racecards/2026-12-18 -> 200
-19:37:30 /racecards/2026-12-19/thurles/2241109 -> 200
-19:37:35 /results/2026-12-19/thurles/2241109 -> 200
-19:38:53 /racecards/2026-12-18 -> 200
-19:38:54 /racecards/2026-12-19/romford/2241297 -> 200
-19:38:59 /results/2026-12-19/romford/2241297 -> 200
-19:40:18 /racecards/2026-12-18 -> 200
-19:40:20 /racecards/2026-12-19/doncaster/2241371 -> 200
-19:40:24 /results/2026-12-19/doncaster/2241371 -> 200
-19:41:43 /racecards/2026-12-18 -> 200
-19:41:45 /racecards/2026-12-19/hove/2240646 -> 200
-19:41:48 /results/2026-12-19/hove/2240646 -> 200
-19:43:08 /racecards/2026-12-18 -> 200
-19:43:09 /racecards/2026-12-19/yarmouth/2241203 -> 200
-19:43:13 /results/2026-12-19/yarmouth/2241203 -> 200
-19:44:32 /racecards/2026-12-18 -> 200
-19:44:33 /racecards/2026-12-19/central-park/2240978 -> 200
-19:44:37 /results/2026-12-19/central-park/2240978 -> 200
-19:45:56 /racecards/2026-12-18 -> 200
-19:45:57 /racecards/2026-12-19/monmore/2241174 -> 200
-19:46:01 /results/2026-12-19/monmore/2241174 -> 200
+21:11:06 /racecards/2026-12-18 -> 200
+21:11:06 /racecards/2026-12-19 -> 200
+21:11:17 /racecards/2026-12-19/star-pelaw/2241287 -> 200
+21:11:22 /results/2026-12-19/star-pelaw/2241287 -> 200
+21:12:41 /racecards/2026-12-18 -> 200
+21:12:43 /racecards/2026-12-19/thurles/2241110 -> 200
+21:12:48 /results/2026-12-19/thurles/2241110 -> 200
+21:14:07 /racecards/2026-12-18 -> 200
+21:14:08 /racecards/2026-12-19/nottingham/2240689 -> 200
+21:14:12 /results/2026-12-19/nottingham/2240689 -> 200
+21:15:31 /racecards/2026-12-18 -> 200
+21:15:32 /racecards/2026-12-19/romford/2241298 -> 200
+21:15:36 /results/2026-12-19/romford/2241298 -> 200
+21:16:55 /racecards/2026-12-18 -> 200
+21:16:56 /racecards/2026-12-19/doncaster/2241372 -> 200
+21:17:00 /results/2026-12-19/doncaster/2241372 -> 200
+21:18:18 /racecards/2026-12-18 -> 200
+21:18:20 /racecards/2026-12-19/sheffield/2241268 -> 200
+21:18:23 /results/2026-12-19/sheffield/2241268 -> 200
+21:19:42 /racecards/2026-12-18 -> 200
+21:19:43 /racecards/2026-12-19/yarmouth/2241204 -> 200
+21:19:48 /results/2026-12-19/yarmouth/2241204 -> 200
+21:21:06 /racecards/2026-12-18 -> 200
+21:21:07 /racecards/2026-12-19/hove/2240647 -> 200
+21:21:10 /results/2026-12-19/hove/2240647 -> 200
