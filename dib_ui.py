@@ -81,7 +81,7 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-bar{height:9px;border-radius:999px;background:var(--dib-track);overflow:hidden}
 .dib-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--dib-acc),var(--dib-acc2))}
 .dib-card .dib-chips{margin:10px 0 0}
-.dib-sel .dib-chip{font-size:.72rem;padding:2px 8px;white-space:nowrap}
+.dib-sel .dib-chip,.dib-sec .dib-chip{font-size:.72rem;padding:2px 8px;white-space:nowrap}
 .dib-tags,.dib-difs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .dib-difs{margin-top:8px}
 .dib-difl{flex-basis:100%;font-size:.66rem;letter-spacing:.3px;text-transform:uppercase;color:var(--dib-mute)}
@@ -397,7 +397,7 @@ def cards_avb(lista, badge, taxa=None):
                 hv, hd = _cel(V, k, D, mm, nd, suf, True), _cel(D, k, V, mm, nd, suf)
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
         # Selos: o MESMO conjunto em todos os cards (Padrão/Forte, à frente, ⏱ %); verde quando vale, cinza quando não
-        _selo = {1: "<span class='dib-chip acc'>⭐ Forte</span>", 2: "<span class='dib-chip'>Padrão</span>"}.get(nivel, "<span class='dib-chip'>Padrão</span>")
+        _selo = "<span class='dib-chip acc'>⭐ Forte</span>" if nivel == 1 else ""
         if fl.get("princ"):
             _selo += "<span class='dib-chip ok'>Cons. top 3</span>"
         _selo += ("<span class='dib-chip ok'>à frente</span>" if fl.get("c_larg") else "<span class='dib-chip mute'>à frente ✗</span>")
