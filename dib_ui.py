@@ -82,6 +82,9 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--dib-acc),var(--dib-acc2))}
 .dib-card .dib-chips{margin:10px 0 0}
 .dib-sel .dib-chip{font-size:.72rem;padding:2px 8px;white-space:nowrap}
+.dib-tags,.dib-difs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.dib-difs{margin-top:8px}
+.dib-difl{flex-basis:100%;font-size:.66rem;letter-spacing:.3px;text-transform:uppercase;color:var(--dib-mute)}
 .dib-avb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .dib-nm{font-size:0.806rem;font-weight:600;color:var(--dib-mute);margin-top:3px;line-height:1.15}
 .dib-vs{display:flex;flex-direction:column;gap:6px}
@@ -393,15 +396,30 @@ def cards_avb(lista, badge, taxa=None):
                 mm = (k not in ("rec", "cat"))
                 hv, hd = _cel(V, k, D, mm, nd, suf, True), _cel(D, k, V, mm, nd, suf)
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
-        _selo = {1: "<span class='dib-chip acc'>⭐ Forte</span>", 2: "<span class='dib-chip'>Padrão</span>"}.get(nivel, "")
+        # Selos: o MESMO conjunto em todos os cards (Padrão/Forte, à frente, ⏱ %); verde quando vale, cinza quando não
+        _selo = {1: "<span class='dib-chip acc'>⭐ Forte</span>", 2: "<span class='dib-chip'>Padrão</span>"}.get(nivel, "<span class='dib-chip'>Padrão</span>")
         if fl.get("princ"):
             _selo += "<span class='dib-chip ok'>Cons. top 3</span>"
-        if fl.get("c_larg"):
-            _selo += "<span class='dib-chip ok'>à frente</span>"
-        if p_t is not None and p_t >= 60:
-            _selo += "<span class='dib-chip ok'>⏱ " + f"{p_t:.0f}%" + "</span>"
-        _nsel = _selo.count("<span")
-        _selo = (f"<span style='position:absolute;right:0;top:2px;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:5px'>{_selo}</span>")
+        _selo += ("<span class='dib-chip ok'>à frente</span>" if fl.get("c_larg") else "<span class='dib-chip mute'>à frente ✗</span>")
+        if p_t is not None:
+            _tp = "ok" if p_t >= 60 else ("warn" if p_t >= 50 else "bad")
+            _selo += f"<span class='dib-chip {_tp}'>⏱ {p_t:.0f}%</span>"
+        else:
+            _selo += "<span class='dib-chip mute'>⏱ -</span>"
+        _selo = f"<div class='dib-tags'>{_selo}</div>"
+        # Diferenças dos critérios: sinal SEMPRE a favor do vencedor (positivo = V melhor = verde; negativo = V pior = vermelho)
+        def _dif(rot, k, nd, maior_melhor, suf=""):
+            a_, b_ = V.get(k), D.get(k)
+            if a_ is None or b_ is None:
+                return f"<span class='dib-chip mute'>{rot} -</span>"
+            x = (a_ - b_) if maior_melhor else (b_ - a_)
+            if abs(x) < 0.5 * 10 ** (-nd):
+                return f"<span class='dib-chip mute'>{rot} {0:.{nd}f}{suf}</span>"
+            return f"<span class='dib-chip {'ok' if x > 0 else 'bad'}'>{rot} {x:+.{nd}f}{suf}</span>"
+        _difs = "".join((_dif("Overall", "overall", 0, True), _dif("Categoria", "cat", 1, True), _dif("Melhor Time", "time", 2, False),
+                         _dif("Média Time", "mtime", 2, False), _dif("Tadj", "tadj", 2, False), _dif("Cons. Time", "cons_time", 3, False),
+                         _dif("Média Split", "msplit", 2, False), _dif("Recup.", "rec", 0, True, "%")))
+        _selo += f"<div class='dib-difs'><div class='dib-difl'>Vantagem do vencedor (positivo = V melhor)</div>{_difs}</div>"
         _minh = 34
         cards.append(
             f"<div class='dib-card'><div class='dib-avb-h' style='display:flex;justify-content:space-between;align-items:center;gap:8px'>"
@@ -413,7 +431,7 @@ def cards_avb(lista, badge, taxa=None):
             f"<div class='dib-num'><div class='l'>probabilidade</div></div></div></div>"
             f"<div class='dib-bar' style='margin-top:10px'><i style='width:{max(4.0, min(100.0, prob)):.0f}%;"
             f"background:linear-gradient(90deg,var(--dib-ok),#5BD68A)'></i></div>"
-            f"<div style='position:relative' class='dib-sel'>{_selo}<details class='dib-det'><summary style='min-height:{_minh}px'>Comparar números</summary><table class='dib-mini'><tr><td></td><td>{badge(V['trap'])}<div class='dib-nm'>{_e(V['name'])}</div></td><td>{badge(D['trap'])}<div class='dib-nm'>{_e(D['name'])}</div></td></tr>{''.join(linhas)}</table></details></div></div>")
+            f"<div class='dib-sel'>{_selo}<details class='dib-det'><summary>Comparar números</summary><table class='dib-mini'><tr><td></td><td>{badge(V['trap'])}<div class='dib-nm'>{_e(V['name'])}</div></td><td>{badge(D['trap'])}<div class='dib-nm'>{_e(D['name'])}</div></td></tr>{''.join(linhas)}</table></details></div></div>")
     return f"<div class='dib-sec'>AvBs {_chip_taxa_avb(taxa)}</div>" + f"<div class='dib-grid'>{''.join(cards)}</div>"
 
 
