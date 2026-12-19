@@ -1,17 +1,6 @@
-Última atualização: 2026-12-19 14:22:31 UTC
-1913 analisadas · 1874 com resultado
+Última atualização: 2026-12-19 14:27:24 UTC
+1914 analisadas · 1875 com resultado
 
-13:03:06 12:42 Monmore: analisada e com resultado.
-13:04:24 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-13:04:30 12:46 Doncaster: analisada e com resultado.
-13:05:47 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-13:05:53 12:51 Romford: analisada e com resultado.
-13:07:14 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-13:07:14 Tudo em dia. 249 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-13:08:16 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
-13:08:16 Tudo em dia. 249 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-13:08:16 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-13:48:19 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 13:48:25 12:59 Monmore: analisada e com resultado.
 13:49:47 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 13:49:52 13:03 Doncaster: analisada e com resultado.
@@ -61,17 +50,19 @@
 14:19:56 13:22 Youghal: analisada; resultado ainda não liberado (tento de novo em 5 min).
 14:21:13 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 14:21:16 13:34 Youghal: analisada e com resultado.
+14:22:36 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+14:22:38 11:21 Doncaster: analisada (remarks ainda não publicados; 5 posições)
+14:23:55 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+14:23:55 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+14:24:58 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+14:25:04 14:14 Romford: analisada e com resultado.
+14:26:21 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+14:26:21 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+14:27:23 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
+14:27:23 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+14:27:23 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-14:09:09 /results/2026-12-19/romford/2241266 -> 200
-14:10:26 /racecards/2026-12-18 -> 200
-14:10:27 /results/2026-12-19/doncaster/2241358 -> 200
-14:11:49 /racecards/2026-12-18 -> 200
-14:11:50 /results/2026-12-19/youghal/2241475 -> 200
-14:11:50 /results/2026-12-19/youghal/2241475 -> 200
-14:13:08 /racecards/2026-12-18 -> 200
-14:13:09 /results/2026-12-19/youghal/2241476 -> 200
-14:13:10 /results/2026-12-19/youghal/2241476 -> 200
 14:14:27 /racecards/2026-12-18 -> 200
 14:14:28 /results/2026-12-19/monmore/2241159 -> 200
 14:15:47 /racecards/2026-12-18 -> 200
@@ -88,3 +79,12 @@
 14:19:56 /results/2026-12-19/youghal/2241475 -> 200
 14:21:13 /racecards/2026-12-18 -> 200
 14:21:15 /results/2026-12-19/youghal/2241476 -> 200
+14:22:36 /racecards/2026-12-18 -> 200
+14:22:37 /results/2026-12-19/doncaster/2241360 -> 200
+14:23:55 /racecards/2026-12-18 -> 200
+14:24:58 /racecards/2026-12-18 -> 200
+14:24:59 /racecards/2026-12-19/romford/2241267 -> 200
+14:25:02 /results/2026-12-19/romford/2241267 -> 200
+14:25:03 /results/2026-12-19/romford/2241267 -> 200
+14:26:21 /racecards/2026-12-18 -> 200
+14:27:23 /racecards/2026-12-18 -> 200
