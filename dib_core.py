@@ -1127,10 +1127,12 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
 # acertou MENOS (55% contra 64-70% quando não cumpria), nos dois dias. Média Time e Tadj, ao contrário, separam bem (V >= 0,2 s melhor: 67%).
 # novo-1d: Overall, Categoria, Média Time e Confiança são obrigatórios; dos outros 4, até 1 pode falhar (dado ausente em V ou D conta como falha)
 # novo-1l: OBRIGATÓRIOS do V (Overall maior; Melhor Time >= 0,10 s e Média Time e Tadj >= 0,15 s mais rápidos; <= 15 dias sem correr) e dos DOIS (Confiança >= 40%);
+# novo-1n: Recuperação do V >= a do D passa a ser OBRIGATÓRIA (dado ausente reprova).
 # NÃO obrigatórios: Categoria V >= D e Cons. Time V <= D (até CFG["AVB"]["max_falhas"] podem falhar). Saíram da aprovação (continuam gravados no CSV):
 # Cons. Split, Média Split/Recuperação, Recuperação >= D e "Desafiante não é Trombador".
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_btime", "Melhor Time V ≥ 0,10 s mais rápido"),
             ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,15 s mais rápido"),
+            ("c_rec", "Recuperação V ≥ D"),
             ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança dos dois ≥ 40%"),
             ("c_cat", "Categoria V ≥ D"), ("c_ctime", "Cons. Time V ≤ D")]
 N_CRIT = len(AVB_CRIT)
@@ -1159,7 +1161,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_di
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1l"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1n"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1199,7 +1201,7 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance(V, D), fl.get("p_tempo")
 
 
-AVB_OBRIGATORIOS = ("c_ov", "c_btime", "c_mtime", "c_tadj", "c_conf", "c_dias")   # Overall, Média Time, Tadj e Confiança: eliminatórios (Categoria entra entre os outros, com até 1 falha) (não podem falhar)
+AVB_OBRIGATORIOS = ("c_ov", "c_btime", "c_mtime", "c_tadj", "c_rec", "c_conf", "c_dias")   # Overall, Média Time, Tadj e Confiança: eliminatórios (Categoria entra entre os outros, com até 1 falha) (não podem falhar)
 
 
 def _aprova_flags(f):
@@ -2337,3 +2339,4 @@ def _mostrar_logo(largura=None):
     maxw = f"max-width:{int(largura)}px;" if largura else ""
     st.markdown(f"<div style='margin:-6px 0 -2px 0;line-height:0'><img src='data:image/{mc};base64,{c}' style='display:block;width:100%;{maxw}height:auto'></div>",
                 unsafe_allow_html=True)
+
