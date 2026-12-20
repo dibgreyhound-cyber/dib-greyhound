@@ -1,4 +1,4 @@
-Última atualização: 2026-12-20 22:01:50 UTC
+Última atualização: 2026-12-20 22:06:54 UTC
 2212 analisadas · 2169 com resultado
 
 21:29:02 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
@@ -50,16 +50,19 @@
 21:59:15 16:34 Hove: analisada (remarks ainda não publicados; 6 posições)
 22:00:33 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 22:00:35 16:59 Sheffield: analisada (remarks ainda não publicados; 6 posições)
+22:01:55 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+22:01:57 17:24 Towcester: analisada (remarks ainda não publicados; 4 posições)
+22:03:14 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+22:03:16 17:43 Towcester: analisada (remarks ainda não publicados; 4 posições)
+22:04:34 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+22:04:35 18:08 Kinsley: analisada (remarks ainda não publicados; 6 posições)
+22:05:51 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+22:05:51 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+22:06:54 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+22:06:54 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+22:06:54 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-21:45:52 /racecards/2026-12-19 -> 200
-21:45:53 /results/2026-12-20/kinsley/2241517 -> 200
-21:45:53 /results/2026-12-20/kinsley/2241517 -> 200
-21:47:11 /racecards/2026-12-19 -> 200
-21:47:12 /results/2026-12-20/doncaster/2241384 -> 200
-21:48:30 /racecards/2026-12-19 -> 200
-21:48:32 /results/2026-12-20/valley/2241593 -> 200
-21:49:51 /racecards/2026-12-19 -> 200
 21:49:51 /results/2026-12-20/doncaster/2241385 -> 200
 21:51:13 /racecards/2026-12-19 -> 200
 21:51:15 /results/2026-12-20/valley/2241594 -> 200
@@ -77,3 +80,11 @@
 21:59:14 /results/2026-12-20/hove/2241578 -> 200
 22:00:33 /racecards/2026-12-19 -> 200
 22:00:34 /results/2026-12-20/sheffield/2241353 -> 200
+22:01:55 /racecards/2026-12-19 -> 200
+22:01:56 /results/2026-12-20/towcester/2241344 -> 200
+22:03:14 /racecards/2026-12-19 -> 200
+22:03:15 /results/2026-12-20/towcester/2241345 -> 200
+22:04:34 /racecards/2026-12-19 -> 200
+22:04:34 /results/2026-12-20/kinsley/2241514 -> 200
+22:05:51 /racecards/2026-12-19 -> 200
+22:06:54 /racecards/2026-12-19 -> 200
