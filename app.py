@@ -1243,6 +1243,8 @@ def grafico_predictor(ds):
     if not com:
         return ""
     mx = max(d["p_vit"] for d in com)
+    _dist = [d["dist_prov"] for d in com if d.get("dist_prov") is not None]
+    _dmin = min(_dist) if _dist else None
     linhas = []
     for d in sorted(ds, key=lambda x: x["trap"]):
         t = d["trap"]
@@ -1251,21 +1253,28 @@ def grafico_predictor(ds):
         if d.get("nd") or d.get("p_vit") is None:
             fill = ""
         else:
-            w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))
-            tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer"
+            if _dmin is not None and d.get("dist_prov") is not None:
+                w = max(40.0, min(100.0, 100.0 - 12.0 * (d["dist_prov"] - _dmin)))   # novo-1p: barra = distância provável atrás do vencedor (o líder fecha a barra)
+                tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer · ≈ {d['dist_prov']:.1f} corpos atrás do vencedor".replace(".", ",")
+            else:
+                w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))
+                tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer"
             fill = (f"<div title=\"{tip}\" style='position:relative;width:{w:.1f}%;height:100%;"
                     f"border-radius:8px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35);{estilo}'>"
                     f"<span style='position:absolute;right:4px;top:50%;transform:translateY(-50%);"
                     f"line-height:0;'>{greyhound_svg(t)}</span></div>")
             pct = (f"<span style='color:var(--dib-tx,#14181F);font-size:14px;font-weight:800;min-width:36px;text-align:right'>"
                    f"{d['p_vit']:.0f}%</span>")
+            if d.get("dist_prov") is not None:
+                pct += (f"<span style='color:var(--dib-mute,#6B7686);font-size:11px;font-weight:600;min-width:38px;text-align:right'>"
+                        f"≈{d['dist_prov']:.1f}c</span>".replace(".", ","))
         linhas.append(f"<div style='display:flex;align-items:center;gap:6px;margin:4px 0'>{badge_p(t)}"
                       f"<div style='flex:1;height:15px;background:var(--dib-track,#E8ECF2);border-radius:8px;overflow:hidden'>"
                       f"{fill}</div>{pct}</div>")
     return ("<div style='background:var(--dib-card,#fff);border:1px solid var(--dib-bd,#E3E8EF);box-shadow:var(--dib-sh,none);"
             "border-radius:16px;padding:14px 12px 7px;margin:18px 0 6px;position:relative'>"
             "<div style='position:absolute;top:-1px;left:12px;background:var(--dib-acc,#2F6BFF);color:#fff;font-weight:700;"
-            "font-size:13px;padding:3px 12px;border-radius:0 0 10px 10px'>Predictor · chance de vencer</div>"
+            "font-size:13px;padding:3px 12px;border-radius:0 0 10px 10px'>Predictor · chance de vencer · ≈c = corpos atrás do vencedor</div>"
             "<div style='height:6px'></div>" + "".join(linhas) + "</div>")
 
 
@@ -1457,7 +1466,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo novo-1o: Overall = soma de 4 critérios. Velocidade 0-100 = m/s das 5 últimas corridas na MESMA distância de hoje (sem HP, Trial entra), comparada linha a linha com cada adversário · Categoria 0-20 = média da escala (1=20…11=0) só das corridas da MESMA família de classe de hoje entre as últimas 5 (A com A, D com D…; as de outra família não entram na média) ± 2 pts pela última corrida vs hoje (+2 se vem de classe menor, -2 se vem de classe maior) · Média Split 30/25/20/15/10/5 pela posição · BRT 6/5/4/3/2/1 pela posição (BRT a mais de 3 s da Média Time é descartado). Dado faltando = 0 pontos. Tadj = média dos tempos das corridas oficiais depois de descontar interferência e largada lenta de cada uma (tempo provável correndo livre; nunca passa da Média Time). Chance = softmax do Overall (tau 50), sem ponte de largada. Corridas oficiais = mesma família de classe da corrida de hoje (A com A, D com D…); Confiança = 20 pts por corrida oficial na distância exata (máx. 100). AvB: obrigatórios = Overall do V maior, Média Time V pelo menos 0,10 s mais rápida, Tadj V pelo menos 0,10 s mais rápido, Confiança dos dois ≥ 40% e V sem passar de 15 dias sem correr; entre Categoria V ≥ D, Cons. Split/Time, Média Split (ou Recuperação), Recuperação e D não Trombador, no máximo 1 pode falhar; todos os pares aprovados aparecem, com o nº de critérios cumpridos (10/10 ou 9/10))")
+    txt.append("(Modelo novo-1p: Overall = soma de 4 critérios. Velocidade 0-100 = m/s das 5 últimas corridas na MESMA distância de hoje (sem HP, Trial entra), comparada linha a linha com cada adversário · Categoria 0-20 = média da escala (1=20…11=0) só das corridas da MESMA família de classe de hoje entre as últimas 5 (A com A, D com D…; as de outra família não entram na média) ± 2 pts pela última corrida vs hoje (+2 se vem de classe menor, -2 se vem de classe maior) · Média Split 30/25/20/15/10/5 pela posição · BRT 6/5/4/3/2/1 pela posição (BRT a mais de 3 s da Média Time é descartado). Dado faltando = 0 pontos. Tadj = média dos tempos das corridas oficiais depois de descontar interferência e largada lenta de cada uma (tempo provável correndo livre; nunca passa da Média Time). Chance = softmax do Overall (tau 50), sem ponte de largada. Corridas oficiais = mesma família de classe da corrida de hoje (A com A, D com D…); Confiança = 20 pts por corrida oficial na distância exata (máx. 100). AvB: obrigatórios = Overall do V maior, Média Time V pelo menos 0,10 s mais rápida, Tadj V pelo menos 0,10 s mais rápido, Confiança dos dois ≥ 40% e V sem passar de 15 dias sem correr; entre Categoria V ≥ D, Cons. Split/Time, Média Split (ou Recuperação), Recuperação e D não Trombador, no máximo 1 pode falhar; todos os pares aprovados aparecem, com o nº de critérios cumpridos (10/10 ou 9/10))")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -2131,6 +2140,30 @@ def autoteste_site_novo(data_str):
                 L.append(f"PROBE cartão{_suf}: status {_rr.status_code if _rr is not None else '-'} | {len(_tt)} car. | tem 'Best recent': {'Best recent' in _tt} | tem 'CALTM': {'CALTM' in _tt.upper()}")
             except Exception as e:
                 L.append(f"PROBE cartão{_suf}: ERRO {type(e).__name__}")
+        # novo: o que a Smart View, o cartão e a ficha trazem de Treinador, Idade, Sexo e Score (para gravar no CSV)
+        try:
+            _rr = _gt(f"{BASE}/racecards/{data_str}/{cartao['slug']}/{cartao['id']}/smart-view")
+            if _rr is not None:
+                _tt = dib_site.texto(_rr.text)
+                L.append("SMART VIEW (texto, 2500 car.): " + _tt[:2500])
+                L.append("SMART VIEW (HTML do 1º bloco com 'Score'): " + (_rr.text[max(0, _rr.text.find("Score") - 600):_rr.text.find("Score") + 900] if "Score" in _rr.text else "(não achei 'Score' no HTML)"))
+        except Exception as e:
+            L.append(f"SMART VIEW: ERRO {type(e).__name__}: {e}")
+        try:
+            _rc = _gt(f"{BASE}/racecards/{data_str}/{cartao['slug']}/{cartao['id']}")
+            if _rc is not None:
+                _tc = dib_site.texto(_rc.text)
+                for _pal in ("Trainer", "Age", "Sire", "Dam", "Colour", "Sex"):
+                    _j = _tc.find(_pal)
+                    L.append(f"CARTÃO texto em torno de '{_pal}': " + (_tc[max(0, _j - 120):_j + 220] if _j >= 0 else "(não achei)"))
+                _m = re.search(r'href="(/dogs/[^"#?]+)"', _rc.text)
+                if _m:
+                    _rd = _gt(BASE + _m.group(1))
+                    if _rd is not None:
+                        _td = dib_site.texto(_rd.text); _k = _td.find("Career form")
+                        L.append(f"FICHA {_m.group(1)} cabeçalho (antes de 'Career form'): " + _td[:max(300, min(_k if _k > 0 else 1500, 1500))])
+        except Exception as e:
+            L.append(f"CARTÃO/FICHA extra: ERRO {type(e).__name__}: {e}")
     if feita:
         try:
             lin, det = dib_site.resultado_novo(feita["id"], data_str, feita["slug"], _gt)
