@@ -381,7 +381,7 @@ def cards_avb(lista, badge, taxa=None):
         _tr = lambda d: (chip("trânsito " + d["leit"]["risco_txt"], _cor_t.get(d["leit"]["risco_txt"], "mute")) if d.get("leit") else "-")
         linhas.append(f"<tr><td>Trânsito</td><td>{_tr(V)}</td><td>{_tr(D)}</td></tr>")
         for rot, k, nd, suf in (("Overall", "overall", 0, ""), ("Categoria", "cat", 1, ""), ("Melhor Split", "split", 2, ""), ("Melhor Time", "time", 2, ""),
-                                ("Cons. Split", "cons_split", 3, ""), ("Cons. Time", "cons_time", 3, ""),
+                                ("Cons. Split", "cons_split", 2, ""), ("Cons. Time", "cons_time", 2, ""),
                                 ("Média Split", "msplit", 2, ""), ("Média Time", "mtime", 2, ""), ("Tadj", "tadj", 2, ""),
                                 ("Recup.", "rec", 0, "%")):
             if k in ("overall", "corpos"):
@@ -400,6 +400,8 @@ def cards_avb(lista, badge, taxa=None):
         _selo = "<span class='dib-chip acc'>⭐ Forte</span>" if nivel == 1 else ""
         if fl.get("princ"):
             _selo += "<span class='dib-chip ok'>Cons. top 3</span>"
+        _ctv, _rcv = V.get("cons_time"), V.get("rec")   # valores do VENCEDOR, antes do "à frente"
+        _selo += f"<span class='dib-chip'>Cons. Time {_fmt(_ctv, 2)}</span><span class='dib-chip'>Recup. {('-' if _rcv is None else f'{_rcv:+.0f}%')}</span>"
         _selo += ("<span class='dib-chip ok'>à frente</span>" if fl.get("c_larg") else "<span class='dib-chip mute'>à frente ✗</span>")
         if p_t is not None:
             _tp = "ok" if p_t >= 60 else ("warn" if p_t >= 50 else "bad")
@@ -417,7 +419,7 @@ def cards_avb(lista, badge, taxa=None):
                 return f"<span class='dib-chip mute'>{rot} {0:.{nd}f}{suf}</span>"
             return f"<span class='dib-chip {'ok' if x > 0 else 'bad'}'>{rot} {x:+.{nd}f}{suf}</span>"
         _difs = "".join((_dif("Overall", "overall", 0, True), _dif("Categoria", "cat", 1, True), _dif("Melhor Time", "time", 2, False),
-                         _dif("Média Time", "mtime", 2, False), _dif("Tadj", "tadj", 2, False), _dif("Cons. Time", "cons_time", 3, False),
+                         _dif("Média Time", "mtime", 2, False), _dif("Tadj", "tadj", 2, False), _dif("Cons. Time", "cons_time", 2, False),
                          _dif("Média Split", "msplit", 2, False), _dif("Recup.", "rec", 0, True, "%")))
         _selo += f"<div class='dib-difs'><div class='dib-difl'>Vantagem do vencedor (positivo = V melhor)</div>{_difs}</div>"
         _minh = 34
