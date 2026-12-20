@@ -1466,7 +1466,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo novo-1p: Overall = soma de 4 critérios. Velocidade 0-100 = m/s das 5 últimas corridas na MESMA distância de hoje (sem HP, Trial entra), comparada linha a linha com cada adversário · Categoria 0-20 = média da escala (1=20…11=0) só das corridas da MESMA família de classe de hoje entre as últimas 5 (A com A, D com D…; as de outra família não entram na média) ± 2 pts pela última corrida vs hoje (+2 se vem de classe menor, -2 se vem de classe maior) · Média Split 30/25/20/15/10/5 pela posição · BRT 6/5/4/3/2/1 pela posição (BRT a mais de 3 s da Média Time é descartado). Dado faltando = 0 pontos. Tadj = média dos tempos das corridas oficiais depois de descontar interferência e largada lenta de cada uma (tempo provável correndo livre; nunca passa da Média Time). Chance = softmax do Overall (tau 50), sem ponte de largada. Corridas oficiais = mesma família de classe da corrida de hoje (A com A, D com D…); Confiança = 20 pts por corrida oficial na distância exata (máx. 100). AvB: obrigatórios = Overall do V maior, Média Time V pelo menos 0,10 s mais rápida, Tadj V pelo menos 0,10 s mais rápido, Confiança dos dois ≥ 40% e V sem passar de 15 dias sem correr; entre Categoria V ≥ D, Cons. Split/Time, Média Split (ou Recuperação), Recuperação e D não Trombador, no máximo 1 pode falhar; todos os pares aprovados aparecem, com o nº de critérios cumpridos (10/10 ou 9/10))")
+    txt.append("(Modelo novo-1q: Overall = soma de 4 critérios. Velocidade 0-100 = m/s das 5 últimas corridas na MESMA distância de hoje (sem HP, Trial entra), comparada linha a linha com cada adversário · Categoria 0-20 = média da escala (1=20…11=0) só das corridas da MESMA família de classe de hoje entre as últimas 5 (A com A, D com D…; as de outra família não entram na média) ± 2 pts pela última corrida vs hoje (+2 se vem de classe menor, -2 se vem de classe maior) · Média Split 30/25/20/15/10/5 pela posição · BRT 6/5/4/3/2/1 pela posição (BRT a mais de 3 s da Média Time é descartado). Dado faltando = 0 pontos. Tadj = média dos tempos das corridas oficiais depois de descontar interferência e largada lenta de cada uma (tempo provável correndo livre; nunca passa da Média Time). Chance = softmax do Overall (tau 50), sem ponte de largada. Corridas oficiais = mesma família de classe da corrida de hoje (A com A, D com D…); Confiança = 20 pts por corrida oficial na distância exata (máx. 100). AvB: obrigatórios = Overall do V maior, Média Time V pelo menos 0,10 s mais rápida, Tadj V pelo menos 0,10 s mais rápido, Confiança dos dois ≥ 40% e V sem passar de 15 dias sem correr; entre Categoria V ≥ D, Cons. Split/Time, Média Split (ou Recuperação), Recuperação e D não Trombador, no máximo 1 pode falhar; todos os pares aprovados aparecem, com o nº de critérios cumpridos (10/10 ou 9/10))")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -2156,7 +2156,11 @@ def autoteste_site_novo(data_str):
                 for _pal in ("Trainer", "Age", "Sire", "Dam", "Colour", "Sex"):
                     _j = _tc.find(_pal)
                     L.append(f"CARTÃO texto em torno de '{_pal}': " + (_tc[max(0, _j - 120):_j + 220] if _j >= 0 else "(não achei)"))
-                _m = re.search(r'href="(/dogs/[^"#?]+)"', _rc.text)
+                try:
+                    _rf = (meta or {}).get("raw_first") or {}
+                    L.append("RUNNER (campos do 1º galgo no cartão): " + str({k: (str(v)[:60]) for k, v in _rf.items()}))
+                except Exception: pass
+                _m = re.search(r'href="(/dogs/\d+/[^"#?]+)"', _rc.text)
                 if _m:
                     _rd = _gt(BASE + _m.group(1))
                     if _rd is not None:
