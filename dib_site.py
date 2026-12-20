@@ -467,6 +467,45 @@ def ficha_do_galgo(dog_id, slug, get, ttl=900, dist_ref=None):
     return runs
 
 
+# ---------------------------------------------------------------- Smart View (Racing Post): score e 8 barras por galgo
+_SV_CATS = {"ability": "hab", "course": "curso", "distance": "dist", "early pace": "pace", "form": "form", "profit": "profit", "trainer": "trainer", "trap": "trap"}
+_RE_SV_SCORE = re.compile(r'aria-label="Smart View Score:\s*(\d+)\s*,\s*([^"]*)"')
+_RE_SV_NOME = re.compile(r"(?<![\d.])([1-6])\s+([A-Z][^<>]{1,60}?)\s+T:\s")
+
+
+def smart_view_parse(h):
+    """{trap: {"score": int, "rotulo": str, "hab":0-8, "curso":.., "dist":.., "pace":.., "form":.., "profit":.., "trainer":.., "trap":..}}.
+    Lê cada bloco entre dois 'Smart View Score' (a página repete cada galgo duas vezes: celular e computador; vale o primeiro)."""
+    out, ini = {}, 0
+    for m in _RE_SV_SCORE.finditer(h or ""):
+        seg = h[ini:m.start()]; ini = m.end()
+        txt = re.sub(r"<[^>]+>", " ", seg)
+        nomes = _RE_SV_NOME.findall(re.sub(r"\s+", " ", txt))
+        if not nomes:
+            continue
+        trap = int(nomes[-1][0])
+        if trap in out:
+            continue
+        d = {"score": int(m.group(1)), "rotulo": m.group(2).strip(), "nome": nomes[-1][1].strip()}
+        for li in re.findall(r"<li\b[^>]*>(.*?)</li>", seg, re.S):
+            rot = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", li)).strip().lower()
+            k = _SV_CATS.get(rot)
+            if k and k not in d:
+                d[k] = len(re.findall(r'style="[^"]*--sv-', li))
+        out[trap] = d
+    return out
+
+
+def smart_view_novo(race_id, r_date, slug, get):
+    try:
+        r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}/smart-view")
+        if r is None or r.status_code != 200:
+            return {}
+        return smart_view_parse(r.text or "")
+    except Exception:
+        return {}
+
+
 # ---------------------------------------------------------------- cartão (extrair_dados_racingpost do site novo)
 def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     """Mesmo retorno de dib.extrair_dados_racingpost: (dogs, {"r_date","raw_first"}, meta_info) ou (None, None, None)."""
@@ -487,13 +526,16 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     out = []
     _dref = float(meta.get("dist") or 0) or None
     _validos = [rn for rn in runners if isinstance(rn, dict) and not rn.get("vacant") and rn.get("dogId")]
-    _fichas = {}
+    _fichas, _sv = {}, {}
     if _validos:       # as fichas dos galgos são pedidas ao mesmo tempo (antes: uma depois da outra)
-        with ThreadPoolExecutor(max_workers=min(6, len(_validos))) as _ex:
+        with ThreadPoolExecutor(max_workers=min(7, len(_validos) + 1)) as _ex:
+            _sv_fut = _ex.submit(smart_view_novo, race_id, r_date, slug, get)   # Smart View no mesmo lote (não soma tempo)
             _fut = {rn.get("dogId"): _ex.submit(ficha_do_galgo, rn.get("dogId"), rn.get("dogSlug"), get, 900, _dref) for rn in _validos}
             for _id, _f_ in _fut.items():
                 try: _fichas[_id] = _f_.result(timeout=60)
                 except Exception: _fichas[_id] = []
+            try: _sv = _sv_fut.result(timeout=60)
+            except Exception: _sv = {}
     for rn in runners:
         if not isinstance(rn, dict):
             continue
@@ -515,6 +557,8 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
             NOME_DIAG.append(f"T{trap}: {_nome} ({_orig})")
         out.append({"name": _nome, "trap": trap, "peso_atual": None, "runs": runs,
                     "brt": brt, "brt_txt": brt_txt, "odds_pre": str(rn.get("forecast") or ""),
+                    "trainer": str(rn.get("trainer") or rn.get("trainerName") or ""), "topspeed": _f(rn.get("topspeed") if rn.get("topspeed") is not None else rn.get("topSpeed")),
+                    "form_str": str(rn.get("form") or rn.get("formFigs") or ""), "sv": _sv.get(trap) or {},
                     "reserva": bool(rn.get("reserve") or rn.get("spare"))})
     if not out:
         raise RuntimeError("cartão sem galgos (todas as pistas vagas)")
