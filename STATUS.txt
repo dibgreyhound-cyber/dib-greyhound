@@ -1,22 +1,6 @@
-Última atualização: 2026-12-20 19:03:54 UTC
-2176 analisadas · 2134 com resultado
+Última atualização: 2026-12-20 19:15:00 UTC
+2184 analisadas · 2142 com resultado
 
-18:22:24 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:22:29 14:36 Towcester: analisada e com resultado.
-18:23:45 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:23:51 14:41 Hove: analisada e com resultado.
-18:25:07 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:25:14 14:44 Lifford: analisada e com resultado.
-18:26:31 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:26:37 14:48 Sheffield: analisada e com resultado.
-18:27:53 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:27:59 14:54 Towcester: analisada e com resultado.
-18:29:16 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:29:22 15:01 Hove: analisada e com resultado.
-18:30:42 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:30:48 15:07 Sheffield: analisada e com resultado.
-18:32:05 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:32:12 15:13 Towcester: analisada e com resultado.
 18:33:29 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 18:33:36 15:19 Hove: analisada e com resultado.
 18:34:52 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 19:01:17 16:53 Hove: analisada e com resultado.
 19:02:33 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 19:02:39 16:56 Lifford: analisada e com resultado.
+19:04:00 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:04:08 16:59 Sheffield: analisada e com resultado.
+19:05:24 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:05:29 17:06 Towcester: analisada e com resultado.
+19:06:46 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:06:52 17:12 Hove: analisada e com resultado.
+19:08:08 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:08:14 17:14 Lifford: analisada e com resultado.
+19:09:30 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:09:37 17:18 Sheffield: analisada e com resultado.
+19:10:53 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:10:59 17:24 Towcester: analisada e com resultado.
+19:12:15 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:12:22 17:29 Lifford: analisada e com resultado.
+19:13:39 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:13:45 17:31 Hove: analisada e com resultado.
 
 Últimas respostas do site:
-18:51:32 /results/2026-12-20/lifford/2241494 -> 200
-18:52:54 /racecards/2026-12-19 -> 200
-18:52:55 /racecards/2026-12-20/sheffield/2240564 -> 200
-18:52:58 /results/2026-12-20/sheffield/2240564 -> 200
-18:54:16 /racecards/2026-12-19 -> 200
-18:54:17 /racecards/2026-12-20/towcester/2241342 -> 200
-18:54:21 /results/2026-12-20/towcester/2241342 -> 200
-18:55:39 /racecards/2026-12-19 -> 200
-18:55:40 /racecards/2026-12-20/hove/2241578 -> 200
-18:55:44 /results/2026-12-20/hove/2241578 -> 200
-18:57:01 /racecards/2026-12-19 -> 200
-18:57:02 /racecards/2026-12-20/lifford/2241495 -> 200
-18:57:07 /results/2026-12-20/lifford/2241495 -> 200
-18:58:25 /racecards/2026-12-19 -> 200
-18:58:26 /racecards/2026-12-20/sheffield/2241352 -> 200
-18:58:31 /results/2026-12-20/sheffield/2241352 -> 200
-18:59:48 /racecards/2026-12-19 -> 200
-18:59:50 /racecards/2026-12-20/towcester/2240988 -> 200
-18:59:53 /results/2026-12-20/towcester/2240988 -> 200
-19:01:11 /racecards/2026-12-19 -> 200
-19:01:12 /racecards/2026-12-20/hove/2241579 -> 200
-19:01:16 /results/2026-12-20/hove/2241579 -> 200
-19:02:33 /racecards/2026-12-19 -> 200
-19:02:34 /racecards/2026-12-20/lifford/2241496 -> 200
 19:02:38 /results/2026-12-20/lifford/2241496 -> 200
+19:04:00 /racecards/2026-12-19 -> 200
+19:04:02 /racecards/2026-12-20/sheffield/2241353 -> 200
+19:04:06 /results/2026-12-20/sheffield/2241353 -> 200
+19:05:24 /racecards/2026-12-19 -> 200
+19:05:24 /racecards/2026-12-20/towcester/2241343 -> 200
+19:05:28 /results/2026-12-20/towcester/2241343 -> 200
+19:06:46 /racecards/2026-12-19 -> 200
+19:06:47 /racecards/2026-12-20/hove/2241580 -> 200
+19:06:51 /results/2026-12-20/hove/2241580 -> 200
+19:08:08 /racecards/2026-12-19 -> 200
+19:08:09 /racecards/2026-12-20/lifford/2241497 -> 200
+19:08:12 /results/2026-12-20/lifford/2241497 -> 200
+19:09:30 /racecards/2026-12-19 -> 200
+19:09:31 /racecards/2026-12-20/sheffield/2241354 -> 200
+19:09:35 /results/2026-12-20/sheffield/2241354 -> 200
+19:10:53 /racecards/2026-12-19 -> 200
+19:10:54 /racecards/2026-12-20/towcester/2241344 -> 200
+19:10:57 /results/2026-12-20/towcester/2241344 -> 200
+19:12:15 /racecards/2026-12-19 -> 200
+19:12:16 /racecards/2026-12-20/lifford/2241498 -> 200
+19:12:21 /results/2026-12-20/lifford/2241498 -> 200
+19:13:39 /racecards/2026-12-19 -> 200
+19:13:40 /racecards/2026-12-20/hove/2241581 -> 200
+19:13:44 /results/2026-12-20/hove/2241581 -> 200
