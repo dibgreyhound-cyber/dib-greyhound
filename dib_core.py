@@ -691,7 +691,8 @@ def analisar_galgo(dog, ctx):
                      and r.get("dist") and abs(r["dist"] - D) < 1][:5]
 
     d["odds_pre"] = dog.get("odds_pre", "") or ""
-    d["trainer"], d["topspeed"], d["form_str"], d["sv"] = dog.get("trainer", "") or "", dog.get("topspeed"), dog.get("form_str", "") or "", dog.get("sv") or {}   # só gravados no CSV (não entram no cálculo)
+    d["trainer"], d["topspeed"], d["form_str"], d["sv"] = dog.get("trainer", "") or "", dog.get("topspeed"), dog.get("form_str", "") or "", dog.get("sv") or {}
+    for _k in ("idade_m", "carr_vit", "carr_corr", "rating_rp", "stars_rp"): d[_k] = dog.get(_k)   # só gravados no CSV (não entram no cálculo)
     d["peso"] = dog.get("peso_atual") or R[0]["weight"]  # None se não houver (a tabela mostra "-")
 
     # --- Tempo equivalente na distância de hoje (fator de distância medido quando existir) ---
@@ -1166,7 +1167,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_di
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1q"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1r"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1308,7 +1309,8 @@ _OVR_COLS = (["corrida_id", "registrado_em", "data", "pista", "pais", "hora", "r
              ["cat", "split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec", "conf",
               "estilo", "saida", "saida_pos", "risco", "pos1_real", "pos_real", "margem_corpos", "tempo_real", "sp_real", "odds_dec", "rank_mercado", "p_mercado", "versao",
               "pp_pos", "pp_lista", "odds_pre", "odds_pre_dec", "odds_pre_em",
-              "treinador", "topspeed", "form_str", "sv_score", "sv_hab", "sv_curso", "sv_dist", "sv_pace", "sv_form", "sv_profit", "sv_trainer", "sv_trap"])
+              "treinador", "topspeed", "form_str", "sv_score", "sv_hab", "sv_curso", "sv_dist", "sv_pace", "sv_form", "sv_profit", "sv_trainer", "sv_trap",
+              "idade_m", "carr_vit", "carr_corr", "rating_rp", "stars_rp"])
 
 
 def _df_resolvidos(path=None, versao="atual"):
@@ -1439,6 +1441,7 @@ def registrar_overall(rank, ctx):
             novo["pp_pos"] = (ppl.index(int(d["trap"])) + 1) if ppl and int(d["trap"]) in ppl else ""
             _sv = d.get("sv") or {}   # novo-1q: Treinador, Topspeed, Form e Smart View (score e 8 barras), gravados antes da corrida para estudo
             for _c, _v in (("treinador", d.get("trainer", "")), ("topspeed", d.get("topspeed")), ("form_str", d.get("form_str", "")), ("sv_score", _sv.get("score")),
+                           *[(_k, d.get(_k)) for _k in ("idade_m", "carr_vit", "carr_corr", "rating_rp", "stars_rp")],
                            *[("sv_" + _k, _sv.get(_k)) for _k in ("hab", "curso", "dist", "pace", "form", "profit", "trainer", "trap")]):
                 if _v not in (None, ""): novo[_c] = _v     # leitura que falhou não apaga o que já estava gravado
             op = str(d.get("odds_pre") or "")
@@ -1447,7 +1450,7 @@ def registrar_overall(rank, ctx):
                 novo["odds_pre"], novo["odds_pre_dec"] = op, ("" if dec is None else dec)
                 novo["odds_pre_em"] = datetime.now().strftime("%Y-%m-%d %H:%M")
         elif antigo:
-            for k in ("pp_lista", "pp_pos", "odds_pre", "odds_pre_dec", "odds_pre_em", "treinador", "topspeed", "form_str", "sv_score", "sv_hab", "sv_curso", "sv_dist", "sv_pace", "sv_form", "sv_profit", "sv_trainer", "sv_trap"): novo[k] = antigo.get(k, "")
+            for k in ("pp_lista", "pp_pos", "odds_pre", "odds_pre_dec", "odds_pre_em", "treinador", "topspeed", "form_str", "sv_score", "sv_hab", "sv_curso", "sv_dist", "sv_pace", "sv_form", "sv_profit", "sv_trainer", "sv_trap", "idade_m", "carr_vit", "carr_corr", "rating_rp", "stars_rp"): novo[k] = antigo.get(k, "")
         if antigo: antigo.update(novo)
         else:
             rows.append(novo); idx[chave] = novo; novos += 1
