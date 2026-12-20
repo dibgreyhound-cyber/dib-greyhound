@@ -1895,7 +1895,7 @@ def tabela_projecao(ds):
             f"{d['cat']:.1f} ({d['cat_mod']:+.0f})", perfil_pilula(d["perfil"]),
             grades_txt(d), peso_txt(d), dias_txt,
             split_display, get_rank_html(d.get("time"), rk["time"][i], max_rk["time"]),
-            get_rank_html(d.get("cons_split"), rk["cons_split"][i], max_rk["cons_split"], 3), get_rank_html(d.get("cons_time"), rk["cons_time"][i], max_rk["cons_time"], 3),
+            get_rank_html(d.get("cons_split"), rk["cons_split"][i], max_rk["cons_split"], 2), get_rank_html(d.get("cons_time"), rk["cons_time"][i], max_rk["cons_time"], 2),
             msplit_display, get_rank_html(d.get("mtime"), rk["mtime"][i], max_rk["mtime"]),
             get_rank_html(d.get("tadj"), rk["tadj"][i], max_rk["tadj"]),
             rec_cell, f"{d['conf']:.0f}%"
@@ -1934,8 +1934,8 @@ def tabela_avb(lista, titulo):
         ms_v, ms_d = fmt_pair(V.get('msplit'), D.get('msplit'), True, 2)
         mt_v, mt_d = fmt_pair(V.get('mtime'), D.get('mtime'), True, 2)
         ta_v, ta_d = fmt_pair(V.get('tadj'), D.get('tadj'), True, 2)
-        cs_v, cs_d = fmt_pair(V.get('cons_split'), D.get('cons_split'), True, 3)
-        ct_v, ct_d = fmt_pair(V.get('cons_time'), D.get('cons_time'), True, 3)
+        cs_v, cs_d = fmt_pair(V.get('cons_split'), D.get('cons_split'), True, 2)
+        ct_v, ct_d = fmt_pair(V.get('cons_time'), D.get('cons_time'), True, 2)
         rec_v, rec_d = fmt_pair(V.get('rec'), D.get('rec'), False, 1, True)
 
         prob_cell = (
