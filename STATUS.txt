@@ -1,15 +1,6 @@
-Última atualização: 2026-12-20 23:49:33 UTC
+Última atualização: 2026-12-20 23:53:18 UTC
 2212 analisadas · 2169 com resultado
 
-21:53:53 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-21:53:55 14:14 Sunderland: analisada (remarks ainda não publicados; 5 posições)
-21:55:13 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-21:55:16 15:19 Hove: analisada (remarks ainda não publicados; 6 posições)
-21:56:33 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-21:56:35 15:26 Sheffield: analisada (remarks ainda não publicados; 6 posições)
-21:57:53 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-21:57:56 15:51 Towcester: analisada (remarks ainda não publicados; 6 posições)
-21:59:13 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 21:59:15 16:34 Hove: analisada (remarks ainda não publicados; 6 posições)
 22:00:33 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 22:00:35 16:59 Sheffield: analisada (remarks ainda não publicados; 6 posições)
@@ -61,15 +52,17 @@
 23:08:10 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 23:48:16 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 23:48:18 13:42 Sunderland: analisada; resultado ainda não liberado (tento de novo em 5 min).
+23:49:37 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+23:49:39 18:59 Kinsley: analisada; resultado ainda não liberado (tento de novo em 5 min).
+23:50:56 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+23:50:58 20:24 Kinsley: analisada (remarks ainda não publicados; 6 posições)
+23:52:15 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+23:52:15 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+23:53:18 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+23:53:18 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+23:53:18 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-22:53:38 /racecards/2026-12-19 -> 200
-22:53:39 /results/2026-12-20/valley/2241588 -> 200
-22:55:03 /racecards/2026-12-19 -> 200
-22:55:05 /results/2026-12-20/sunderland/2241310 -> 200
-22:56:23 /racecards/2026-12-19 -> 200
-22:56:26 /results/2026-12-20/sunderland/2241311 -> 200
-22:57:44 /racecards/2026-12-19 -> 200
 22:57:46 /results/2026-12-20/valley/2241590 -> 200
 22:59:06 /racecards/2026-12-19 -> 200
 22:59:07 /results/2026-12-20/kinsley/2241518 -> 200
@@ -88,3 +81,10 @@
 23:48:16 /racecards/2026-12-19 -> 200
 23:48:17 /results/2026-12-20/sunderland/2241317 -> 200
 23:48:17 /results/2026-12-20/sunderland/2241317 -> 200
+23:49:37 /racecards/2026-12-19 -> 200
+23:49:38 /results/2026-12-20/kinsley/2241517 -> 200
+23:49:38 /results/2026-12-20/kinsley/2241517 -> 200
+23:50:56 /racecards/2026-12-19 -> 200
+23:50:57 /results/2026-12-20/kinsley/2241522 -> 200
+23:52:15 /racecards/2026-12-19 -> 200
+23:53:18 /racecards/2026-12-19 -> 200
