@@ -473,6 +473,14 @@ _RE_SV_SCORE = re.compile(r'aria-label="Smart View Score:\s*(\d+)\s*,\s*([^"]*)"
 _RE_SV_NOME = re.compile(r"(?<![\d.])([1-6])\s+([A-Z][^<>]{1,60}?)\s+T:\s")
 
 
+def _idade_meses(t):
+    """'3y 7m' -> 43 (meses); None se não der para ler."""
+    m = re.match(r"\s*(?:(\d+)\s*y)?\s*(?:(\d+)\s*m)?\s*$", str(t or ""))
+    if not m or not (m.group(1) or m.group(2)):
+        return None
+    return int(m.group(1) or 0) * 12 + int(m.group(2) or 0)
+
+
 def smart_view_parse(h):
     """{trap: {"score": int, "rotulo": str, "hab":0-8, "curso":.., "dist":.., "pace":.., "form":.., "profit":.., "trainer":.., "trap":..}}.
     Lê cada bloco entre dois 'Smart View Score' (a página repete cada galgo duas vezes: celular e computador; vale o primeiro)."""
@@ -490,7 +498,7 @@ def smart_view_parse(h):
         for li in re.findall(r"<li\b[^>]*>(.*?)</li>", seg, re.S):
             rot = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", li)).strip().lower()
             k = _SV_CATS.get(rot)
-            if k and k not in d:
+            if k and k not in d and li.count("h-2 flex-1") >= 4:   # só as linhas com barra (o menu "Form" do topo da página não tem barra)
                 d[k] = len(re.findall(r'style="[^"]*--sv-', li))
         out[trap] = d
     return out
@@ -559,6 +567,8 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
                     "brt": brt, "brt_txt": brt_txt, "odds_pre": str(rn.get("forecast") or ""),
                     "trainer": str(rn.get("trainer") or rn.get("trainerName") or ""), "topspeed": _f(rn.get("topspeed") if rn.get("topspeed") is not None else rn.get("topSpeed")),
                     "form_str": str(rn.get("form") or rn.get("formFigs") or ""), "sv": _sv.get(trap) or {},
+                    "idade_m": _idade_meses(rn.get("age")), "carr_vit": _int(rn.get("wins")), "carr_corr": _int(rn.get("runs")),
+                    "rating_rp": _f(rn.get("rating")), "stars_rp": _int(rn.get("stars")),
                     "reserva": bool(rn.get("reserve") or rn.get("spare"))})
     if not out:
         raise RuntimeError("cartão sem galgos (todas as pistas vagas)")
