@@ -425,8 +425,7 @@ def cards_avb(lista, badge, taxa=None):
         _selo += f"<div class='dib-difs'><div class='dib-difl'>Vantagem do vencedor (positivo = V melhor)</div>{_difs}</div>"
         _minh = 34
         cards.append(
-            f"<div class='dib-card'><div class='dib-avb-h' style='display:flex;justify-content:space-between;align-items:center;gap:8px'>"
-            f"<span class='dib-chip mute'>{_e(txt_falha)}</span></div>"
+            f"<div class='dib-card'>"
             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"
             f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_marcas(V)}</span></div>"
             f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_marcas(D)}</span></div></div>"
