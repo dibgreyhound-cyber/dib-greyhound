@@ -2121,6 +2121,7 @@ def autoteste_site_novo(data_str):
                     ult = d["runs"][0] if d["runs"] else {}
                     L.append(f"  T{d['trap']} {d['name']} | {len(d['runs'])} corridas | BRT {d['brt']} {d['brt_txt']} | odds {d['odds_pre']} | última: "
                              f"{ {k: ult.get(k) for k in ('date_str', 'track', 'dist', 'grade', 'split', 'bends', 'fin', 'caltm', 'remarks')} }")
+                    L.append(f"     treinador={d.get('trainer')!r} | topspeed={d.get('topspeed')} | form={d.get('form_str')!r} | smart view={d.get('sv')}")
         except Exception as e:
             L.append(f"CARTAO {cartao['id']}: ERRO {type(e).__name__}: {e}")
     L.append("AVISOS DE DATA NA FICHA: " + str(dib_site.AVISOS[:6]))
