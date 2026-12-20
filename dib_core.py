@@ -1161,7 +1161,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_di
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1n"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1o"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
@@ -1193,12 +1193,31 @@ def prob_tempo(V, D, ctx):
     return 100.0 * 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
+# novo-1o: CHANCE CALIBRADA exibida no card (a chance crua, só pelo Overall, não acompanhava o acerto: cards de 56% acertavam 65% e os de 87% acertavam 75%).
+# Ajuste logístico em 1.722 AvBs aprovados e decididos (04 a 19/12, versões novo-1d a novo-1l), validado por dia (erro 0,6195 contra 0,6295 da chance crua):
+#   z = 0,5268 + 0,00302 * (Overall V - Overall D) + 0,1886 * logit(tempo projetado %)    [sem tempo projetado: z = 0,5544 + 0,0056 * dif. de Overall]
+# A chance crua continua no filtro, no CSV (coluna "prob") e no Forte; só o número do card e a ordem dos cards usam a calibrada.
+CAL_AVB = {"b0": 0.5268, "b_ov": 0.00302, "b_t": 0.1886, "b0_ov": 0.5544, "b_ov_s": 0.0056, "pmin": 55.0, "pmax": 88.0}
+
+
+def avb_chance_cal(V, D, p_t=None):
+    """Chance (%) calibrada do V vencer o D, medida contra o acerto real dos AvBs aprovados."""
+    c = CAL_AVB
+    dov = (V.get("overall") or 0.0) - (D.get("overall") or 0.0)
+    if p_t is not None:
+        pt = min(99.0, max(1.0, float(p_t))) / 100.0
+        z = c["b0"] + c["b_ov"] * dov + c["b_t"] * math.log(pt / (1.0 - pt))
+    else:
+        z = c["b0_ov"] + c["b_ov_s"] * dov
+    return min(c["pmax"], max(c["pmin"], 100.0 / (1.0 + math.exp(-z))))
+
+
 def avb_info(V, D):
     """(nivel, nome do tipo, probabilidade a exibir, p_tempo) de um AvB já montado. nivel 1 = ⭐ Forte, 2 = Padrão."""
     meta = AVB_META.get((V["name"], D["name"])) or ("AVB", 0, False, 2, {})
     fl = meta[4] if len(meta) > 4 else {}
     nivel = fl.get("nivel") or 2
-    return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance(V, D), fl.get("p_tempo")
+    return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance_cal(V, D, fl.get("p_tempo")), fl.get("p_tempo")
 
 
 AVB_OBRIGATORIOS = ("c_ov", "c_btime", "c_mtime", "c_tadj", "c_rec", "c_conf", "c_dias")   # Overall, Média Time, Tadj e Confiança: eliminatórios (Categoria entra entre os outros, com até 1 falha) (não podem falhar)
