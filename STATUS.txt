@@ -1,7 +1,6 @@
-Última atualização: 2026-12-20 00:00:35 UTC
+Última atualização: 2026-12-20 00:01:04 UTC
 2096 analisadas · 2055 com resultado
 
-23:19:38 20:55 Cork: analisada e com resultado.
 23:20:55 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 23:21:03 20:55 Sheffield: analisada e com resultado.
 23:22:20 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,6 +60,7 @@
 00:00:34 2026-12-18: lista de corridas indisponível; tento de novo mais tarde.
 00:00:35 Não consegui analisar 21:24 Shelbourne Park (RuntimeError: cartão sem lista de galgos (runners) [app.py:2013 _extrair_para_preparar < app.py:1959 _extrair_cartao < dib_site.py:480 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 00:00:35 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+00:01:04 Total guardado: 2096 corridas analisadas, 2055 com resultado.
 
 Últimas respostas do site:
 23:49:15 /racecards/2026-12-19/lifford/2241444 -> 200
