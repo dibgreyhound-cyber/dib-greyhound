@@ -1,5 +1,5 @@
-Última atualização: 2026-12-20 17:35:10 UTC
-2112 analisadas · 2071 com resultado
+Última atualização: 2026-12-20 17:46:14 UTC
+2120 analisadas · 2079 com resultado
 
 17:13:03 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 17:13:06 2026-12-20: 116 corridas na lista.
@@ -34,30 +34,46 @@
 17:32:33 11:34 Yarmouth: analisada e com resultado.
 17:33:49 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 17:33:55 11:38 Doncaster: analisada e com resultado.
+17:35:16 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:35:21 11:43 Sunderland: analisada e com resultado.
+17:36:37 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:36:42 11:45 Valley: analisada e com resultado.
+17:37:59 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:38:05 11:52 Yarmouth: analisada e com resultado.
+17:39:21 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:39:26 11:54 Doncaster: analisada e com resultado.
+17:40:43 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:40:49 12:01 Sunderland: analisada e com resultado.
+17:42:06 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:42:12 12:04 Valley: analisada e com resultado.
+17:43:30 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:43:36 12:09 Yarmouth: analisada e com resultado.
+17:44:52 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:44:59 12:12 Doncaster: analisada e com resultado.
 
 Últimas respostas do site:
-17:22:49 /results/2026-12-20/doncaster/2241378 -> 200
-17:24:10 /racecards/2026-12-19 -> 200
-17:24:11 /racecards/2026-12-20/sunderland/2241308 -> 200
-17:24:15 /results/2026-12-20/sunderland/2241308 -> 200
-17:25:33 /racecards/2026-12-19 -> 200
-17:25:33 /racecards/2026-12-20/valley/2241587 -> 200
-17:25:37 /results/2026-12-20/valley/2241587 -> 200
-17:26:54 /racecards/2026-12-19 -> 200
-17:26:55 /racecards/2026-12-20/yarmouth/2241224 -> 200
-17:27:00 /results/2026-12-20/yarmouth/2241224 -> 200
-17:28:17 /racecards/2026-12-19 -> 200
-17:28:18 /racecards/2026-12-20/doncaster/2241379 -> 200
-17:28:22 /results/2026-12-20/doncaster/2241379 -> 200
-17:29:40 /racecards/2026-12-19 -> 200
-17:29:41 /racecards/2026-12-20/sunderland/2241309 -> 200
-17:29:45 /results/2026-12-20/sunderland/2241309 -> 200
-17:31:03 /racecards/2026-12-19 -> 200
-17:31:04 /racecards/2026-12-20/valley/2241588 -> 200
-17:31:09 /results/2026-12-20/valley/2241588 -> 200
-17:32:27 /racecards/2026-12-19 -> 200
-17:32:28 /racecards/2026-12-20/yarmouth/2241225 -> 200
-17:32:32 /results/2026-12-20/yarmouth/2241225 -> 200
-17:33:49 /racecards/2026-12-19 -> 200
-17:33:50 /racecards/2026-12-20/doncaster/2241380 -> 200
 17:33:54 /results/2026-12-20/doncaster/2241380 -> 200
+17:35:16 /racecards/2026-12-19 -> 200
+17:35:16 /racecards/2026-12-20/sunderland/2241310 -> 200
+17:35:20 /results/2026-12-20/sunderland/2241310 -> 200
+17:36:37 /racecards/2026-12-19 -> 200
+17:36:37 /racecards/2026-12-20/valley/2241589 -> 200
+17:36:41 /results/2026-12-20/valley/2241589 -> 200
+17:37:59 /racecards/2026-12-19 -> 200
+17:38:00 /racecards/2026-12-20/yarmouth/2241226 -> 200
+17:38:03 /results/2026-12-20/yarmouth/2241226 -> 200
+17:39:21 /racecards/2026-12-19 -> 200
+17:39:22 /racecards/2026-12-20/doncaster/2241381 -> 200
+17:39:25 /results/2026-12-20/doncaster/2241381 -> 200
+17:40:43 /racecards/2026-12-19 -> 200
+17:40:44 /racecards/2026-12-20/sunderland/2241311 -> 200
+17:40:48 /results/2026-12-20/sunderland/2241311 -> 200
+17:42:06 /racecards/2026-12-19 -> 200
+17:42:07 /racecards/2026-12-20/valley/2241590 -> 200
+17:42:11 /results/2026-12-20/valley/2241590 -> 200
+17:43:30 /racecards/2026-12-19 -> 200
+17:43:31 /racecards/2026-12-20/yarmouth/2241227 -> 200
+17:43:35 /results/2026-12-20/yarmouth/2241227 -> 200
+17:44:52 /racecards/2026-12-19 -> 200
+17:44:53 /racecards/2026-12-20/doncaster/2241382 -> 200
+17:44:58 /results/2026-12-20/doncaster/2241382 -> 200
