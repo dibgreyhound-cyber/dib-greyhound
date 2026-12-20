@@ -1,31 +1,47 @@
-Última atualização: 2026-12-20 14:49:37 UTC
-2096 analisadas · 2055 com resultado
+Última atualização: 2026-12-20 17:24:05 UTC
+2104 analisadas · 2063 com resultado
 
-11:59:39 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-11:59:42 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-11:59:42 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-12:39:45 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-12:39:48 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-12:39:49 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-13:19:53 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-13:19:55 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-13:19:56 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-14:00:00 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-14:00:03 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-14:00:05 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-14:40:09 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-14:40:11 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-14:40:13 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-14:49:37 Total guardado: 2096 corridas analisadas, 2055 com resultado.
+17:13:03 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:13:06 2026-12-20: 116 corridas na lista.
+17:13:12 10:11 Valley: analisada e com resultado.
+17:14:29 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:14:35 10:26 Valley: analisada e com resultado.
+17:15:51 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:15:56 10:32 Doncaster: analisada e com resultado.
+17:17:13 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:17:19 10:41 Valley: analisada e com resultado.
+17:18:35 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:18:41 10:48 Doncaster: analisada e com resultado.
+17:19:58 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:20:07 10:57 Valley: analisada e com resultado.
+17:21:23 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:21:28 11:01 Yarmouth: analisada e com resultado.
+17:22:45 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+17:22:50 11:04 Doncaster: analisada e com resultado.
 
 Últimas respostas do site:
-11:59:39 /racecards/2026-12-19 -> 406
-11:59:42 /racecards/2026-12-20 -> 406
-12:39:45 /racecards/2026-12-19 -> 406
-12:39:48 /racecards/2026-12-20 -> 406
-13:19:53 /racecards/2026-12-19 -> 406
-13:19:55 /racecards/2026-12-20 -> 406
-14:00:00 /racecards/2026-12-19 -> 406
-14:00:03 /racecards/2026-12-20 -> 406
-14:40:09 /racecards/2026-12-19 -> 406
-14:40:11 /racecards/2026-12-20 -> 406
+17:13:03 /racecards/2026-12-19 -> 200
+17:13:04 /racecards/2026-12-20 -> 200
+17:13:07 /racecards/2026-12-20/valley/2241583 -> 200
+17:13:11 /results/2026-12-20/valley/2241583 -> 200
+17:14:29 /racecards/2026-12-19 -> 200
+17:14:30 /racecards/2026-12-20/valley/2241584 -> 200
+17:14:34 /results/2026-12-20/valley/2241584 -> 200
+17:15:51 /racecards/2026-12-19 -> 200
+17:15:52 /racecards/2026-12-20/doncaster/2241376 -> 200
+17:15:55 /results/2026-12-20/doncaster/2241376 -> 200
+17:17:13 /racecards/2026-12-19 -> 200
+17:17:14 /racecards/2026-12-20/valley/2241585 -> 200
+17:17:18 /results/2026-12-20/valley/2241585 -> 200
+17:18:35 /racecards/2026-12-19 -> 200
+17:18:36 /racecards/2026-12-20/doncaster/2241377 -> 200
+17:18:40 /results/2026-12-20/doncaster/2241377 -> 200
+17:19:58 /racecards/2026-12-19 -> 200
+17:19:59 /racecards/2026-12-20/valley/2241586 -> 200
+17:20:06 /results/2026-12-20/valley/2241586 -> 200
+17:21:23 /racecards/2026-12-19 -> 200
+17:21:24 /racecards/2026-12-20/yarmouth/2241223 -> 200
+17:21:27 /results/2026-12-20/yarmouth/2241223 -> 200
+17:22:45 /racecards/2026-12-19 -> 200
+17:22:46 /racecards/2026-12-20/doncaster/2241378 -> 200
+17:22:49 /results/2026-12-20/doncaster/2241378 -> 200
