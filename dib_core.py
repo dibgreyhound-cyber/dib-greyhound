@@ -134,7 +134,9 @@ CFG = {
     },
 
     # ---- Overall por MAGNITUDE (10 critérios ponderados, 0-100; trava de recuperação; trânsito de hoje) ----
-    "PONTOS": {"tau": 50.0,      # suavidade do softmax Overall -> chance de vitória (menor = favorito mais forte). Medido em 105 corridas / 1.090 pares: o tau ótimo é 30-35 (com 12 a chance ficava pior que cara ou coroa)
+    "PONTOS": {"tau_pred": 70.0,   # novo-1p: tau SÓ do Predictor (chance de vencer). Medido em 593 corridas completas (9 a 16/12): com 50 o favorito forte aparecia com 45% e vencia 36%; com 70 as faixas batem (favorito 28,2% mostrado x 29,5% real)
+               "dist_a": 4.673, "dist_b": 0.0132,   # novo-1p: distância provável atrás do vencedor (corpos) dos que NÃO vencem = dist_a + dist_b * (Overall do líder - Overall do galgo)
+               "tau": 50.0,      # suavidade do softmax Overall -> chance de vitória (menor = favorito mais forte). Medido em 105 corridas / 1.090 pares: o tau ótimo é 30-35 (com 12 a chance ficava pior que cara ou coroa)
                "z_cap": 2.5,     # cada critério: z-score dentro da corrida limitado a ±2,5
                # pesos do Overall (soma 100). "largada" = nota de saída da leitura da corrida; sem leitura, o peso vai para os Splits
                # unico-12: pesos reajustados por maxima verossimilhanca (Plackett-Luce, top 3 real, 365 corridas, validacao cruzada): menos largada/Splits, mais Tadj/Media Time
@@ -916,7 +918,7 @@ def calcular_chance(ok):
     são redistribuídas na ordem do Overall (mais pontos = maior chance; pontos iguais = mesma chance). Assim barra, % e classificação
     nunca discordam. Sem leitura da corrida usa só o softmax do Overall."""
     if not ok: return
-    P = CFG["PONTOS"]; tau = P["tau"]
+    P = CFG["PONTOS"]; tau = P.get("tau_pred", P["tau"])
     mx = max(d["overall"] for d in ok)
     w = [math.exp((d["overall"] - mx) / tau) for d in ok]
     s = sum(w); base = [x / s for x in w]
@@ -934,6 +936,8 @@ def calcular_chance(ok):
         m = sum(probs[i:j + 1]) / (j - i + 1)
         for k in range(i, j + 1): ok[ordem[k]]["p_vit"] = 100.0 * m
         i = j + 1
+    for d in ok:   # novo-1p: distância provável atrás do vencedor (corpos) = P(não vencer) x distância média de quem não vence; cresce com o Overall pior, igual à classificação
+        d["dist_prov"] = (1.0 - d["p_vit"] / 100.0) * (P["dist_a"] + P["dist_b"] * max(0.0, mx - d["overall"]))
     for d, b in zip(ok, base):
         d["p_vit_ov"] = 100.0 * b
         d["p_vit_ponte"] = None if not ponte else 100.0 * ponte[id(d)]
@@ -1161,7 +1165,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_di
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1o"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
+    CFG["VERSAO"] = "novo-1p"   # unico-9: tau 30 (chance honesta), AvB por 6 critérios de tempo (largada fora), margem 0,15 s, chance >= 58%, sem nível Forte
 
 
 aplicar_preset("flex")
