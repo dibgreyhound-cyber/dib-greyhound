@@ -1486,7 +1486,7 @@ def gerar_texto_analise(c, p):
         f_rec = f"{d['rec']:+.2f}%" if d.get("rec") is not None else "-"
         f_peso = f"{d['peso']:.1f}" if d.get("peso") else "-"
         txt.append(f"| {d['trap']} | {marca(d)} | {_ov(d['overall'])} | {f_pv} | {d['cat']:.1f} | {d['perfil']} | {dib.grades_txt(d)} | {f_peso} | {d['dias']} | "
-                   f"{fx(d.get('split'))} | {fx(d.get('time'))} | {fx(d.get('cons_split'), '{:.3f}')} | {fx(d.get('cons_time'), '{:.3f}')} | {fx(d.get('msplit'))} | {fx(d.get('mtime'))} | {fx(d.get('tadj'))} | {f_rec} | {d['conf']:.0f}% |")
+                   f"{fx(d.get('split'))} | {fx(d.get('time'))} | {fx(d.get('cons_split'), '{:.2f}')} | {fx(d.get('cons_time'), '{:.2f}')} | {fx(d.get('msplit'))} | {fx(d.get('mtime'))} | {fx(d.get('tadj'))} | {f_rec} | {d['conf']:.0f}% |")
 
     txt.append("")
     txt.append("**Pontos por critério** (contribuição de cada critério no Overall 0-100 = peso × nota da magnitude dentro da corrida; Trânsito = desconto pelo trânsito previsto hoje; a trava de Recuperação já está aplicada em Largada/Splits)")
@@ -1872,7 +1872,7 @@ def painel_filtro(lista, data_str, classe_in, dist_in, pp_in):
             linhas.append([dib.trap_label(d), dib.nome_marcado(d) + dib.brt_html(d),
                            f"{r.get('overall', '-')}º", dib.perfil_pilula(d["perfil"]),
                            (f"{pp_l.index(d['trap']) + 1}º" if d["trap"] in pp_l else ("fora" if pp_l else "-")), dib.peso_txt(d),
-                           *[(f"{r[k]}º · {d[k]:.{3 if k.startswith('cons') else 2}f}" if r.get(k) and d.get(k) is not None else "-")
+                           *[(f"{r[k]}º · {d[k]:.{2}f}" if r.get(k) and d.get(k) is not None else "-")
                              for k in ("split", "time", "cons_split", "cons_time", "msplit", "mtime", "tadj", "rec")],
                            f"{d['conf']:.0f}%"])
         tab = dib.tbl(["Trap", "Galgo", "Overall", "Perfil", "Post<br>Pick", "Peso", "Melhor<br>Split", "Melhor<br>Time",
