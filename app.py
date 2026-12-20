@@ -1255,7 +1255,7 @@ def grafico_predictor(ds):
         else:
             if _dmin is not None and d.get("dist_prov") is not None:
                 w = max(40.0, min(100.0, 100.0 - 12.0 * (d["dist_prov"] - _dmin)))   # novo-1p: barra = distância provável atrás do vencedor (o líder fecha a barra)
-                tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer · ≈ {d['dist_prov']:.1f} corpos atrás do vencedor".replace(".", ",")
+                tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer · {d['dist_prov'] - _dmin:.1f} corpos atrás do provável vencedor".replace(".", ",")
             else:
                 w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))
                 tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer"
@@ -1267,14 +1267,14 @@ def grafico_predictor(ds):
                    f"{d['p_vit']:.0f}%</span>")
             if d.get("dist_prov") is not None:
                 pct += (f"<span style='color:var(--dib-mute,#6B7686);font-size:11px;font-weight:600;min-width:38px;text-align:right'>"
-                        f"≈{d['dist_prov']:.1f}c</span>".replace(".", ","))
+                        f"{(0.0 if d['dist_prov'] - _dmin < 0.05 else d['dist_prov'] - _dmin):.1f}</span>".replace(".", ",").replace("0,0", "0"))
         linhas.append(f"<div style='display:flex;align-items:center;gap:6px;margin:4px 0'>{badge_p(t)}"
                       f"<div style='flex:1;height:15px;background:var(--dib-track,#E8ECF2);border-radius:8px;overflow:hidden'>"
                       f"{fill}</div>{pct}</div>")
     return ("<div style='background:var(--dib-card,#fff);border:1px solid var(--dib-bd,#E3E8EF);box-shadow:var(--dib-sh,none);"
             "border-radius:16px;padding:14px 12px 7px;margin:18px 0 6px;position:relative'>"
             "<div style='position:absolute;top:-1px;left:12px;background:var(--dib-acc,#2F6BFF);color:#fff;font-weight:700;"
-            "font-size:13px;padding:3px 12px;border-radius:0 0 10px 10px'>Predictor · chance de vencer · ≈c = corpos atrás do vencedor</div>"
+            "font-size:13px;padding:3px 12px;border-radius:0 0 10px 10px'>Predictor · chance de vencer · distância (corpos)</div>"
             "<div style='height:6px'></div>" + "".join(linhas) + "</div>")
 
 
