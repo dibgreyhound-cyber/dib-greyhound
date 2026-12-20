@@ -1,22 +1,6 @@
-Última atualização: 2026-12-20 19:26:09 UTC
-2192 analisadas · 2150 com resultado
+Última atualização: 2026-12-20 19:37:16 UTC
+2200 analisadas · 2157 com resultado
 
-18:44:34 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:44:41 15:57 Hove: analisada e com resultado.
-18:45:58 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:46:04 15:59 Lifford: analisada e com resultado.
-18:47:21 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:47:27 16:03 Sheffield: analisada e com resultado.
-18:48:43 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:48:49 16:09 Towcester: analisada e com resultado.
-18:50:05 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:50:12 16:16 Hove: analisada e com resultado.
-18:51:27 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:51:33 16:18 Lifford: analisada e com resultado.
-18:52:54 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:53:00 16:22 Sheffield: analisada e com resultado.
-18:54:16 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-18:54:23 16:28 Towcester: analisada e com resultado.
 18:55:39 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 18:55:45 16:34 Hove: analisada e com resultado.
 18:57:01 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 19:23:31 18:08 Kinsley: analisada e com resultado.
 19:24:48 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 19:24:54 18:11 Clonmel: analisada e com resultado.
+19:26:15 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:26:21 18:26 Kinsley: analisada e com resultado.
+19:27:37 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:27:44 18:29 Clonmel: analisada e com resultado.
+19:29:01 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:29:07 18:42 Kinsley: analisada e com resultado.
+19:30:23 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:30:29 18:46 Clonmel: analisada e com resultado.
+19:31:47 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:31:52 18:59 Kinsley: analisada; resultado ainda não liberado (tento de novo em 5 min).
+19:33:09 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:33:15 19:04 Clonmel: analisada e com resultado.
+19:34:32 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:34:38 19:16 Kinsley: analisada e com resultado.
+19:35:55 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:36:01 19:24 Clonmel: analisada e com resultado.
 
 Últimas respostas do site:
-19:13:44 /results/2026-12-20/hove/2241581 -> 200
-19:15:06 /racecards/2026-12-19 -> 200
-19:15:07 /racecards/2026-12-20/sheffield/2241355 -> 200
-19:15:13 /results/2026-12-20/sheffield/2241355 -> 200
-19:16:31 /racecards/2026-12-19 -> 200
-19:16:32 /racecards/2026-12-20/towcester/2241345 -> 200
-19:16:36 /results/2026-12-20/towcester/2241345 -> 200
-19:17:54 /racecards/2026-12-19 -> 200
-19:17:55 /racecards/2026-12-20/lifford/2241499 -> 200
-19:17:59 /results/2026-12-20/lifford/2241499 -> 200
-19:19:17 /racecards/2026-12-19 -> 200
-19:19:19 /racecards/2026-12-20/hove/2241582 -> 200
-19:19:22 /results/2026-12-20/hove/2241582 -> 200
-19:20:41 /racecards/2026-12-19 -> 200
-19:20:41 /racecards/2026-12-20/sheffield/2241356 -> 200
-19:20:46 /results/2026-12-20/sheffield/2241356 -> 200
-19:22:03 /racecards/2026-12-19 -> 200
-19:22:04 /racecards/2026-12-20/towcester/2241346 -> 200
-19:22:08 /results/2026-12-20/towcester/2241346 -> 200
-19:23:25 /racecards/2026-12-19 -> 200
-19:23:26 /racecards/2026-12-20/kinsley/2241514 -> 200
-19:23:30 /results/2026-12-20/kinsley/2241514 -> 200
-19:24:48 /racecards/2026-12-19 -> 200
-19:24:49 /racecards/2026-12-20/clonmel/2241120 -> 200
-19:24:53 /results/2026-12-20/clonmel/2241120 -> 200
+19:26:15 /racecards/2026-12-19 -> 200
+19:26:15 /racecards/2026-12-20/kinsley/2241515 -> 200
+19:26:19 /results/2026-12-20/kinsley/2241515 -> 200
+19:27:37 /racecards/2026-12-19 -> 200
+19:27:38 /racecards/2026-12-20/clonmel/2241121 -> 200
+19:27:42 /results/2026-12-20/clonmel/2241121 -> 200
+19:29:01 /racecards/2026-12-19 -> 200
+19:29:02 /racecards/2026-12-20/kinsley/2241516 -> 200
+19:29:06 /results/2026-12-20/kinsley/2241516 -> 200
+19:30:23 /racecards/2026-12-19 -> 200
+19:30:24 /racecards/2026-12-20/clonmel/2241122 -> 200
+19:30:28 /results/2026-12-20/clonmel/2241122 -> 200
+19:31:47 /racecards/2026-12-19 -> 200
+19:31:48 /racecards/2026-12-20/kinsley/2241517 -> 200
+19:31:51 /results/2026-12-20/kinsley/2241517 -> 200
+19:31:51 /results/2026-12-20/kinsley/2241517 -> 200
+19:33:09 /racecards/2026-12-19 -> 200
+19:33:10 /racecards/2026-12-20/clonmel/2241123 -> 200
+19:33:14 /results/2026-12-20/clonmel/2241123 -> 200
+19:34:32 /racecards/2026-12-19 -> 200
+19:34:33 /racecards/2026-12-20/kinsley/2241518 -> 200
+19:34:37 /results/2026-12-20/kinsley/2241518 -> 200
+19:35:55 /racecards/2026-12-19 -> 200
+19:35:56 /racecards/2026-12-20/clonmel/2241124 -> 200
+19:36:00 /results/2026-12-20/clonmel/2241124 -> 200
