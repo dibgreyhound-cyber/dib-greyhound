@@ -1,4 +1,4 @@
-# Relatório do dia acumulado — modelo novo-1l
+# Relatório do dia acumulado — modelo novo-1o
 Corridas analisadas: 2055 · com resultado: 2055 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
