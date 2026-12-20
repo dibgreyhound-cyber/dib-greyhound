@@ -1,15 +1,6 @@
-Última atualização: 2026-12-20 19:58:34 UTC
-2202 analisadas · 2158 com resultado
+Última atualização: 2026-12-20 20:04:02 UTC
+2203 analisadas · 2158 com resultado
 
-19:17:54 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-19:18:00 17:46 Lifford: analisada e com resultado.
-19:19:18 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-19:19:23 17:49 Hove: analisada e com resultado.
-19:20:41 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-19:20:47 17:56 Sheffield: analisada e com resultado.
-19:22:03 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
-19:22:09 18:02 Towcester: analisada e com resultado.
-19:23:25 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 19:23:31 18:08 Kinsley: analisada e com resultado.
 19:24:48 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 19:24:54 18:11 Clonmel: analisada e com resultado.
@@ -61,19 +52,17 @@
 19:56:00 12:01 Sunderland: analisada (remarks ainda não publicados; 6 posições)
 19:57:17 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 19:57:19 12:04 Valley: analisada (remarks ainda não publicados; 6 posições)
+19:58:39 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+19:58:42 19:42 Clonmel: analisada; resultado ainda não liberado (tento de novo em 5 min).
+19:59:58 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+20:00:08 19:49 Kinsley: analisada; resultado ainda não liberado (tento de novo em 5 min).
+20:01:25 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+20:01:28 12:12 Doncaster: analisada (remarks ainda não publicados; 5 posições)
+20:02:44 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
+20:02:46 12:29 Doncaster: analisada (remarks ainda não publicados; 5 posições)
+20:04:02 Total guardado: 2203 corridas analisadas, 2158 com resultado.
 
 Últimas respostas do site:
-19:45:20 /results/2026-12-20/kinsley/2241517 -> 200
-19:45:20 /results/2026-12-20/kinsley/2241517 -> 200
-19:46:38 /racecards/2026-12-19 -> 200
-19:46:39 /results/2026-12-20/valley/2241587 -> 200
-19:48:01 /racecards/2026-12-19 -> 200
-19:48:03 /results/2026-12-20/sunderland/2241317 -> 200
-19:48:04 /results/2026-12-20/sunderland/2241317 -> 200
-19:49:21 /racecards/2026-12-19 -> 200
-19:49:22 /results/2026-12-20/kinsley/2241519 -> 200
-19:49:23 /results/2026-12-20/kinsley/2241519 -> 200
-19:50:41 /racecards/2026-12-19 -> 200
 19:50:41 /results/2026-12-20/kinsley/2241517 -> 200
 19:50:42 /results/2026-12-20/kinsley/2241517 -> 200
 19:51:59 /racecards/2026-12-19 -> 200
@@ -88,3 +77,14 @@
 19:55:59 /results/2026-12-20/sunderland/2241311 -> 200
 19:57:17 /racecards/2026-12-19 -> 200
 19:57:18 /results/2026-12-20/valley/2241590 -> 200
+19:58:39 /racecards/2026-12-19 -> 200
+19:58:41 /results/2026-12-20/clonmel/2241125 -> 200
+19:58:41 /results/2026-12-20/clonmel/2241125 -> 200
+19:59:58 /racecards/2026-12-19 -> 200
+19:59:59 /racecards/2026-12-20/kinsley/2241520 -> 200
+20:00:07 /results/2026-12-20/kinsley/2241520 -> 200
+20:00:08 /results/2026-12-20/kinsley/2241520 -> 200
+20:01:25 /racecards/2026-12-19 -> 200
+20:01:27 /results/2026-12-20/doncaster/2241382 -> 200
+20:02:44 /racecards/2026-12-19 -> 200
+20:02:45 /results/2026-12-20/doncaster/2241383 -> 200
