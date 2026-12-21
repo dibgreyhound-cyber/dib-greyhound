@@ -1,5 +1,5 @@
-Última atualização: 2026-12-21 15:08:06 UTC
-2220 analisadas · 2177 com resultado
+Última atualização: 2026-12-21 15:19:13 UTC
+2228 analisadas · 2185 com resultado
 
 14:57:01 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 14:57:04 2026-12-21: 146 corridas na lista.
@@ -18,30 +18,46 @@
 15:05:27 11:13 Youghal: analisada e com resultado.
 15:06:45 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 15:06:51 11:18 Dunstall Park: analisada e com resultado.
+15:08:12 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:08:18 11:21 Harlow: analisada e com resultado.
+15:09:34 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:09:40 11:27 Romford: analisada e com resultado.
+15:10:56 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:11:05 11:29 Youghal: analisada e com resultado.
+15:12:22 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:12:28 11:34 Dunstall Park: analisada e com resultado.
+15:13:45 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:13:50 11:38 Harlow: analisada e com resultado.
+15:15:07 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:15:14 11:43 Romford: analisada e com resultado.
+15:16:31 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:16:36 11:45 Youghal: analisada e com resultado.
+15:17:52 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:17:58 11:52 Dunstall Park: analisada e com resultado.
 
 Últimas respostas do site:
-14:57:01 /racecards/2026-12-20 -> 200
-14:57:01 /racecards/2026-12-21 -> 200
-14:57:05 /racecards/2026-12-21/harlow/2241529 -> 200
-14:57:09 /results/2026-12-21/harlow/2241529 -> 200
-14:58:27 /racecards/2026-12-20 -> 200
-14:58:28 /racecards/2026-12-21/harlow/2241530 -> 200
-14:58:31 /results/2026-12-21/harlow/2241530 -> 200
-14:59:50 /racecards/2026-12-20 -> 200
-14:59:50 /racecards/2026-12-21/youghal/2241501 -> 200
-14:59:55 /results/2026-12-21/youghal/2241501 -> 200
-15:01:12 /racecards/2026-12-20 -> 200
-15:01:13 /racecards/2026-12-21/dunstall-park/2241595 -> 200
-15:01:17 /results/2026-12-21/dunstall-park/2241595 -> 200
-15:02:35 /racecards/2026-12-20 -> 200
-15:02:36 /racecards/2026-12-21/harlow/2241531 -> 200
-15:02:40 /results/2026-12-21/harlow/2241531 -> 200
-15:03:58 /racecards/2026-12-20 -> 200
-15:03:59 /racecards/2026-12-21/romford/2241753 -> 200
-15:04:03 /results/2026-12-21/romford/2241753 -> 200
-15:05:21 /racecards/2026-12-20 -> 200
-15:05:22 /racecards/2026-12-21/youghal/2241502 -> 200
-15:05:26 /results/2026-12-21/youghal/2241502 -> 200
-15:06:45 /racecards/2026-12-20 -> 200
-15:06:46 /racecards/2026-12-21/dunstall-park/2241596 -> 200
 15:06:50 /results/2026-12-21/dunstall-park/2241596 -> 200
+15:08:12 /racecards/2026-12-20 -> 200
+15:08:12 /racecards/2026-12-21/harlow/2241532 -> 200
+15:08:16 /results/2026-12-21/harlow/2241532 -> 200
+15:09:34 /racecards/2026-12-20 -> 200
+15:09:35 /racecards/2026-12-21/romford/2241754 -> 200
+15:09:39 /results/2026-12-21/romford/2241754 -> 200
+15:10:56 /racecards/2026-12-20 -> 200
+15:10:57 /racecards/2026-12-21/youghal/2241503 -> 200
+15:11:04 /results/2026-12-21/youghal/2241503 -> 200
+15:12:22 /racecards/2026-12-20 -> 200
+15:12:23 /racecards/2026-12-21/dunstall-park/2241597 -> 200
+15:12:26 /results/2026-12-21/dunstall-park/2241597 -> 200
+15:13:45 /racecards/2026-12-20 -> 200
+15:13:46 /racecards/2026-12-21/harlow/2241533 -> 200
+15:13:49 /results/2026-12-21/harlow/2241533 -> 200
+15:15:07 /racecards/2026-12-20 -> 200
+15:15:08 /racecards/2026-12-21/romford/2241755 -> 200
+15:15:13 /results/2026-12-21/romford/2241755 -> 200
+15:16:31 /racecards/2026-12-20 -> 200
+15:16:32 /racecards/2026-12-21/youghal/2241504 -> 200
+15:16:35 /results/2026-12-21/youghal/2241504 -> 200
+15:17:52 /racecards/2026-12-20 -> 200
+15:17:53 /racecards/2026-12-21/dunstall-park/2241598 -> 200
+15:17:57 /results/2026-12-21/dunstall-park/2241598 -> 200
