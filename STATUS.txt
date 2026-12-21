@@ -1,22 +1,6 @@
-Última atualização: 2026-12-21 23:27:59 UTC
-2336 analisadas · 2293 com resultado
+Última atualização: 2026-12-21 23:39:12 UTC
+2344 analisadas · 2300 com resultado
 
-22:46:13 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-22:46:19 17:49 Monmore: analisada e com resultado.
-22:47:35 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-22:47:42 17:56 Sunderland: analisada e com resultado.
-22:48:59 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-22:49:06 17:59 Doncaster: analisada e com resultado.
-22:50:22 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-22:50:30 18:02 Central Park: analisada e com resultado.
-22:51:46 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-22:51:52 18:08 Towcester: analisada e com resultado.
-22:53:08 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-22:53:15 18:11 Harlow: analisada e com resultado.
-22:54:36 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-22:54:42 18:14 Yarmouth: analisada e com resultado.
-22:55:58 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-22:56:04 18:26 Towcester: analisada e com resultado.
 22:57:20 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 22:57:27 18:29 Harlow: analisada e com resultado.
 22:58:43 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 23:25:21 19:56 Yarmouth: analisada e com resultado.
 23:26:38 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 23:26:44 19:58 Harlow: analisada e com resultado.
+23:28:04 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+23:28:09 20:01 Nottingham: analisada e com resultado.
+23:29:26 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+23:29:33 20:07 Towcester: analisada e com resultado.
+23:30:51 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+23:30:57 20:13 Yarmouth: analisada e com resultado.
+23:32:15 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+23:32:22 20:16 Harlow: analisada e com resultado.
+23:33:39 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+23:33:46 20:19 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
+23:35:04 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+23:35:10 20:24 Towcester: analisada e com resultado.
+23:36:26 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+23:36:33 20:31 Yarmouth: analisada e com resultado.
+23:37:50 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+23:37:57 20:34 Harlow: analisada e com resultado.
 
 Últimas respostas do site:
-23:15:32 /results/2026-12-21/harlow/2241547 -> 200
-23:16:54 /racecards/2026-12-20 -> 200
-23:16:55 /racecards/2026-12-21/nottingham/2241654 -> 200
-23:16:58 /results/2026-12-21/nottingham/2241654 -> 200
-23:18:16 /racecards/2026-12-20 -> 200
-23:18:17 /racecards/2026-12-21/towcester/2241722 -> 200
-23:18:21 /results/2026-12-21/towcester/2241722 -> 200
-23:19:39 /racecards/2026-12-20 -> 200
-23:19:40 /racecards/2026-12-21/yarmouth/2241612 -> 200
-23:19:45 /results/2026-12-21/yarmouth/2241612 -> 200
-23:21:03 /racecards/2026-12-20 -> 200
-23:21:04 /racecards/2026-12-21/harlow/2241548 -> 200
-23:21:09 /results/2026-12-21/harlow/2241548 -> 200
-23:22:28 /racecards/2026-12-20 -> 200
-23:22:29 /racecards/2026-12-21/nottingham/2241655 -> 200
-23:22:34 /results/2026-12-21/nottingham/2241655 -> 200
-23:23:51 /racecards/2026-12-20 -> 200
-23:23:52 /racecards/2026-12-21/towcester/2241723 -> 200
-23:23:57 /results/2026-12-21/towcester/2241723 -> 200
-23:25:14 /racecards/2026-12-20 -> 200
-23:25:16 /racecards/2026-12-21/yarmouth/2241613 -> 200
-23:25:20 /results/2026-12-21/yarmouth/2241613 -> 200
-23:26:38 /racecards/2026-12-20 -> 200
-23:26:39 /racecards/2026-12-21/harlow/2241549 -> 200
-23:26:42 /results/2026-12-21/harlow/2241549 -> 200
+23:28:04 /racecards/2026-12-20 -> 200
+23:28:05 /racecards/2026-12-21/nottingham/2241656 -> 200
+23:28:08 /results/2026-12-21/nottingham/2241656 -> 200
+23:29:26 /racecards/2026-12-20 -> 200
+23:29:27 /racecards/2026-12-21/towcester/2241724 -> 200
+23:29:32 /results/2026-12-21/towcester/2241724 -> 200
+23:30:51 /racecards/2026-12-20 -> 200
+23:30:52 /racecards/2026-12-21/yarmouth/2241614 -> 200
+23:30:56 /results/2026-12-21/yarmouth/2241614 -> 200
+23:32:15 /racecards/2026-12-20 -> 200
+23:32:17 /racecards/2026-12-21/harlow/2241550 -> 200
+23:32:21 /results/2026-12-21/harlow/2241550 -> 200
+23:33:39 /racecards/2026-12-20 -> 200
+23:33:40 /racecards/2026-12-21/nottingham/2241657 -> 200
+23:33:45 /results/2026-12-21/nottingham/2241657 -> 200
+23:33:45 /results/2026-12-21/nottingham/2241657 -> 200
+23:35:04 /racecards/2026-12-20 -> 200
+23:35:05 /racecards/2026-12-21/towcester/2241725 -> 200
+23:35:09 /results/2026-12-21/towcester/2241725 -> 200
+23:36:26 /racecards/2026-12-20 -> 200
+23:36:27 /racecards/2026-12-21/yarmouth/2241615 -> 200
+23:36:32 /results/2026-12-21/yarmouth/2241615 -> 200
+23:37:50 /racecards/2026-12-20 -> 200
+23:37:51 /racecards/2026-12-21/harlow/2241551 -> 200
+23:37:55 /results/2026-12-21/harlow/2241551 -> 200
