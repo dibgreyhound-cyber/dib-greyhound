@@ -1,7 +1,6 @@
-Última atualização: 2026-12-20 23:53:18 UTC
+Última atualização: 2026-12-21 00:19:00 UTC
 2212 analisadas · 2169 com resultado
 
-21:59:15 16:34 Hove: analisada (remarks ainda não publicados; 6 posições)
 22:00:33 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 22:00:35 16:59 Sheffield: analisada (remarks ainda não publicados; 6 posições)
 22:01:55 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,6 +60,7 @@
 23:53:18 2026-12-19: lista de corridas indisponível; tento de novo mais tarde.
 23:53:18 2 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
 23:53:18 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+00:19:00 Total guardado: 2212 corridas analisadas, 2169 com resultado.
 
 Últimas respostas do site:
 22:57:46 /results/2026-12-20/valley/2241590 -> 200

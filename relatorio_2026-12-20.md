@@ -1,45 +1,45 @@
 # Relatório do dia 2026-12-20 — modelo novo-1r
-Corridas analisadas: 103 · com resultado: 103 · sem resultado: 0
+Corridas analisadas: 114 · com resultado: 114 · sem resultado: 0
 (O site só entrega o top 3 de cada corrida; posições 4–6 são desconhecidas. Análise feita só com corridas anteriores ao dia.)
 
 ## 1. Vencedor e top 3
-- Nosso 1º colocado venceu: **26/103 (25%)**
-- Vencedor real estava no nosso top 3: **70/103 (68%)**
-- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.94 de 3**
-- Chance média que demos ao vencedor real: 21.2% (ao acaso seria ~17%) · log-loss 2.068 · Brier 0.907 (por corrida)
-- Posição prevista do vencedor real: 1º: 26 · 2º: 24 · 3º: 20 · 4º: 15 · 5º: 9 · 6º: 9
+- Nosso 1º colocado venceu: **27/114 (24%)**
+- Vencedor real estava no nosso top 3: **74/114 (65%)**
+- Média de galgos do nosso top 3 que ficaram no top 3 real: **1.89 de 3**
+- Chance média que demos ao vencedor real: 20.8% (ao acaso seria ~17%) · log-loss 2.045 · Brier 0.906 (por corrida)
+- Posição prevista do vencedor real: 1º: 27 · 2º: 26 · 3º: 21 · 4º: 18 · 5º: 13 · 6º: 9
 
 ## 1b. Modelo × mercado (SP, odds de partida)
-Corridas com SP completo: 96
-- Favorito do mercado venceu: **33/96 (34%)** · nosso 1º venceu: **24/96 (25%)**
-- Concordamos com o favorito em 45 corridas: venceu 13 (29%)
-- Discordamos em 51: nosso 1º venceu 11 (22%) · o favorito venceu 20 (39%)
-- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **-13.2** (-14%) · favorito **+8.7** (+9%) · só nas discordâncias **+4.2**
-- Log-loss no vencedor (menor = melhor): modelo 2.068 · mercado 1.544
+Corridas com SP completo: 108
+- Favorito do mercado venceu: **35/108 (32%)** · nosso 1º venceu: **25/108 (23%)**
+- Concordamos com o favorito em 52 corridas: venceu 14 (27%)
+- Discordamos em 56: nosso 1º venceu 11 (20%) · o favorito venceu 21 (38%)
+- Lucro por 1 unidade apostada em cada corrida, ao SP: nosso 1º **-23.3** (-22%) · favorito **+1.5** (+1%) · só nas discordâncias **-0.8**
+- Log-loss no vencedor (menor = melhor): modelo 2.089 · mercado 1.568
 - (Amostra pequena engana: só dá para concluir com algumas centenas de corridas.)
 
 ## 2. Calibração da chance de vitória (todos os galgos)
 | Faixa de chance | Galgos | Chance média prevista | Venceram | Taxa real |
 |---|---|---|---|---|
-| 0–10% | 38 | 8.8% | 3 | 8% |
-| 10–15% | 111 | 12.7% | 13 | 12% |
-| 15–20% | 142 | 17.4% | 27 | 19% |
-| 20–30% | 156 | 24.2% | 31 | 20% |
-| 30–100% | 57 | 40.7% | 19 | 33% |
+| 0–10% | 47 | 8.8% | 4 | 9% |
+| 10–15% | 125 | 12.7% | 17 | 14% |
+| 15–20% | 152 | 17.3% | 30 | 20% |
+| 20–30% | 177 | 24.1% | 34 | 19% |
+| 30–100% | 62 | 40.2% | 19 | 31% |
 
 ## 3. Critérios: pontos do vencedor real × média do campo (quanto maior a diferença, mais o critério ajudou)
 | Critério | Vencedor | Campo | Diferença | Top 3 real | Fora do top 3 (previstos) |
 |---|---|---|---|---|---|
-| vel | 50.70 | 43.97 | +6.73 | 48.98 | 37.89 |
-| mspt | 17.96 | 17.00 | +0.96 | 17.65 | 16.22 |
-| catpt | 11.39 | 10.74 | +0.65 | 11.12 | 10.27 |
-| brtpt | 3.55 | 3.46 | +0.09 | 3.67 | 3.21 |
+| vel | 50.33 | 44.13 | +6.20 | 48.35 | 39.10 |
+| mspt | 17.85 | 17.01 | +0.84 | 17.53 | 16.39 |
+| catpt | 11.52 | 10.93 | +0.59 | 11.20 | 10.61 |
+| brtpt | 3.60 | 3.45 | +0.14 | 3.63 | 3.24 |
 (Diferença perto de 0 ou negativa = critério não separou o vencedor do campo hoje; precisa de muitas corridas para concluir algo.)
 
 ## 4. Perfil do nosso 1º colocado
 | Perfil | Corridas | Venceu | Top 3 |
 |---|---|---|---|
-| Limpo | 49 | 9 (18%) | 32 (65%) |
+| Limpo | 60 | 10 (17%) | 35 (58%) |
 | Irregular | 37 | 14 (38%) | 28 (76%) |
 | Trombador | 17 | 3 (18%) | 9 (53%) |
 
@@ -47,16 +47,16 @@ Corridas com SP completo: 96
 | Tipo | Acertos | Erros | Indefinidos | Acerto |
 |---|---|---|---|---|
 | ⭐ Forte | 0 | 0 | 0 | - |
-| Padrão | 74 | 32 | 0 | 70% |
-| Pontos + Tempo concordam | 59 | 28 | 0 | 68% |
-| Todos | 74 | 32 | 0 | 70% |
+| Padrão | 81 | 35 | 0 | 70% |
+| Pontos + Tempo concordam | 62 | 29 | 0 | 68% |
+| Todos | 81 | 35 | 0 | 70% |
 
 Por nº de critérios cumpridos:
 | Critérios | Acertos | Erros | Indefinidos |
 |---|---|---|---|
-| 9 | 20 | 11 | 0 |
-| 8 | 42 | 12 | 0 |
-| 7 | 12 | 9 | 0 |
+| 9 | 23 | 13 | 0 |
+| 8 | 46 | 12 | 0 |
+| 7 | 12 | 10 | 0 |
 (Indefinido = os dois galgos ficaram fora do top 3, o site não informa quem ficou à frente.)
 
 | Corrida | Tipo | Vencedor (V) | Desafiante (D) | Chance | Crit. | V real | D real | Resultado |
@@ -166,17 +166,27 @@ Por nº de critérios cumpridos:
 | 18:42 Kinsley | Padrão | 6 Bells Meadow | 3 Meenagh Medina | 67% | 7 | 3º | 5º | ✅ acertou |
 | 18:42 Kinsley | Padrão | 6 Bells Meadow | 2 Elite Lizzie | 65% | 7 | 3º | 4º | ✅ acertou |
 | 19:33 Kinsley | Padrão | 4 Alno Rose | 3 Sporting Chicpea | 69% | 9 | 2º | 3º | ✅ acertou |
-| 19:33 Kinsley | Padrão | 6 Backscratcher | 3 Sporting Chicpea | 64% | 8 | fora top3 | 3º | ❌ errou |
+| 19:33 Kinsley | Padrão | 6 Backscratcher | 3 Sporting Chicpea | 64% | 8 | 5º | 3º | ❌ errou |
+| 20:16 Clonmel | Padrão | 1 Kerryroad Jessie | 4 Pops Sophie | 69% | 8 | 1º | 4º | ✅ acertou |
+| 20:16 Clonmel | Padrão | 6 Foxrock Sandy | 2 Marlfield Stach | 68% | 9 | 6º | 3º | ❌ errou |
+| 20:16 Clonmel | Padrão | 1 Kerryroad Jessie | 2 Marlfield Stach | 68% | 9 | 1º | 3º | ✅ acertou |
+| 20:16 Clonmel | Padrão | 5 Highview Magical | 4 Pops Sophie | 68% | 8 | 2º | 4º | ✅ acertou |
+| 20:16 Clonmel | Padrão | 5 Highview Magical | 2 Marlfield Stach | 67% | 9 | 2º | 3º | ✅ acertou |
+| 20:34 Clonmel | Padrão | 6 Minor Bale | 4 Ivy Ace | 68% | 7 | 2º | 1º | ❌ errou |
+| 20:52 Clonmel | Padrão | 6 Marlfield Kiki | 4 Samrose Crash | 68% | 9 | 3º | 1º | ❌ errou |
+| 20:52 Clonmel | Padrão | 6 Marlfield Kiki | 5 Slaneyside Badge | 68% | 8 | 3º | 4º | ✅ acertou |
+| 20:52 Clonmel | Padrão | 6 Marlfield Kiki | 3 Chamberlain Sean | 64% | 8 | 3º | 6º | ✅ acertou |
+| 20:52 Clonmel | Padrão | 6 Marlfield Kiki | 2 Maughera Honey | 64% | 9 | 3º | 5º | ✅ acertou |
 
-Corridas com resultado e sem nenhum AvB aprovado: 59/103
+Corridas com resultado e sem nenhum AvB aprovado: 67/114
 
 ## 6a. Por pista
 | Pista | Corridas | 1º previsto venceu | Vencedor no top 3 previsto |
 |---|---|---|---|
-| Clonmel | 5 | 1 (20%) | 2 (40%) |
+| Clonmel | 10 | 1 (10%) | 4 (40%) |
 | Doncaster | 11 | 2 (18%) | 9 (82%) |
 | Hove | 12 | 3 (25%) | 8 (67%) |
-| Kinsley | 5 | 0 (0%) | 2 (40%) |
+| Kinsley | 11 | 1 (9%) | 4 (36%) |
 | Lifford | 11 | 2 (18%) | 7 (64%) |
 | Sheffield | 12 | 4 (33%) | 8 (67%) |
 | Sunderland | 11 | 5 (45%) | 8 (73%) |
@@ -189,15 +199,15 @@ Corridas com resultado e sem nenhum AvB aprovado: 59/103
 |---|---|---|---|
 | 260 | 7 | 2 (29%) | 5 (71%) |
 | 261 | 3 | 2 (67%) | 3 (100%) |
-| 268 | 2 | 0 (0%) | 2 (100%) |
+| 268 | 5 | 1 (20%) | 3 (60%) |
 | 270 | 2 | 0 (0%) | 1 (50%) |
 | 275 | 5 | 1 (20%) | 4 (80%) |
 | 280 | 1 | 1 (100%) | 1 (100%) |
 | 285 | 2 | 1 (50%) | 2 (100%) |
 | 450 | 12 | 3 (25%) | 9 (75%) |
 | 460 | 8 | 3 (38%) | 5 (62%) |
-| 462 | 15 | 2 (13%) | 8 (53%) |
-| 480 | 16 | 3 (19%) | 9 (56%) |
+| 462 | 18 | 2 (11%) | 9 (50%) |
+| 480 | 21 | 3 (14%) | 11 (52%) |
 | 483 | 2 | 1 (50%) | 1 (50%) |
 | 500 | 26 | 6 (23%) | 19 (73%) |
 | 660 | 1 | 0 (0%) | 0 (0%) |
@@ -205,8 +215,8 @@ Corridas com resultado e sem nenhum AvB aprovado: 59/103
 
 ## 6c. Leitura da corrida × realidade (largada, trilho, trânsito)
 - Risco de trânsito previsto × trânsito real (galgos com Crd/Bmp/Blk/Fcd/Imp etc. no comentário da corrida):
-  - baixo: 0 de 355 (0%)
-  - médio: 0 de 127 (0%)
+  - baixo: 0 de 406 (0%)
+  - médio: 0 de 137 (0%)
   - alto: 0 de 13 (0%)
 
 ## 7. Corrida a corrida
@@ -315,6 +325,17 @@ Corridas com resultado e sem nenhum AvB aprovado: 59/103
 | 19:16 Kinsley R5 | D3 268m | 1 Hollywell Gypsy 134p 33% > 6 Monbeg Shark 117p 26% > 5 De Girl Annie 96p 19% | 5 De Girl Annie 5/1 > 1 Hollywell Gypsy 13/8F > 2 Pro Cooper 7/2 | ❌ | ✅ |
 | 19:24 Clonmel R5 | A2 480m | 4 Rathdown Lucy 115p 23% > 6 Cloheena Tommy 92p 17% > 2 Cuteen View 92p 17% | 5 Minor Queen 28.87 > 1 Over The Glen 4½ 29.18 > 2 Cuteen View 3½ 29.43 | ❌ | ❌ |
 | 19:33 Kinsley R6 | A8 462m | 4 Alno Rose 127p 42% > 6 Backscratcher 80p 22% > 3 Sporting Chicpea 68p 18% | 1 Hazelgrove Sara 7/2 > 4 Alno Rose 11/8F > 3 Sporting Chicpea 11/4 | ❌ | ❌ |
+| 19:42 Clonmel R6 | A4 480m | 4 Sparks Lucky 126p 31% > 5 Aces Young 110p 25% > 6 Lady Lough 102p 22% | 1 Slaneyside Bosco 4/1 > 2 Emers Chrissy 3/1C > 4 Sparks Lucky 11/2 | ❌ | ❌ |
+| 19:49 Kinsley R7 | D4 268m | 6 Crystal Buck 132p 42% > 5 Laylas Friend 93p 24% > 2 Caddells Pride 80p 20% | 1 Chosen Lady 11/2 > 5 Laylas Friend 5/1 > 3 Catunda Mila 3/1 | ❌ | ❌ |
+| 19:58 Clonmel R7 | A1 480m | 2 Miss Jelly Beans 118p 24% > 6 Vivaro Ceyian 106p 20% > 4 Minor Pest 94p 17% | 4 Minor Pest 4/1 > 1 Foxrock Donna 11/4 > 5 Clondoty Joe 7/2 | ❌ | ✅ |
+| 20:07 Kinsley R8 | A7 462m | 2 Grouchos Gift 119p 39% > 1 Millroad Fifi 94p 27% > 5 Deecee Alpha 74p 20% | 6 Crystal Aurora 10/1 > 1 Millroad Fifi 2/1F > 4 Killieford Rapid 14/1 | ❌ | ❌ |
+| 20:16 Clonmel R8 | A2 480m | 6 Foxrock Sandy 129p 26% > 1 Kerryroad Jessie 114p 21% > 5 Highview Magical 114p 21% | 1 Kerryroad Jessie 5/2 > 5 Highview Magical 3/1 > 2 Marlfield Stach 9/2 | ❌ | ✅ |
+| 20:24 Kinsley R9 | D3 268m | 6 Swift Paddle 124p 31% > 4 Deacon Hope 98p 21% > 5 Accumulate 97p 21% | 1 Markstreet Barry 11/4 > 2 Highview Arrow 10/3 > 4 Deacon Hope 3/1 | ❌ | ❌ |
+| 20:34 Clonmel R9 | A2 480m | 2 Kerryroad Fancy 139p 31% > 6 Minor Bale 110p 21% > 5 Maughera Biddy 91p 16% | 4 Ivy Ace 100/30 > 6 Minor Bale 7/2 > 3 Chamberlain Fred 6/1 | ❌ | ❌ |
+| 20:41 Kinsley R10 | A6 462m | 3 Zebedee Vienna 113p 29% > 4 Hazelgrove Raven 97p 23% > 5 Fridays Finn 70p 16% | 2 Carra Em 5/1 > 4 Hazelgrove Raven 13/8F > 5 Fridays Finn 11/2 | ❌ | ❌ |
+| 20:52 Clonmel R10 | A3 480m | 6 Marlfield Kiki 118p 24% > 2 Maughera Honey 110p 22% > 3 Chamberlain Sean 102p 20% | 4 Samrose Crash 100/30 > 1 Mylane Peppy 8/1 > 6 Marlfield Kiki 6/4F | ❌ | ❌ |
+| 20:59 Kinsley R11 | D5 268m | 4 White Sun 131p 29% > 6 Gazes Boby 118p 24% > 2 Dromana Milo 90p 16% | 4 White Sun 10/11F > 6 Gazes Boby 4/1 > 3 Listen Nelly 10/3 | ✅ | ✅ |
+| 21:16 Kinsley R12 | A7 462m | 4 Hazelgrove Vixen 119p 27% > 5 Hazelgrove Siren 119p 26% > 6 Darbys Bud 85p 16% | 5 Hazelgrove Siren 15/8F > 2 Eagles Magic 15/2 > 6 Darbys Bud 9/2 | ❌ | ✅ |
 
 ## 8. Quando o nosso 1º previsto não ficou no top 3 (comentário do site sobre o vencedor)
 - 10:32 Doncaster: previsto 2 Abigails Marina (118p, perfil Limpo) · venceu 3 Ballymac Ivanna · "middle, early pace, second throughout to led near line"
@@ -350,4 +371,12 @@ Corridas com resultado e sem nenhum AvB aprovado: 59/103
 - 17:49 Hove: previsto 3 Speedy Sadie (100p, perfil Trombador) · venceu 2 Inzane Sasha · "rails to middle, led near line"
 - 17:56 Sheffield: previsto 5 Fabulous Regard (86p, perfil Irregular) · venceu 4 Romeo Liberty · "very quick away, soon clear"
 - 18:46 Clonmel: previsto 2 Gerpats Jackpot (129p, perfil Limpo) · venceu 6 Sparks Pepsi · "early pace, drew clear"
-- 19:24 Clonmel: previsto 4 Rathdown Lucy (115p, perfil Limpo) · venceu 5 Minor Queen · ""
+- 19:24 Clonmel: previsto 4 Rathdown Lucy (115p, perfil Limpo) · venceu 5 Minor Queen · "quick away, always led"
+- 19:49 Kinsley: previsto 6 Crystal Buck (132p, perfil Limpo) · venceu 1 Chosen Lady · ""
+- 19:58 Clonmel: previsto 2 Miss Jelly Beans (118p, perfil Limpo) · venceu 4 Minor Pest · "slow away, strong finish"
+- 20:07 Kinsley: previsto 2 Grouchos Gift (119p, perfil Limpo) · venceu 6 Crystal Aurora · "quick away, always led"
+- 20:16 Clonmel: previsto 6 Foxrock Sandy (129p, perfil Limpo) · venceu 1 Kerryroad Jessie · "quick away, led first"
+- 20:24 Kinsley: previsto 6 Swift Paddle (124p, perfil Limpo) · venceu 1 Markstreet Barry · ""
+- 20:34 Clonmel: previsto 2 Kerryroad Fancy (139p, perfil Limpo) · venceu 4 Ivy Ace · "slow away, led near line"
+- 20:41 Kinsley: previsto 3 Zebedee Vienna (113p, perfil Limpo) · venceu 2 Carra Em · "led from half"
+- 21:16 Kinsley: previsto 4 Hazelgrove Vixen (119p, perfil Limpo) · venceu 5 Hazelgrove Siren · "forced to check third, finished well"
