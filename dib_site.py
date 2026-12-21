@@ -588,6 +588,38 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     return out, {"r_date": r_date, "raw_first": runners[0]}, meta_info
 
 
+# ---------------------------------------------------------------- pré-corrida (coletor): só cartão + Smart View, sem as fichas dos galgos
+def pre_corrida_novo(race_id, r_date, slug, get):
+    """2 pedidos (cartão e Smart View). Devolve {trap: {odds_pre, treinador, topspeed, form_str, idade_m, carr_vit, carr_corr, rating_rp, stars_rp, sv}}.
+    Levanta erro com o motivo se o cartão não vier (o chamador trata o 580)."""
+    r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
+    if r is None or r.status_code != 200:
+        raise RuntimeError(f"cartão: status {r.status_code if r is not None else 'sem resposta'}")
+    p = payload(r.text or "")
+    cand = [a for a in todos_arrays(p, "runners") if a and isinstance(a[0], dict)]
+    if not cand:
+        raise RuntimeError("cartão sem lista de galgos (runners)")
+    runners = max(cand, key=lambda a: (sum(1 for x in a if isinstance(x, dict) and x.get("dogName")),
+                                       sum(1 for x in a if isinstance(x, dict) and x.get("bestTime")), len(a)))
+    sv = smart_view_novo(race_id, r_date, slug, get)
+    out = {}
+    for rn in runners:
+        if not isinstance(rn, dict) or rn.get("vacant") or not rn.get("dogId"):
+            continue
+        trap = _int(rn.get("trap")) or 0
+        if not trap:
+            continue
+        out[str(trap)] = {"nome": str(rn.get("dogName") or ""), "odds_pre": str(rn.get("forecast") or ""),
+                          "treinador": str(rn.get("trainer") or rn.get("trainerName") or ""),
+                          "topspeed": _f(rn.get("topspeed") if rn.get("topspeed") is not None else rn.get("topSpeed")),
+                          "form_str": str(rn.get("form") or rn.get("formFigs") or ""), "idade_m": _idade_meses(rn.get("age")),
+                          "carr_vit": _int(rn.get("wins")), "carr_corr": _int(rn.get("runs")),
+                          "rating_rp": _f(rn.get("rating")), "stars_rp": _int(rn.get("stars")), "sv": sv.get(trap) or {}}
+    if not out:
+        raise RuntimeError("cartão sem galgos")
+    return out
+
+
 # ---------------------------------------------------------------- resultado
 _RE_LINHA = re.compile(
     r"^(\d{1,2})(?:st|nd|rd|th)\s+([1-6])\s+(.+?)\s+((?:\d+/\d+|\d+\.\d+|evens?|evs)[A-Za-z]{0,2})\s+(?:(\S+)\s+)?(\d{2}\.\d{2})\s+(\d\.\d{2})\s*(.*)$",
