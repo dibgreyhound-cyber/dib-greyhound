@@ -1,43 +1,47 @@
-Última atualização: 2026-12-21 08:11:07 UTC
-2212 analisadas · 2169 com resultado
+Última atualização: 2026-12-21 15:08:06 UTC
+2220 analisadas · 2177 com resultado
 
-05:21:10 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-05:21:15 2026-12-21: 146 corridas na lista.
-05:21:15 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-05:22:18 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-05:22:18 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-05:22:18 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-06:02:24 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-06:02:24 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:03:29 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-06:03:29 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:03:29 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-06:43:34 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-06:43:34 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:44:38 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-06:44:38 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-06:44:38 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-07:24:43 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-07:24:44 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:25:48 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-07:25:48 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-07:25:48 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-08:05:54 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-08:05:54 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-08:06:58 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-08:06:58 Tudo em dia. 146 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-08:06:58 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-08:11:07 Total guardado: 2212 corridas analisadas, 2169 com resultado.
+14:57:01 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+14:57:04 2026-12-21: 146 corridas na lista.
+14:57:10 10:32 Harlow: analisada e com resultado.
+14:58:27 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+14:58:32 10:48 Harlow: analisada e com resultado.
+14:59:50 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+14:59:55 11:00 Youghal: analisada e com resultado.
+15:01:12 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:01:18 11:01 Dunstall Park: analisada e com resultado.
+15:02:35 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:02:41 11:04 Harlow: analisada e com resultado.
+15:03:58 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:04:04 11:09 Romford: analisada e com resultado.
+15:05:21 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:05:27 11:13 Youghal: analisada e com resultado.
+15:06:45 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+15:06:51 11:18 Dunstall Park: analisada e com resultado.
 
 Últimas respostas do site:
-05:21:10 /racecards/2026-12-20 -> 200
-05:21:10 /racecards/2026-12-21 -> 200
-05:22:18 /racecards/2026-12-20 -> 200
-06:02:24 /racecards/2026-12-20 -> 200
-06:03:29 /racecards/2026-12-20 -> 200
-06:43:34 /racecards/2026-12-20 -> 200
-06:44:38 /racecards/2026-12-20 -> 200
-07:24:43 /racecards/2026-12-20 -> 200
-07:25:48 /racecards/2026-12-20 -> 200
-08:05:54 /racecards/2026-12-20 -> 200
-08:06:58 /racecards/2026-12-20 -> 200
+14:57:01 /racecards/2026-12-20 -> 200
+14:57:01 /racecards/2026-12-21 -> 200
+14:57:05 /racecards/2026-12-21/harlow/2241529 -> 200
+14:57:09 /results/2026-12-21/harlow/2241529 -> 200
+14:58:27 /racecards/2026-12-20 -> 200
+14:58:28 /racecards/2026-12-21/harlow/2241530 -> 200
+14:58:31 /results/2026-12-21/harlow/2241530 -> 200
+14:59:50 /racecards/2026-12-20 -> 200
+14:59:50 /racecards/2026-12-21/youghal/2241501 -> 200
+14:59:55 /results/2026-12-21/youghal/2241501 -> 200
+15:01:12 /racecards/2026-12-20 -> 200
+15:01:13 /racecards/2026-12-21/dunstall-park/2241595 -> 200
+15:01:17 /results/2026-12-21/dunstall-park/2241595 -> 200
+15:02:35 /racecards/2026-12-20 -> 200
+15:02:36 /racecards/2026-12-21/harlow/2241531 -> 200
+15:02:40 /results/2026-12-21/harlow/2241531 -> 200
+15:03:58 /racecards/2026-12-20 -> 200
+15:03:59 /racecards/2026-12-21/romford/2241753 -> 200
+15:04:03 /results/2026-12-21/romford/2241753 -> 200
+15:05:21 /racecards/2026-12-20 -> 200
+15:05:22 /racecards/2026-12-21/youghal/2241502 -> 200
+15:05:26 /results/2026-12-21/youghal/2241502 -> 200
+15:06:45 /racecards/2026-12-20 -> 200
+15:06:46 /racecards/2026-12-21/dunstall-park/2241596 -> 200
+15:06:50 /results/2026-12-21/dunstall-park/2241596 -> 200
