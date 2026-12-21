@@ -69,7 +69,10 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .dib-top{position:relative;overflow:hidden}
 .dib-top .rk{position:absolute;right:12px;top:6px;font-size:2.6rem;font-weight:900;color:var(--dib-silver);opacity:.22;line-height:1}
-.dib-top.p1{border-color:var(--dib-acc);box-shadow:0 0 0 1px var(--dib-acc) inset,var(--dib-sh)}
+.dib-ol,.dib-top{border-color:var(--dib-acc);box-shadow:0 0 0 1px var(--dib-acc) inset,var(--dib-sh)}   /* contorno azul: cartões em geral e galgos do 4º ao 6º */
+.dib-top.p1{border-color:var(--dib-ok);box-shadow:0 0 0 1px var(--dib-ok) inset,var(--dib-sh)}      /* 1º: verde (cor do chip) */
+.dib-top.p2{border-color:var(--dib-warn);box-shadow:0 0 0 1px var(--dib-warn) inset,var(--dib-sh)}  /* 2º: amarelo */
+.dib-top.p3{border-color:var(--dib-bad);box-shadow:0 0 0 1px var(--dib-bad) inset,var(--dib-sh)}    /* 3º: vermelho */
 .dib-name{font-size:1.21rem;font-weight:800;line-height:1.25;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dib-brt{font-size:0.874rem;color:var(--dib-mute);margin:3px 0 0 0}
 .dib-nums{display:grid;grid-template-columns:1.15fr .8fr 1fr 1fr .9fr;gap:6px;align-items:start;margin:12px 0 8px}
@@ -174,7 +177,7 @@ def cabecalho(c, p, badge, hora_br):
     pp_html = (chip("não encontrado", "mute") if not pp_nums else seta.join(badge(n) for n in pp_nums))
     return (titulo + f"<div class='dib-chips'>{''.join(chips)}</div>"
             + secao("Classificação geral", "ordem prevista · 1º → 6º")
-            + f"<div class='dib-card'><div class='dib-strip'>{ordem}</div>"
+            + f"<div class='dib-card dib-ol'><div class='dib-strip'>{ordem}</div>"
               f"<div class='dib-strip-pp'><span>Post Pick do site</span>{pp_html}</div></div>")
 
 
@@ -265,7 +268,7 @@ def bloco_resultado(p, real, badge):
                     f"{badge(D['trap'])} {_e(D['name'])} ({pd_ or 'fora'}{'º' if pd_ else ''})</div>")
     avb_html = ("<div style='margin-top:8px'><b style='font-size:.85rem'>AvBs</b>" + "".join(avbs) + "</div>") if avbs else ""
     return (secao("Resultado", "corrida finalizada")
-            + f"<div class='dib-card'>{''.join(linhas)}<div class='dib-chips' style='margin-top:10px'>{''.join(resumo)}</div>{avb_html}</div>")
+            + f"<div class='dib-card dib-ol'>{''.join(linhas)}<div class='dib-chips' style='margin-top:10px'>{''.join(resumo)}</div>{avb_html}</div>")
 
 
 def cabecalho_curto(c, p, hora_br):
@@ -280,6 +283,7 @@ def _medalha(i):
 
 def cards_top3(rank, badge, n=None):
     mx = max([d.get("p_vit") or 0.0 for d in rank] + [1.0])
+    _ms = [d.get("msplit") for d in rank if d.get("name") != "vacant" and d.get("msplit") is not None]
     cards = []
     for i, d in enumerate(rank[:n] if n else rank, 1):
         pv = d.get("p_vit")
@@ -288,6 +292,10 @@ def cards_top3(rank, badge, n=None):
         chips = [_perfil_chip(d), chip(f"Conf. {d.get('conf', 0):.0f}%", "mute"), chip(f"Cat {_fmt(d.get('cat'))}", "mute")]
         if d.get("rec") is not None:
             chips.append(chip(f"Recup. {d['rec']:+.0f}%", "ok" if d["rec"] >= 0 else "bad"))
+        if d.get("msplit") is not None and d.get("name") != "vacant":
+            _rk_ms = 1 + sum(1 for x in _ms if x < d["msplit"] - 1e-9)      # posição da Média Split na corrida (menor = melhor; empate divide a posição)
+            if _rk_ms <= 3:
+                chips.append(chip(f"Top {_rk_ms} Split", "ok"))
         cards.append(
             f"<div class='dib-card dib-top p{i}'><div class='rk'>{i}º</div>"
             f"<div class='dib-name'>{_medalha(i)}{badge(d['trap'])}<span>{dib.nome_marcado(d)}</span></div>"
@@ -318,7 +326,7 @@ def leitura_corrida(lt, rank, badge):
                      f"{chip('corre ' + nomes.get(l['estilo'], 'sem marca'), 'mute')}"
                      f"{chip('lidera ' + format(l.get('p_lider', 0), '.0f') + '%', 'mute')}"
                      f"{chip('trânsito ' + l['risco_txt'], cor.get(l['risco_txt'], 'mute'))}</div>")
-    return (secao("Leitura da corrida", "largada · trilho · ritmo") + f"<div class='dib-card'>{linhas}"
+    return (secao("Leitura da corrida", "largada · trilho · ritmo") + f"<div class='dib-card dib-ol'>{linhas}"
             f"<details class='dib-det'><summary>Por galgo (ordem provável de largada)</summary>{''.join(chips)}</details></div>")
 
 
@@ -425,7 +433,7 @@ def cards_avb(lista, badge, taxa=None):
         _selo += f"<div class='dib-difs'><div class='dib-difl'>Vantagem do vencedor (positivo = V melhor)</div>{_difs}</div>"
         _minh = 34
         cards.append(
-            f"<div class='dib-card'>"
+            f"<div class='dib-card dib-ol'>"
             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"
             f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_marcas(V)}</span></div>"
             f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_marcas(D)}</span></div></div>"
