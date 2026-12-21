@@ -1094,6 +1094,7 @@ def mostrar_replay(c):
     (poupa pedidos ao site); o vídeo toca dentro do app."""
     clip = str(c.get("clip") or "").strip()
     chave = f"rep_{c['id']}"
+    st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)      # desce o botão: antes ele encostava na borda do card da Classificação
     if st.button("▶  Watch Replay", key="btn_" + chave, use_container_width=True):
         st.session_state[chave] = True
     if not st.session_state.get(chave):
@@ -2415,3 +2416,4 @@ def main():
 
 if not _HEADLESS:
     main()
+
