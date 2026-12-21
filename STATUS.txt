@@ -1,7 +1,6 @@
-Última atualização: 2026-12-21 17:13:47 UTC
+Última atualização: 2026-12-21 17:46:59 UTC
 2296 analisadas · 2253 com resultado
 
-16:34:46 15:59 Doncaster: analisada e com resultado.
 16:36:03 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 16:36:10 16:03 Sunderland: analisada e com resultado.
 16:37:31 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,6 +60,7 @@
 17:13:47 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 17:13:47 Tudo em dia. 62 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 17:13:47 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+17:46:59 Total guardado: 2296 corridas analisadas, 2253 com resultado.
 
 Últimas respostas do site:
 16:57:55 /results/2026-12-21/central-park/2241700 -> 200
