@@ -1253,12 +1253,11 @@ def grafico_predictor(ds):
         if d.get("nd") or d.get("p_vit") is None:
             fill = ""
         else:
+            w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))   # novo-1t: barra proporcional à chance de vencer (o favorito fecha a barra); a distância em corpos fica como número ao lado
+            tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer"
             if _dmin is not None and d.get("dist_prov") is not None:
-                w = max(40.0, min(100.0, 100.0 - 12.0 * (d["dist_prov"] - _dmin)))   # novo-1p: barra = distância provável atrás do vencedor (o líder fecha a barra)
-                tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer · {d['dist_prov'] - _dmin:.1f} corpos atrás do provável vencedor".replace(".", ",")
-            else:
-                w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))
-                tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer"
+                tip += f" · {d['dist_prov'] - _dmin:.1f} corpos atrás do provável vencedor"
+            tip = tip.replace(".", ",")
             fill = (f"<div title=\"{tip}\" style='position:relative;width:{w:.1f}%;height:100%;"
                     f"border-radius:8px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35);{estilo}'>"
                     f"<span style='position:absolute;right:4px;top:50%;transform:translateY(-50%);"
