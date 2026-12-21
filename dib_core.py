@@ -563,6 +563,25 @@ def norm_run(f):
 
 
 
+_PRE_C = {"mt": None, "dados": {}}
+
+
+def pre_corrida_dog(rid, trap):
+    """Lê (com cache pela data do arquivo) o que o coletor guardou ANTES da largada: {odds_pre, treinador, sv...} do galgo, ou None."""
+    try:
+        arq = CFG.get("PRE_FILE")
+        if not arq or not os.path.exists(arq): return None
+        mt = os.path.getmtime(arq)
+        if _PRE_C["mt"] != mt:
+            with open(arq, encoding="utf-8") as f: _PRE_C["dados"] = json.load(f)
+            _PRE_C["mt"] = mt
+        e = _PRE_C["dados"].get(str(rid)) or {}
+        d = (e.get("dogs") or {}).get(str(int(trap)))
+        return (dict(d, em=e.get("em", "")) if d else None)
+    except Exception:
+        return None
+
+
 def corrida_ja_comecou(ctx):
     """True se a hora da corrida (horário do Reino Unido/Irlanda, = UTC no inverno) já passou. Usado para não gravar odds/Post Pick depois do início."""
     try:
@@ -1448,8 +1467,21 @@ def registrar_overall(rank, ctx):
                 dec = sp_para_decimal(op)
                 novo["odds_pre"], novo["odds_pre_dec"] = op, ("" if dec is None else dec)
                 novo["odds_pre_em"] = datetime.now().strftime("%Y-%m-%d %H:%M")
-        elif antigo:
-            for k in ("pp_lista", "pp_pos", "odds_pre", "odds_pre_dec", "odds_pre_em", "treinador", "topspeed", "form_str", "sv_score", "sv_hab", "sv_curso", "sv_dist", "sv_pace", "sv_form", "sv_profit", "sv_trainer", "sv_trap", "idade_m", "carr_vit", "carr_corr", "rating_rp", "stars_rp"): novo[k] = antigo.get(k, "")
+        else:
+            _pre = pre_corrida_dog(ctx.get("race_id") or cid, d["trap"])      # corrida já começou: usa o que o coletor guardou ANTES da largada
+            if _pre:
+                _sv = _pre.get("sv") or {}
+                for _c_, _v_ in (("treinador", _pre.get("treinador")), ("topspeed", _pre.get("topspeed")), ("form_str", _pre.get("form_str")), ("sv_score", _sv.get("score")),
+                                 *[(_k, _pre.get(_k)) for _k in ("idade_m", "carr_vit", "carr_corr", "rating_rp", "stars_rp")],
+                                 *[("sv_" + _k, _sv.get(_k)) for _k in ("hab", "curso", "dist", "pace", "form", "profit", "trainer", "trap")]):
+                    if _v_ not in (None, ""): novo[_c_] = _v_
+                _op = str(_pre.get("odds_pre") or "")
+                if _op:
+                    _dec = sp_para_decimal(_op)
+                    novo["odds_pre"], novo["odds_pre_dec"], novo["odds_pre_em"] = _op, ("" if _dec is None else _dec), _pre.get("em", "")
+        if antigo:
+            for k in ("pp_lista", "pp_pos", "odds_pre", "odds_pre_dec", "odds_pre_em", "treinador", "topspeed", "form_str", "sv_score", "sv_hab", "sv_curso", "sv_dist", "sv_pace", "sv_form", "sv_profit", "sv_trainer", "sv_trap", "idade_m", "carr_vit", "carr_corr", "rating_rp", "stars_rp"):
+                if novo.get(k) in (None, "") and antigo.get(k) not in (None, ""): novo[k] = antigo[k]      # só completa o que o novo não trouxe: não apaga nem sobrescreve
         if antigo: antigo.update(novo)
         else:
             rows.append(novo); idx[chave] = novo; novos += 1
