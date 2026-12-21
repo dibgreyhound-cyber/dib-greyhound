@@ -1,22 +1,6 @@
-Última atualização: 2026-12-21 16:03:55 UTC
-2260 analisadas · 2217 com resultado
+Última atualização: 2026-12-21 16:15:03 UTC
+2268 analisadas · 2225 com resultado
 
-15:22:04 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-15:22:10 12:04 Youghal: analisada e com resultado.
-15:23:27 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-15:23:34 12:09 Dunstall Park: analisada e com resultado.
-15:24:51 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-15:24:57 12:12 Harlow: analisada e com resultado.
-15:26:15 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-15:26:21 12:18 Romford: analisada e com resultado.
-15:27:38 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-15:27:44 12:21 Youghal: analisada e com resultado.
-15:29:01 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-15:29:07 12:26 Dunstall Park: analisada e com resultado.
-15:30:28 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-15:30:34 12:29 Harlow: analisada e com resultado.
-15:31:51 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-15:31:57 12:34 Romford: analisada e com resultado.
 15:33:13 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 15:33:20 12:38 Youghal: analisada e com resultado.
 15:34:38 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,30 +45,46 @@
 16:01:17 14:07 Dunstall Park: analisada e com resultado.
 16:02:34 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 16:02:40 14:11 Harlow: analisada e com resultado.
+16:04:02 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+16:04:08 14:14 Romford: analisada e com resultado.
+16:05:24 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+16:05:30 14:23 Monmore: analisada e com resultado.
+16:06:47 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+16:06:53 14:26 Doncaster: analisada e com resultado.
+16:08:10 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+16:08:16 14:29 Sunderland: analisada e com resultado.
+16:09:33 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+16:09:39 14:36 Central Park: analisada e com resultado.
+16:10:56 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+16:11:01 14:41 Monmore: analisada e com resultado.
+16:12:18 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+16:12:25 14:44 Doncaster: analisada e com resultado.
+16:13:42 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+16:13:48 14:48 Sunderland: analisada e com resultado.
 
 Últimas respostas do site:
-15:51:26 /results/2026-12-21/dunstall-park/2241604 -> 200
-15:52:48 /racecards/2026-12-20 -> 200
-15:52:50 /racecards/2026-12-21/harlow/2241540 -> 200
-15:52:54 /results/2026-12-21/harlow/2241540 -> 200
-15:54:14 /racecards/2026-12-20 -> 200
-15:54:15 /racecards/2026-12-21/romford/2241762 -> 200
-15:54:19 /results/2026-12-21/romford/2241762 -> 200
-15:55:38 /racecards/2026-12-20 -> 200
-15:55:38 /racecards/2026-12-21/youghal/2241511 -> 200
-15:55:43 /results/2026-12-21/youghal/2241511 -> 200
-15:57:01 /racecards/2026-12-20 -> 200
-15:57:02 /racecards/2026-12-21/dunstall-park/2241605 -> 200
-15:57:06 /results/2026-12-21/dunstall-park/2241605 -> 200
-15:58:24 /racecards/2026-12-20 -> 200
-15:58:26 /racecards/2026-12-21/harlow/2241541 -> 200
-15:58:30 /results/2026-12-21/harlow/2241541 -> 200
-15:59:48 /racecards/2026-12-20 -> 200
-15:59:49 /racecards/2026-12-21/romford/2241763 -> 200
-15:59:53 /results/2026-12-21/romford/2241763 -> 200
-16:01:11 /racecards/2026-12-20 -> 200
-16:01:12 /racecards/2026-12-21/dunstall-park/2241606 -> 200
-16:01:16 /results/2026-12-21/dunstall-park/2241606 -> 200
-16:02:34 /racecards/2026-12-20 -> 200
-16:02:35 /racecards/2026-12-21/harlow/2241542 -> 200
 16:02:39 /results/2026-12-21/harlow/2241542 -> 200
+16:04:02 /racecards/2026-12-20 -> 200
+16:04:03 /racecards/2026-12-21/romford/2241764 -> 200
+16:04:06 /results/2026-12-21/romford/2241764 -> 200
+16:05:24 /racecards/2026-12-20 -> 200
+16:05:25 /racecards/2026-12-21/monmore/2241678 -> 200
+16:05:29 /results/2026-12-21/monmore/2241678 -> 200
+16:06:47 /racecards/2026-12-20 -> 200
+16:06:48 /racecards/2026-12-21/doncaster/2241387 -> 200
+16:06:52 /results/2026-12-21/doncaster/2241387 -> 200
+16:08:10 /racecards/2026-12-20 -> 200
+16:08:11 /racecards/2026-12-21/sunderland/2241741 -> 200
+16:08:15 /results/2026-12-21/sunderland/2241741 -> 200
+16:09:33 /racecards/2026-12-20 -> 200
+16:09:34 /racecards/2026-12-21/central-park/2241693 -> 200
+16:09:38 /results/2026-12-21/central-park/2241693 -> 200
+16:10:56 /racecards/2026-12-20 -> 200
+16:10:57 /racecards/2026-12-21/monmore/2241679 -> 200
+16:11:00 /results/2026-12-21/monmore/2241679 -> 200
+16:12:18 /racecards/2026-12-20 -> 200
+16:12:19 /racecards/2026-12-21/doncaster/2241388 -> 200
+16:12:24 /results/2026-12-21/doncaster/2241388 -> 200
+16:13:42 /racecards/2026-12-20 -> 200
+16:13:43 /racecards/2026-12-21/sunderland/2241742 -> 200
+16:13:47 /results/2026-12-21/sunderland/2241742 -> 200
