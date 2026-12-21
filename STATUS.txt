@@ -1,13 +1,6 @@
-Última atualização: 2026-12-21 17:11:11 UTC
+Última atualização: 2026-12-21 17:13:47 UTC
 2296 analisadas · 2253 com resultado
 
-16:30:27 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-16:30:35 15:44 Sunderland: analisada e com resultado.
-16:31:51 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-16:31:59 15:51 Central Park: analisada e com resultado.
-16:33:15 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-16:33:23 15:57 Monmore: analisada e com resultado.
-16:34:39 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 16:34:46 15:59 Doncaster: analisada e com resultado.
 16:36:03 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 16:36:10 16:03 Sunderland: analisada e com resultado.
@@ -61,12 +54,15 @@
 17:08:41 Tudo em dia. 63 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
 17:09:45 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 17:09:56 16:59 Sunderland: analisada e com resultado.
+17:11:18 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+17:11:21 14:11 Harlow: analisada (remarks ainda não publicados; 6 posições)
+17:12:38 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+17:12:38 Tudo em dia. 62 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+17:13:47 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+17:13:47 Tudo em dia. 62 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
+17:13:47 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-16:56:32 /racecards/2026-12-20 -> 200
-16:56:33 /results/2026-12-21/harlow/2241534 -> 200
-16:57:50 /racecards/2026-12-20 -> 200
-16:57:51 /racecards/2026-12-21/central-park/2241700 -> 200
 16:57:55 /results/2026-12-21/central-park/2241700 -> 200
 16:59:17 /racecards/2026-12-20 -> 200
 16:59:18 /results/2026-12-21/dunstall-park/2241600 -> 200
@@ -88,3 +84,7 @@
 17:09:45 /racecards/2026-12-20 -> 200
 17:09:46 /racecards/2026-12-21/sunderland/2241749 -> 200
 17:09:54 /results/2026-12-21/sunderland/2241749 -> 200
+17:11:18 /racecards/2026-12-20 -> 200
+17:11:20 /results/2026-12-21/harlow/2241542 -> 200
+17:12:38 /racecards/2026-12-20 -> 200
+17:13:47 /racecards/2026-12-20 -> 200
