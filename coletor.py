@@ -45,6 +45,7 @@ app.RES_PADRAO_ARQ = P("endereco_resultado.json")
 for k in ("AVB_FILE", "OVERALL_FILE", "CALIB_FILE"):
     dib.CFG[k] = P(os.path.basename(dib.CFG[k]))
 dib.aplicar_preset("flex")
+dib.CFG["PRE_FILE"] = P("pre_corrida.json")      # o dib_core lê aqui o que foi guardado antes da largada
 
 # a conexão "de fundo" do app (sessão própria) é a que vale aqui: o nome da thread decide qual sessão o Roteador usa
 import threading            # noqa: E402
@@ -101,6 +102,16 @@ def rodar(datas, t_fim):
                     falhas += 1
                     continue
                 log(f"{d}: {len(e['corridas'])} corridas na lista.")
+            if time.time() >= e.get("pre_ate", 0):        # passo pré-corrida: guarda odds, treinador e Smart View das corridas que largam em até 30 min
+                try:
+                    rp = app.pre_passo(e["corridas"], d, P("pre_corrida.json"))
+                    if rp.get("msg"):
+                        log(rp["msg"])
+                    if rp.get("freio"):
+                        e["pre_ate"] = time.time() + 900      # o site recusou: o passo pré-corrida descansa 15 min (a análise segue)
+                        log("pré-corrida: o site recusou; pauso só este passo por 15 minutos.")
+                except Exception as ex:
+                    log(f"pré-corrida: erro {type(ex).__name__}")
             r = app.acomp_passo(e["corridas"], d, e["cache"])
             log(r["msg"])
             if r.get("espera") is None:
