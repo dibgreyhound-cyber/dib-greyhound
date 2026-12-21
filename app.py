@@ -596,6 +596,81 @@ def _aco_resultado(c, data_str):
     return real
 
 
+PRE_JANELA = (2, 30)      # minutos antes da largada em que o coletor guarda o cartão e a Smart View (odds, treinador, Smart View, idade...)
+
+
+def _min_ate_largada(c, data_str):
+    """Minutos até a largada (hora do Reino Unido, como em _aco_devida). None se não for hoje ou se a hora não for legível."""
+    agora = agora_uk()
+    if data_str != agora.strftime("%Y-%m-%d"):
+        return None
+    try:
+        h, m = [int(x) for x in str(c.get("hora", "")).split(":")[:2]]
+    except Exception:
+        return None
+    return h * 60 + m - (agora.hour * 60 + agora.minute)
+
+
+def pre_passo(corridas, data_str, arq, max_n=2, pausa=4.0):
+    """Coletor: antes de cada largada (PRE_JANELA) guarda em `arq` (pre_corrida.json) o que só existe ANTES da corrida: a odd, o treinador,
+    o Topspeed, o form, a idade, o rating e a Smart View. Quando a corrida é analisada (depois da largada), o dib_core junta isso ao CSV.
+    2 pedidos por corrida; no máximo `max_n` corridas por chamada. Devolve {"feitos", "msg", "freio"}; "freio" = o site recusou (580/429)."""
+    try:
+        with open(arq, encoding="utf-8") as f:
+            store = json.load(f)
+    except Exception:
+        store = {}
+    agora_ts = time.time()
+    hoje = agora_uk().date()
+    for k in list(store):                                   # guarda só os últimos 3 dias
+        try:
+            if (hoje - datetime.strptime(str(store[k].get("dia", "")), "%Y-%m-%d").date()).days > 3:
+                del store[k]
+        except Exception:
+            del store[k]
+    devidas = []
+    for c in sorted(corridas, key=lambda x: (x.get("hora", ""), x.get("pista", ""))):
+        mins = _min_ate_largada(c, data_str)
+        if mins is None or not (PRE_JANELA[0] <= mins <= PRE_JANELA[1]) or c.get("feita"):
+            continue
+        e = store.get(str(c["id"])) or {}
+        if e.get("dogs") or e.get("tent", 0) >= 3 or e.get("prox", 0) > agora_ts:
+            continue
+        devidas.append((mins, c))
+    devidas.sort(key=lambda x: x[0])                        # quem larga primeiro vem primeiro
+    feitos, msgs, freio = 0, [], False
+    for mins, c in devidas[:max_n]:
+        rot = f"{c.get('hora', '')} {c.get('pista', '')}"
+        try:
+            dogs = dib_site.pre_corrida_novo(c["id"], data_str, c["slug"], _gt_com(http()))
+            store[str(c["id"])] = {"dia": data_str, "pista": c.get("pista", ""), "hora": c.get("hora", ""), "em": agora_uk().strftime("%Y-%m-%d %H:%M"),
+                                   "dogs": dogs}
+            feitos += 1
+            n_sv = sum(1 for d in dogs.values() if d.get("sv"))
+            n_od = sum(1 for d in dogs.values() if d.get("odds_pre"))
+            msgs.append(f"pré-corrida {rot} (larga em {mins} min): {len(dogs)} galgos, {n_od} com odd, {n_sv} com Smart View")
+        except Exception as ex:
+            e = store.get(str(c["id"])) or {"dia": data_str}
+            e["tent"] = e.get("tent", 0) + 1
+            e["prox"] = agora_ts + 120
+            store[str(c["id"])] = e
+            txt = str(ex)
+            msgs.append(f"pré-corrida {rot}: falhou ({txt[:80]})")
+            if "580" in txt or "429" in txt:
+                freio = True
+                break
+        if feitos < max_n:
+            time.sleep(pausa)
+    try:
+        tmp = arq + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(store, f, ensure_ascii=False)
+        os.replace(tmp, arq)
+    except Exception as ex:
+        msgs.append(f"pré-corrida: não consegui gravar ({type(ex).__name__})")
+    return {"feitos": feitos, "msg": " | ".join(msgs), "freio": freio}
+
+
 def acomp_backfill(dias_min=3, dias_max=12, max_n=1):
     """Completa as posições 4º-6º de corridas antigas. O resultado do site só traz o top 3; as posições dos outros galgos só
     chegam ao Form dos galgos uns 3 dias depois. Volta nessas corridas (1 pedido por corrida, no máx. 4 vezes, 1x por dia),
@@ -1253,7 +1328,8 @@ def grafico_predictor(ds):
         if d.get("nd") or d.get("p_vit") is None:
             fill = ""
         else:
-            w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))   # novo-1t: barra proporcional à chance de vencer (o favorito fecha a barra); a distância em corpos fica como número ao lado
+            w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))   # novo-1t: barra proporcional à chance de vencer (o favorito fecha a barra)
+            w = 100.0 - (100.0 - w) / 2.0      # escala pela metade: a distância de cada barra até a ponta fica 50% menor
             tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer"
             if _dmin is not None and d.get("dist_prov") is not None:
                 tip += f" · {d['dist_prov'] - _dmin:.1f} corpos atrás do provável vencedor"
@@ -1264,16 +1340,13 @@ def grafico_predictor(ds):
                     f"line-height:0;'>{greyhound_svg(t)}</span></div>")
             pct = (f"<span style='color:var(--dib-tx,#14181F);font-size:14px;font-weight:800;min-width:36px;text-align:right'>"
                    f"{d['p_vit']:.0f}%</span>")
-            if d.get("dist_prov") is not None:
-                pct += (f"<span style='color:var(--dib-mute,#6B7686);font-size:11px;font-weight:600;min-width:38px;text-align:right'>"
-                        f"{(0.0 if d['dist_prov'] - _dmin < 0.05 else d['dist_prov'] - _dmin):.1f}</span>".replace(".", ",").replace("0,0", "0"))
         linhas.append(f"<div style='display:flex;align-items:center;gap:6px;margin:4px 0'>{badge_p(t)}"
                       f"<div style='flex:1;height:15px;background:var(--dib-track,#E8ECF2);border-radius:8px;overflow:hidden'>"
                       f"{fill}</div>{pct}</div>")
-    return ("<div style='background:var(--dib-card,#fff);border:1px solid var(--dib-bd,#E3E8EF);box-shadow:var(--dib-sh,none);"
+    return ("<div style='background:var(--dib-card,#fff);border:1px solid var(--dib-acc,#2F6BFF);box-shadow:0 0 0 1px var(--dib-acc,#2F6BFF) inset,var(--dib-sh,none);"
             "border-radius:16px;padding:14px 12px 7px;margin:18px 0 6px;position:relative'>"
             "<div style='position:absolute;top:-1px;left:12px;background:var(--dib-acc,#2F6BFF);color:#fff;font-weight:700;"
-            "font-size:13px;padding:3px 12px;border-radius:0 0 10px 10px'>Predictor · chance de vencer · distância (corpos)</div>"
+            "font-size:13px;padding:3px 12px;border-radius:0 0 10px 10px'>Predictor · chance de vencer</div>"
             "<div style='height:6px'></div>" + "".join(linhas) + "</div>")
 
 
@@ -2342,4 +2415,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
