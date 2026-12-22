@@ -1,4 +1,4 @@
-Última atualização: 2026-12-22 18:39:30 UTC
+Última atualização: 2026-12-22 19:19:45 UTC
 2358 analisadas · 2314 com resultado
 
 16:39:17 2026-12-21: lista de corridas indisponível; tento de novo mais tarde.
@@ -13,6 +13,10 @@
 18:39:28 2026-12-21: lista de corridas indisponível; tento de novo mais tarde.
 18:39:29 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
 18:39:30 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+19:19:33 2026-12-21: lista de corridas indisponível; tento de novo mais tarde.
+19:19:35 2026-12-22: 147 corridas na lista.
+19:19:44 pré-corrida 19:22 Central Park: falhou (cartão sem lista de galgos (runners)) | pré-corrida 19:24 Star Pelaw: falhou (cartão sem lista de galgos (runners))
+19:19:45 Não consegui analisar 11:01 Sheffield (RuntimeError: cartão sem lista de galgos (runners) [app.py:2095 _extrair_para_preparar < app.py:2041 _extrair_cartao < dib_site.py:527 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 
 Últimas respostas do site:
 16:39:17 /racecards/2026-12-21 -> 200
@@ -23,3 +27,8 @@
 17:59:25 /racecards/2026-12-22 -> 200
 18:39:28 /racecards/2026-12-21 -> 200
 18:39:29 /racecards/2026-12-22 -> 200
+19:19:33 /racecards/2026-12-21 -> 200
+19:19:33 /racecards/2026-12-22 -> 200
+19:19:35 /racecards/2026-12-22/central-park/2241836 -> 200
+19:19:40 /racecards/2026-12-22/star-pelaw/2241898 -> 200
+19:19:44 /racecards/2026-12-22/sheffield/2241820 -> 200
