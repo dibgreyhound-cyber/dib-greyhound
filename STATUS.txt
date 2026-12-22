@@ -1,4 +1,4 @@
-Última atualização: 2026-12-22 23:37:19 UTC
+Última atualização: 2026-12-22 23:37:21 UTC
 2358 analisadas · 2314 com resultado
 
 22:57:15 2026-12-21: lista de corridas indisponível; tento de novo mais tarde.
@@ -6,6 +6,7 @@
 22:57:16 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 23:37:19 2026-12-21: lista de corridas indisponível; tento de novo mais tarde.
 23:37:19 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
+23:37:21 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
 22:57:15 /racecards/2026-12-21 -> 200
