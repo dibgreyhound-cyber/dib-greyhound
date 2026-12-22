@@ -220,6 +220,64 @@ def _data_iso(s):
 
 
 # ---------------------------------------------------------------- lista do dia
+def _achar_corridas(h, data_str):
+    """Procura corridas numa página: links <a> (formato antigo) e, se não achar, qualquer endereço /racecards|results/DATA/pista/ID
+    no texto bruto (inclusive dentro de JSON, com barras escapadas), pegando a hora mais próxima."""
+    achados = {}
+    dt = re.escape(data_str)
+    for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", h, re.S):
+        attrs, inner = m.group(1), m.group(2)
+        mh = re.search(r"href=[\"']/?(racecards|results)/%s/([a-z0-9-]+)/(\d+)" % dt, attrs)
+        if not mh:
+            continue
+        kind, slug, rid = mh.group(1), mh.group(2), mh.group(3)
+        al = re.search(r'aria-label="([^"]*)"', attrs)
+        hora = _hhmm(al.group(1)) if al else None
+        if not hora:
+            hora = _hhmm(re.sub(r"<[^>]+>", " ", inner))
+        if not hora:
+            continue
+        e = achados.setdefault(rid, {"id": rid, "hora": hora, "slug": slug, "feita": kind == "results"})
+        if kind == "results":
+            e["feita"] = True
+    if achados:
+        return achados
+    bruto = h.replace("\\/", "/").replace("\\u002F", "/")
+    for m in re.finditer(r"(racecards|results)/%s/([a-z0-9-]+)/(\d{5,9})" % dt, bruto):
+        kind, slug, rid = m.group(1), m.group(2), m.group(3)
+        if rid in achados:
+            achados[rid]["feita"] = achados[rid]["feita"] or kind == "results"
+            continue
+        ini = max(0, m.start() - 260)
+        trecho = bruto[ini:m.end() + 260]
+        hh = re.findall(r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)", trecho)
+        if not hh:
+            continue
+        # a hora mais perto do endereço
+        melhor = None
+        for mm in re.finditer(r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)", trecho):
+            dist = abs(mm.start() - (m.start() - ini))
+            if melhor is None or dist < melhor[0]:
+                melhor = (dist, f"{int(mm.group(1)):02d}:{mm.group(2)}")
+        achados[rid] = {"id": rid, "hora": melhor[1], "slug": slug, "feita": kind == "results"}
+    return achados
+
+
+def _diag_pagina(h, data_str, url):
+    """O que a página devolveu, para o diagnóstico quando não acha nenhuma corrida."""
+    tit = re.search(r"(?is)<title[^>]*>(.*?)</title>", h or "")
+    txt = texto(h)
+    bruto = (h or "").replace("\\/", "/")
+    return {"endereco": url.replace(BASE, ""), "tamanho": len(h or ""),
+            "titulo": _html.unescape(tit.group(1)).strip()[:120] if tit else "",
+            "links_racecards_da_data": len(re.findall(r"racecards/%s/" % re.escape(data_str), bruto)),
+            "links_racecards_qualquer_data": len(re.findall(r"racecards/\d{4}-\d{2}-\d{2}/", bruto)),
+            "links_results_da_data": len(re.findall(r"results/%s/" % re.escape(data_str), bruto)),
+            "datas_nos_links": sorted(set(re.findall(r"racecards/(\d{4}-\d{2}-\d{2})/", bruto)))[:6],
+            "parece_bloqueio": bool(re.search(r"(?i)just a moment|cf-chl|captcha|access denied|enable javascript|attention required", h or "")),
+            "texto_inicio": txt[:500]}
+
+
 def lista_dia(data_str, get):
     """Retorna (corridas, tentativas, primeira) no mesmo formato do buscar_lista antigo.
     corrida = {id, hora, pista, num, grade, dist, clip, tid, slug, feita}. grade/dist vêm depois (completar_meta)."""
@@ -233,22 +291,25 @@ def lista_dia(data_str, get):
     nomes = {}
     for m in re.finditer(r'href="/racecards/%s/([a-z0-9-]+)"[^>]*>\s*([^<]{2,40}?)\s*</a>' % re.escape(data_str), h):
         nomes.setdefault(m.group(1), _html.unescape(m.group(2)).strip())
-    achados = {}
-    for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", h, re.S):
-        attrs, inner = m.group(1), m.group(2)
-        mh = re.search(r'href="/(racecards|results)/%s/([a-z0-9-]+)/(\d+)"' % re.escape(data_str), attrs)
-        if not mh:
-            continue
-        kind, slug, rid = mh.group(1), mh.group(2), mh.group(3)
-        al = re.search(r'aria-label="([^"]*)"', attrs)
-        hora = _hhmm(al.group(1)) if al else None
-        if not hora:
-            hora = _hhmm(re.sub(r"<[^>]+>", " ", inner))
-        if not hora:
-            continue
-        e = achados.setdefault(rid, {"id": rid, "hora": hora, "slug": slug, "feita": kind == "results"})
-        if kind == "results":
-            e["feita"] = True
+    achados = _achar_corridas(h, data_str)
+    diag = None
+    if not achados:        # outras páginas que costumam listar as corridas do dia
+        diag = [_diag_pagina(h, data_str, url)]
+        for extra in (f"{BASE}/results/{data_str}", f"{BASE}/racecards"):
+            try:
+                r2 = get(extra)
+            except Exception:
+                r2 = None
+            if r2 is None or r2.status_code != 200:
+                diag.append({"endereco": extra.replace(BASE, ""), "status": (r2.status_code if r2 is not None else "Erro")})
+                continue
+            h2 = r2.text or ""
+            for m in re.finditer(r'href="/(?:racecards|results)/%s/([a-z0-9-]+)"[^>]*>\s*([^<]{2,40}?)\s*</a>' % re.escape(data_str), h2):
+                nomes.setdefault(m.group(1), _html.unescape(m.group(2)).strip())
+            a2 = _achar_corridas(h2, data_str)
+            diag.append(_diag_pagina(h2, data_str, extra) | {"achados": len(a2)})
+            for k, v in a2.items():
+                achados.setdefault(k, v)
     por_pista = {}
     for e in achados.values():
         por_pista.setdefault(e["slug"], []).append(e)
@@ -262,6 +323,8 @@ def lista_dia(data_str, get):
     for _c in corridas:
         PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())     # ensina nomes completos de pistas novas
     tent[0]["Achados"] = len(corridas)
+    if not corridas and diag:
+        return corridas, tent, {"corridas": 0, "pistas": 0, "diagnostico": diag}
     return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista)}
 
 
