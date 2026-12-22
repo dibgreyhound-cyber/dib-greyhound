@@ -1,11 +1,6 @@
-Última atualização: 2026-12-22 01:15:18 UTC
+Última atualização: 2026-12-22 01:16:24 UTC
 2358 analisadas · 2314 com resultado
 
-00:35:53 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-00:35:55 15:57 Monmore: analisada (remarks ainda não publicados; 6 posições)
-00:37:11 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
-00:37:13 15:59 Doncaster: analisada (remarks ainda não publicados; 5 posições)
-00:38:29 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 00:38:31 16:16 Monmore: analisada (remarks ainda não publicados; 6 posições)
 00:39:48 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 00:39:50 20:19 Nottingham: analisada; resultado ainda não liberado (tento de novo em 5 min).
@@ -61,10 +56,13 @@
 01:12:44 21:16 Towcester: analisada (remarks ainda não publicados; 5 posições)
 01:14:01 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
 01:14:03 21:26 Harlow: analisada (remarks ainda não publicados; 5 posições)
+01:15:22 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+01:15:22 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+01:16:23 2026-12-20: lista de corridas indisponível; tento de novo mais tarde.
+01:16:23 1 corrida(s) esperando o site liberar o resultado ou a nova tentativa.
+01:16:23 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-00:59:31 /racecards/2026-12-20 -> 200
-00:59:32 /results/2026-12-21/nottingham/2241655 -> 200
 01:00:50 /racecards/2026-12-20 -> 200
 01:00:51 /results/2026-12-21/towcester/2241724 -> 200
 01:02:09 /racecards/2026-12-20 -> 200
@@ -88,3 +86,5 @@
 01:12:43 /results/2026-12-21/towcester/2241728 -> 200
 01:14:01 /racecards/2026-12-20 -> 200
 01:14:02 /results/2026-12-21/harlow/2241554 -> 200
+01:15:22 /racecards/2026-12-20 -> 200
+01:16:23 /racecards/2026-12-20 -> 200
