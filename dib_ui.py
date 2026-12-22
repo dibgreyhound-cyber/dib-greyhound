@@ -80,6 +80,9 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-num .v{font-size:1.75rem;font-weight:800;line-height:1;color:var(--dib-tx)}
 .dib-num .v.acc{color:var(--dib-acc)}
 .dib-top .dib-num .l{font-size:0.65rem;letter-spacing:.3px;line-height:1.15}
+.dib-top .dib-chips{flex-wrap:nowrap;gap:4px;margin-top:8px}
+.dib-top .dib-chip{font-size:0.66rem;padding:2px 7px;gap:3px;white-space:nowrap;flex:0 1 auto;min-width:0}
+.dib-num .v sup{font-size:0.6em}
 .dib-num .l{font-size:0.784rem;text-transform:uppercase;letter-spacing:.6px;color:var(--dib-mute);margin-top:4px}
 .dib-bar{height:9px;border-radius:999px;background:var(--dib-track);overflow:hidden}
 .dib-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--dib-acc),var(--dib-acc2))}
@@ -283,8 +286,11 @@ def _medalha(i):
 
 def cards_top3(rank, badge, n=None):
     mx = max([d.get("p_vit") or 0.0 for d in rank] + [1.0])
-    _ms = [d.get("msplit") for d in rank if d.get("name") != "vacant" and d.get("msplit") is not None]
     cards = []
+    def _vr(d, k):    # valor com a posição na corrida sobrescrita (¹ = menor … ⁶ = maior), como na Planilha de Projeção
+        v = d.get(k)
+        r = ((d.get("rk") or {}).get(k) or (None,))[0]
+        return _fmt(v, 2) + (_SUP.get(r, "") if (v is not None and r) else "")
     for i, d in enumerate(rank[:n] if n else rank, 1):
         pv = d.get("p_vit")
         w = 0 if pv is None else max(4.0, min(100.0, pv / mx * 100.0))
@@ -292,19 +298,18 @@ def cards_top3(rank, badge, n=None):
         chips = [_perfil_chip(d), chip(f"Conf. {d.get('conf', 0):.0f}%", "mute"), chip(f"Cat {_fmt(d.get('cat'))}", "mute")]
         if d.get("rec") is not None:
             chips.append(chip(f"Recup. {d['rec']:+.0f}%", "ok" if d["rec"] >= 0 else "bad"))
-        if d.get("msplit") is not None and d.get("name") != "vacant":
-            _rk_ms = 1 + sum(1 for x in _ms if x < d["msplit"] - 1e-9)      # posição da Média Split na corrida (menor = melhor; empate divide a posição)
-            if _rk_ms <= 3:
-                chips.append(chip(f"Top {_rk_ms} Split", "ok"))
+        _rk_ms = ((d.get("rk") or {}).get("msplit") or (None,))[0]          # posição da Média Split na corrida (1 = menor; mesmo critério da planilha)
+        if _rk_ms and _rk_ms <= 3 and d.get("name") != "vacant":
+            chips.append(chip(f"Top {_rk_ms} Split", "ok"))
         cards.append(
             f"<div class='dib-card dib-top p{i}'><div class='rk'>{i}º</div>"
             f"<div class='dib-name'>{_medalha(i)}{badge(d['trap'])}<span>{dib.nome_marcado(d)}</span></div>"
             f"<div class='dib-brt'>{_e(brt) if brt else '&nbsp;'}</div>"
             f"<div class='dib-nums'><div class='dib-num'><div class='v acc'>{_fmt(pv, 0, '%')}</div><div class='l'>chance de vencer</div></div>"
             f"<div class='dib-num'><div class='v'>{dib._fmt_ov(d['overall'])}</div><div class='l'>Overall (pts)</div></div>"
-            f"<div class='dib-num'><div class='v'>{_fmt(d.get('msplit'), 2)}</div><div class='l'>Média Split</div></div>"
-            f"<div class='dib-num'><div class='v'>{_fmt(d.get('mtime'), 2)}</div><div class='l'>Média Time</div></div>"
-            f"<div class='dib-num'><div class='v'>{_fmt(d.get('tadj'), 2)}</div><div class='l'>Tadj</div></div></div>"
+            f"<div class='dib-num'><div class='v'>{_vr(d, 'msplit')}</div><div class='l'>Média Split</div></div>"
+            f"<div class='dib-num'><div class='v'>{_vr(d, 'mtime')}</div><div class='l'>Média Time</div></div>"
+            f"<div class='dib-num'><div class='v'>{_vr(d, 'tadj')}</div><div class='l'>Tadj</div></div></div>"
             f"<div class='dib-bar'><i style='width:{w:.0f}%'></i></div>"
             f"<div class='dib-chips'>{''.join(chips)}</div></div>")
     return secao("GALGOS", f"{len(rank)} na corrida · ordem de classificação") + f"<div class='dib-grid'>{''.join(cards)}</div>"
@@ -409,6 +414,9 @@ def cards_avb(lista, badge, taxa=None):
         if fl.get("princ"):
             _selo += "<span class='dib-chip ok'>Cons. top 3</span>"
         _ctv, _rcv = V.get("cons_time"), V.get("rec")   # valores do VENCEDOR, antes do "à frente"
+        _rkv = ((V.get("rk") or {}).get("msplit") or (None,))[0]
+        if _rkv and _rkv <= 3:
+            _selo += f"<span class='dib-chip ok'>Top {_rkv} Split</span>"
         _selo += f"<span class='dib-chip'>Cons. Time {_fmt(_ctv, 2)}</span><span class='dib-chip'>Recup. {('-' if _rcv is None else f'{_rcv:+.0f}%')}</span>"
         _selo += ("<span class='dib-chip ok'>à frente</span>" if fl.get("c_larg") else "<span class='dib-chip mute'>à frente ✗</span>")
         if p_t is not None:
@@ -427,8 +435,8 @@ def cards_avb(lista, badge, taxa=None):
             if abs(x) < 0.5 * 10 ** (-nd):
                 return f"<span class='dib-chip mute'>{rot}{0:.{nd}f}{suf}</span>"
             return f"<span class='dib-chip {'ok' if x > 0 else 'bad'}'>{rot}{x:+.{nd}f}{suf}</span>"
-        _difs = "".join((_dif("Overall", "overall", 0, True), _dif("Categoria", "cat", 1, True), _dif("Melhor Time", "time", 2, False),
-                         _dif("Média Time", "mtime", 2, False), _dif("Tadj", "tadj", 2, False), _dif("Cons. Time", "cons_time", 2, False),
+        _difs = "".join((_dif("Overall", "overall", 0, True), _dif("Tadj", "tadj", 2, False), _dif("Melhor Time", "time", 2, False),
+                         _dif("Média Time", "mtime", 2, False), _dif("Categoria", "cat", 1, True), _dif("Cons. Time", "cons_time", 2, False),
                          _dif("Média Split", "msplit", 2, False), _dif("Recup.", "rec", 0, True, "%"), _dif("", "dist_prov", 1, False)))   # Corpos = distância provável do D menos a do V (positivo = V chega na frente)
         _selo += f"<div class='dib-difs'><div class='dib-difl'>Vantagem do vencedor (positivo = V melhor)</div>{_difs}</div>"
         _minh = 34
