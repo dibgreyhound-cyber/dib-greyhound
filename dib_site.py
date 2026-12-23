@@ -1,14 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v12.1 (Decodo Web Data API).
+"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v12.2 (Decodo Web Data API).
 
-Usa a Web Data API da Decodo (proxy residencial + render JS) para todas as chamadas ao
-Racing Post. Sem Playwright, sem Chromium, sem ScraperAPI.
-
-A chave é lida de (nesta ordem):
-  1) Streamlit Secrets: st.secrets["DECODO_API_KEY"];
-  2) variável de ambiente DECODO_API_KEY;
-  3) arquivo local .decodo_key;
-  4) fallback fixo (para teste imediato no Streamlit Cloud).
+Usa a Web Data API da Decodo (proxy residencial + render JS) para as chamadas ao Racing Post.
+Sem Playwright/Chromium. Nao faz chamadas extras por pista para evitar timeout no Streamlit Cloud.
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
@@ -27,7 +21,6 @@ _CHAVE_FALLBACK = "4dd04f64978897cae957edb049c65356ee84e093add48f164c3fc44086051
 
 
 def _ler_decodo_key():
-    # 1) Streamlit Secrets
     try:
         import streamlit as _st
         k = str(_st.secrets.get("DECODO_API_KEY", "") or "").strip()
@@ -35,11 +28,9 @@ def _ler_decodo_key():
             return k
     except Exception:
         pass
-    # 2) variável de ambiente
     k = (_os.environ.get("DECODO_API_KEY") or "").strip()
     if k:
         return k
-    # 3) arquivo local .decodo_key
     base = _os.path.dirname(_os.path.abspath(__file__))
     for p in (
         _os.path.join(base, ".decodo_key"),
@@ -53,7 +44,6 @@ def _ler_decodo_key():
                     return t
         except Exception:
             pass
-    # 4) fallback para teste imediato no Streamlit Cloud
     return _CHAVE_FALLBACK
 
 _DECODO_KEY = _ler_decodo_key()
@@ -61,12 +51,12 @@ FASTLY_STATUS = {
     "ok": bool(_DECODO_KEY),
     "cookies": 0,
     "ts": time.time(),
-    "erro": "" if _DECODO_KEY else "DECODO_API_KEY ausente (st.secrets / .decodo_key)",
+    "erro": "" if _DECODO_KEY else "DECODO_API_KEY ausente",
     "pw_path": "decodo",
     "mode": "decodo-webdata",
 }
 
-_SEM_DECODO = threading.Semaphore(3)
+_SEM_DECODO = threading.Semaphore(2)
 
 
 class _Resp:
@@ -131,7 +121,6 @@ def _wrap_get(get=None):
     return _DecodoGet(get)
 
 
-# ---------------------------------------------------------------- utilidades
 def texto(h):
     h = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h or "")
     h = re.sub(r"(?s)<[^>]+>", " ", h)
@@ -305,7 +294,6 @@ def _data_iso(s):
     return ""
 
 
-# ---------------------------------------------------------------- lista do dia
 def _achar_corridas(h, data_str):
     achados = {}
     dt = re.escape(data_str)
@@ -392,7 +380,20 @@ def lista_dia(data_str, get):
             corridas.append({"id": e["id"], "hora": e["hora"], "pista": nomes.get(slug) or slug.replace("-", " ").title(),
                              "num": str(i), "grade": "", "dist": 0, "clip": "", "tid": "", "slug": slug, "feita": e["feita"]})
     corridas.sort(key=lambda c: (c["hora"], c["pista"]))
-    for _c in corridas: PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
+    # tenta enriquecer grade/dist do payload da pagina do dia (sem chamadas extras)
+    try:
+        pl = payload(h)
+        for c in corridas:
+            md = _meta_do_payload(pl, c["id"])
+            if md:
+                if md.get("grade"): c["grade"] = md["grade"]
+                if md.get("dist"): c["dist"] = md["dist"]
+    except Exception:
+        pass
+    for _c in corridas:
+        if not _c.get("grade"):
+            _c["grade"] = "?"
+        PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
     tent[0]["Achados"] = len(corridas)
     if not corridas and diag:
         if diag and isinstance(diag[0], dict): diag[0]["fastly"] = dict(FASTLY_STATUS)
@@ -411,14 +412,15 @@ def meta_do_texto(t):
 
 def _meta_do_payload(p, race_id=None):
     if not p: return None
+    if race_id:
+        m = re.search(r'"raceId"\s*:\s*"?%s"?[^{}]{0,1200}?"(?:grade|raceGrade|raceClass)"\s*:\s*"([^"]+)"' % re.escape(str(race_id)), p, re.I)
+        md = re.search(r'"raceId"\s*:\s*"?%s"?[^{}]{0,1200}?"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})' % re.escape(str(race_id)), p, re.I)
+        if m or md:
+            return {"grade": (m.group(1).strip().upper() if m else ""), "dist": (int(md.group(1)) if md else 0)}
     m = re.search(r'"raceClass"\s*:\s*"([^"]+)"[^{}]{0,600}?"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})', p, re.I)
     if m: return {"grade": m.group(1).strip().upper(), "dist": int(m.group(2))}
     m = re.search(r'"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})[^{}]{0,600}?"raceClass"\s*:\s*"([^"]+)"', p, re.I)
     if m: return {"grade": m.group(2).strip().upper(), "dist": int(m.group(1))}
-    if race_id:
-        m = re.search(r'"raceId"\s*:\s*"?%s"?[^{}]{0,1200}?"(?:grade|raceGrade|raceClass)"\s*:\s*"([^"]+)"' % re.escape(str(race_id)), p, re.I)
-        md = re.search(r'"raceId"\s*:\s*"?%s"?[^{}]{0,1200}?"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})' % re.escape(str(race_id)), p, re.I)
-        if m or md: return {"grade": (m.group(1).strip().upper() if m else ""), "dist": (int(md.group(1)) if md else 0)}
     return None
 
 
@@ -439,40 +441,16 @@ def texto_reuniao(data_str, slug, get, ttl=300):
 
 
 def completar_meta_pista(corridas, data_str, slug, get):
-    get = _wrap_get(get)
-    r = get(f"{BASE}/racecards/{data_str}/{slug}")
-    if r is None or r.status_code != 200: return 0
-    raw = r.text or ""
-    t = texto(raw); pl = payload(raw); tp = texto(pl); n = 0
-    por_hora = {c["hora"]: c for c in corridas if c.get("slug") == slug}
-    for fonte in (t, tp):
-        if not fonte: continue
-        for m in re.finditer(r"(\d{1,2}:\d{2})\b(.{0,180}?)Grade\s+([A-Za-z0-9]+)(.{0,100}?)(\d{3,4})\s*m\b", fonte, re.I):
-            c = por_hora.get(_hhmm(m.group(1)))
-            if c and not c["grade"]:
-                c["grade"], c["dist"] = m.group(3).upper(), int(m.group(5)); n += 1
-    if n == 0 and pl:
-        for m in re.finditer(r'"startsAt"\s*:\s*"[^"]*?(\d{2}:\d{2})[^"]*"', pl):
-            h = _hhmm(m.group(1)); ini = max(0, m.start() - 500); fim = min(len(pl), m.end() + 2500)
-            bloco = pl[ini:fim]
-            mg = re.search(r'"raceClass"\s*:\s*"([^"]+)"', bloco, re.I) or re.search(r'"(?:grade|raceGrade)"\s*:\s*"([^"]+)"', bloco, re.I)
-            md = re.search(r'"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})', bloco, re.I)
-            c = por_hora.get(h)
-            if c and not c["grade"] and (mg or md):
-                if mg: c["grade"] = mg.group(1).strip().upper()
-                if md: c["dist"] = int(md.group(1))
-                n += 1
-    if n == 0:
-        md = _meta_do_payload(pl)
-        if md:
-            for c in por_hora.values():
-                if not c["grade"]:
-                    c["grade"] = md.get("grade", ""); c["dist"] = md.get("dist", 0); n += 1
-    _CACHE_REUNIAO[(data_str, slug)] = (time.time(), t + " \n " + tp)
+    # IMPORTANTE: nao chamar a Decodo aqui (evita timeout no Streamlit Cloud e gasto de creditos).
+    n = 0
+    for c in corridas:
+        if c.get("slug") == slug and not c.get("grade"):
+            c["grade"] = "?"
+            c["dist"] = c.get("dist") or 0
+            n += 1
     return n
 
 
-# ---------------------------------------------------------------- Post Pick
 _CACHE_PP = {}
 
 
@@ -493,7 +471,6 @@ def post_pick_pista(data_str, slug, get, ttl=300):
     return out
 
 
-# ---------------------------------------------------------------- ficha do galgo
 _CACHE_FICHA = {}
 
 
@@ -595,7 +572,6 @@ def ficha_do_galgo(dog_id, slug, get, ttl=900, dist_ref=None):
     return runs
 
 
-# ---------------------------------------------------------------- Smart View
 _SV_CATS = {"ability": "hab", "course": "curso", "distance": "dist", "early pace": "pace", "form": "form", "profit": "profit", "trainer": "trainer", "trap": "trap"}
 _RE_SV_SCORE = re.compile(r'aria-label="Smart View Score:\s*(\d+)\s*,\s*([^"]*)"')
 _RE_SV_NOME = re.compile(r"(?<![\d.])([1-6])\s+([A-Z][^<>]{1,60}?)\s+T:\s")
@@ -635,7 +611,6 @@ def smart_view_novo(race_id, r_date, slug, get):
     except Exception: return {}
 
 
-# ---------------------------------------------------------------- cartão
 def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     get = _wrap_get(get)
     r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
@@ -712,7 +687,6 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     return out, {"r_date": r_date, "raw_first": runners[0]}, meta_info
 
 
-# ---------------------------------------------------------------- pré-corrida
 def pre_corrida_novo(race_id, r_date, slug, get):
     get = _wrap_get(get)
     r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
@@ -742,7 +716,6 @@ def pre_corrida_novo(race_id, r_date, slug, get):
     return out
 
 
-# ---------------------------------------------------------------- resultado
 _RE_LINHA = re.compile(
     r"^(\d{1,2})(?:st|nd|rd|th)\s+([1-6])\s+(.+?)\s+((?:\d+/\d+|\d+\.\d+|evens?|evs)[A-Za-z]{0,2})\s+(?:(\S+)\s+)?(\d{2}\.\d{2})\s+(\d\.\d{2})\s*(.*)$",
     re.I)
@@ -785,7 +758,6 @@ def resultado_novo(race_id, r_date, slug, get):
     return ler_resultado(h), "ok"
 
 
-# ---------------------------------------------------------------- replay
 def replay_novo(race_id, get):
     get = _wrap_get(get)
     r = get(f"{BASE}/api/replay/{race_id}")
