@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v6.
+"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v7.
 
-Todas as requisições a greyhoundbet.racingpost.com são feitas com fetch() dentro
-do Chromium do Playwright (mesmos cookies, TLS e contexto de navegador que
-resolveram o desafio do Fastly). O curl_cffi não é mais usado para o site.
+Ajustes 2026-12-23 (v7):
+  - Corrige travamento: se o Chromium falhar, a fila é drenada e devolve erro na hora.
+  - Usa fetch() dentro do Chromium liberado para todas as URLs do site.
+  - Detecta sozinho a pasta dos browsers do Playwright.
 """
 import os as _os
 
@@ -64,11 +65,11 @@ def _is_challenge_text(txt):
 
 
 class _BrowserWorker:
-    """Thread única que mantém o Chromium aberto e executa fetch() na origem do site."""
     def __init__(self):
         self._q = queue.Queue()
         self._started = False
         self._lock = threading.Lock()
+        self._last_fail = 0.0
 
     def start(self):
         with self._lock:
@@ -78,18 +79,31 @@ class _BrowserWorker:
             t = threading.Thread(target=self._run, daemon=True, name="dib_playwright_worker")
             t.start()
 
-    def fetch(self, url, timeout=60):
+    def _drain(self, status=0):
+        while True:
+            try:
+                item = self._q.get_nowait()
+            except queue.Empty:
+                break
+            if item:
+                _, ev, holder = item
+                holder["resp"] = _Resp(status, "")
+                ev.set()
+
+    def fetch(self, url, timeout=30):
+        if time.time() - self._last_fail < 5.0:
+            return _Resp(0, "")
         self.start()
         ev = threading.Event()
         holder = {}
         self._q.put((url, ev, holder))
-        if not ev.wait(timeout=timeout + 40):
+        if not ev.wait(timeout=timeout + 15):
             return _Resp(0, "")
         return holder.get("resp") or _Resp(0, "")
 
     def _bootstrap(self, page, ctx):
-        page.goto(BASE + "/racecards", wait_until="domcontentloaded", timeout=45000)
-        for _ in range(60):
+        page.goto(BASE + "/racecards", wait_until="domcontentloaded", timeout=25000)
+        for _ in range(30):
             try:
                 tit = (page.title() or "").lower()
                 txt = (page.content() or "")[:3000].lower()
@@ -98,7 +112,7 @@ class _BrowserWorker:
             except Exception:
                 pass
             time.sleep(0.5)
-        time.sleep(1.0)
+        time.sleep(0.8)
         try:
             ck = ctx.cookies()
             FASTLY_STATUS.update({"ok": True, "cookies": len(ck), "ts": time.time(), "erro": "", "pw_path": _PW_PATH})
@@ -110,6 +124,7 @@ class _BrowserWorker:
             from playwright.sync_api import sync_playwright
         except Exception as e:
             FASTLY_STATUS.update({"ok": False, "erro": f"import playwright: {e}"})
+            self._drain(0)
             return
         js_fetch = """async (u) => {
             try {
@@ -169,6 +184,8 @@ class _BrowserWorker:
                             ev.set()
             except Exception as e:
                 FASTLY_STATUS.update({"ok": False, "erro": f"worker: {type(e).__name__}: {e}", "ts": time.time()})
+                self._last_fail = time.time()
+                self._drain(0)
                 time.sleep(2.0)
 
 
@@ -181,7 +198,7 @@ class _FastlyGet:
         self.orig = orig
     def __call__(self, url, **kw):
         if url.startswith(BASE):
-            r = _BW.fetch(url, timeout=kw.get("timeout", 60))
+            r = _BW.fetch(url, timeout=kw.get("timeout", 30))
             if r is not None and r.status_code not in (0, None):
                 return r
             try:
