@@ -1,39 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v10.
+"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v11 limpo.
 
-Usa Chromium COMPLETO (channel='chromium', new headless) com stealth para resolver o desafio
-do Fastly e faz fetch() dentro da própria página autenticada. Não precisa de ScraperAPI nem chave.
+- Sem ScraperAPI / sem chaves.
+- Encontra o Chromium completo (binario 'chrome') em qualquer pasta do Codespace/appuser.
+- Lanca com --headless=new via executable_path (evita o chrome-headless-shell que o Fastly detecta).
+- Faz fetch() dentro da propria pagina ja autenticada no Fastly.
 """
 import os as _os
 import glob as _glob
-
-def _detectar_pw():
-    cands = []
-    try:
-        cands.append(_os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or "")
-    except Exception:
-        pass
-    cands += [
-        _os.path.expanduser("~/.cache/ms-playwright"),
-        "/home/vscode/.cache/ms-playwright",
-        "/home/appuser/.cache/ms-playwright",
-        "/home/codespace/.cache/ms-playwright",
-        "/ms-playwright",
-    ]
-    for c in cands:
-        if not c:
-            continue
-        try:
-            if _os.path.isdir(c) and any(n.startswith("chromium") for n in _os.listdir(c)):
-                return c
-        except Exception:
-            continue
-    return ""
-
-_PW_PATH = _detectar_pw()
-if _PW_PATH:
-    _os.environ["PLAYWRIGHT_BROWSERS_PATH"] = _PW_PATH
-
 from concurrent.futures import ThreadPoolExecutor
 import re, json, time, html as _html, threading, queue
 from datetime import datetime
@@ -45,7 +19,7 @@ _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec
 
 _UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-FASTLY_STATUS = {"ok": False, "cookies": 0, "ts": time.time(), "erro": "", "pw_path": _PW_PATH, "mode": "chromium-full"}
+FASTLY_STATUS = {"ok": False, "cookies": 0, "ts": time.time(), "erro": "", "pw_path": "", "mode": "chromium-new-headless", "chrome_exe": ""}
 
 
 class _Resp:
@@ -54,7 +28,6 @@ class _Resp:
         self.text = text or ""
         self.content = self.text.encode("utf-8", "ignore")
         self.headers = {}
-
     def json(self):
         return json.loads(self.text)
 
@@ -90,27 +63,72 @@ _JS_FETCH = """async (u) => {
 }"""
 
 
+def _achar_chrome_exe():
+    bases = []
+    env_pw = _os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
+    if env_pw:
+        bases.append(env_pw)
+    bases += [
+        _os.path.expanduser("~/.cache/ms-playwright"),
+        "/home/vscode/.cache/ms-playwright",
+        "/home/codespace/.cache/ms-playwright",
+        "/home/appuser/.cache/ms-playwright",
+        "/root/.cache/ms-playwright",
+        "/tmp/pw",
+        "/tmp/ms-playwright",
+        "/ms-playwright",
+    ]
+    vistos = set()
+    for b in bases:
+        if not b or b in vistos or not _os.path.isdir(b):
+            continue
+        vistos.add(b)
+        for root, dirs, files in _os.walk(b):
+            if "chrome" in files and ("chrome-linux" in root or "chrome-linux64" in root):
+                p = _os.path.join(root, "chrome")
+                if _os.access(p, _os.X_OK):
+                    return p
+    for b in bases:
+        if not b or not _os.path.isdir(b):
+            continue
+        for root, dirs, files in _os.walk(b):
+            if "chrome-headless-shell" in files:
+                p = _os.path.join(root, "chrome-headless-shell")
+                if _os.access(p, _os.X_OK):
+                    return p
+    return ""
+
+
 def _launch_full_chromium(pw):
+    exe = _achar_chrome_exe()
+    FASTLY_STATUS["chrome_exe"] = exe
+    FASTLY_STATUS["pw_path"] = exe
     args = [
         "--no-sandbox",
         "--disable-dev-shm-usage",
         "--disable-blink-features=AutomationControlled",
         "--window-size=1366,768",
         "--disable-features=IsolateOrigins,site-per-process",
+        "--disable-gpu",
     ]
+    if exe and "chrome-headless-shell" not in exe:
+        try:
+            return pw.chromium.launch(headless=False, executable_path=exe, args=args + ["--headless=new"])
+        except Exception as e1:
+            FASTLY_STATUS["try1"] = f"{type(e1).__name__}: {e1}"[:200]
+        try:
+            return pw.chromium.launch(headless=True, executable_path=exe, args=args)
+        except Exception as e2:
+            FASTLY_STATUS["try2"] = f"{type(e2).__name__}: {e2}"[:200]
+    elif exe:
+        try:
+            return pw.chromium.launch(headless=True, executable_path=exe, args=args)
+        except Exception as e3:
+            FASTLY_STATUS["try3"] = f"{type(e3).__name__}: {e3}"[:200]
     try:
         return pw.chromium.launch(headless=True, channel="chromium", args=args)
-    except Exception:
-        pass
-    padrões = []
-    if _PW_PATH:
-        padrões += _glob.glob(_os.path.join(_PW_PATH, "chromium-*", "chrome-linux", "chrome"))
-        padrões += _glob.glob(_os.path.join(_PW_PATH, "chromium-*", "chrome-linux64", "chrome"))
-    for p in padrões:
-        try:
-            return pw.chromium.launch(headless=True, executable_path=p, args=args)
-        except Exception:
-            continue
+    except Exception as e4:
+        FASTLY_STATUS["try4"] = f"{type(e4).__name__}: {e4}"[:200]
     return pw.chromium.launch(headless=True, args=args)
 
 
@@ -188,9 +206,7 @@ class _BrowserWorker:
                 "ok": ok,
                 "cookies": len(ck),
                 "ts": time.time(),
-                "erro": "" if ok else "desafio Fastly nao resolvido (titulo/body ainda com Client Challenge)",
-                "pw_path": _PW_PATH,
-                "mode": "chromium-full",
+                "erro": "" if ok else "desafio Fastly nao resolvido (Client Challenge)",
             })
         except Exception as e:
             FASTLY_STATUS.update({"ok": ok, "erro": f"cookies: {e}", "ts": time.time()})
@@ -224,16 +240,12 @@ class _BrowserWorker:
                         try:
                             item = self._q.get(timeout=600)
                         except queue.Empty:
-                            try:
-                                browser.close()
-                            except Exception:
-                                pass
+                            try: browser.close()
+                            except Exception: pass
                             break
                         if item is None:
-                            try:
-                                browser.close()
-                            except Exception:
-                                pass
+                            try: browser.close()
+                            except Exception: pass
                             return
                         url, ev, holder = item
                         try:
@@ -264,16 +276,11 @@ _BW = _BrowserWorker()
 
 class _FastlyGet:
     _is_fastly_wrapped = True
-
     def __init__(self, orig):
         self.orig = orig
-
     def __call__(self, url, **kw):
         if url.startswith(BASE):
-            r = _BW.fetch(url, timeout=kw.get("timeout", 45))
-            if r is not None and r.status_code not in (0, None):
-                return r
-            return r
+            return _BW.fetch(url, timeout=kw.get("timeout", 45))
         return self.orig(url, **kw) if self.orig else _Resp(0, "")
 
 
@@ -294,23 +301,18 @@ def payload(h):
     partes = []
     for m in re.finditer(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', h or "", re.S):
         raw = m.group(1)
-        try:
-            partes.append(json.loads('"' + raw + '"'))
+        try: partes.append(json.loads('"' + raw + '"'))
         except Exception:
-            try:
-                partes.append(raw.encode("utf-8", "ignore").decode("unicode_escape"))
-            except Exception:
-                pass
+            try: partes.append(raw.encode("utf-8", "ignore").decode("unicode_escape"))
+            except Exception: pass
     m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', h or "", re.S)
-    if m:
-        partes.append(m.group(1))
+    if m: partes.append(m.group(1))
     return "".join(partes)
 
 
 def array_apos(p, chave, inicio=0):
     m = re.search(r'"%s"\s*:\s*\[' % re.escape(chave), p[inicio:])
-    if not m:
-        return None
+    if not m: return None
     i = inicio + m.start()
     j = p.index("[", i)
     d, k, em_txt, esc = 0, j, False, False
@@ -327,22 +329,18 @@ def array_apos(p, chave, inicio=0):
                 d -= 1
                 if d == 0: break
         k += 1
-    try:
-        return json.loads(p[j:k + 1])
-    except Exception:
-        return None
+    try: return json.loads(p[j:k + 1])
+    except Exception: return None
 
 
 def todos_arrays(p, chave):
     out, i = [], 0
     while True:
         m = re.search(r'"%s"\s*:\s*\[' % re.escape(chave), p[i:])
-        if not m:
-            break
+        if not m: break
         pos = i + m.start()
         a = array_apos(p, chave, pos)
-        if isinstance(a, list):
-            out.append(a)
+        if isinstance(a, list): out.append(a)
         i = pos + 1
     return out
 
