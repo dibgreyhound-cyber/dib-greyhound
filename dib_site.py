@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v12.2 (Decodo Web Data API).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.3 (Decodo Web Data API).
 
-Usa a Web Data API da Decodo (proxy residencial + render JS) para as chamadas ao Racing Post.
-Sem Playwright/Chromium. Nao faz chamadas extras por pista para evitar timeout no Streamlit Cloud.
+- Corrige a extração de classe (grade) e distância no cartão da corrida (busca no payload/texto/JSON e fallback).
+- Não preenche grade com '?' na lista (evita quebrar o filtro de classe no dib_core).
+- Não faz chamadas extras por pista (evita timeout/creditos).
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 import re, json, time, html as _html, threading
 from datetime import datetime
 from html.parser import HTMLParser
@@ -294,6 +296,55 @@ def _data_iso(s):
     return ""
 
 
+def _grade_valido(g):
+    if not g: return False
+    g = str(g).strip().upper()
+    if not g or g in ("?", "-", "N/A", "NA", "NULL", "NONE", "RACE", "TRIAL"):
+        return False
+    return bool(re.fullmatch(r'(?:A(?:1[0-1]|[1-9])|D[1-6]|S(?:10|[1-9])|T[1-4]|OR|HP|OPEN|MAIDEN|NOVICE|PUPPY|SPRINT|STANDARD|BITCHES|[A-Z]{1,2}[0-9]{1,2})', g))
+
+
+def _grade_do_texto(t):
+    if not t: return ""
+    for pat in (r"Grade\s*[:\-]?\s*([A-Za-z0-9]{1,10})", r"\b(A(?:1[0-1]|[1-9])|D[1-6]|S(?:10|[1-9])|T[1-4]|OR|HP|Open|Maiden|Puppy|Sprint|Standard|Bitches)\b"):
+        for m in re.finditer(pat, t, re.I):
+            v = m.group(1).strip().upper()
+            if _grade_valido(v):
+                return v
+    return ""
+
+
+def _dist_do_texto(t):
+    if not t: return 0
+    for m in re.finditer(r"(\d{3,4})\s*m\b", t, re.I):
+        d = int(m.group(1))
+        if 200 <= d <= 1200:
+            return d
+    return 0
+
+
+def _grade_do_payload(p):
+    if not p: return ""
+    for m in re.finditer(r'"([a-zA-Z0-9_\-]*(?:grade|class)[a-zA-Z0-9_\-]*)"\s*:\s*"([^"]+)"', p, re.I):
+        v = m.group(2).strip().upper()
+        if _grade_valido(v):
+            return v
+    for m in re.finditer(r"Grade\s*[:\-]?\s*([A-Za-z0-9]{1,10})", p, re.I):
+        v = m.group(1).strip().upper()
+        if _grade_valido(v):
+            return v
+    return ""
+
+
+def _dist_do_payload(p):
+    if not p: return 0
+    for m in re.finditer(r'"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})', p, re.I):
+        d = int(m.group(1))
+        if 200 <= d <= 1200:
+            return d
+    return 0
+
+
 def _achar_corridas(h, data_str):
     achados = {}
     dt = re.escape(data_str)
@@ -380,19 +431,7 @@ def lista_dia(data_str, get):
             corridas.append({"id": e["id"], "hora": e["hora"], "pista": nomes.get(slug) or slug.replace("-", " ").title(),
                              "num": str(i), "grade": "", "dist": 0, "clip": "", "tid": "", "slug": slug, "feita": e["feita"]})
     corridas.sort(key=lambda c: (c["hora"], c["pista"]))
-    # tenta enriquecer grade/dist do payload da pagina do dia (sem chamadas extras)
-    try:
-        pl = payload(h)
-        for c in corridas:
-            md = _meta_do_payload(pl, c["id"])
-            if md:
-                if md.get("grade"): c["grade"] = md["grade"]
-                if md.get("dist"): c["dist"] = md["dist"]
-    except Exception:
-        pass
     for _c in corridas:
-        if not _c.get("grade"):
-            _c["grade"] = "?"
         PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
     tent[0]["Achados"] = len(corridas)
     if not corridas and diag:
@@ -412,15 +451,10 @@ def meta_do_texto(t):
 
 def _meta_do_payload(p, race_id=None):
     if not p: return None
-    if race_id:
-        m = re.search(r'"raceId"\s*:\s*"?%s"?[^{}]{0,1200}?"(?:grade|raceGrade|raceClass)"\s*:\s*"([^"]+)"' % re.escape(str(race_id)), p, re.I)
-        md = re.search(r'"raceId"\s*:\s*"?%s"?[^{}]{0,1200}?"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})' % re.escape(str(race_id)), p, re.I)
-        if m or md:
-            return {"grade": (m.group(1).strip().upper() if m else ""), "dist": (int(md.group(1)) if md else 0)}
-    m = re.search(r'"raceClass"\s*:\s*"([^"]+)"[^{}]{0,600}?"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})', p, re.I)
-    if m: return {"grade": m.group(1).strip().upper(), "dist": int(m.group(2))}
-    m = re.search(r'"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})[^{}]{0,600}?"raceClass"\s*:\s*"([^"]+)"', p, re.I)
-    if m: return {"grade": m.group(2).strip().upper(), "dist": int(m.group(1))}
+    g = _grade_do_payload(p)
+    d = _dist_do_payload(p)
+    if g or d:
+        return {"grade": g, "dist": d}
     return None
 
 
@@ -441,14 +475,8 @@ def texto_reuniao(data_str, slug, get, ttl=300):
 
 
 def completar_meta_pista(corridas, data_str, slug, get):
-    # IMPORTANTE: nao chamar a Decodo aqui (evita timeout no Streamlit Cloud e gasto de creditos).
-    n = 0
-    for c in corridas:
-        if c.get("slug") == slug and not c.get("grade"):
-            c["grade"] = "?"
-            c["dist"] = c.get("dist") or 0
-            n += 1
-    return n
+    # Rápido e sem chamadas HTTP extras (evita timeout no Streamlit Cloud).
+    return 0
 
 
 _CACHE_PP = {}
@@ -635,8 +663,15 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     NOME_DIAG.clear()
     t = texto(h)
     meta = meta_do_texto(t) or meta_do_texto(texto(p)) or _meta_do_payload(p, race_id) or {}
+    # fallback robusto de grade e distância
+    g_ok = str(meta.get("grade") or "").strip().upper()
+    if not _grade_valido(g_ok):
+        g_ok = _grade_do_payload(p) or _grade_do_texto(t)
+    d_ok = int(meta.get("dist") or 0)
+    if not d_ok:
+        d_ok = _dist_do_payload(p) or _dist_do_texto(t)
     out = []
-    _dref = float(meta.get("dist") or 0) or None
+    _dref = float(d_ok or 0) or None
     _validos = [rn for rn in runners if isinstance(rn, dict) and not rn.get("vacant") and rn.get("dogId")]
     _fichas, _sv = {}, {}
     if _validos:
@@ -648,6 +683,11 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
                 except Exception: _fichas[_id] = []
             try: _sv = _sv_fut.result(timeout=180)
             except Exception: _sv = {}
+    # se ainda não tiver grade, tenta inferir das fichas dos galgos
+    if not _grade_valido(g_ok):
+        gs = [r.get("grade") for runs in _fichas.values() for r in runs if _grade_valido(r.get("grade"))]
+        if gs:
+            g_ok = Counter(gs).most_common(1)[0][0]
     for rn in runners:
         if not isinstance(rn, dict): continue
         trap = _int(rn.get("trap")) or 0
@@ -682,8 +722,8 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     hora = ""
     m = re.search(r'"startsAt"\s*:\s*"[^"]*?(\d{2}:\d{2})', p) or re.search(r'"off"\s*:\s*"(\d{1,2}:\d{2})"', p)
     if m: hora = m.group(1)
-    meta_info = {"pista": pista, "hora": _hhmm(hora) or "", "race": meta.get("num", ""), "classe": meta.get("grade", ""),
-                 "post_pick": "", "going": "NORMAL", "dist": float(meta.get("dist") or 0)}
+    meta_info = {"pista": pista, "hora": _hhmm(hora) or "", "race": meta.get("num", ""), "classe": g_ok,
+                 "post_pick": "", "going": "NORMAL", "dist": float(d_ok or 0)}
     return out, {"r_date": r_date, "raw_first": runners[0]}, meta_info
 
 
