@@ -1,46 +1,8 @@
-Última atualização: 2026-12-23 08:40:36 UTC
+Última atualização: 2026-12-23 13:36:12 UTC
 2358 analisadas · 2314 com resultado
 
-05:50:37 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
-05:50:37 2026-12-23: lista de corridas indisponível; tento de novo mais tarde.
-05:50:37 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-06:30:41 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
-06:30:41 2026-12-23: lista de corridas indisponível; tento de novo mais tarde.
-06:30:43 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-07:10:45 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
-07:10:46 2026-12-23: lista de corridas indisponível; tento de novo mais tarde.
-07:10:47 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-07:50:50 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
-07:50:50 2026-12-23: lista de corridas indisponível; tento de novo mais tarde.
-07:50:52 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-08:30:55 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
-08:30:55 2026-12-23: lista de corridas indisponível; tento de novo mais tarde.
-08:30:57 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-08:40:36 Total guardado: 2358 corridas analisadas, 2314 com resultado.
+13:36:12 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
+13:36:12 2026-12-23: lista de corridas indisponível; tento de novo mais tarde.
+13:36:12 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
-05:50:37 /racecards -> 200
-06:30:41 /racecards/2026-12-22 -> 200
-06:30:41 /results/2026-12-22 -> 200
-06:30:41 /racecards -> 200
-06:30:41 /racecards/2026-12-23 -> 200
-06:30:41 /results/2026-12-23 -> 200
-06:30:41 /racecards -> 200
-07:10:45 /racecards/2026-12-22 -> 200
-07:10:45 /results/2026-12-22 -> 200
-07:10:45 /racecards -> 200
-07:10:46 /racecards/2026-12-23 -> 200
-07:10:46 /results/2026-12-23 -> 200
-07:10:46 /racecards -> 200
-07:50:50 /racecards/2026-12-22 -> 200
-07:50:50 /results/2026-12-22 -> 200
-07:50:50 /racecards -> 200
-07:50:50 /racecards/2026-12-23 -> 200
-07:50:50 /results/2026-12-23 -> 200
-07:50:50 /racecards -> 200
-08:30:55 /racecards/2026-12-22 -> 200
-08:30:55 /results/2026-12-22 -> 200
-08:30:55 /racecards -> 200
-08:30:55 /racecards/2026-12-23 -> 200
-08:30:55 /results/2026-12-23 -> 200
-08:30:55 /racecards -> 200
