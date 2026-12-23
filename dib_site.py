@@ -1,25 +1,57 @@
 # -*- coding: utf-8 -*-
-"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v11 limpo.
+"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v12 (Decodo Web Data API).
 
-- Sem ScraperAPI / sem chaves.
-- Encontra o Chromium completo (binario 'chrome') em qualquer pasta do Codespace/appuser.
-- Lanca com --headless=new via executable_path (evita o chrome-headless-shell que o Fastly detecta).
-- Faz fetch() dentro da propria pagina ja autenticada no Fastly.
+Usa a Web Data API da Decodo (proxy residencial + render JS) para todas as chamadas ao
+Racing Post. Sem Playwright, sem Chromium, sem ScraperAPI.
+
+A chave e lida de:
+  1) variavel de ambiente DECODO_API_KEY;
+  2) arquivo local .decodo_key (na pasta do projeto ou atual).
 """
 import os as _os
-import glob as _glob
 from concurrent.futures import ThreadPoolExecutor
-import re, json, time, html as _html, threading, queue
+import re, json, time, html as _html, threading
 from datetime import datetime
 from html.parser import HTMLParser
+import requests as _requests
 
 BASE = "https://greyhoundbet.racingpost.com"
+DECODO_URL = "https://data.decodo.com/v1/scrape"
+
 _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"])}
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
-_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-FASTLY_STATUS = {"ok": False, "cookies": 0, "ts": time.time(), "erro": "", "pw_path": "", "mode": "chromium-new-headless", "chrome_exe": ""}
+
+def _ler_decodo_key():
+    k = (_os.environ.get("DECODO_API_KEY") or "").strip()
+    if k:
+        return k
+    base = _os.path.dirname(_os.path.abspath(__file__))
+    for p in (
+        _os.path.join(base, ".decodo_key"),
+        _os.path.join(_os.getcwd(), ".decodo_key"),
+        "/workspaces/dib-greyhound/.decodo_key",
+    ):
+        try:
+            if _os.path.isfile(p):
+                t = open(p, encoding="utf-8").read().strip()
+                if t:
+                    return t
+        except Exception:
+            pass
+    return ""
+
+_DECODO_KEY = _ler_decodo_key()
+FASTLY_STATUS = {
+    "ok": bool(_DECODO_KEY),
+    "cookies": 0,
+    "ts": time.time(),
+    "erro": "" if _DECODO_KEY else "DECODO_API_KEY ausente (.decodo_key)",
+    "pw_path": "decodo",
+    "mode": "decodo-webdata",
+}
+
+_SEM_DECODO = threading.Semaphore(3)
 
 
 class _Resp:
@@ -28,266 +60,60 @@ class _Resp:
         self.text = text or ""
         self.content = self.text.encode("utf-8", "ignore")
         self.headers = {}
+
     def json(self):
         return json.loads(self.text)
 
 
-def _is_challenge_text(txt):
-    h = (txt or "")[:4000].lower()
-    return ("client challenge" in h) or ("just a moment" in h) or ("enable javascript" in h and len(txt or "") < 12000)
+class _DecodoGet:
+    _is_decodo_wrapped = True
 
-
-_STEALTH_JS = """
-Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
-window.chrome = { runtime: {} };
-Object.defineProperty(navigator, 'languages', {get: () => ['en-GB', 'en', 'en-US']});
-Object.defineProperty(navigator, 'plugins', {get: () => [1, 2, 3, 4, 5]});
-try {
-  const getParameter = WebGLRenderingContext.prototype.getParameter;
-  WebGLRenderingContext.prototype.getParameter = function(parameter) {
-    if (parameter === 37445) return 'Intel Inc.';
-    if (parameter === 37446) return 'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)';
-    return getParameter.apply(this, arguments);
-  };
-} catch (e) {}
-"""
-
-_JS_FETCH = """async (u) => {
-    try {
-        const r = await fetch(u, {credentials: 'include', headers: {'Accept': 'text/html,application/json,*/*'}});
-        const text = await r.text();
-        return {status: r.status, text: text};
-    } catch (e) {
-        return {status: 0, text: String(e)};
-    }
-}"""
-
-
-def _achar_chrome_exe():
-    bases = []
-    env_pw = _os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
-    if env_pw:
-        bases.append(env_pw)
-    bases += [
-        _os.path.expanduser("~/.cache/ms-playwright"),
-        "/home/vscode/.cache/ms-playwright",
-        "/home/codespace/.cache/ms-playwright",
-        "/home/appuser/.cache/ms-playwright",
-        "/root/.cache/ms-playwright",
-        "/tmp/pw",
-        "/tmp/ms-playwright",
-        "/ms-playwright",
-    ]
-    vistos = set()
-    for b in bases:
-        if not b or b in vistos or not _os.path.isdir(b):
-            continue
-        vistos.add(b)
-        for root, dirs, files in _os.walk(b):
-            if "chrome" in files and ("chrome-linux" in root or "chrome-linux64" in root):
-                p = _os.path.join(root, "chrome")
-                if _os.access(p, _os.X_OK):
-                    return p
-    for b in bases:
-        if not b or not _os.path.isdir(b):
-            continue
-        for root, dirs, files in _os.walk(b):
-            if "chrome-headless-shell" in files:
-                p = _os.path.join(root, "chrome-headless-shell")
-                if _os.access(p, _os.X_OK):
-                    return p
-    return ""
-
-
-def _launch_full_chromium(pw):
-    exe = _achar_chrome_exe()
-    FASTLY_STATUS["chrome_exe"] = exe
-    FASTLY_STATUS["pw_path"] = exe
-    args = [
-        "--no-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-blink-features=AutomationControlled",
-        "--window-size=1366,768",
-        "--disable-features=IsolateOrigins,site-per-process",
-        "--disable-gpu",
-    ]
-    if exe and "chrome-headless-shell" not in exe:
-        try:
-            return pw.chromium.launch(headless=False, executable_path=exe, args=args + ["--headless=new"])
-        except Exception as e1:
-            FASTLY_STATUS["try1"] = f"{type(e1).__name__}: {e1}"[:200]
-        try:
-            return pw.chromium.launch(headless=True, executable_path=exe, args=args)
-        except Exception as e2:
-            FASTLY_STATUS["try2"] = f"{type(e2).__name__}: {e2}"[:200]
-    elif exe:
-        try:
-            return pw.chromium.launch(headless=True, executable_path=exe, args=args)
-        except Exception as e3:
-            FASTLY_STATUS["try3"] = f"{type(e3).__name__}: {e3}"[:200]
-    try:
-        return pw.chromium.launch(headless=True, channel="chromium", args=args)
-    except Exception as e4:
-        FASTLY_STATUS["try4"] = f"{type(e4).__name__}: {e4}"[:200]
-    return pw.chromium.launch(headless=True, args=args)
-
-
-class _BrowserWorker:
-    def __init__(self):
-        self._q = queue.Queue()
-        self._started = False
-        self._lock = threading.Lock()
-        self._last_fail = 0.0
-        self._last_err = ""
-
-    def start(self):
-        with self._lock:
-            if self._started:
-                return
-            self._started = True
-            threading.Thread(target=self._run, daemon=True, name="dib_playwright_worker").start()
-
-    def _drain(self, status=0, err=""):
-        while True:
-            try:
-                item = self._q.get_nowait()
-            except queue.Empty:
-                break
-            if item:
-                _, ev, holder = item
-                holder["resp"] = _Resp(status, err)
-                ev.set()
-
-    def fetch(self, url, timeout=45):
-        if time.time() - self._last_fail < 3.0:
-            return _Resp(0, "ERRO_PLAYWRIGHT: " + (self._last_err or "worker em falha recente"))
-        self.start()
-        ev = threading.Event()
-        holder = {}
-        self._q.put((url, ev, holder))
-        if not ev.wait(timeout=timeout + 20):
-            return _Resp(0, "ERRO_PLAYWRIGHT: timeout na fila/fetch")
-        return holder.get("resp") or _Resp(0, "ERRO_PLAYWRIGHT: sem resposta")
-
-    def _bootstrap(self, page, ctx):
-        page.set_default_timeout(30000)
-        page.goto(BASE + "/racecards", wait_until="domcontentloaded", timeout=35000)
-        ok = False
-        for _ in range(60):
-            try:
-                tit = (page.title() or "").lower()
-                body = page.evaluate("() => document.body ? document.body.innerText.slice(0, 3000) : ''") or ""
-                bl = body.lower()
-                if ("client challenge" not in tit and "client challenge" not in bl
-                        and "enable javascript" not in bl and len(body.strip()) > 80):
-                    ok = True
-                    break
-            except Exception:
-                pass
-            time.sleep(0.5)
-        if not ok:
-            try:
-                page.reload(wait_until="domcontentloaded", timeout=30000)
-                for _ in range(40):
-                    tit = (page.title() or "").lower()
-                    body = page.evaluate("() => document.body ? document.body.innerText.slice(0, 3000) : ''") or ""
-                    bl = body.lower()
-                    if ("client challenge" not in tit and "client challenge" not in bl
-                            and "enable javascript" not in bl and len(body.strip()) > 80):
-                        ok = True
-                        break
-                    time.sleep(0.5)
-            except Exception:
-                pass
-        time.sleep(1.0)
-        try:
-            ck = ctx.cookies()
-            FASTLY_STATUS.update({
-                "ok": ok,
-                "cookies": len(ck),
-                "ts": time.time(),
-                "erro": "" if ok else "desafio Fastly nao resolvido (Client Challenge)",
-            })
-        except Exception as e:
-            FASTLY_STATUS.update({"ok": ok, "erro": f"cookies: {e}", "ts": time.time()})
-        return ok
-
-    def _run(self):
-        try:
-            from playwright.sync_api import sync_playwright
-        except Exception as e:
-            self._last_err = f"import playwright: {e}"
-            FASTLY_STATUS.update({"ok": False, "erro": self._last_err, "ts": time.time()})
-            self._last_fail = time.time()
-            self._drain(0, "ERRO_PLAYWRIGHT: " + self._last_err)
-            return
-
-        while True:
-            try:
-                with sync_playwright() as pw:
-                    browser = _launch_full_chromium(pw)
-                    ctx = browser.new_context(
-                        user_agent=_UA,
-                        locale="en-GB",
-                        timezone_id="Europe/London",
-                        viewport={"width": 1366, "height": 768},
-                        extra_http_headers={"Accept-Language": "en-GB,en;q=0.9"},
-                    )
-                    ctx.add_init_script(_STEALTH_JS)
-                    page = ctx.new_page()
-                    self._bootstrap(page, ctx)
-                    while True:
-                        try:
-                            item = self._q.get(timeout=600)
-                        except queue.Empty:
-                            try: browser.close()
-                            except Exception: pass
-                            break
-                        if item is None:
-                            try: browser.close()
-                            except Exception: pass
-                            return
-                        url, ev, holder = item
-                        try:
-                            res = page.evaluate(_JS_FETCH, url)
-                            st = int(res.get("status") or 0)
-                            tx = res.get("text") or ""
-                            if st == 0 or st in (403, 429, 503) or _is_challenge_text(tx):
-                                self._bootstrap(page, ctx)
-                                res = page.evaluate(_JS_FETCH, url)
-                                st = int(res.get("status") or 0)
-                                tx = res.get("text") or ""
-                            holder["resp"] = _Resp(st, tx)
-                        except Exception as e:
-                            holder["resp"] = _Resp(0, f"ERRO_PLAYWRIGHT: fetch {type(e).__name__}: {e}")
-                            FASTLY_STATUS.update({"ok": False, "erro": f"fetch: {type(e).__name__}: {e}", "ts": time.time()})
-                        finally:
-                            ev.set()
-            except Exception as e:
-                self._last_err = f"worker: {type(e).__name__}: {e}"
-                FASTLY_STATUS.update({"ok": False, "erro": self._last_err, "ts": time.time()})
-                self._last_fail = time.time()
-                self._drain(0, "ERRO_PLAYWRIGHT: " + self._last_err)
-                time.sleep(2.0)
-
-
-_BW = _BrowserWorker()
-
-
-class _FastlyGet:
-    _is_fastly_wrapped = True
-    def __init__(self, orig):
+    def __init__(self, orig=None):
         self.orig = orig
+
     def __call__(self, url, **kw):
-        if url.startswith(BASE):
-            return _BW.fetch(url, timeout=kw.get("timeout", 45))
-        return self.orig(url, **kw) if self.orig else _Resp(0, "")
+        if not url.startswith(BASE):
+            return self.orig(url, **kw) if self.orig else _Resp(0, "")
+        chave = _DECODO_KEY or _ler_decodo_key()
+        if not chave:
+            FASTLY_STATUS.update({"ok": False, "erro": "DECODO_API_KEY ausente"})
+            return _Resp(0, "DECODO_API_KEY ausente")
+        timeout = kw.get("timeout", 90)
+        body = {"url": url}
+        if "/api/" not in url:
+            body["headless"] = "html"
+        headers = {
+            "Authorization": "Bearer " + chave,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+        try:
+            with _SEM_DECODO:
+                r = _requests.post(DECODO_URL, headers=headers, json=body, timeout=timeout)
+            if r.status_code != 200:
+                FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": f"Decodo HTTP {r.status_code}: {r.text[:160]}"})
+                return _Resp(r.status_code, r.text)
+            try:
+                js = r.json()
+            except Exception:
+                js = {}
+            res = (js.get("results") or [{}])[0]
+            content = res.get("content") or ""
+            st = res.get("status_code") or 200
+            if "client challenge" in content[:3000].lower():
+                FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": "Decodo devolveu Client Challenge"})
+            else:
+                FASTLY_STATUS.update({"ok": True, "cookies": 1, "ts": time.time(), "erro": ""})
+            return _Resp(int(st), content)
+        except Exception as e:
+            FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": f"{type(e).__name__}: {e}"})
+            return _Resp(0, str(e))
 
 
-def _wrap_get(get):
-    if get is None or getattr(get, "_is_fastly_wrapped", False):
+def _wrap_get(get=None):
+    if get is not None and getattr(get, "_is_decodo_wrapped", False):
         return get
-    return _FastlyGet(get)
+    return _DecodoGet(get)
 
 
 # ---------------------------------------------------------------- utilidades
@@ -301,18 +127,23 @@ def payload(h):
     partes = []
     for m in re.finditer(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', h or "", re.S):
         raw = m.group(1)
-        try: partes.append(json.loads('"' + raw + '"'))
+        try:
+            partes.append(json.loads('"' + raw + '"'))
         except Exception:
-            try: partes.append(raw.encode("utf-8", "ignore").decode("unicode_escape"))
-            except Exception: pass
+            try:
+                partes.append(raw.encode("utf-8", "ignore").decode("unicode_escape"))
+            except Exception:
+                pass
     m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', h or "", re.S)
-    if m: partes.append(m.group(1))
+    if m:
+        partes.append(m.group(1))
     return "".join(partes)
 
 
 def array_apos(p, chave, inicio=0):
     m = re.search(r'"%s"\s*:\s*\[' % re.escape(chave), p[inicio:])
-    if not m: return None
+    if not m:
+        return None
     i = inicio + m.start()
     j = p.index("[", i)
     d, k, em_txt, esc = 0, j, False, False
@@ -329,18 +160,22 @@ def array_apos(p, chave, inicio=0):
                 d -= 1
                 if d == 0: break
         k += 1
-    try: return json.loads(p[j:k + 1])
-    except Exception: return None
+    try:
+        return json.loads(p[j:k + 1])
+    except Exception:
+        return None
 
 
 def todos_arrays(p, chave):
     out, i = [], 0
     while True:
         m = re.search(r'"%s"\s*:\s*\[' % re.escape(chave), p[i:])
-        if not m: break
+        if not m:
+            break
         pos = i + m.start()
         a = array_apos(p, chave, pos)
-        if isinstance(a, list): out.append(a)
+        if isinstance(a, list):
+            out.append(a)
         i = pos + 1
     return out
 
@@ -819,9 +654,9 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
             _sv_fut = _ex.submit(smart_view_novo, race_id, r_date, slug, get)
             _fut = {rn.get("dogId"): _ex.submit(ficha_do_galgo, rn.get("dogId"), rn.get("dogSlug"), get, 900, _dref) for rn in _validos}
             for _id, _f_ in _fut.items():
-                try: _fichas[_id] = _f_.result(timeout=90)
+                try: _fichas[_id] = _f_.result(timeout=180)
                 except Exception: _fichas[_id] = []
-            try: _sv = _sv_fut.result(timeout=90)
+            try: _sv = _sv_fut.result(timeout=180)
             except Exception: _sv = {}
     for rn in runners:
         if not isinstance(rn, dict): continue
