@@ -1,42 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v7.
+"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v8 (ScraperAPI).
 
-Ajustes 2026-12-23 (v7):
-  - Corrige travamento: se o Chromium falhar, a fila é drenada e devolve erro na hora.
-  - Usa fetch() dentro do Chromium liberado para todas as URLs do site.
-  - Detecta sozinho a pasta dos browsers do Playwright.
+Todas as requisições a greyhoundbet.racingpost.com passam pelo ScraperAPI
+(render=true, country_code=uk), resolvendo o desafio do Fastly sem depender do IP do Codespaces.
+A API Key é lida da variável SCRAPER_API_KEY ou do arquivo local .scraper_key.
 """
 import os as _os
-
-def _detectar_pw():
-    cands = []
-    try:
-        cands.append(_os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or "")
-    except Exception:
-        pass
-    cands += [
-        _os.path.expanduser("~/.cache/ms-playwright"),
-        "/home/vscode/.cache/ms-playwright",
-        "/home/appuser/.cache/ms-playwright",
-        "/home/codespace/.cache/ms-playwright",
-        "/ms-playwright",
-    ]
-    for c in cands:
-        if not c:
-            continue
-        try:
-            if _os.path.isdir(c) and any(n.startswith("chromium") for n in _os.listdir(c)):
-                return c
-        except Exception:
-            continue
-    return ""
-
-_PW_PATH = _detectar_pw()
-if _PW_PATH:
-    _os.environ["PLAYWRIGHT_BROWSERS_PATH"] = _PW_PATH
-
+import requests as _requests
 from concurrent.futures import ThreadPoolExecutor
-import re, json, time, html as _html, threading, queue
+import re, json, time, html as _html, threading
 from datetime import datetime
 from html.parser import HTMLParser
 
@@ -44,9 +16,29 @@ BASE = "https://greyhoundbet.racingpost.com"
 _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"])}
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
-_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
-FASTLY_STATUS = {"ok": False, "cookies": 0, "ts": 0.0, "erro": "", "pw_path": _PW_PATH}
+def _ler_scraper_key():
+    k = (_os.environ.get("SCRAPER_API_KEY") or "").strip()
+    if k:
+        return k
+    for caminho in (
+        _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".scraper_key"),
+        _os.path.join(_os.getcwd(), ".scraper_key"),
+        ".scraper_key",
+    ):
+        try:
+            if _os.path.isfile(caminho):
+                with open(caminho, encoding="utf-8") as f:
+                    k = f.read().strip()
+                if k:
+                    return k
+        except Exception:
+            pass
+    return ""
+
+_SCRAPER_KEY = _ler_scraper_key()
+FASTLY_STATUS = {"ok": bool(_SCRAPER_KEY), "cookies": 0, "ts": time.time(), "erro": "" if _SCRAPER_KEY else "SCRAPER_API_KEY ausente (.scraper_key)", "pw_path": "scraperapi"}
+
+_SEM_SCRAPER = threading.Semaphore(3)  # limite de requisições simultâneas no plano free
 
 
 class _Resp:
@@ -55,163 +47,52 @@ class _Resp:
         self.text = text or ""
         self.content = self.text.encode("utf-8", "ignore")
         self.headers = {}
+
     def json(self):
         return json.loads(self.text)
 
 
-def _is_challenge_text(txt):
-    h = (txt or "")[:4000].lower()
-    return ("client challenge" in h) or ("just a moment" in h) or ("enable javascript" in h and len(txt or "") < 12000)
+class _ScraperGet:
+    """Redireciona todas as chamadas ao Racing Post via ScraperAPI."""
+    _is_scraper_wrapped = True
 
-
-class _BrowserWorker:
-    def __init__(self):
-        self._q = queue.Queue()
-        self._started = False
-        self._lock = threading.Lock()
-        self._last_fail = 0.0
-
-    def start(self):
-        with self._lock:
-            if self._started:
-                return
-            self._started = True
-            t = threading.Thread(target=self._run, daemon=True, name="dib_playwright_worker")
-            t.start()
-
-    def _drain(self, status=0):
-        while True:
-            try:
-                item = self._q.get_nowait()
-            except queue.Empty:
-                break
-            if item:
-                _, ev, holder = item
-                holder["resp"] = _Resp(status, "")
-                ev.set()
-
-    def fetch(self, url, timeout=30):
-        if time.time() - self._last_fail < 5.0:
-            return _Resp(0, "")
-        self.start()
-        ev = threading.Event()
-        holder = {}
-        self._q.put((url, ev, holder))
-        if not ev.wait(timeout=timeout + 15):
-            return _Resp(0, "")
-        return holder.get("resp") or _Resp(0, "")
-
-    def _bootstrap(self, page, ctx):
-        page.goto(BASE + "/racecards", wait_until="domcontentloaded", timeout=25000)
-        for _ in range(30):
-            try:
-                tit = (page.title() or "").lower()
-                txt = (page.content() or "")[:3000].lower()
-                if "client challenge" not in tit and "enable javascript" not in txt:
-                    break
-            except Exception:
-                pass
-            time.sleep(0.5)
-        time.sleep(0.8)
-        try:
-            ck = ctx.cookies()
-            FASTLY_STATUS.update({"ok": True, "cookies": len(ck), "ts": time.time(), "erro": "", "pw_path": _PW_PATH})
-        except Exception:
-            pass
-
-    def _run(self):
-        try:
-            from playwright.sync_api import sync_playwright
-        except Exception as e:
-            FASTLY_STATUS.update({"ok": False, "erro": f"import playwright: {e}"})
-            self._drain(0)
-            return
-        js_fetch = """async (u) => {
-            try {
-                const r = await fetch(u, {credentials: 'include', headers: {'Accept': 'text/html,application/json,*/*'}});
-                const text = await r.text();
-                return {status: r.status, text: text};
-            } catch (e) {
-                return {status: 0, text: String(e)};
-            }
-        }"""
-        while True:
-            try:
-                with sync_playwright() as pw:
-                    browser = pw.chromium.launch(
-                        headless=True,
-                        args=["--disable-blink-features=AutomationControlled",
-                              "--no-sandbox", "--disable-dev-shm-usage"],
-                    )
-                    ctx = browser.new_context(
-                        user_agent=_UA,
-                        locale="en-GB",
-                        viewport={"width": 1366, "height": 768},
-                    )
-                    ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined});")
-                    page = ctx.new_page()
-                    self._bootstrap(page, ctx)
-                    while True:
-                        try:
-                            item = self._q.get(timeout=600)
-                        except queue.Empty:
-                            try:
-                                browser.close()
-                            except Exception:
-                                pass
-                            break
-                        if item is None:
-                            try:
-                                browser.close()
-                            except Exception:
-                                pass
-                            return
-                        url, ev, holder = item
-                        try:
-                            res = page.evaluate(js_fetch, url)
-                            st = int(res.get("status") or 0)
-                            tx = res.get("text") or ""
-                            if st == 0 or st in (403, 429, 503) or _is_challenge_text(tx):
-                                self._bootstrap(page, ctx)
-                                res = page.evaluate(js_fetch, url)
-                                st = int(res.get("status") or 0)
-                                tx = res.get("text") or ""
-                            holder["resp"] = _Resp(st, tx)
-                        except Exception as e:
-                            holder["resp"] = _Resp(0, "")
-                            FASTLY_STATUS.update({"ok": False, "erro": f"fetch: {type(e).__name__}: {e}", "ts": time.time()})
-                        finally:
-                            ev.set()
-            except Exception as e:
-                FASTLY_STATUS.update({"ok": False, "erro": f"worker: {type(e).__name__}: {e}", "ts": time.time()})
-                self._last_fail = time.time()
-                self._drain(0)
-                time.sleep(2.0)
-
-
-_BW = _BrowserWorker()
-
-
-class _FastlyGet:
-    _is_fastly_wrapped = True
-    def __init__(self, orig):
+    def __init__(self, orig=None):
         self.orig = orig
+
     def __call__(self, url, **kw):
-        if url.startswith(BASE):
-            r = _BW.fetch(url, timeout=kw.get("timeout", 30))
-            if r is not None and r.status_code not in (0, None):
-                return r
-            try:
-                return self.orig(url, **kw)
-            except Exception:
-                return r
-        return self.orig(url, **kw)
+        if not url.startswith(BASE):
+            return self.orig(url, **kw) if self.orig else _Resp(0, "")
+        chave = _SCRAPER_KEY or _ler_scraper_key()
+        if not chave:
+            FASTLY_STATUS.update({"ok": False, "erro": "SCRAPER_API_KEY ausente"})
+            return _Resp(0, "SCRAPER_API_KEY ausente")
+        timeout = kw.get("timeout", 60)
+        try:
+            with _SEM_SCRAPER:
+                r = _requests.get(
+                    "https://api.scraperapi.com",
+                    params={
+                        "api_key": chave,
+                        "url": url,
+                        "render": "true",
+                        "country_code": "uk",
+                    },
+                    timeout=timeout,
+                )
+            if r.status_code == 200 and "client challenge" not in (r.text or "")[:3000].lower():
+                FASTLY_STATUS.update({"ok": True, "cookies": 1, "ts": time.time(), "erro": ""})
+            else:
+                FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": f"status {r.status_code} / tamanho {len(r.text or '')}"})
+            return _Resp(r.status_code, r.text or "")
+        except Exception as e:
+            FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": f"{type(e).__name__}: {e}"})
+            return _Resp(0, str(e))
 
 
-def _wrap_get(get):
-    if get is None or getattr(get, "_is_fastly_wrapped", False):
+def _wrap_get(get=None):
+    if get is not None and getattr(get, "_is_scraper_wrapped", False):
         return get
-    return _FastlyGet(get)
+    return _ScraperGet(get)
 
 
 # ---------------------------------------------------------------- utilidades
@@ -479,7 +360,8 @@ def lista_dia(data_str, get):
     status = r.status_code if r is not None else "Erro"
     tent = [{"Status": status, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url.replace(BASE, "")}]
     if r is None or r.status_code != 200:
-        return [], tent, None
+        tent[0]["fastly"] = dict(FASTLY_STATUS)
+        return [], tent, {"corridas": 0, "pistas": 0, "diagnostico": [{"endereco": url.replace(BASE, ""), "status": status, "fastly": dict(FASTLY_STATUS)}]}
     h = r.text or ""
     nomes = {}
     for m in re.finditer(r'href="/racecards/%s/([a-z0-9-]+)"[^>]*>\s*([^<]{2,40}?)\s*</a>' % re.escape(data_str), h):
@@ -812,8 +694,6 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     if r is None or r.status_code != 200:
         raise RuntimeError(f"cartão da corrida: status {r.status_code if r is not None else 'sem resposta'}")
     h = r.text or ""
-    if _is_challenge_text(h):
-        raise RuntimeError("Fastly bloqueou o cartão (Client Challenge)")
     p = payload(h)
     cand = []
     for chave in ("runners", "dogs", "entries", "contestants", "dogList", "raceRunners"):
@@ -838,16 +718,16 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     _validos = [rn for rn in runners if isinstance(rn, dict) and not rn.get("vacant") and rn.get("dogId")]
     _fichas, _sv = {}, {}
     if _validos:
-        with ThreadPoolExecutor(max_workers=min(7, len(_validos) + 1)) as _ex:
+        with ThreadPoolExecutor(max_workers=min(3, len(_validos) + 1)) as _ex:
             _sv_fut = _ex.submit(smart_view_novo, race_id, r_date, slug, get)
             _fut = {rn.get("dogId"): _ex.submit(ficha_do_galgo, rn.get("dogId"), rn.get("dogSlug"), get, 900, _dref) for rn in _validos}
             for _id, _f_ in _fut.items():
                 try:
-                    _fichas[_id] = _f_.result(timeout=60)
+                    _fichas[_id] = _f_.result(timeout=90)
                 except Exception:
                     _fichas[_id] = []
             try:
-                _sv = _sv_fut.result(timeout=60)
+                _sv = _sv_fut.result(timeout=90)
             except Exception:
                 _sv = {}
     for rn in runners:
@@ -904,8 +784,6 @@ def pre_corrida_novo(race_id, r_date, slug, get):
     if r is None or r.status_code != 200:
         raise RuntimeError(f"cartão: status {r.status_code if r is not None else 'sem resposta'}")
     h = r.text or ""
-    if _is_challenge_text(h):
-        raise RuntimeError("Fastly bloqueou o cartão (Client Challenge)")
     p = payload(h)
     cand = []
     for chave in ("runners", "dogs", "entries", "contestants"):
@@ -980,8 +858,6 @@ def resultado_novo(race_id, r_date, slug, get):
     if r is None or r.status_code != 200:
         return [], f"status {r.status_code if r is not None else 'sem resposta'}"
     h = r.text or ""
-    if _is_challenge_text(h):
-        return [], "Fastly Client Challenge"
     return ler_resultado(h), "ok"
 
 
