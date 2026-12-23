@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v5.
+"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v6.
 
-Ajustes 2026-12-23 (v5):
-  - Volta ao modelo de cookies do Fastly (Playwright só para bootstrap do desafio, curl_cffi para o resto).
-  - Corrige a leitura do payload Next.js aceitando espaços antes dos arrays ("runners": [).
-  - Preenche classe/distância também a partir do JSON do payload.
-  - Extrai runners de várias chaves possíveis (runners, dogs, entries...) com diagnóstico.
+Todas as requisições a greyhoundbet.racingpost.com são feitas com fetch() dentro
+do Chromium do Playwright (mesmos cookies, TLS e contexto de navegador que
+resolveram o desafio do Fastly). O curl_cffi não é mais usado para o site.
 """
 import os as _os
 
@@ -37,196 +35,169 @@ if _PW_PATH:
     _os.environ["PLAYWRIGHT_BROWSERS_PATH"] = _PW_PATH
 
 from concurrent.futures import ThreadPoolExecutor
-import re, json, time, html as _html, threading
+import re, json, time, html as _html, threading, queue
 from datetime import datetime
 from html.parser import HTMLParser
 
 BASE = "https://greyhoundbet.racingpost.com"
-_MES = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
-_MES_N = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+_MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"])}
+_MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
-_FASTLY_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 FASTLY_STATUS = {"ok": False, "cookies": 0, "ts": 0.0, "erro": "", "pw_path": _PW_PATH}
 
 
-class _FastlyManager:
-    def __init__(self, ttl=1500):
-        self.ttl = ttl
+class _Resp:
+    def __init__(self, status_code, text=""):
+        self.status_code = status_code
+        self.text = text or ""
+        self.content = self.text.encode("utf-8", "ignore")
+        self.headers = {}
+    def json(self):
+        return json.loads(self.text)
+
+
+def _is_challenge_text(txt):
+    h = (txt or "")[:4000].lower()
+    return ("client challenge" in h) or ("just a moment" in h) or ("enable javascript" in h and len(txt or "") < 12000)
+
+
+class _BrowserWorker:
+    """Thread única que mantém o Chromium aberto e executa fetch() na origem do site."""
+    def __init__(self):
+        self._q = queue.Queue()
+        self._started = False
         self._lock = threading.Lock()
-        self._rate_lock = threading.Lock()
-        self._last_req = 0.0
-        self._min_interval = 0.15
-        self._cookies = {}
-        self._solved = False
-        self._ts = 0.0
-        self._local = threading.local()
 
-    def _is_challenge(self, r):
-        if r is None:
-            return True
-        st = getattr(r, "status_code", 0)
-        t = getattr(r, "text", "") or ""
-        head = t[:4000].lower()
-        if "client challenge" in head or "just a moment" in head or "cf-chl" in head:
-            return True
-        if "enable javascript" in head and len(t) < 12000:
-            return True
-        if st in (403, 429):
-            return True
-        return False
-
-    def _solve_playwright(self):
-        from playwright.sync_api import sync_playwright
-        cookies = {}
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(
-                headless=True,
-                args=["--disable-blink-features=AutomationControlled",
-                      "--no-sandbox", "--disable-dev-shm-usage"],
-            )
-            try:
-                ctx = browser.new_context(
-                    user_agent=_FASTLY_UA,
-                    locale="en-GB",
-                    viewport={"width": 1366, "height": 768},
-                )
-                ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined});")
-                page = ctx.new_page()
-                page.goto(BASE + "/racecards", wait_until="domcontentloaded", timeout=30000)
-                for _ in range(40):
-                    try:
-                        tit = (page.title() or "").lower()
-                        txt = (page.content() or "")[:3000].lower()
-                        if "client challenge" not in tit and "enable javascript" not in txt:
-                            break
-                    except Exception:
-                        pass
-                    time.sleep(0.5)
-                time.sleep(0.8)
-                for c in ctx.cookies():
-                    cookies[c["name"]] = c["value"]
-            finally:
-                browser.close()
-        return cookies
-
-    def _bootstrap(self):
-        try:
-            cookies = self._solve_playwright()
-            if not cookies:
-                raise RuntimeError("Playwright nao obteve cookies do Fastly")
-            self._cookies = cookies
-            self._solved = True
-            self._ts = time.time()
-            FASTLY_STATUS.update({"ok": True, "cookies": len(cookies), "ts": self._ts, "erro": "", "pw_path": _PW_PATH})
-        except Exception as e:
-            self._solved = False
-            FASTLY_STATUS.update({"ok": False, "erro": f"{type(e).__name__}: {e}", "ts": time.time(), "pw_path": _PW_PATH})
-            raise
-
-    def _ensure_ready(self):
-        if self._solved and (time.time() - self._ts) < self.ttl and self._cookies:
-            return
+    def start(self):
         with self._lock:
-            if self._solved and (time.time() - self._ts) < self.ttl and self._cookies:
+            if self._started:
                 return
-            self._bootstrap()
+            self._started = True
+            t = threading.Thread(target=self._run, daemon=True, name="dib_playwright_worker")
+            t.start()
 
-    def _session(self):
-        s = getattr(self._local, "sess", None)
-        ver = getattr(self._local, "ver", -1)
-        if s is None or ver != self._ts:
+    def fetch(self, url, timeout=60):
+        self.start()
+        ev = threading.Event()
+        holder = {}
+        self._q.put((url, ev, holder))
+        if not ev.wait(timeout=timeout + 40):
+            return _Resp(0, "")
+        return holder.get("resp") or _Resp(0, "")
+
+    def _bootstrap(self, page, ctx):
+        page.goto(BASE + "/racecards", wait_until="domcontentloaded", timeout=45000)
+        for _ in range(60):
             try:
-                from curl_cffi import requests as cffi_req
-                try:
-                    s = cffi_req.Session(impersonate="chrome120")
-                except Exception:
-                    s = cffi_req.Session()
-            except Exception:
-                import requests as std_req
-                s = std_req.Session()
-            s.headers.update({
-                "User-Agent": _FASTLY_UA,
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "en-GB,en;q=0.9",
-                "Referer": BASE + "/",
-            })
-            try:
-                s.cookies.update(self._cookies)
+                tit = (page.title() or "").lower()
+                txt = (page.content() or "")[:3000].lower()
+                if "client challenge" not in tit and "enable javascript" not in txt:
+                    break
             except Exception:
                 pass
-            self._local.sess = s
-            self._local.ver = self._ts
-        else:
-            try:
-                s.cookies.update(self._cookies)
-            except Exception:
-                pass
-        return s
-
-    def _ritmo(self):
-        with self._rate_lock:
-            agora = time.time()
-            espera = self._last_req + self._min_interval - agora
-            if espera > 0:
-                time.sleep(espera)
-            self._last_req = time.time()
-
-    def fetch(self, url, orig_get, **kw):
-        if not url.startswith(BASE):
-            return orig_get(url, **kw)
+            time.sleep(0.5)
+        time.sleep(1.0)
         try:
-            self._ensure_ready()
+            ck = ctx.cookies()
+            FASTLY_STATUS.update({"ok": True, "cookies": len(ck), "ts": time.time(), "erro": "", "pw_path": _PW_PATH})
         except Exception:
+            pass
+
+    def _run(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except Exception as e:
+            FASTLY_STATUS.update({"ok": False, "erro": f"import playwright: {e}"})
+            return
+        js_fetch = """async (u) => {
+            try {
+                const r = await fetch(u, {credentials: 'include', headers: {'Accept': 'text/html,application/json,*/*'}});
+                const text = await r.text();
+                return {status: r.status, text: text};
+            } catch (e) {
+                return {status: 0, text: String(e)};
+            }
+        }"""
+        while True:
             try:
-                return orig_get(url, **kw)
-            except Exception:
-                return None
-        timeout = kw.get("timeout", 25)
-        r = None
-        for tentativa in range(2):
-            self._ritmo()
-            s = self._session()
-            try:
-                r = s.get(url, timeout=timeout)
-            except Exception:
-                if tentativa == 1:
-                    raise
-                time.sleep(0.8)
-                continue
-            if not self._is_challenge(r):
-                return r
-            with self._lock:
-                self._solved = False
-            try:
-                self._ensure_ready()
-            except Exception:
-                return r
-        return r
+                with sync_playwright() as pw:
+                    browser = pw.chromium.launch(
+                        headless=True,
+                        args=["--disable-blink-features=AutomationControlled",
+                              "--no-sandbox", "--disable-dev-shm-usage"],
+                    )
+                    ctx = browser.new_context(
+                        user_agent=_UA,
+                        locale="en-GB",
+                        viewport={"width": 1366, "height": 768},
+                    )
+                    ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined});")
+                    page = ctx.new_page()
+                    self._bootstrap(page, ctx)
+                    while True:
+                        try:
+                            item = self._q.get(timeout=600)
+                        except queue.Empty:
+                            try:
+                                browser.close()
+                            except Exception:
+                                pass
+                            break
+                        if item is None:
+                            try:
+                                browser.close()
+                            except Exception:
+                                pass
+                            return
+                        url, ev, holder = item
+                        try:
+                            res = page.evaluate(js_fetch, url)
+                            st = int(res.get("status") or 0)
+                            tx = res.get("text") or ""
+                            if st == 0 or st in (403, 429, 503) or _is_challenge_text(tx):
+                                self._bootstrap(page, ctx)
+                                res = page.evaluate(js_fetch, url)
+                                st = int(res.get("status") or 0)
+                                tx = res.get("text") or ""
+                            holder["resp"] = _Resp(st, tx)
+                        except Exception as e:
+                            holder["resp"] = _Resp(0, "")
+                            FASTLY_STATUS.update({"ok": False, "erro": f"fetch: {type(e).__name__}: {e}", "ts": time.time()})
+                        finally:
+                            ev.set()
+            except Exception as e:
+                FASTLY_STATUS.update({"ok": False, "erro": f"worker: {type(e).__name__}: {e}", "ts": time.time()})
+                time.sleep(2.0)
 
 
-_FASTLY = _FastlyManager()
+_BW = _BrowserWorker()
 
 
 class _FastlyGet:
     _is_fastly_wrapped = True
-
     def __init__(self, orig):
         self.orig = orig
-
     def __call__(self, url, **kw):
-        return _FASTLY.fetch(url, self.orig, **kw)
+        if url.startswith(BASE):
+            r = _BW.fetch(url, timeout=kw.get("timeout", 60))
+            if r is not None and r.status_code not in (0, None):
+                return r
+            try:
+                return self.orig(url, **kw)
+            except Exception:
+                return r
+        return self.orig(url, **kw)
 
 
 def _wrap_get(get):
-    if get is None:
-        return None
-    if getattr(get, "_is_fastly_wrapped", False):
+    if get is None or getattr(get, "_is_fastly_wrapped", False):
         return get
     return _FastlyGet(get)
 
 
-# ---------------------------------------------------------------- utilidades de HTML/JSON
+# ---------------------------------------------------------------- utilidades
 def texto(h):
     h = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h or "")
     h = re.sub(r"(?s)<[^>]+>", " ", h)
@@ -234,7 +205,6 @@ def texto(h):
 
 
 def payload(h):
-    """Junta self.__next_f.push([1,"..."]) e __NEXT_DATA__ do Next.js num texto só."""
     partes = []
     for m in re.finditer(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', h or "", re.S):
         raw = m.group(1)
@@ -252,7 +222,6 @@ def payload(h):
 
 
 def array_apos(p, chave, inicio=0):
-    """Lê o array JSON depois de "chave": [ (aceita espaços)."""
     m = re.search(r'"%s"\s*:\s*\[' % re.escape(chave), p[inicio:])
     if not m:
         return None
@@ -324,7 +293,6 @@ class _Tabelas(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.tabelas, self._t, self._lin, self._cel, self._eh = [], None, None, None, False
-
     def handle_starttag(self, tag, attrs):
         if tag == "table":
             self._t = {"head": [], "rows": []}
@@ -334,7 +302,6 @@ class _Tabelas(HTMLParser):
             self._cel, self._eh = [], (tag == "th")
         elif tag in ("br", "p", "div") and self._cel is not None:
             self._cel.append(" ")
-
     def handle_endtag(self, tag):
         if tag in ("td", "th") and self._cel is not None and self._lin is not None:
             t = re.sub(r"\s+", " ", "".join(self._cel)).strip()
@@ -349,7 +316,6 @@ class _Tabelas(HTMLParser):
         elif tag == "table" and self._t is not None:
             self.tabelas.append(self._t)
             self._t = None
-
     def handle_data(self, data):
         if self._cel is not None:
             self._cel.append(data)
@@ -829,7 +795,7 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     if r is None or r.status_code != 200:
         raise RuntimeError(f"cartão da corrida: status {r.status_code if r is not None else 'sem resposta'}")
     h = r.text or ""
-    if _FASTLY._is_challenge(r):
+    if _is_challenge_text(h):
         raise RuntimeError("Fastly bloqueou o cartão (Client Challenge)")
     p = payload(h)
     cand = []
@@ -838,7 +804,6 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
         if cand:
             break
     if not cand and p:
-        # fallback: qualquer array com objetos que tenham dogName
         for m in re.finditer(r'"([a-zA-Z0-9_]+)"\s*:\s*\[', p):
             arr = array_apos(p, m.group(1), m.start())
             if isinstance(arr, list) and arr and isinstance(arr[0], dict) and (arr[0].get("dogName") or arr[0].get("trap")):
@@ -861,11 +826,11 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
             _fut = {rn.get("dogId"): _ex.submit(ficha_do_galgo, rn.get("dogId"), rn.get("dogSlug"), get, 900, _dref) for rn in _validos}
             for _id, _f_ in _fut.items():
                 try:
-                    _fichas[_id] = _f_.result(timeout=45)
+                    _fichas[_id] = _f_.result(timeout=60)
                 except Exception:
                     _fichas[_id] = []
             try:
-                _sv = _sv_fut.result(timeout=45)
+                _sv = _sv_fut.result(timeout=60)
             except Exception:
                 _sv = {}
     for rn in runners:
@@ -922,7 +887,7 @@ def pre_corrida_novo(race_id, r_date, slug, get):
     if r is None or r.status_code != 200:
         raise RuntimeError(f"cartão: status {r.status_code if r is not None else 'sem resposta'}")
     h = r.text or ""
-    if _FASTLY._is_challenge(r):
+    if _is_challenge_text(h):
         raise RuntimeError("Fastly bloqueou o cartão (Client Challenge)")
     p = payload(h)
     cand = []
@@ -998,7 +963,7 @@ def resultado_novo(race_id, r_date, slug, get):
     if r is None or r.status_code != 200:
         return [], f"status {r.status_code if r is not None else 'sem resposta'}"
     h = r.text or ""
-    if _FASTLY._is_challenge(r):
+    if _is_challenge_text(h):
         return [], "Fastly Client Challenge"
     return ler_resultado(h), "ok"
 
