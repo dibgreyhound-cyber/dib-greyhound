@@ -20,6 +20,35 @@ import csv
 from urllib.parse import quote
 from datetime import datetime, timedelta
 
+# --- AJUSTE 2026-12-23: Playwright/Chromium pode ter sido instalado com outro usuario (vscode x appuser).
+# Detecta a pasta que tem o chromium instalado e aponta o Playwright para ela ANTES de qualquer uso.
+def _dib_detectar_pw():
+    cands = []
+    try:
+        cands.append(os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or "")
+    except Exception:
+        pass
+    cands += [
+        os.path.expanduser("~/.cache/ms-playwright"),
+        "/home/vscode/.cache/ms-playwright",
+        "/home/appuser/.cache/ms-playwright",
+        "/home/codespace/.cache/ms-playwright",
+        "/ms-playwright",
+    ]
+    for c in cands:
+        if not c:
+            continue
+        try:
+            if os.path.isdir(c) and any(n.startswith("chromium") for n in os.listdir(c)):
+                return c
+        except Exception:
+            continue
+    return ""
+
+_DIB_PW_PATH = _dib_detectar_pw()
+if _DIB_PW_PATH:
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = _DIB_PW_PATH
+
 import numpy as np
 import pandas as pd
 from curl_cffi import requests as curl_requests
@@ -351,10 +380,6 @@ def _get(d, k, tabela=KEYS):
     return None
 
 
-
-
-
-
 def achar_resultados(obj, race_id=None):
     """Lê as linhas de resultado. Se race_id for dado e o JSON trouxer o encontro inteiro (várias corridas), guarda só as linhas
     cuja corrida (raceId na própria linha, num dict pai ou numa chave numérica do dict pai) é a pedida."""
@@ -395,14 +420,6 @@ def achar_resultados(obj, race_id=None):
 def _chaves(js):
     if not isinstance(js, dict): return f"({type(js).__name__} com {len(js) if hasattr(js, '__len__') else '?'} itens)"
     return ", ".join(f"{k}{'(erro)' if isinstance(v, dict) and 'errorCode' in v else ''}" for k, v in js.items())[:90]
-
-
-
-
-
-
-
-
 
 
 def _gravar_padrao(p):
@@ -490,8 +507,6 @@ def varredura_resultado(race_id, data_str, track_id, r_time, completo=False, ext
     return testes, melhor[0], melhor[1]
 
 
-
-
 def _form_fresco(race_id, data_str):
     """Form sem cache (o resultado só aparece nele depois da corrida; o cache de 5 min poderia devolver a versão antiga)."""
     try:
@@ -501,22 +516,6 @@ def _form_fresco(race_id, data_str):
     except Exception:
         pass
     return []
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 # ---------------------------------------------------------------- acompanhamento: análise + resultado, corrida a corrida
@@ -538,8 +537,6 @@ def _aco_gravar(dados):
             json.dump(dados, f, ensure_ascii=False, default=lambda o: float(o) if hasattr(o, "__float__") else str(o))
     except Exception:
         pass
-
-
 
 
 def _aco_devida(c, data_str):
@@ -872,12 +869,6 @@ def worker_acomp():
     return estado
 
 
-
-
-
-
-
-
 def _fechar_confrontos(data_str, linhas):
     """Usa a ordem de chegada lida do site para fechar, no log de AvBs, os confrontos dessa corrida."""
     if not linhas:
@@ -1016,24 +1007,8 @@ def fechar_sidebar():
         </script><!-- """ + str(time.time()) + " -->", height=0)
 
 
-
-
-
-
-
-
 def tabela_html(headers, rows):
     st.markdown(dib.tbl(headers, rows), unsafe_allow_html=True)
-
-
-
-
-
-
-
-
-
-
 
 
 def descobrir_replay(clip, race_id, data_str, track_id="", r_time="", blocos_video=()):
@@ -1351,14 +1326,6 @@ def grafico_predictor(ds):
             "<div style='height:6px'></div>" + "".join(linhas) + "</div>")
 
 
-
-
-
-
-
-
-
-
 def _corrida_no_json(obj, race_id):
     achado = []
 
@@ -1375,10 +1342,6 @@ def _corrida_no_json(obj, race_id):
 
     walk(obj)
     return achado[0] if achado else None
-
-
-
-
 
 
 def _fmt_pp(pp):
@@ -1443,12 +1406,6 @@ def _pedir_resultado_agora(rid):
 
 
 _SPLIT_DIAG = {}
-
-
-
-
-
-
 
 
 def resultado_corrida(c, n_esp=None):
@@ -1779,12 +1736,6 @@ def analisar(c, classe_in, dist_in, pp_in):
         botao_copiar(texto_gerado)
         st.text_area("Se o botão acima não funcionar, copie o texto aqui:", texto_gerado, height=200)
     fixar_colunas()
-
-
-
-
-
-
 
 
 # ---------------------------------------------------------------- tela
@@ -2134,8 +2085,6 @@ def buscar_post_pick(race_id, data_str, c=None):
     return "", []
 
 
-
-
 @st.cache_data(ttl=120, show_spinner=False)
 def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
     url, det = dib_site.replay_novo(race_id, _gt)
@@ -2416,4 +2365,3 @@ def main():
 
 if not _HEADLESS:
     main()
-
