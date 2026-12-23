@@ -9,15 +9,205 @@ O site antigo (blocks.sd) saiu do ar. No site novo os dados vêm no próprio HTM
   - replay             /api/replay/<id>                  -> {"type":"hls","url":".../index.m3u8"}
 
 Tudo recebe uma função `get(url)` (a do app, com ritmo e nova tentativa) e devolve os mesmos formatos que o app já usava.
+
+AJUSTE 2026-12-22: proteção Fastly "Client Challenge".
+O módulo agora envolve o `get` recebido com `_FastlyManager`:
+  - na primeira chamada a greyhoundbet.racingpost.com, abre o Chromium via Playwright
+    para resolver o desafio JS e capturar os cookies;
+  - usa esses cookies numa sessão local (curl_cffi/requests) com ritmo e paralelismo;
+  - se o desafio voltar (expiracao/403), refaz o bootstrap automaticamente.
+O app.py não precisa mudar.
 """
 from concurrent.futures import ThreadPoolExecutor
-import re, json, time, html as _html
+import re, json, time, html as _html, threading
 from datetime import datetime
 from html.parser import HTMLParser
 
 BASE = "https://greyhoundbet.racingpost.com"
 _MES = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
 _MES_N = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+# ---------------------------------------------------------------- Fastly Client Challenge
+_FASTLY_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+FASTLY_STATUS = {"ok": False, "cookies": 0, "ts": 0.0, "erro": ""}
+
+
+class _FastlyManager:
+    def __init__(self, ttl=1500):
+        self.ttl = ttl
+        self._lock = threading.Lock()
+        self._rate_lock = threading.Lock()
+        self._last_req = 0.0
+        self._min_interval = 0.15
+        self._cookies = {}
+        self._solved = False
+        self._ts = 0.0
+        self._local = threading.local()
+
+    def _is_challenge(self, r):
+        if r is None:
+            return True
+        st = getattr(r, "status_code", 0)
+        if st in (403, 429):
+            return True
+        t = getattr(r, "text", "") or ""
+        head = t[:3000].lower()
+        if "client challenge" in head or "just a moment" in head or "cf-chl" in head:
+            return True
+        if "enable javascript" in head and len(t) < 10000:
+            return True
+        return False
+
+    def _solve_playwright(self):
+        from playwright.sync_api import sync_playwright
+        cookies = {}
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(
+                headless=True,
+                args=["--disable-blink-features=AutomationControlled",
+                      "--no-sandbox", "--disable-dev-shm-usage"],
+            )
+            try:
+                ctx = browser.new_context(
+                    user_agent=_FASTLY_UA,
+                    locale="en-GB",
+                    viewport={"width": 1366, "height": 768},
+                )
+                ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined});")
+                page = ctx.new_page()
+                page.goto(BASE + "/racecards", wait_until="domcontentloaded", timeout=45000)
+                for _ in range(60):
+                    try:
+                        tit = (page.title() or "").lower()
+                        txt = (page.content() or "")[:3000].lower()
+                        if "client challenge" not in tit and "enable javascript" not in txt:
+                            break
+                    except Exception:
+                        pass
+                    time.sleep(0.5)
+                time.sleep(1.0)
+                for c in ctx.cookies():
+                    cookies[c["name"]] = c["value"]
+            finally:
+                browser.close()
+        return cookies
+
+    def _bootstrap(self):
+        try:
+            cookies = self._solve_playwright()
+            if not cookies:
+                raise RuntimeError("Playwright nao obteve cookies do Fastly")
+            self._cookies = cookies
+            self._solved = True
+            self._ts = time.time()
+            FASTLY_STATUS.update({"ok": True, "cookies": len(cookies), "ts": self._ts, "erro": ""})
+        except Exception as e:
+            self._solved = False
+            FASTLY_STATUS.update({"ok": False, "erro": f"{type(e).__name__}: {e}", "ts": time.time()})
+            raise
+
+    def _ensure_ready(self):
+        if self._solved and (time.time() - self._ts) < self.ttl and self._cookies:
+            return
+        with self._lock:
+            if self._solved and (time.time() - self._ts) < self.ttl and self._cookies:
+                return
+            self._bootstrap()
+
+    def _session(self):
+        s = getattr(self._local, "sess", None)
+        ver = getattr(self._local, "ver", -1)
+        if s is None or ver != self._ts:
+            try:
+                from curl_cffi import requests as cffi_req
+                try:
+                    s = cffi_req.Session(impersonate="chrome120")
+                except Exception:
+                    s = cffi_req.Session()
+            except Exception:
+                import requests as std_req
+                s = std_req.Session()
+            s.headers.update({
+                "User-Agent": _FASTLY_UA,
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "en-GB,en;q=0.9",
+                "Referer": BASE + "/",
+            })
+            try:
+                s.cookies.update(self._cookies)
+            except Exception:
+                pass
+            self._local.sess = s
+            self._local.ver = self._ts
+        else:
+            try:
+                s.cookies.update(self._cookies)
+            except Exception:
+                pass
+        return s
+
+    def _ritmo(self):
+        with self._rate_lock:
+            agora = time.time()
+            espera = self._last_req + self._min_interval - agora
+            if espera > 0:
+                time.sleep(espera)
+            self._last_req = time.time()
+
+    def fetch(self, url, orig_get, **kw):
+        if not url.startswith(BASE):
+            return orig_get(url, **kw)
+        try:
+            self._ensure_ready()
+        except Exception:
+            try:
+                return orig_get(url, **kw)
+            except Exception:
+                return None
+        timeout = kw.get("timeout", 30)
+        r = None
+        for tentativa in range(2):
+            self._ritmo()
+            s = self._session()
+            try:
+                r = s.get(url, timeout=timeout)
+            except Exception:
+                if tentativa == 1:
+                    raise
+                time.sleep(1.0)
+                continue
+            if not self._is_challenge(r):
+                return r
+            with self._lock:
+                self._solved = False
+            try:
+                self._ensure_ready()
+            except Exception:
+                return r
+        return r
+
+
+_FASTLY = _FastlyManager()
+
+
+class _FastlyGet:
+    _is_fastly_wrapped = True
+
+    def __init__(self, orig):
+        self.orig = orig
+
+    def __call__(self, url, **kw):
+        return _FASTLY.fetch(url, self.orig, **kw)
+
+
+def _wrap_get(get):
+    if get is None:
+        return None
+    if getattr(get, "_is_fastly_wrapped", False):
+        return get
+    return _FastlyGet(get)
 
 
 # ---------------------------------------------------------------- utilidades de HTML
@@ -281,6 +471,7 @@ def _diag_pagina(h, data_str, url):
 def lista_dia(data_str, get):
     """Retorna (corridas, tentativas, primeira) no mesmo formato do buscar_lista antigo.
     corrida = {id, hora, pista, num, grade, dist, clip, tid, slug, feita}. grade/dist vêm depois (completar_meta)."""
+    get = _wrap_get(get)
     url = f"{BASE}/racecards/{data_str}"
     r = get(url)
     status = r.status_code if r is not None else "Erro"
@@ -324,6 +515,8 @@ def lista_dia(data_str, get):
         PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())     # ensina nomes completos de pistas novas
     tent[0]["Achados"] = len(corridas)
     if not corridas and diag:
+        if diag and isinstance(diag[0], dict):
+            diag[0]["fastly"] = dict(FASTLY_STATUS)
         return corridas, tent, {"corridas": 0, "pistas": 0, "diagnostico": diag}
     return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista)}
 
@@ -342,6 +535,7 @@ _CACHE_REUNIAO = {}     # (data, pista) -> (hora, texto da página da reunião):
 
 
 def texto_reuniao(data_str, slug, get, ttl=300):
+    get = _wrap_get(get)
     ch = (data_str, slug)
     c = _CACHE_REUNIAO.get(ch)
     if c and time.time() - c[0] < ttl:
@@ -356,6 +550,7 @@ def texto_reuniao(data_str, slug, get, ttl=300):
 
 def completar_meta_pista(corridas, data_str, slug, get):
     """Tenta ler classe e distância de todas as corridas de uma pista numa só página (a da reunião)."""
+    get = _wrap_get(get)
     t = texto_reuniao(data_str, slug, get)
     if t is None:
         return 0
@@ -375,6 +570,7 @@ _CACHE_PP = {}
 
 def post_pick_pista(data_str, slug, get, ttl=300):
     """{'11:01': '6-5-1', ...} com o Post Pick de cada corrida da pista, lido da página da reunião."""
+    get = _wrap_get(get)
     ch = (data_str, slug)
     c = _CACHE_PP.get(ch)
     if c and time.time() - c[0] < ttl:
@@ -517,6 +713,7 @@ def ler_ficha(h, dist_ref=None):
 
 
 def ficha_do_galgo(dog_id, slug, get, ttl=900, dist_ref=None):
+    get = _wrap_get(get)
     chave = f"{dog_id}:{int(dist_ref or 0)}"
     c = _CACHE_FICHA.get(chave)
     if c and time.time() - c[0] < ttl:
@@ -568,6 +765,7 @@ def smart_view_parse(h):
 
 
 def smart_view_novo(race_id, r_date, slug, get):
+    get = _wrap_get(get)
     try:
         r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}/smart-view")
         if r is None or r.status_code != 200:
@@ -580,6 +778,7 @@ def smart_view_novo(race_id, r_date, slug, get):
 # ---------------------------------------------------------------- cartão (extrair_dados_racingpost do site novo)
 def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     """Mesmo retorno de dib.extrair_dados_racingpost: (dogs, {"r_date","raw_first"}, meta_info) ou (None, None, None)."""
+    get = _wrap_get(get)
     r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
     if r is None or r.status_code != 200:
         raise RuntimeError(f"cartão da corrida: status {r.status_code if r is not None else 'sem resposta'}")
@@ -655,6 +854,7 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
 def pre_corrida_novo(race_id, r_date, slug, get):
     """2 pedidos (cartão e Smart View). Devolve {trap: {odds_pre, treinador, topspeed, form_str, idade_m, carr_vit, carr_corr, rating_rp, stars_rp, sv}}.
     Levanta erro com o motivo se o cartão não vier (o chamador trata o 580)."""
+    get = _wrap_get(get)
     r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
     if r is None or r.status_code != 200:
         raise RuntimeError(f"cartão: status {r.status_code if r is not None else 'sem resposta'}")
@@ -724,6 +924,7 @@ def ler_resultado(h):
 
 
 def resultado_novo(race_id, r_date, slug, get):
+    get = _wrap_get(get)
     r = get(f"{BASE}/results/{r_date}/{slug}/{race_id}")
     if r is None or r.status_code != 200:
         return [], f"status {r.status_code if r is not None else 'sem resposta'}"
@@ -733,6 +934,7 @@ def resultado_novo(race_id, r_date, slug, get):
 # ---------------------------------------------------------------- replay
 def replay_novo(race_id, get):
     """Retorna (url_do_video, detalhe). O site novo devolve direto o .m3u8 com token."""
+    get = _wrap_get(get)
     r = get(f"{BASE}/api/replay/{race_id}")
     if r is None:
         return "", "sem resposta"
