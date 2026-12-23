@@ -1,4 +1,4 @@
-Última atualização: 2026-12-23 21:17:27 UTC
+Última atualização: 2026-12-23 21:17:28 UTC
 2358 analisadas · 2314 com resultado
 
 20:37:25 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
@@ -6,5 +6,6 @@
 20:37:25 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 21:17:27 2026-12-22: lista de corridas indisponível; tento de novo mais tarde.
 21:17:27 2026-12-23: lista de corridas indisponível; tento de novo mais tarde.
+21:17:28 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
