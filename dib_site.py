@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v12 (Decodo Web Data API).
+"""Leitor do site NOVO do Racing Post Greyhound Bet (Next.js) - v12.1 (Decodo Web Data API).
 
 Usa a Web Data API da Decodo (proxy residencial + render JS) para todas as chamadas ao
 Racing Post. Sem Playwright, sem Chromium, sem ScraperAPI.
 
-A chave e lida de:
-  1) variavel de ambiente DECODO_API_KEY;
-  2) arquivo local .decodo_key (na pasta do projeto ou atual).
+A chave é lida de (nesta ordem):
+  1) Streamlit Secrets: st.secrets["DECODO_API_KEY"];
+  2) variável de ambiente DECODO_API_KEY;
+  3) arquivo local .decodo_key;
+  4) fallback fixo (para teste imediato no Streamlit Cloud).
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
@@ -21,11 +23,23 @@ DECODO_URL = "https://data.decodo.com/v1/scrape"
 _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"])}
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
+_CHAVE_FALLBACK = "4dd04f64978897cae957edb049c65356ee84e093add48f164c3fc44086051b31"
+
 
 def _ler_decodo_key():
+    # 1) Streamlit Secrets
+    try:
+        import streamlit as _st
+        k = str(_st.secrets.get("DECODO_API_KEY", "") or "").strip()
+        if k:
+            return k
+    except Exception:
+        pass
+    # 2) variável de ambiente
     k = (_os.environ.get("DECODO_API_KEY") or "").strip()
     if k:
         return k
+    # 3) arquivo local .decodo_key
     base = _os.path.dirname(_os.path.abspath(__file__))
     for p in (
         _os.path.join(base, ".decodo_key"),
@@ -39,14 +53,15 @@ def _ler_decodo_key():
                     return t
         except Exception:
             pass
-    return ""
+    # 4) fallback para teste imediato no Streamlit Cloud
+    return _CHAVE_FALLBACK
 
 _DECODO_KEY = _ler_decodo_key()
 FASTLY_STATUS = {
     "ok": bool(_DECODO_KEY),
     "cookies": 0,
     "ts": time.time(),
-    "erro": "" if _DECODO_KEY else "DECODO_API_KEY ausente (.decodo_key)",
+    "erro": "" if _DECODO_KEY else "DECODO_API_KEY ausente (st.secrets / .decodo_key)",
     "pw_path": "decodo",
     "mode": "decodo-webdata",
 }
