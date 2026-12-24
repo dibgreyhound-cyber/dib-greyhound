@@ -1353,6 +1353,10 @@ def _fmt_pp(pp):
 def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, silencioso=False, cache=None):
     if cache is None:     # a thread de fundo (acompanhamento) usa um cache próprio, sem sessão do Streamlit
         cache = st.session_state.setdefault("cache_corridas", {})
+    # Cacheia o RESULTADO FINAL (p dict) para evitar re-rodar finalizar/montar_avbs a cada rerun
+    chave_p = f"P|{race_id}|{r_date}|{int(so_antes)}|{classe_in or c.get('grade') or ''}|{dist_in or c.get('dist') or 0}|{pp_in or ''}"
+    if chave_p in cache:
+        return cache[chave_p]
     chave = f"{race_id}|{r_date}"
     if chave not in cache:
         res = _extrair_para_preparar(race_id, r_date, c, silencioso)
@@ -1363,6 +1367,16 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
     if so_antes:
         dogs = [dict(d, runs=[r for r in d["runs"] if (r.get("date_str") or "") < r_date]) for d in dogs]
     classe = (classe_in or c.get("grade") or (meta_info or {}).get("classe") or "").strip().upper()
+    if not classe:
+        from collections import Counter
+        grades = [r.get("grade", "").upper() for d in dogs for r in d.get("runs", []) if r.get("grade")]
+        fams = [dib._familia(g) for g in grades if dib._familia(g)]
+        if fams:
+            fam_c, _ = Counter(fams).most_common(1)[0]
+            nums = [dib.grade_num(g) for g in grades if dib._familia(g) == fam_c and dib.grade_num(g)]
+            if nums:
+                num_c, _ = Counter(nums).most_common(1)[0]
+                classe = f"{fam_c}{num_c}"
     dist = float(dist_in or c.get("dist") or (meta_info or {}).get("dist") or 0)
     if not dist:
         ds_all = [r["dist"] for d in dogs for r in d["runs"] if r["dist"]]
@@ -1384,7 +1398,9 @@ def preparar(race_id, r_date, c, classe_in, dist_in, pp_in, so_antes=False, sile
     ds.sort(key=lambda d: d["trap"])
     res = dib.montar_avbs(rank, ctx)
     s1 = res[0] if isinstance(res, tuple) else res
-    return {"ds": ds, "rank": rank, "ctx": ctx, "s1": s1, "classe": classe, "dist": dist, "pp": pp}
+    p = {"ds": ds, "rank": rank, "ctx": ctx, "s1": s1, "classe": classe, "dist": dist, "pp": pp}
+    cache[chave_p] = p
+    return p
 
 
 def titulo_corrida(c, p=None, prefixo=""):
@@ -1961,14 +1977,29 @@ def buscar_lista(data_str, url_custom=""):
         meta = _META_DIA.setdefault(data_str, {})
         faltam = [slug for slug in sorted({c["slug"] for c in corridas})
                   if not any((slug, c["hora"]) in meta for c in corridas if c["slug"] == slug)]
-        if faltam:       # uma página por pista, todas ao mesmo tempo (antes: uma depois da outra)
+        if faltam:       # uma página por pista, todas ao mesmo tempo; sem timeout global que derrube a tela
             def _meta1(slug):
                 try:
                     dib_site.completar_meta_pista(corridas, data_str, slug, _g)
                 except Exception:
                     pass
-            with ThreadPoolExecutor(max_workers=4) as _ex:
-                list(_ex.map(_meta1, faltam, timeout=40))
+            _ex = ThreadPoolExecutor(max_workers=4)
+            try:
+                futs = [_ex.submit(_meta1, s) for s in faltam]
+                t_fim = time.time() + 25
+                for f in futs:
+                    rest = max(0.1, t_fim - time.time())
+                    try:
+                        f.result(timeout=rest)
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            finally:
+                try:
+                    _ex.shutdown(wait=False, cancel_futures=True)
+                except TypeError:
+                    _ex.shutdown(wait=False)
             for c in corridas:
                 if c["grade"]:
                     meta[(c["slug"], c["hora"])] = (c["grade"], c["dist"])
@@ -2011,7 +2042,7 @@ def mostrar_ao_vivo():
         pass
 
 
-def prefetch_proximas(lista, sel, data_str, n=2):
+def prefetch_proximas(lista, sel, data_str, n=3):
     """Baixa em segundo plano o cartão e as fichas das próximas corridas da lista, para a troca de corrida ser instantânea."""
     try:
         if not sel or not lista:
@@ -2020,8 +2051,13 @@ def prefetch_proximas(lista, sel, data_str, n=2):
         if sel.get("id") not in ids:
             return
         i = ids.index(sel["id"])
+
+        def _fresco(c, ttl=600):
+            ent = _CARTAO_C.get(f"{c['id']}|{data_str}")
+            return bool(ent and time.time() - ent[0] < ttl)
+
         alvo = [c for c in lista[i + 1:] if not c.get("feita") and c.get("slug")][:n]
-        alvo = [c for c in alvo if f"{c['id']}|{data_str}" not in _CARTAO_C and c["id"] not in _PREF_EM_CURSO]
+        alvo = [c for c in alvo if not _fresco(c, 600) and c["id"] not in _PREF_EM_CURSO]
         if not alvo:
             return
         get = _gt_com(http())
@@ -2032,6 +2068,10 @@ def prefetch_proximas(lista, sel, data_str, n=2):
             for c in alvo:
                 try:
                     _CARTAO_C[f"{c['id']}|{data_str}"] = (time.time(), dib_site.extrair_novo(c["id"], data_str, c["slug"], get))
+                    try:
+                        dib_site.post_pick_pista(data_str, c["slug"], get)
+                    except Exception:
+                        pass
                 except Exception:
                     pass
                 finally:
@@ -2092,12 +2132,17 @@ def buscar_replay(clip, race_id, data_str, track_id="", r_time=""):
 
 
 def mostrar_form(c):
-    st.markdown(titulo_corrida(c, None, "📄 Form · "))
     try:
-        dogs = _extrair_cartao(c["id"], c["data"], c.get("slug", ""))[0]
+        dogs, _meta, meta_info = _extrair_cartao(c["id"], c["data"], c.get("slug", ""))
     except Exception as e:
+        st.markdown(titulo_corrida(c, None, "📄 Form · "))
         st.warning(f"Não consegui carregar o Form desta corrida: {e}")
         return
+    c2 = dict(c)
+    if meta_info:
+        c2["grade"] = c2.get("grade") or meta_info.get("classe") or ""
+        c2["dist"] = c2.get("dist") or meta_info.get("dist") or 0
+    st.markdown(titulo_corrida(c2, None, "📄 Form · "))
     heads = ["Data", "Pista", "Dis", "Trp", "Split", "Bends", "Fin", "By", "Win/Sec", "Remarks", "WnTm", "Gng", "Wght", "SP", "Grade", "CalTm"]
     for dog in dogs:
         if dog["name"] == "vacant":
@@ -2353,6 +2398,7 @@ def main():
     if sel:
         if st.session_state.pop("fechar", False):
             fechar_sidebar()   # recolhe o menu já, antes da análise carregar, para a tela abrir direto na corrida
+        prefetch_proximas(lista if corridas else [], sel, data_str)    # dispara ANTES: roda em paralelo com a análise
         # só a vista escolhida é executada (com abas, a Análise e o Form rodavam juntos e o Form pedia o site de novo)
         _nomes = ["📋 Análise", "📄 Form"]
         _vista = st.radio("Vista", _nomes, horizontal=True, key="vista_ana", label_visibility="collapsed")
@@ -2360,7 +2406,6 @@ def main():
             mostrar_form(sel)
         else:
             analisar(sel, classe_in, dist_in, pp_in)
-        prefetch_proximas(lista if corridas else [], sel, data_str)    # as 2 próximas corridas já vão sendo baixadas
 
 
 if not _HEADLESS:
