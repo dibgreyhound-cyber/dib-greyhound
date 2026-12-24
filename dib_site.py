@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.7 (FlameProxies + Decodo fallback).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.8 (FlameProxies fast path + Decodo fallback).
 
-- v12.7: usa curl_cffi + proxy residencial FlameProxies (UK sticky, sem headless) como caminho principal.
-  Se o Fastly responder Client Challenge/403/503/580, cai automaticamente para o Decodo Web Data API com headless.
-- v12.6: headless removido do Decodo como caminho principal (site é Next.js SSR).
-- v12.5: cache de HTML do cartão (600s) + cache de smart-view (600s) + semáforo configurável.
+- v12.8: _parece_desafio corrigido (não confunde <noscript>Enable JavaScript</noscript> do Next.js com bloqueio).
+  Pool de sessões curl_cffi + semáforo do proxy em 8 (todas as 7 reqs da corrida em paralelo).
+  FASTLY_STATUS com ultima_ms para diagnóstico.
+- v12.7: proxy residencial FlameProxies (UK sticky) + fallback Decodo headless.
+- v12.5: cache de HTML do cartão (600s) + cache de smart-view (600s).
 - v12.4: completar_meta_pista REAL (extrai grade + distância da página da reunião).
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
-import re, json, time, html as _html, threading
+import re, json, time, html as _html, threading, queue
 from datetime import datetime
 from html.parser import HTMLParser
 import requests as _requests
@@ -37,6 +38,29 @@ FLAME_USER = _os.environ.get(
 )
 FLAME_PASS = _os.environ.get("FLAME_PROXY_PASS", "40f63560")
 FLAME_PROXY_URL = f"http://{FLAME_USER}:{FLAME_PASS}@{FLAME_HOST}:{FLAME_PORT}"
+
+_PROXY_POOL = queue.LifoQueue()
+_PROXY_POOL_MAX = 8
+
+def _get_proxy_session():
+    if _curl_requests is None:
+        return None
+    try:
+        return _PROXY_POOL.get_nowait()
+    except queue.Empty:
+        return _curl_requests.Session(
+            impersonate="chrome120",
+            proxies={"http": FLAME_PROXY_URL, "https": FLAME_PROXY_URL},
+        )
+
+def _put_proxy_session(s):
+    if s is None:
+        return
+    try:
+        if _PROXY_POOL.qsize() < _PROXY_POOL_MAX:
+            _PROXY_POOL.put(s)
+    except Exception:
+        pass
 
 # ============================================================
 # Decodo Web Data API (fallback com headless)
@@ -82,7 +106,7 @@ FASTLY_STATUS = {
 }
 
 _SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "6")))
-_SEM_PROXY = threading.Semaphore(int(_os.environ.get("DIB_PROXY_CONC", "4")))
+_SEM_PROXY = threading.Semaphore(int(_os.environ.get("DIB_PROXY_CONC", "8")))
 
 
 class _Resp:
@@ -152,32 +176,30 @@ def _parece_desafio(r):
     st = getattr(r, "status_code", 0)
     if st in (403, 406, 429, 580, 503) or st == 0:
         return True
-    txt = (getattr(r, "text", "") or "")[:3000].lower()
-    if "client challenge" in txt or "just a moment" in txt or "enable javascript" in txt:
+    txt = r.text or ""
+    # 1. Página real do Racing Post (Next.js RSC/JSON) -> NÃO é challenge
+    if "__next_f" in txt or "__NEXT_DATA__" in txt:
+        return False
+    # 2. Título exato do Fastly
+    if re.search(r"<title[^>]*>\s*Client Challenge\s*</title>", txt, re.I):
+        return True
+    # 3. Challenge genérico
+    if "cf-chl" in txt or "challenge-platform" in txt.lower():
+        return True
+    # 4. HTML muito pequeno (provável página de erro/bloqueio)
+    if len(txt) < 5000:
         return True
     return False
 
 
 class _ProxyGet:
     """Chamadas diretas com curl_cffi + proxy residencial FlameProxies.
-    Usa impersonate='chrome120' e, se o Fastly desafiar, cai para o Decodo com headless."""
+    Usa pool de sessões (reusa TLS entre corridas) + impersonate='chrome120'.
+    Se o Fastly desafiar de verdade, cai para o Decodo Web Data API com headless."""
     _is_decodo_wrapped = True
 
     def __init__(self, orig=None):
         self.orig = orig
-        self._local = threading.local()
-
-    def _session(self):
-        if _curl_requests is None:
-            return None
-        s = getattr(self._local, "s", None)
-        if s is None:
-            s = _curl_requests.Session(
-                impersonate="chrome120",
-                proxies={"http": FLAME_PROXY_URL, "https": FLAME_PROXY_URL},
-            )
-            self._local.s = s
-        return s
 
     def __call__(self, url, **kw):
         if not url.startswith(BASE):
@@ -191,36 +213,45 @@ class _ProxyGet:
             headers.setdefault("Accept", "application/json, text/plain, */*")
             headers.setdefault("Referer", BASE + "/")
             headers.setdefault("Origin", BASE)
-        # Para páginas HTML não sobrescrevemos Accept: deixamos o impersonate do Chrome cuidar.
 
-        s = self._session()
+        t0 = time.time()
+        s = _get_proxy_session()
         r = None
+        err_proxy = ""
         try:
             with _SEM_PROXY:
                 resp = s.get(url, headers=headers or None, timeout=timeout, allow_redirects=True)
             r = _Resp(resp.status_code, resp.text or "", dict(resp.headers or {}))
-            if not _parece_desafio(r):
-                FASTLY_STATUS.update({
-                    "ok": True, "cookies": 1, "ts": time.time(),
-                    "erro": "", "pw_path": "flameproxies", "mode": "curl_cffi+flameproxies"
-                })
-                return r
-            FASTLY_STATUS.update({
-                "ok": False, "ts": time.time(),
-                "erro": f"FlameProxies: desafio/HTTP {r.status_code}",
-                "pw_path": "flameproxies", "mode": "fallback-decodo"
-            })
         except Exception as e:
-            FASTLY_STATUS.update({
-                "ok": False, "ts": time.time(),
-                "erro": f"FlameProxies {type(e).__name__}: {e}",
-                "pw_path": "flameproxies", "mode": "fallback-decodo"
-            })
+            err_proxy = f"{type(e).__name__}: {str(e)[:80]}"
+        finally:
+            _put_proxy_session(s)
 
-        # Fallback para Decodo com headless (se não desabilitado)
+        dur_ms = int((time.time() - t0) * 1000)
+
+        if r is not None and not _parece_desafio(r):
+            FASTLY_STATUS.update({
+                "ok": True, "cookies": 1, "ts": time.time(),
+                "erro": "", "pw_path": "flameproxies",
+                "mode": "curl_cffi+flameproxies",
+                "ultima_ms": dur_ms,
+                "ultimo_url": url.replace(BASE, ""),
+                "ultimo_status": r.status_code,
+            })
+            return r
+
+        motivo = err_proxy or (f"HTTP {r.status_code} desafio?" if r else "sem resposta")
+        FASTLY_STATUS.update({
+            "ok": False, "ts": time.time(),
+            "erro": f"FlameProxies: {motivo}",
+            "pw_path": "flameproxies", "mode": "fallback-decodo",
+            "ultima_ms": dur_ms,
+            "ultimo_url": url.replace(BASE, ""),
+            "ultimo_status": (r.status_code if r else 0),
+        })
+
         if _os.environ.get("DIB_DISABLE_DECODO_FALLBACK", "0") != "1":
-            r2 = _DECODO_FALLBACK(url, **kw)
-            return r2
+            return _DECODO_FALLBACK(url, **kw)
         return r if r is not None else _Resp(0, "proxy falhou")
 
 
@@ -861,7 +892,7 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     _validos = [rn for rn in runners if isinstance(rn, dict) and not rn.get("vacant") and rn.get("dogId")]
     _fichas, _sv = {}, {}
     if _validos:
-        with ThreadPoolExecutor(max_workers=min(7, len(_validos) + 1)) as _ex:
+        with ThreadPoolExecutor(max_workers=min(8, len(_validos) + 2)) as _ex:
             _sv_fut = _ex.submit(smart_view_novo, race_id, r_date, slug, get)
             _fut = {rn.get("dogId"): _ex.submit(ficha_do_galgo, rn.get("dogId"), rn.get("dogSlug"), get, 900, _dref) for rn in _validos}
             for _id, _f_ in _fut.items():
