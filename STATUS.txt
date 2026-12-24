@@ -1,4 +1,4 @@
-Última atualização: 2026-12-24 03:27:20 UTC
+Última atualização: 2026-12-24 03:28:35 UTC
 2358 analisadas · 2314 com resultado
 
 01:22:58 2026-12-23: 178 corridas na lista.
@@ -12,5 +12,7 @@
 02:47:05 Não consegui analisar 11:09 Nottingham (RuntimeError: cartão sem lista de galgos (runners) [len=691439 p_len=362345 keys=['G', 'c', 'children', 'dateLine', 'errorScripts', 'errorStyles', 'items', 'loading', 'nav', 'notFound', 'r', 's', 'template']] [app.py:2046 _extrair_para_preparar < app.py:1992 _extrair_cartao < dib_site.py:660 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 02:47:05 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 03:27:19 Não consegui analisar 11:13 Kilkenny (RuntimeError: cartão sem lista de galgos (runners) [len=691390 p_len=362394 keys=['G', 'c', 'children', 'dateLine', 'errorScripts', 'errorStyles', 'items', 'loading', 'nav', 'notFound', 'r', 's', 'template']] [app.py:2046 _extrair_para_preparar < app.py:1992 _extrair_cartao < dib_site.py:660 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
+03:28:35 Não consegui analisar 11:14 Kinsley (RuntimeError: cartão sem lista de galgos (runners) [len=691512 p_len=362394 keys=['G', 'c', 'children', 'dateLine', 'errorScripts', 'errorStyles', 'items', 'loading', 'nav', 'notFound', 'r', 's', 'template']] [app.py:2046 _extrair_para_preparar < app.py:1992 _extrair_cartao < dib_site.py:660 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
+03:28:35 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
