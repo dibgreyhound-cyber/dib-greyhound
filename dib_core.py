@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-dib_core.py (v4.3)
+dib_core.py (v4.4)
 
-Base: o v4 enviado pelo usuario. Mudancas desta versao (pontos):
+Base: o v4 enviado pelo usuario. Mudancas desta versao:
 
-  1) JANELA DE DISTANCIA 200 m: corridas proximas entram nos calculos e na confianca.
+  1) JANELA DE DISTANCIA 200 m (antes 100 m).
   2) FATOR DE DISTANCIA MEDIDO nos proprios dados (calibracao_corridas.csv).
   3) OVERALL = TEMPO PROJETADO EM CORPOS.
-  4) ENCOLHIMENTO (shrinkage) do tempo projetado.
-  5) OVERALL sem valores negativos: referencia = galgo mais lento do campo.
-  6) (v4.3) oficial() defensivo: quando classe vem vazia, nao zera o app; usa janela de distancia + CalTm.
+  4) (v4.2) ENCOLHIMENTO (shrinkage) do tempo projetado.
+  5) (v4.2) OVERALL sem valores negativos.
+  6) (v4.4) GRAVAR_CSV = False: encerra os registros em disco (ganho de velocidade). Trocar para True reativa.
 
-  VERSAO = "avb-unico-4"
+  VERSAO = "avb-unico-4" (a validacao separa as amostras por versao).
 """
 import re
 import html
@@ -160,7 +160,8 @@ CFG = {
     "TROMB_LIMPO": {"ativo": True, "tol_mtime": 0.10, "conf_min": 60.0, "prob_min": 65.0},
     "AVB_FILE": "avb_previsoes.csv",
     "OVERALL_FILE": "overall_previsoes.csv",
-    "VERSAO": "pontos-4",
+    "VERSAO": "pontos-4",   # pontos-4: Categoria eliminatória (V >= D); AvB com 8 critérios (mín. 5); pontos-3 era 9 critérios (mín. 6); Cons. Split/Cons. Time só no Overall e para marcar o AvB Principal
+    "GRAVAR_CSV": False,    # v4.4: encerra os registros em disco (ganho de velocidade). Trocar para True reativa.
 }
 
 FIELD_MAP = {
@@ -506,15 +507,10 @@ def _familia(g):
 
 
 def oficial(r, ctx):
-    """Corrida oficial (novo-1): mesma familia de classe da corrida de hoje (A com A, D com D...), distancia dentro da janela (+-JANELA_M), com CalTm.
-    v4.3: se a classe vier VAZIA (parser do site nao entregou), nao zera o app — usa so a janela de distancia + CalTm e sinaliza ctx['classe_ausente']."""
+    """Corrida oficial (novo-1): mesma familia de classe da corrida de hoje (A com A, D com D...), distancia dentro da janela (+-JANELA_M), com CalTm."""
     g = str(r["grade"] or "").strip().upper()
     fam_hoje = _familia(ctx.get("classe"))
-    if not fam_hoje:
-        ctx.setdefault("classe_ausente", True)
-        return (_dist_na_janela(r, ctx)
-                and r["caltm"] is not None and r["caltm"] > 0)
-    if _familia(g) != fam_hoje:
+    if not fam_hoje or _familia(g) != fam_hoje:
         return False
     return (_dist_na_janela(r, ctx)
             and r["caltm"] is not None and r["caltm"] > 0)
@@ -677,6 +673,7 @@ _CALIB_COLS = ["registrado_em", "pista", "data", "dist", "galgo", "trap", "grade
 
 
 def registrar_calibracao(ds):
+    if not CFG.get("GRAVAR_CSV", True): return 0
     path = CFG["CALIB_FILE"]
     vistos = set()
     if os.path.exists(path):
@@ -1172,6 +1169,7 @@ _REG_SIG = {}
 
 
 def registrar_previsoes(dogs, linhas, ctx):
+    if not CFG.get("GRAVAR_CSV", True): return 0
     if not linhas: return 0
     path = CFG["AVB_FILE"]
     cid = corrida_id(dogs, ctx)
@@ -1206,6 +1204,7 @@ def registrar_previsoes(dogs, linhas, ctx):
 
 
 def registrar_overall(rank, ctx):
+    if not CFG.get("GRAVAR_CSV", True): return 0
     if not rank: return 0
     path = CFG["OVERALL_FILE"]
     cid = corrida_id(rank, ctx)
@@ -1277,6 +1276,7 @@ def sp_para_decimal(sp):
 
 
 def resolver_overall_por_resultado(data_str, linhas):
+    if not CFG.get("GRAVAR_CSV", True): return 0
     path = CFG["OVERALL_FILE"]
     if not linhas or not os.path.exists(path): return 0
     por_nome = {}
@@ -1323,6 +1323,7 @@ def resolver_overall_por_resultado(data_str, linhas):
 
 
 def registrar_resultado(cid, ordem):
+    if not CFG.get("GRAVAR_CSV", True): return 0
     txt = re.sub(r"[^0-9]", "", str(ordem or ""))
     traps = [int(c) for c in txt]
     if not traps: return 0
@@ -1343,6 +1344,7 @@ def registrar_resultado(cid, ordem):
 
 
 def resolver_pelo_historico(calib_path=None, avb_path=None):
+    if not CFG.get("GRAVAR_CSV", True): return 0
     calib_path = calib_path or CFG["CALIB_FILE"]
     avb_path = avb_path or CFG["AVB_FILE"]
     if not (os.path.exists(calib_path) and os.path.exists(avb_path)): return 0
@@ -1382,6 +1384,7 @@ def resolver_pelo_historico(calib_path=None, avb_path=None):
 
 
 def resolver_por_resultado(data_str, linhas):
+    if not CFG.get("GRAVAR_CSV", True): return 0
     path = CFG["AVB_FILE"]
     if not linhas or not os.path.exists(path): return 0
     pos = {}
