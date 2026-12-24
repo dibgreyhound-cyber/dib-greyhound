@@ -1,12 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.6 (Decodo Web Data API).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.7 (FlameProxies + Decodo fallback).
 
-- v12.6: headless REMOVIDO do Decodo (site é Next.js SSR; todos os parsers leem HTML puro).
-  Reativar via env DIB_DECODO_HEADLESS=1. Ganho esperado: 5-10x na latência.
-- v12.5: cache de HTML do cartão (600s) + cache de smart-view (600s) + semáforo 6.
-- v12.4: completar_meta_pista REAL + semáforo configurável (env DIB_DECODO_CONC).
-- Corrige a extração de classe (grade) e distância no cartão da corrida.
-- Não preenche grade com '?' na lista (evita quebrar o filtro de classe no dib_core).
+- v12.7: usa curl_cffi + proxy residencial FlameProxies (UK sticky, sem headless) como caminho principal.
+  Se o Fastly responder Client Challenge/403/503/580, cai automaticamente para o Decodo Web Data API com headless.
+- v12.6: headless removido do Decodo como caminho principal (site é Next.js SSR).
+- v12.5: cache de HTML do cartão (600s) + cache de smart-view (600s) + semáforo configurável.
+- v12.4: completar_meta_pista REAL (extrai grade + distância da página da reunião).
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
@@ -16,12 +15,32 @@ from datetime import datetime
 from html.parser import HTMLParser
 import requests as _requests
 
+try:
+    from curl_cffi import requests as _curl_requests
+except Exception:
+    _curl_requests = None
+
 BASE = "https://greyhoundbet.racingpost.com"
 DECODO_URL = "https://data.decodo.com/v1/scrape"
 
 _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"])}
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
+# ============================================================
+# FlameProxies (residencial UK sticky 10 min) - caminho principal
+# ============================================================
+FLAME_HOST = _os.environ.get("FLAME_PROXY_HOST", "proxy.flameproxies.com")
+FLAME_PORT = _os.environ.get("FLAME_PROXY_PORT", "8989")
+FLAME_USER = _os.environ.get(
+    "FLAME_PROXY_USER",
+    "flm23cd5513-package-premium-country-gb-session-xw1qqabb0a-time-10",
+)
+FLAME_PASS = _os.environ.get("FLAME_PROXY_PASS", "40f63560")
+FLAME_PROXY_URL = f"http://{FLAME_USER}:{FLAME_PASS}@{FLAME_HOST}:{FLAME_PORT}"
+
+# ============================================================
+# Decodo Web Data API (fallback com headless)
+# ============================================================
 _CHAVE_FALLBACK = "4dd04f64978897cae957edb049c65356ee84e093add48f164c3fc44086051b31"
 
 
@@ -52,35 +71,38 @@ def _ler_decodo_key():
     return _CHAVE_FALLBACK
 
 _DECODO_KEY = _ler_decodo_key()
+
 FASTLY_STATUS = {
-    "ok": bool(_DECODO_KEY),
+    "ok": True,
     "cookies": 0,
     "ts": time.time(),
-    "erro": "" if _DECODO_KEY else "DECODO_API_KEY ausente",
-    "pw_path": "decodo",
-    "mode": "decodo-webdata",
+    "erro": "",
+    "pw_path": "flameproxies",
+    "mode": "curl_cffi+flameproxies",
 }
 
-# v12.5: semáforo configurável. Default 6.
 _SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "6")))
+_SEM_PROXY = threading.Semaphore(int(_os.environ.get("DIB_PROXY_CONC", "4")))
 
 
 class _Resp:
-    def __init__(self, status_code, text=""):
+    def __init__(self, status_code, text="", headers=None):
         self.status_code = status_code
         self.text = text or ""
         self.content = self.text.encode("utf-8", "ignore")
-        self.headers = {}
+        self.headers = headers or {}
 
     def json(self):
         return json.loads(self.text)
 
 
 class _DecodoGet:
+    """Chamadas via Decodo Web Data API (/v1/scrape)."""
     _is_decodo_wrapped = True
 
-    def __init__(self, orig=None):
+    def __init__(self, orig=None, forcar_headless=False):
         self.orig = orig
+        self.forcar_headless = forcar_headless
 
     def __call__(self, url, **kw):
         if not url.startswith(BASE):
@@ -91,9 +113,7 @@ class _DecodoGet:
             return _Resp(0, "DECODO_API_KEY ausente")
         timeout = kw.get("timeout", 45)
         body = {"url": url}
-        # v12.6: headless REMOVIDO — site é Next.js SSR, todos os parsers leem HTML puro.
-        # Para reativar em teste, defina DIB_DECODO_HEADLESS=1 no ambiente.
-        if "/api/" not in url and _os.environ.get("DIB_DECODO_HEADLESS", "0") == "1":
+        if "/api/" not in url and (self.forcar_headless or _os.environ.get("DIB_DECODO_HEADLESS", "0") == "1"):
             body["headless"] = "html"
         headers = {
             "Authorization": "Bearer " + chave,
@@ -123,10 +143,93 @@ class _DecodoGet:
             return _Resp(0, str(e))
 
 
+_DECODO_FALLBACK = _DecodoGet(forcar_headless=True)
+
+
+def _parece_desafio(r):
+    if r is None:
+        return True
+    st = getattr(r, "status_code", 0)
+    if st in (403, 406, 429, 580, 503) or st == 0:
+        return True
+    txt = (getattr(r, "text", "") or "")[:3000].lower()
+    if "client challenge" in txt or "just a moment" in txt or "enable javascript" in txt:
+        return True
+    return False
+
+
+class _ProxyGet:
+    """Chamadas diretas com curl_cffi + proxy residencial FlameProxies.
+    Usa impersonate='chrome120' e, se o Fastly desafiar, cai para o Decodo com headless."""
+    _is_decodo_wrapped = True
+
+    def __init__(self, orig=None):
+        self.orig = orig
+        self._local = threading.local()
+
+    def _session(self):
+        if _curl_requests is None:
+            return None
+        s = getattr(self._local, "s", None)
+        if s is None:
+            s = _curl_requests.Session(
+                impersonate="chrome120",
+                proxies={"http": FLAME_PROXY_URL, "https": FLAME_PROXY_URL},
+            )
+            self._local.s = s
+        return s
+
+    def __call__(self, url, **kw):
+        if not url.startswith(BASE):
+            return self.orig(url, **kw) if self.orig else _Resp(0, "")
+        if _curl_requests is None:
+            return _DECODO_FALLBACK(url, **kw)
+
+        timeout = kw.get("timeout", 30)
+        headers = dict(kw.get("headers") or {})
+        if "/api/" in url:
+            headers.setdefault("Accept", "application/json, text/plain, */*")
+            headers.setdefault("Referer", BASE + "/")
+            headers.setdefault("Origin", BASE)
+        # Para páginas HTML não sobrescrevemos Accept: deixamos o impersonate do Chrome cuidar.
+
+        s = self._session()
+        r = None
+        try:
+            with _SEM_PROXY:
+                resp = s.get(url, headers=headers or None, timeout=timeout, allow_redirects=True)
+            r = _Resp(resp.status_code, resp.text or "", dict(resp.headers or {}))
+            if not _parece_desafio(r):
+                FASTLY_STATUS.update({
+                    "ok": True, "cookies": 1, "ts": time.time(),
+                    "erro": "", "pw_path": "flameproxies", "mode": "curl_cffi+flameproxies"
+                })
+                return r
+            FASTLY_STATUS.update({
+                "ok": False, "ts": time.time(),
+                "erro": f"FlameProxies: desafio/HTTP {r.status_code}",
+                "pw_path": "flameproxies", "mode": "fallback-decodo"
+            })
+        except Exception as e:
+            FASTLY_STATUS.update({
+                "ok": False, "ts": time.time(),
+                "erro": f"FlameProxies {type(e).__name__}: {e}",
+                "pw_path": "flameproxies", "mode": "fallback-decodo"
+            })
+
+        # Fallback para Decodo com headless (se não desabilitado)
+        if _os.environ.get("DIB_DISABLE_DECODO_FALLBACK", "0") != "1":
+            r2 = _DECODO_FALLBACK(url, **kw)
+            return r2
+        return r if r is not None else _Resp(0, "proxy falhou")
+
+
 def _wrap_get(get=None):
     if get is not None and getattr(get, "_is_decodo_wrapped", False):
         return get
-    return _DecodoGet(get)
+    if _os.environ.get("DIB_FORCE_DECODO", "0") == "1":
+        return _DecodoGet(get)
+    return _ProxyGet(get)
 
 
 def texto(h):
@@ -481,7 +584,6 @@ def texto_reuniao(data_str, slug, get, ttl=300):
 
 
 def completar_meta_pista(corridas, data_str, slug, get):
-    """v12.4: extrai grade + distância de cada corrida da pista usando a página da reunião."""
     get = _wrap_get(get)
     t = texto_reuniao(data_str, slug, get)
     if not t:
