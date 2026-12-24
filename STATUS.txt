@@ -1,4 +1,4 @@
-Última atualização: 2026-12-24 04:10:02 UTC
+Última atualização: 2026-12-24 04:12:24 UTC
 2358 analisadas · 2314 com resultado
 
 01:22:58 2026-12-23: 178 corridas na lista.
@@ -17,5 +17,6 @@
 04:08:48 Não consegui analisar 11:19 Monmore (RuntimeError: cartão sem lista de galgos (runners) [len=691473 p_len=362416 keys=['G', 'c', 'children', 'dateLine', 'errorScripts', 'errorStyles', 'items', 'loading', 'nav', 'notFound', 'r', 's', 'template']] [app.py:2046 _extrair_para_preparar < app.py:1992 _extrair_cartao < dib_site.py:660 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 04:10:02 Não consegui analisar 11:21 Harlow (RuntimeError: cartão sem lista de galgos (runners) [len=691534 p_len=362416 keys=['G', 'c', 'children', 'dateLine', 'errorScripts', 'errorStyles', 'items', 'loading', 'nav', 'notFound', 'r', 's', 'template']] [app.py:2046 _extrair_para_preparar < app.py:1992 _extrair_cartao < dib_site.py:660 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 04:10:02 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+04:12:24 Total guardado: 2358 corridas analisadas, 2314 com resultado.
 
 Últimas respostas do site:
