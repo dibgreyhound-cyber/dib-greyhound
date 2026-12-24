@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.12 (Decodo direto, sem proxy).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.13 (Decodo headless + testar_conexoes).
 
-- v12.12: DIB_FORCE_DECODO default=1 (proxy FlameProxies bloqueado pelo Fastly — peso morto de 5.8s/req).
-  _SEM_DECODO 6 → 10, ThreadPool 4 → 8. Corrida inteira em 1 onda em paralelo.
+- v12.13: nova função testar_conexoes() para diagnosticar 7 modos de acesso em 1 clique.
+- v12.12: DIB_FORCE_DECODO default=1 (proxy FlameProxies bloqueado pelo Fastly).
+  _SEM_DECODO 10, ThreadPool 8.
 - v12.11: _parece_desafio corrigido + campo 'ultimo_texto'.
-- v12.7: FlameProxies residencial UK (fallback opcional se DIB_FORCE_DECODO=0).
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
@@ -25,16 +25,10 @@ DECODO_URL = "https://data.decodo.com/v1/scrape"
 _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"])}
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
-# ============================================================
-# FlameProxies (residencial UK) — NÃO USADO POR PADRÃO (v12.12)
-# Fastly bloqueia os IPs residenciais com Client Challenge. Só é usado se DIB_FORCE_DECODO=0.
-# ============================================================
+# FlameProxies
 FLAME_HOST = _os.environ.get("FLAME_PROXY_HOST", "proxy.flameproxies.com")
 FLAME_PORT = _os.environ.get("FLAME_PROXY_PORT", "8989")
-FLAME_USER = _os.environ.get(
-    "FLAME_PROXY_USER",
-    "flm23cd5513-package-premium-country-gb",
-)
+FLAME_USER = _os.environ.get("FLAME_PROXY_USER", "flm23cd5513-package-premium-country-gb")
 FLAME_PASS = _os.environ.get("FLAME_PROXY_PASS", "40f63560")
 FLAME_PROXY_URL = f"http://{FLAME_USER}:{FLAME_PASS}@{FLAME_HOST}:{FLAME_PORT}"
 
@@ -58,9 +52,7 @@ def _put_proxy_session(s):
     except Exception:
         pass
 
-# ============================================================
-# Decodo Web Data API (com headless)
-# ============================================================
+# Decodo
 _CHAVE_FALLBACK = "4dd04f64978897cae957edb049c65356ee84e093add48f164c3fc44086051b31"
 
 def _ler_decodo_key():
@@ -75,11 +67,7 @@ def _ler_decodo_key():
     if k:
         return k
     base = _os.path.dirname(_os.path.abspath(__file__))
-    for p in (
-        _os.path.join(base, ".decodo_key"),
-        _os.path.join(_os.getcwd(), ".decodo_key"),
-        "/workspaces/dib-greyhound/.decodo_key",
-    ):
+    for p in (_os.path.join(base, ".decodo_key"), _os.path.join(_os.getcwd(), ".decodo_key"), "/workspaces/dib-greyhound/.decodo_key"):
         try:
             if _os.path.isfile(p):
                 t = open(p, encoding="utf-8").read().strip()
@@ -92,16 +80,9 @@ def _ler_decodo_key():
 _DECODO_KEY = _ler_decodo_key()
 
 FASTLY_STATUS = {
-    "ok": True,
-    "cookies": 0,
-    "ts": time.time(),
-    "erro": "",
-    "pw_path": "decodo",
-    "mode": "decodo-headless",
-    "ultima_ms": None,
-    "ultimo_url": "",
-    "ultimo_status": None,
-    "ultimo_texto": "",
+    "ok": True, "cookies": 0, "ts": time.time(), "erro": "",
+    "pw_path": "decodo", "mode": "decodo-headless",
+    "ultima_ms": None, "ultimo_url": "", "ultimo_status": None, "ultimo_texto": "",
 }
 
 _SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "10")))
@@ -137,11 +118,7 @@ class _DecodoGet:
         body = {"url": url}
         if "/api/" not in url and (self.forcar_headless or _os.environ.get("DIB_DECODO_HEADLESS", "0") == "1"):
             body["headless"] = "html"
-        headers = {
-            "Authorization": "Bearer " + chave,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        }
+        headers = {"Authorization": "Bearer " + chave, "Content-Type": "application/json", "Accept": "application/json"}
         t0 = time.time()
         try:
             with _SEM_DECODO:
@@ -163,10 +140,8 @@ class _DecodoGet:
                 FASTLY_STATUS.update({
                     "ok": True, "cookies": 1, "ts": time.time(), "erro": "",
                     "pw_path": "decodo", "mode": "decodo-headless",
-                    "ultima_ms": dur_ms,
-                    "ultimo_url": url.replace(BASE, ""),
-                    "ultimo_status": int(st),
-                    "ultimo_texto": content[:300].replace("\n", " "),
+                    "ultima_ms": dur_ms, "ultimo_url": url.replace(BASE, ""),
+                    "ultimo_status": int(st), "ultimo_texto": content[:300].replace("\n", " "),
                 })
             return _Resp(int(st), content)
         except Exception as e:
@@ -212,58 +187,42 @@ class _ProxyGet:
             return self.orig(url, **kw) if self.orig else _Resp(0, "")
         if _curl_requests is None:
             return _DECODO_FALLBACK(url, **kw)
-
         timeout = kw.get("timeout", 12)
         headers = dict(kw.get("headers") or {})
         if "/api/" in url:
             headers.setdefault("Accept", "application/json, text/plain, */*")
             headers.setdefault("Referer", BASE + "/")
             headers.setdefault("Origin", BASE)
-
         t0 = time.time()
         s = _get_proxy_session()
         r = None
         err_proxy = ""
         try:
             with _SEM_PROXY:
-                resp = s.get(
-                    url,
-                    headers=headers or None,
-                    timeout=timeout,
-                    allow_redirects=True,
-                    proxies={"http": FLAME_PROXY_URL, "https": FLAME_PROXY_URL},
-                )
+                resp = s.get(url, headers=headers or None, timeout=timeout, allow_redirects=True,
+                             proxies={"http": FLAME_PROXY_URL, "https": FLAME_PROXY_URL})
             r = _Resp(resp.status_code, resp.text or "", dict(resp.headers or {}))
         except Exception as e:
             err_proxy = f"{type(e).__name__}: {str(e)[:90]}"
         finally:
             _put_proxy_session(s)
-
         dur_ms = int((time.time() - t0) * 1000)
-
         if r is not None and not _parece_desafio(r):
             FASTLY_STATUS.update({
-                "ok": True, "cookies": 1, "ts": time.time(),
-                "erro": "", "pw_path": "flameproxies",
-                "mode": "curl_cffi+flameproxies",
-                "ultima_ms": dur_ms,
-                "ultimo_url": url.replace(BASE, ""),
-                "ultimo_status": r.status_code,
-                "ultimo_texto": (r.text or "")[:300].replace("\n", " "),
+                "ok": True, "cookies": 1, "ts": time.time(), "erro": "",
+                "pw_path": "flameproxies", "mode": "curl_cffi+flameproxies",
+                "ultima_ms": dur_ms, "ultimo_url": url.replace(BASE, ""),
+                "ultimo_status": r.status_code, "ultimo_texto": (r.text or "")[:300].replace("\n", " "),
             })
             return r
-
         motivo = err_proxy or (f"HTTP {r.status_code} desafio?" if r else "sem resposta")
         FASTLY_STATUS.update({
-            "ok": False, "ts": time.time(),
-            "erro": f"FlameProxies: {motivo}",
+            "ok": False, "ts": time.time(), "erro": f"FlameProxies: {motivo}",
             "pw_path": "flameproxies", "mode": "fallback-decodo",
-            "ultima_ms": dur_ms,
-            "ultimo_url": url.replace(BASE, ""),
+            "ultima_ms": dur_ms, "ultimo_url": url.replace(BASE, ""),
             "ultimo_status": (r.status_code if r else 0),
             "ultimo_texto": ((r.text or "")[:300].replace("\n", " ") if r else ""),
         })
-
         if _os.environ.get("DIB_DISABLE_DECODO_FALLBACK", "0") != "1":
             return _DECODO_FALLBACK(url, **kw)
         return r if r is not None else _Resp(0, "proxy falhou")
@@ -272,7 +231,6 @@ class _ProxyGet:
 def _wrap_get(get=None):
     if get is not None and getattr(get, "_is_decodo_wrapped", False):
         return get
-    # v12.12: default Decodo direto (proxy bloqueado pelo Fastly). Para reativar proxy: DIB_FORCE_DECODO=0
     if _os.environ.get("DIB_FORCE_DECODO", "1") == "1":
         return _DecodoGet(get, forcar_headless=True)
     return _ProxyGet(get)
@@ -635,7 +593,6 @@ def completar_meta_pista(corridas, data_str, slug, get):
     t = texto_reuniao(data_str, slug, get)
     if not t:
         return 0
-
     marcas = list(re.finditer(r"(\d{1,2}:\d{2})\s+Race\s+(\d+)", t))
     por_hora, por_num = {}, {}
     for i, m in enumerate(marcas):
@@ -643,7 +600,6 @@ def completar_meta_pista(corridas, data_str, slug, get):
         rnum = m.group(2)
         seg = t[m.end(): marcas[i + 1].start() if i + 1 < len(marcas) else len(t)]
         g, d = "", 0
-
         mg = re.search(r"(?:Grade|Class)\s*[:\-]?\s*([A-Za-z0-9]{1,10})", seg, re.I)
         if mg and _grade_valido(mg.group(1).upper()):
             g = mg.group(1).upper()
@@ -657,11 +613,9 @@ def completar_meta_pista(corridas, data_str, slug, get):
             if 200 <= v <= 1200:
                 d = v
                 break
-
         if g or d:
             if hh: por_hora[hh] = (g, d)
             if rnum: por_num[rnum] = (g, d)
-
     preenchidas = 0
     for c in corridas:
         if c.get("slug") != slug:
@@ -908,7 +862,6 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     _validos = [rn for rn in runners if isinstance(rn, dict) and not rn.get("vacant") and rn.get("dogId")]
     _fichas, _sv = {}, {}
     if _validos:
-        # v12.12: ThreadPool 8 (era 4) — 6 fichas + smart-view rodam em 1 onda
         with ThreadPoolExecutor(max_workers=min(8, len(_validos) + 2)) as _ex:
             _sv_fut = _ex.submit(smart_view_novo, race_id, r_date, slug, get)
             _fut = {rn.get("dogId"): _ex.submit(ficha_do_galgo, rn.get("dogId"), rn.get("dogSlug"), get, 900, _dref) for rn in _validos}
@@ -1038,3 +991,57 @@ def replay_novo(race_id, get):
     try:
         js = r.json(); return (js.get("url") or "", f"status {r.status_code} {str(js)[:120] if not js.get('url') else ''}")
     except Exception: return "", f"status {r.status_code}"
+
+
+# ============================================================
+# TESTE DE CONEXÕES (v12.13) — roda 7 modos e mostra qual funciona
+# ============================================================
+def testar_conexoes(url=None):
+    """Testa 7 modos de acesso ao Racing Post. Retorna lista de dicts com resultado de cada um."""
+    url = url or f"{BASE}/racecards/2026-12-24"
+    res = []
+
+    def _add(modo, status, ms, txt, extra=""):
+        is_ch = _parece_desafio(_Resp(status or 0, txt or ""))
+        title = ""
+        m = re.search(r"<title[^>]*>(.*?)</title>", txt or "", re.I)
+        if m: title = m.group(1).strip()[:60]
+        res.append({
+            "modo": modo, "status": status, "ms": ms,
+            "desafio": "SIM" if is_ch else "não",
+            "title": title, "tam": len(txt or ""),
+            "erro": extra,
+        })
+
+    # 1. Direct curl_cffi (sem proxy) — vários impersonates
+    if _curl_requests:
+        for imp in ("chrome120", "chrome124", "safari17_0"):
+            t0 = time.time()
+            try:
+                r = _curl_requests.get(url, impersonate=imp, timeout=15)
+                dt = int((time.time()-t0)*1000)
+                _add(f"direto/{imp}", r.status_code, dt, r.text or "")
+            except Exception as e:
+                _add(f"direto/{imp}", 0, int((time.time()-t0)*1000), "", str(e)[:80])
+
+        # 2. FlameProxies com impersonates
+        for imp in ("chrome120", "chrome124", "safari17_0"):
+            t0 = time.time()
+            try:
+                s = _curl_requests.Session(impersonate=imp)
+                r = s.get(url, timeout=15, proxies={"http": FLAME_PROXY_URL, "https": FLAME_PROXY_URL})
+                dt = int((time.time()-t0)*1000)
+                _add(f"flame/{imp}", r.status_code, dt, r.text or "")
+            except Exception as e:
+                _add(f"flame/{imp}", 0, int((time.time()-t0)*1000), "", str(e)[:80])
+
+    # 3. Decodo headless (referência)
+    t0 = time.time()
+    try:
+        r = _DECODO_FALLBACK(url)
+        dt = int((time.time()-t0)*1000)
+        _add("decodo/headless", r.status_code, dt, r.text or "")
+    except Exception as e:
+        _add("decodo/headless", 0, int((time.time()-t0)*1000), "", str(e)[:80])
+
+    return res
