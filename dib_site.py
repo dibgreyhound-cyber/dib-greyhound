@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.11 (FlameProxies Rotating + fallback Decodo).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.12 (Decodo direto, sem proxy).
 
-- v12.11: _parece_desafio corrigido (não rejeita HTML válido do Racing Post < 5000 chars)
-  + campo 'ultimo_texto' no FASTLY_STATUS para diagnóstico.
-- v12.10: usuário Rotating da FlameProxies (sem expiração de 10 min do Sticky).
-- v12.9: timeout proxy 12s, semáforo proxy 4, ThreadPool 4, proxies no s.get.
-- v12.7: FlameProxies residencial UK + fallback Decodo headless.
+- v12.12: DIB_FORCE_DECODO default=1 (proxy FlameProxies bloqueado pelo Fastly — peso morto de 5.8s/req).
+  _SEM_DECODO 6 → 10, ThreadPool 4 → 8. Corrida inteira em 1 onda em paralelo.
+- v12.11: _parece_desafio corrigido + campo 'ultimo_texto'.
+- v12.7: FlameProxies residencial UK (fallback opcional se DIB_FORCE_DECODO=0).
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
@@ -27,7 +26,8 @@ _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
 # ============================================================
-# FlameProxies (residencial UK - Rotating, sem expiração de sessão)
+# FlameProxies (residencial UK) — NÃO USADO POR PADRÃO (v12.12)
+# Fastly bloqueia os IPs residenciais com Client Challenge. Só é usado se DIB_FORCE_DECODO=0.
 # ============================================================
 FLAME_HOST = _os.environ.get("FLAME_PROXY_HOST", "proxy.flameproxies.com")
 FLAME_PORT = _os.environ.get("FLAME_PROXY_PORT", "8989")
@@ -59,7 +59,7 @@ def _put_proxy_session(s):
         pass
 
 # ============================================================
-# Decodo Web Data API (fallback com headless)
+# Decodo Web Data API (com headless)
 # ============================================================
 _CHAVE_FALLBACK = "4dd04f64978897cae957edb049c65356ee84e093add48f164c3fc44086051b31"
 
@@ -96,15 +96,15 @@ FASTLY_STATUS = {
     "cookies": 0,
     "ts": time.time(),
     "erro": "",
-    "pw_path": "flameproxies",
-    "mode": "curl_cffi+flameproxies",
+    "pw_path": "decodo",
+    "mode": "decodo-headless",
     "ultima_ms": None,
     "ultimo_url": "",
     "ultimo_status": None,
     "ultimo_texto": "",
 }
 
-_SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "6")))
+_SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "10")))
 _SEM_PROXY = threading.Semaphore(int(_os.environ.get("DIB_PROXY_CONC", "4")))
 
 
@@ -142,9 +142,11 @@ class _DecodoGet:
             "Content-Type": "application/json",
             "Accept": "application/json",
         }
+        t0 = time.time()
         try:
             with _SEM_DECODO:
                 r = _requests.post(DECODO_URL, headers=headers, json=body, timeout=timeout)
+            dur_ms = int((time.time() - t0) * 1000)
             if r.status_code != 200:
                 FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": f"Decodo HTTP {r.status_code}: {r.text[:160]}"})
                 return _Resp(r.status_code, r.text)
@@ -158,7 +160,14 @@ class _DecodoGet:
             if "client challenge" in content[:3000].lower():
                 FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": "Decodo devolveu Client Challenge"})
             else:
-                FASTLY_STATUS.update({"ok": True, "cookies": 1, "ts": time.time(), "erro": ""})
+                FASTLY_STATUS.update({
+                    "ok": True, "cookies": 1, "ts": time.time(), "erro": "",
+                    "pw_path": "decodo", "mode": "decodo-headless",
+                    "ultima_ms": dur_ms,
+                    "ultimo_url": url.replace(BASE, ""),
+                    "ultimo_status": int(st),
+                    "ultimo_texto": content[:300].replace("\n", " "),
+                })
             return _Resp(int(st), content)
         except Exception as e:
             FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": f"{type(e).__name__}: {e}"})
@@ -174,26 +183,19 @@ def _parece_desafio(r):
     if st in (403, 406, 429, 580, 503) or st == 0:
         return True
     txt = r.text or ""
-    # 1. HTML real do Racing Post (Next.js) -> nunca é challenge
     if "__next_f" in txt or "__NEXT_DATA__" in txt:
         return False
-    # 2. Título exato do Fastly
     if re.search(r"<title[^>]*>\s*Client Challenge\s*</title>", txt, re.I):
         return True
-    # 3. Challenge genérico
     if "cf-chl" in txt or "challenge-platform" in txt.lower():
         return True
-    # 4. Página de erro minúscula (< 1500 chars)
     if len(txt) < 1500:
         return True
-    # 5. HTML válido com referência ao Racing Post -> deixa passar
     tl = txt.lower()
     if ("<html" in tl or "<body" in tl) and ("racingpost" in tl or "greyhound" in tl or "racecard" in tl):
         return False
-    # 6. Título de erro conhecido
     if re.search(r"(?i)<title[^>]*>\s*(403|forbidden|blocked|access denied|attention required)\s*</title>", txt):
         return True
-    # 7. HTML substancial -> deixa passar
     if len(txt) >= 5000:
         return False
     return True
@@ -270,8 +272,9 @@ class _ProxyGet:
 def _wrap_get(get=None):
     if get is not None and getattr(get, "_is_decodo_wrapped", False):
         return get
-    if _os.environ.get("DIB_FORCE_DECODO", "0") == "1":
-        return _DecodoGet(get)
+    # v12.12: default Decodo direto (proxy bloqueado pelo Fastly). Para reativar proxy: DIB_FORCE_DECODO=0
+    if _os.environ.get("DIB_FORCE_DECODO", "1") == "1":
+        return _DecodoGet(get, forcar_headless=True)
     return _ProxyGet(get)
 
 
@@ -905,7 +908,8 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     _validos = [rn for rn in runners if isinstance(rn, dict) and not rn.get("vacant") and rn.get("dogId")]
     _fichas, _sv = {}, {}
     if _validos:
-        with ThreadPoolExecutor(max_workers=min(4, len(_validos) + 1)) as _ex:
+        # v12.12: ThreadPool 8 (era 4) — 6 fichas + smart-view rodam em 1 onda
+        with ThreadPoolExecutor(max_workers=min(8, len(_validos) + 2)) as _ex:
             _sv_fut = _ex.submit(smart_view_novo, race_id, r_date, slug, get)
             _fut = {rn.get("dogId"): _ex.submit(ficha_do_galgo, rn.get("dogId"), rn.get("dogSlug"), get, 900, _dref) for rn in _validos}
             for _id, _f_ in _fut.items():
