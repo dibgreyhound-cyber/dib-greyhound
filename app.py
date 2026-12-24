@@ -2365,6 +2365,12 @@ def main():
                     st.session_state["rel_site_novo"] = autoteste_site_novo(data_str)
             if st.session_state.get("rel_site_novo"):
                 st.code(st.session_state["rel_site_novo"], language=None)
+        with st.expander("🌐 Testar conexões alternativas"):
+            st.caption("Testa 7 modos: direto (curl_cffi), FlameProxies com 3 impersonates, Decodo headless.")
+            if st.button("🚀 Testar agora (~30s)", key="btn_test_conex"):
+                with st.spinner("Testando cada modo... (até 15s cada)"):
+                    res = dib_site.testar_conexoes()
+                st.dataframe(pd.DataFrame(res), use_container_width=True, hide_index=True)
         with st.expander("🔗 Usar link manual"):
             link = st.text_input("Link da corrida", placeholder="Cole o link aqui...")
             if st.button("Analisar link") and link:
