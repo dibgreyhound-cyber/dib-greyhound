@@ -1,4 +1,4 @@
-Última atualização: 2026-12-24 02:45:51 UTC
+Última atualização: 2026-12-24 02:47:05 UTC
 2358 analisadas · 2314 com resultado
 
 01:22:58 2026-12-23: 178 corridas na lista.
@@ -9,5 +9,7 @@
 02:05:37 Não consegui analisar 11:03 Monmore (RuntimeError: cartão da corrida: status 429 | {"status":"failed","message":"Requests for this page type are temporarily limited. Please try again later."} [app.py:2046 _extrair_para_preparar < app.py:1992 _extrair_cartao < dib_site.py:646 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 02:05:37 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 02:45:51 Não consegui analisar 11:04 Harlow (RuntimeError: cartão sem lista de galgos (runners) [len=691534 p_len=362416 keys=['G', 'c', 'children', 'dateLine', 'errorScripts', 'errorStyles', 'items', 'loading', 'nav', 'notFound', 'r', 's', 'template']] [app.py:2046 _extrair_para_preparar < app.py:1992 _extrair_cartao < dib_site.py:660 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
+02:47:05 Não consegui analisar 11:09 Nottingham (RuntimeError: cartão sem lista de galgos (runners) [len=691439 p_len=362345 keys=['G', 'c', 'children', 'dateLine', 'errorScripts', 'errorStyles', 'items', 'loading', 'nav', 'notFound', 'r', 's', 'template']] [app.py:2046 _extrair_para_preparar < app.py:1992 _extrair_cartao < dib_site.py:660 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
+02:47:05 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
 
 Últimas respostas do site:
