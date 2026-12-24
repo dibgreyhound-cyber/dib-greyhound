@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.4 (Decodo Web Data API).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.5 (Decodo Web Data API).
 
-- v12.4: completar_meta_pista REAL + semáforo configurável (default 4 via env DIB_DECODO_CONC).
+- v12.5: cache de HTML do cartão (600s) + cache de smart-view (600s) + semáforo 6.
+  A 2ª visita à mesma corrida fica instantânea. Troca de corrida mais rápida.
+- v12.4: completar_meta_pista REAL + semáforo configurável (env DIB_DECODO_CONC).
 - Corrige a extração de classe (grade) e distância no cartão da corrida.
 - Não preenche grade com '?' na lista (evita quebrar o filtro de classe no dib_core).
 """
@@ -58,8 +60,8 @@ FASTLY_STATUS = {
     "mode": "decodo-webdata",
 }
 
-# v12.4: semáforo configurável. Antes era fixo em 2 (gargalo). Default 4.
-_SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "4")))
+# v12.5: semáforo configurável. Default 6 (era 2 originalmente). Ajuste via env DIB_DECODO_CONC.
+_SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "6")))
 
 
 class _Resp:
@@ -86,7 +88,7 @@ class _DecodoGet:
         if not chave:
             FASTLY_STATUS.update({"ok": False, "erro": "DECODO_API_KEY ausente"})
             return _Resp(0, "DECODO_API_KEY ausente")
-        timeout = kw.get("timeout", 90)
+        timeout = kw.get("timeout", 45)   # v12.5: era 90; 45s libera a thread mais rápido se o Decodo travar
         body = {"url": url}
         if "/api/" not in url:
             body["headless"] = "html"
@@ -476,9 +478,7 @@ def texto_reuniao(data_str, slug, get, ttl=300):
 
 
 def completar_meta_pista(corridas, data_str, slug, get):
-    """v12.4: extrai grade + distância de cada corrida da pista usando a página da reunião.
-    Usa o cache do texto_reuniao (mesmo cache do post_pick_pista → zero HTTP extra).
-    Segmenta pelo padrão "HH:MM Race N" (o mesmo que post_pick_pista usa e que comprovadamente funciona)."""
+    """v12.4: extrai grade + distância de cada corrida da pista usando a página da reunião."""
     get = _wrap_get(get)
     t = texto_reuniao(data_str, slug, get)
     if not t:
@@ -553,6 +553,8 @@ def post_pick_pista(data_str, slug, get, ttl=300):
 
 
 _CACHE_FICHA = {}
+_CACHE_CARTAO_HTML = {}   # v12.5: HTML cru do cartão por (race_id|r_date) — 600s
+_CACHE_SV = {}            # v12.5: smart-view por race_id — 600s
 
 
 def _fmt_brt_data(iso):
@@ -684,21 +686,49 @@ def smart_view_parse(h):
     return out
 
 
-def smart_view_novo(race_id, r_date, slug, get):
+def smart_view_novo(race_id, r_date, slug, get, ttl=600):
+    """v12.5: cache de 10 min por race_id (antes não tinha cache nenhum)."""
     get = _wrap_get(get)
+    ch = str(race_id)
+    c = _CACHE_SV.get(ch)
+    if c and time.time() - c[0] < ttl:
+        return c[1]
     try:
         r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}/smart-view")
         if r is None or r.status_code != 200: return {}
-        return smart_view_parse(r.text or "")
-    except Exception: return {}
+        out = smart_view_parse(r.text or "")
+        if out:
+            _CACHE_SV[ch] = (time.time(), out)
+        return out
+    except Exception:
+        return {}
+
+
+def _baixar_cartao(race_id, r_date, slug, get, ttl=600):
+    """v12.5: cache do HTML cru do cartão (10 min) — evita refazer o request quando o app.py perde o _CARTAO_C dele."""
+    get = _wrap_get(get)
+    ch = f"{race_id}|{r_date}"
+    c = _CACHE_CARTAO_HTML.get(ch)
+    if c and time.time() - c[0] < ttl:
+        return c[1], c[2]
+    try:
+        r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
+        if r is None:
+            return None, 0
+        st = r.status_code
+        h = r.text or ""
+        if st == 200:
+            _CACHE_CARTAO_HTML[ch] = (time.time(), h, st)
+        return h, st
+    except Exception:
+        return None, 0
 
 
 def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     get = _wrap_get(get)
-    r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
-    if r is None or r.status_code != 200:
-        raise RuntimeError(f"cartão da corrida: status {r.status_code if r is not None else 'sem resposta'} | {(r.text[:160] if r is not None else '')}")
-    h = r.text or ""
+    h, st = _baixar_cartao(race_id, r_date, slug, get)
+    if st != 200:
+        raise RuntimeError(f"cartão da corrida: status {st or 'sem resposta'} | {(h[:160] if h else '')}")
     p = payload(h)
     cand = []
     for chave in ("runners", "dogs", "entries", "contestants", "dogList", "raceRunners"):
@@ -781,9 +811,9 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
 
 def pre_corrida_novo(race_id, r_date, slug, get):
     get = _wrap_get(get)
-    r = get(f"{BASE}/racecards/{r_date}/{slug}/{race_id}")
-    if r is None or r.status_code != 200: raise RuntimeError(f"cartão: status {r.status_code if r is not None else 'sem resposta'}")
-    h = r.text or ""
+    h, st = _baixar_cartao(race_id, r_date, slug, get)
+    if st != 200:
+        raise RuntimeError(f"cartão: status {st or 'sem resposta'}")
     p = payload(h)
     cand = []
     for chave in ("runners", "dogs", "entries", "contestants"):
