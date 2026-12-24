@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.3 (Decodo Web Data API).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.4 (Decodo Web Data API).
 
+- v12.4: completar_meta_pista REAL (extrai grade + distância da página da reunião via texto_reuniao, mesmo cache do post_pick_pista → zero HTTP extra).
 - Corrige a extração de classe (grade) e distância no cartão da corrida (busca no payload/texto/JSON e fallback).
 - Não preenche grade com '?' na lista (evita quebrar o filtro de classe no dib_core).
 - Não faz chamadas extras por pista (evita timeout/creditos).
@@ -475,8 +476,63 @@ def texto_reuniao(data_str, slug, get, ttl=300):
 
 
 def completar_meta_pista(corridas, data_str, slug, get):
-    # Rápido e sem chamadas HTTP extras (evita timeout no Streamlit Cloud).
-    return 0
+    """v12.4: extrai grade + distância de cada corrida da pista usando a página da reunião.
+    Usa o cache do texto_reuniao (mesmo cache do post_pick_pista → zero HTTP extra).
+    Segmenta pelo padrão "HH:MM Race N" (o mesmo que post_pick_pista usa e que comprovadamente funciona)."""
+    get = _wrap_get(get)
+    t = texto_reuniao(data_str, slug, get)
+    if not t:
+        return 0
+
+    marcas = list(re.finditer(r"(\d{1,2}:\d{2})\s+Race\s+(\d+)", t))
+    por_hora, por_num = {}, {}
+    for i, m in enumerate(marcas):
+        hh = _hhmm(m.group(1))
+        rnum = m.group(2)
+        seg = t[m.end(): marcas[i + 1].start() if i + 1 < len(marcas) else len(t)]
+        g, d = "", 0
+
+        # Grade: "Grade X" / "Class X" explícito tem prioridade
+        mg = re.search(r"(?:Grade|Class)\s*[:\-]?\s*([A-Za-z0-9]{1,10})", seg, re.I)
+        if mg and _grade_valido(mg.group(1).upper()):
+            g = mg.group(1).upper()
+        # Fallback: token isolado (A5, D4, T1, HP, OR)
+        if not g:
+            for mg in re.finditer(r"\b(A(?:1[0-1]|[1-9])|D[1-6]|S(?:10|[1-9])|T[1-4]|OR|HP)\b", seg):
+                if _grade_valido(mg.group(1).upper()):
+                    g = mg.group(1).upper()
+                    break
+        # Distância: primeiro "NNNm" plausível
+        for md in re.finditer(r"\b(\d{3,4})\s*m\b", seg, re.I):
+            v = int(md.group(1))
+            if 200 <= v <= 1200:
+                d = v
+                break
+
+        if g or d:
+            if hh: por_hora[hh] = (g, d)
+            if rnum: por_num[rnum] = (g, d)
+
+    preenchidas = 0
+    for c in corridas:
+        if c.get("slug") != slug:
+            continue
+        if c.get("grade") and c.get("dist"):
+            continue
+        hh = c.get("hora")
+        num = str(c.get("num") or "")
+        g, d = por_hora.get(hh, ("", 0))
+        if (not g or not d) and num in por_num:
+            g2, d2 = por_num[num]
+            g = g or g2
+            d = d or d2
+        if g and not c.get("grade"):
+            c["grade"] = g
+        if d and not c.get("dist"):
+            c["dist"] = d
+        if g or d:
+            preenchidas += 1
+    return preenchidas
 
 
 _CACHE_PP = {}
@@ -581,7 +637,8 @@ def ler_ficha(h, dist_ref=None):
                 "fin": _int(d["pos"]), "by": _lengths(d["by"]), "wntm": _f(d["wntm"]),
                 "gng": d["gng"], "weight": _f(d["wght"]), "remarks": d["remarks"],
                 "caltm": _f(d["caltm"]), "sp": d["sp"],
-                "pos_txt": d["pos"], "by_txt": d["by"], "winsec": d["winsec"], "data_txt": d["date"],
+                "pos_txt": d["pos"], "by_txt": d["by"], "winsec": d["winsec"],
+                "data_txt": _fmt_brt_data(iso) or d["date"],
             })
         break
     FICHA_DIAG["n_runs"] = len(runs)
