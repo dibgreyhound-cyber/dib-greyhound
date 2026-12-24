@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.10 (FlameProxies Rotating + fallback Decodo).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.11 (FlameProxies Rotating + fallback Decodo).
 
-- v12.10: usuário Rotating da FlameProxies (sem expiração de 10 min do modo Sticky).
-  Diagnóstico FASTLY_STATUS sempre exposto (mode, ultima_ms, erro).
+- v12.11: _parece_desafio corrigido (não rejeita HTML válido do Racing Post < 5000 chars)
+  + campo 'ultimo_texto' no FASTLY_STATUS para diagnóstico.
+- v12.10: usuário Rotating da FlameProxies (sem expiração de 10 min do Sticky).
 - v12.9: timeout proxy 12s, semáforo proxy 4, ThreadPool 4, proxies no s.get.
-- v12.8: _parece_desafio corrigido (não confunde <noscript> do Next.js com bloqueio).
 - v12.7: FlameProxies residencial UK + fallback Decodo headless.
 """
 import os as _os
@@ -101,6 +101,7 @@ FASTLY_STATUS = {
     "ultima_ms": None,
     "ultimo_url": "",
     "ultimo_status": None,
+    "ultimo_texto": "",
 }
 
 _SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "6")))
@@ -173,15 +174,29 @@ def _parece_desafio(r):
     if st in (403, 406, 429, 580, 503) or st == 0:
         return True
     txt = r.text or ""
+    # 1. HTML real do Racing Post (Next.js) -> nunca é challenge
     if "__next_f" in txt or "__NEXT_DATA__" in txt:
         return False
+    # 2. Título exato do Fastly
     if re.search(r"<title[^>]*>\s*Client Challenge\s*</title>", txt, re.I):
         return True
+    # 3. Challenge genérico
     if "cf-chl" in txt or "challenge-platform" in txt.lower():
         return True
-    if len(txt) < 5000:
+    # 4. Página de erro minúscula (< 1500 chars)
+    if len(txt) < 1500:
         return True
-    return False
+    # 5. HTML válido com referência ao Racing Post -> deixa passar
+    tl = txt.lower()
+    if ("<html" in tl or "<body" in tl) and ("racingpost" in tl or "greyhound" in tl or "racecard" in tl):
+        return False
+    # 6. Título de erro conhecido
+    if re.search(r"(?i)<title[^>]*>\s*(403|forbidden|blocked|access denied|attention required)\s*</title>", txt):
+        return True
+    # 7. HTML substancial -> deixa passar
+    if len(txt) >= 5000:
+        return False
+    return True
 
 
 class _ProxyGet:
@@ -232,6 +247,7 @@ class _ProxyGet:
                 "ultima_ms": dur_ms,
                 "ultimo_url": url.replace(BASE, ""),
                 "ultimo_status": r.status_code,
+                "ultimo_texto": (r.text or "")[:300].replace("\n", " "),
             })
             return r
 
@@ -243,6 +259,7 @@ class _ProxyGet:
             "ultima_ms": dur_ms,
             "ultimo_url": url.replace(BASE, ""),
             "ultimo_status": (r.status_code if r else 0),
+            "ultimo_texto": ((r.text or "")[:300].replace("\n", " ") if r else ""),
         })
 
         if _os.environ.get("DIB_DISABLE_DECODO_FALLBACK", "0") != "1":
