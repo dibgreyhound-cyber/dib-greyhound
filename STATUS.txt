@@ -1,4 +1,4 @@
-Última atualização: 2026-12-25 21:27:47 UTC
+Última atualização: 2026-12-25 21:29:52 UTC
 2358 analisadas · 2314 com resultado
 
 18:40:42 2026-12-24: 80 corridas na lista.
@@ -17,5 +17,6 @@
 21:26:34 Não consegui analisar 12:42 Sheffield (RuntimeError: cartão sem lista de galgos (runners) [len=100757 p_len=52330 keys=['G', 'c', 'children', 'errorScripts', 'errorStyles', 'items', 'loading', 'notFound', 'r', 's', 'template']] [app.py:2146 _extrair_para_preparar < app.py:2083 _extrair_cartao < dib_site.py:848 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 21:27:47 Não consegui analisar 12:46 Harlow (RuntimeError: cartão sem lista de galgos (runners) [len=100757 p_len=52330 keys=['G', 'c', 'children', 'errorScripts', 'errorStyles', 'items', 'loading', 'notFound', 'r', 's', 'template']] [app.py:2146 _extrair_para_preparar < app.py:2083 _extrair_cartao < dib_site.py:848 extrair_novo]). O site está limitando (580); espero mais tempo antes de tentar de novo.
 21:27:47 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
+21:29:52 Total guardado: 2358 corridas analisadas, 2314 com resultado.
 
 Últimas respostas do site:
