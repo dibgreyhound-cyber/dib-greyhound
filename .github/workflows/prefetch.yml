@@ -1,0 +1,50 @@
+name: Prefetch cards
+
+on:
+  schedule:
+    - cron: '30 0 * * *'   # 00:30 UTC = 21:30 BRT (UK 00:30, dia seguinte liberado)
+  workflow_dispatch:
+    inputs:
+      data_alvo:
+        description: 'Data alvo (YYYY-MM-DD). Vazio = amanhã (UK)'
+        required: false
+        default: ''
+
+jobs:
+  prefetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Prefetch do dia
+        env:
+          DECODO_API_KEY: ${{ secrets.DECODO_API_KEY }}
+          DATA_ALVO: ${{ github.event.inputs.data_alvo || '' }}
+        run: python prefetch.py
+
+      - name: Commit no branch "dados"
+        if: success()
+        run: |
+          set -e
+          git config user.name "dib-bot"
+          git config user.email "bot@dib.local"
+          git fetch origin dados
+          git checkout dados
+          ls prefetch_*.json
+          # limpa prefetch com mais de 7 dias
+          find . -maxdepth 1 -name 'prefetch_*.json' -mtime +7 -delete
+          git add prefetch_*.json
+          if git diff --cached --quiet; then
+            echo "nada a commitar"
+          else
+            git commit -m "prefetch $(date -u +%Y-%m-%dT%H:%M)"
+            git push origin dados
+          fi
