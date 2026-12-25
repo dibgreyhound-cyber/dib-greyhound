@@ -2011,11 +2011,71 @@ def buscar_lista(data_str, url_custom=""):
     return _copy.deepcopy((corridas, tent, prim))
 
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def _baixar_prefetch(data_str):
+    """Baixa o JSON de prefetch do branch dados. None se não existir."""
+    import urllib.request
+    url = f"https://raw.githubusercontent.com/dibgreyhound-cyber/dib-greyhound/dados/prefetch_{data_str}.json"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "dib-app"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return None
+
+
+def _de_json_dogs(dogs):
+    """Converte date (ISO string) de volta para datetime nos runs."""
+    out = []
+    for d in dogs:
+        d2 = dict(d)
+        runs = []
+        for r in d.get("runs", []):
+            r2 = dict(r)
+            if isinstance(r2.get("date"), str):
+                try:
+                    r2["date"] = datetime.fromisoformat(r2["date"])
+                except Exception:
+                    r2["date"] = None
+            runs.append(r2)
+        d2["runs"] = runs
+        out.append(d2)
+    return out
+
+
+def _prefetch_popular_cache(data_str):
+    """Popula _CARTAO_C com o prefetch do dia, se disponível."""
+    pf = _baixar_prefetch(data_str)
+    if not pf:
+        return 0
+    n = 0
+    for race_id, ent in pf.items():
+        chave = f"{race_id}|{data_str}"
+        if chave in _CARTAO_C:
+            continue
+        try:
+            dogs = _de_json_dogs(ent["dogs"])
+            res = (dogs, ent["meta"], ent["meta_info"])
+            _CARTAO_C[chave] = (time.time(), res)
+            n += 1
+        except Exception:
+            continue
+    return n
+
+
 def _extrair_cartao(race_id, r_date, slug=""):
-    """Cartão + ficha de cada galgo (guardado 5 min). Levanta erro com o motivo se falhar."""
+    """Cartão + ficha de cada galgo. Cache memória (300s) → prefetch GitHub (instantâneo) → fetch ao vivo."""
     chave = f"{race_id}|{r_date}"
     ent = _CARTAO_C.get(chave)
     if ent and time.time() - ent[0] < 300:
+        return ent[1]
+    # tenta prefetch do branch dados (cache 24h). Se existir, popula o cache de uma vez.
+    try:
+        _prefetch_popular_cache(r_date)
+    except Exception:
+        pass
+    ent = _CARTAO_C.get(chave)
+    if ent:
         return ent[1]
     slug = slug or _achar_slug(race_id, r_date)
     if not slug:
