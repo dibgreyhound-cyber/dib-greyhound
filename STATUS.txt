@@ -1,18 +1,6 @@
-Última atualização: 2026-12-26 11:54:06 UTC
-2373 analisadas · 2329 com resultado
+Última atualização: 2026-12-26 12:04:30 UTC
+2377 analisadas · 2333 com resultado
 
-09:46:19 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
-09:46:54 2026-12-26: 131 corridas na lista.
-09:47:19 pré-corrida 10:02 Doncaster (larga em 16 min): 5 galgos, 5 com odd, 5 com Smart View
-09:47:19 Tudo em dia. 131 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-09:48:52 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
-09:49:18 pré-corrida 10:17 Doncaster (larga em 29 min): 5 galgos, 5 com odd, 5 com Smart View
-09:49:18 Tudo em dia. 131 corrida(s) ainda vão acontecer; verifico de novo em 1 minuto.
-09:49:18 O site está limitando (580): pauso 40 minutos sem fazer nenhum pedido e tento de novo.
-10:29:55 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
-10:30:41 pré-corrida 10:32 Doncaster (larga em 3 min): 5 galgos, 5 com odd, 5 com Smart View | pré-corrida 10:48 Doncaster (larga em 19 min): 5 galgos, 5 com odd, 5 com Smart View
-10:31:05 10:02 Doncaster: analisada e com resultado.
-10:32:59 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
 10:33:46 pré-corrida 10:49 Hove (larga em 17 min): 6 galgos, 6 com odd, 6 com Smart View | pré-corrida 11:00 Yarmouth (larga em 28 min): 6 galgos, 6 com odd, 6 com Smart View
 10:33:57 10:17 Doncaster: analisada e com resultado.
 10:35:50 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
@@ -61,5 +49,17 @@
 11:52:14 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
 11:52:40 pré-corrida 12:20 Nottingham (larga em 28 min): 6 galgos, 6 com odd, 6 com Smart View
 11:52:51 11:19 Monmore: analisada e com resultado.
+11:54:41 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
+11:55:06 pré-corrida 12:24 Hove (larga em 30 min): 6 galgos, 6 com odd, 6 com Smart View
+11:55:15 11:21 Doncaster: analisada e com resultado.
+11:57:16 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
+11:58:00 pré-corrida 12:25 Yarmouth (larga em 28 min): 6 galgos, 6 com odd, 6 com Smart View | pré-corrida 12:26 Monmore (larga em 29 min): 6 galgos, 6 com odd, 6 com Smart View
+11:58:11 11:25 Romford: analisada e com resultado.
+12:00:05 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
+12:00:31 pré-corrida 12:29 Doncaster (larga em 29 min): 5 galgos, 5 com odd, 5 com Smart View
+12:00:41 11:27 Hove: analisada e com resultado.
+12:02:31 2026-12-25: lista de corridas indisponível; tento de novo mais tarde.
+12:03:04 pré-corrida 12:31 Romford (larga em 29 min): 6 galgos, 6 com odd, 6 com Smart View
+12:03:15 11:30 Nottingham: analisada e com resultado.
 
 Últimas respostas do site:
