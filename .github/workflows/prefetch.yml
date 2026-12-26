@@ -2,18 +2,18 @@ name: Prefetch cards
 
 on:
   schedule:
-    - cron: '30 0 * * *'   # 00:30 UTC = 21:30 BRT (UK 00:30, dia seguinte liberado)
+    - cron: '1 0 * * *'   # 00:01 UTC = 21:01 BRT (UK 00:01, dia seguinte já liberado)
   workflow_dispatch:
     inputs:
       data_alvo:
-        description: 'Data alvo (YYYY-MM-DD). Vazio = amanhã (UK)'
+        description: 'Data alvo (YYYY-MM-DD). Vazio = hoje (UK)'
         required: false
         default: ''
 
 jobs:
   prefetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
