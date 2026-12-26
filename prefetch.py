@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""prefetch.py - Baixa todos os cartões do dia seguinte (hora UK) e salva em JSON.
-Roda no GitHub Actions (cron 00:30 UTC = 21:30 BRT). Usa Decodo headless via dib_site.
+"""prefetch.py - Baixa todos os cartões do dia atual (hora UK) e salva em JSON.
+Roda no GitHub Actions (cron 00:01 UTC = 21:01 BRT, quando no UK já é 00:01 do dia seguinte).
+Usa Decodo headless via dib_site.
 O JSON gerado (prefetch_<data>.json) fica no branch "dados" e é lido pelo app.
 """
 import os, sys, json, time
-from datetime import datetime, timedelta
+from datetime import datetime
 import dib_site
 
 
@@ -17,7 +18,8 @@ def _data_alvo():
         uk = datetime.now(ZoneInfo("Europe/London"))
     except Exception:
         uk = datetime.utcnow()
-    return (uk + timedelta(days=1)).strftime("%Y-%m-%d")
+    # Às 21:01 BRT (00:01 UTC/UK), o dia atual no UK já é o dia das corridas.
+    return uk.strftime("%Y-%m-%d")
 
 
 def _para_json(dogs):
