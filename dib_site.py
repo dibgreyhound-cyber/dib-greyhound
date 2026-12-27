@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v14.1 (curl_cffi + fallback Playwright headed/xvfb).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v14.2 (curl_cffi + fallback Playwright + Post Pick).
 
-- v14.1: Playwright roda em modo headed quando DISPLAY está definido (xvfb-run no GitHub Actions),
-  com logs [PW] detalhados e verificação real de desafio antes de reaproveitar cookies.
-- v14.0: curl_cffi pool thread-safe + fallback Playwright.
-- v13.2: lista_dia via endpoint JSON + fallback HTML.
+- v14.2: extrair_novo preenche meta_info['post_pick'] a partir do payload/HTML do cartão;
+         post_pick_pista com regex mais flexível para pegar o Post Pick na página da reunião.
+- v14.1: Playwright headed sob xvfb-run (DISPLAY) com logs [PW]; pool curl_cffi thread-safe.
+- v14.0: curl_cffi direto com fallback automático Playwright.
+- v13.2: lista_dia via HTML /racecards/{data} + endpoint JSON + payload.
 - v13.0: remove Decodo/FlameProxies.
 """
 import os as _os
@@ -95,7 +96,6 @@ def _resolver_com_playwright(url, headers=None, timeout=60):
             return None
         try:
             print(f"[PW] iniciando para {url}", flush=True)
-            # Se rodando sob xvfb-run (DISPLAY definido), usa Chromium headed (headless=False).
             env_hl = _os.environ.get("DIB_PW_HEADLESS")
             if env_hl is not None:
                 headless = (env_hl == "1")
@@ -127,6 +127,7 @@ def _resolver_com_playwright(url, headers=None, timeout=60):
                 if is_api:
                     page.goto(BASE + "/", wait_until="domcontentloaded", timeout=timeout * 1000)
                     ok_home = False
+                    c_ = ""
                     for i in range(20):
                         page.wait_for_timeout(1500)
                         c_ = page.content()
@@ -899,10 +900,21 @@ def post_pick_pista(data_str, slug, get, ttl=300):
     if t is not None:
         marcas = list(re.finditer(r"(\d{1,2}:\d{2})\s+Race\s+\d+", t))
         for i, m in enumerate(marcas):
+            hh = _hhmm(m.group(1))
             seg = t[m.end(): marcas[i + 1].start() if i + 1 < len(marcas) else len(t)]
-            p = re.search(r"Post pick:?\s*traps\s+([1-6])\s*,\s*([1-6])\s*,\s*([1-6])", seg, re.I)
-            if p: out[_hhmm(m.group(1))] = "-".join(p.groups())
-        if out: _CACHE_PP[ch] = (time.time(), out)
+            pp = ""
+            for pat in (
+                r"Post\s*pick\s*:?\s*(?:traps?\s*)?([1-6])\s*[,\-/ ]\s*([1-6])\s*[,\-/ ]\s*([1-6])",
+                r"Post\s*pick[^0-9]{0,80}?([1-6])[^\d]{1,6}([1-6])[^\d]{1,6}([1-6])",
+            ):
+                mp = re.search(pat, seg, re.I)
+                if mp:
+                    pp = "-".join(mp.groups())
+                    break
+            if pp and hh:
+                out[hh] = pp
+        if out:
+            _CACHE_PP[ch] = (time.time(), out)
     return out
 
 
@@ -1076,6 +1088,32 @@ def _baixar_cartao(race_id, r_date, slug, get, ttl=600):
         return None, 0
 
 
+def _extrair_post_pick_card(p, t):
+    pp_card = ""
+    for pat in (
+        r'"(?:postPick|post_pick|postPickTraps|postPickSelection)"\s*:\s*(?:"([^"]+)"|\[([^\]]+)\])',
+        r"Post\s*pick\s*:?\s*(?:traps?\s*)?([1-6])\s*[,\-/ ]\s*([1-6])\s*[,\-/ ]\s*([1-6])",
+    ):
+        mp = re.search(pat, p or "", re.I)
+        if mp:
+            vals = [x for x in mp.groups() if x]
+            if not vals:
+                continue
+            raw = vals[0]
+            # normaliza "3,1,6" / "[3, 1, 6]" / "3-1-6" para "3-1-6"
+            nums = re.findall(r"[1-6]", raw)
+            if len(nums) >= 3:
+                return "-".join(nums[:3])
+            pp_card = raw
+            break
+    if not pp_card:
+        tp = (texto(p) + " " + (t or ""))
+        mp = re.search(r"Post\s*pick[^0-9]{0,80}?([1-6])[^\d]{1,6}([1-6])[^\d]{1,6}([1-6])", tp, re.I)
+        if mp:
+            pp_card = "-".join(mp.groups())
+    return pp_card
+
+
 def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     get = _wrap_get(get)
     h, st = _baixar_cartao(race_id, r_date, slug, get)
@@ -1156,8 +1194,9 @@ def extrair_novo(race_id, r_date, slug, get, silencioso=False):
     hora = ""
     m = re.search(r'"startsAt"\s*:\s*"[^"]*?(\d{2}:\d{2})', p) or re.search(r'"off"\s*:\s*"(\d{1,2}:\d{2})"', p)
     if m: hora = m.group(1)
+    pp_card = _extrair_post_pick_card(p, t)
     meta_info = {"pista": pista, "hora": _hhmm(hora) or "", "race": meta.get("num", ""), "classe": g_ok,
-                 "post_pick": "", "going": "NORMAL", "dist": float(d_ok or 0)}
+                 "post_pick": pp_card, "going": "NORMAL", "dist": float(d_ok or 0)}
     return out, {"r_date": r_date, "raw_first": runners[0]}, meta_info
 
 
