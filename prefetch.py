@@ -48,27 +48,52 @@ def main():
         print("ERRO: lista vazia. abortando.", flush=True)
         return 1
 
+    # completar grade/dist por pista + Post Pick por pista
     slugs = sorted({c["slug"] for c in corridas})
+    pp_por_slug = {}
     for slug in slugs:
         try:
             dib_site.completar_meta_pista(corridas, data_str, slug, get)
         except Exception as e:
             print(f"  meta {slug}: {e}", flush=True)
+        try:
+            pp_por_slug[slug] = dib_site.post_pick_pista(data_str, slug, get) or {}
+        except Exception as e:
+            pp_por_slug[slug] = {}
+            print(f"  post_pick {slug}: {e}", flush=True)
 
     saida, erros = {}, 0
     t0 = time.time()
     for i, c in enumerate(corridas, 1):
         rid = c["id"]
+        slug = c.get("slug", "")
         try:
-            dogs, meta, meta_info = dib_site.extrair_novo(rid, data_str, c.get("slug", ""), get)
+            dogs, meta, meta_info = dib_site.extrair_novo(rid, data_str, slug, get)
+            g = c.get("grade") or meta_info.get("classe") or (meta or {}).get("grade") or ""
+            d = c.get("dist") or int(meta_info.get("dist") or (meta or {}).get("dist") or 0)
+            if g: c["grade"] = g
+            if d: c["dist"] = d
+            pp = meta_info.get("post_pick") or (pp_por_slug.get(slug) or {}).get(c.get("hora", ""), "")
+            meta_info["post_pick"] = pp
+            meta_info["classe"] = g or meta_info.get("classe", "")
+            meta_info["dist"] = float(d or meta_info.get("dist") or 0)
             saida[rid] = {
+                "id": rid,
+                "hora": c.get("hora") or meta_info.get("hora", ""),
+                "pista": c.get("pista") or meta_info.get("pista", ""),
+                "num": c.get("num") or meta_info.get("race", ""),
+                "grade": g,
+                "dist": d,
+                "slug": slug,
+                "tid": c.get("tid", ""),
+                "clip": c.get("clip", ""),
+                "feita": c.get("feita", False),
                 "dogs": _para_json(dogs),
                 "meta": meta,
                 "meta_info": meta_info,
-                "slug": c.get("slug", ""),
             }
-            n = len([d for d in dogs if d.get("name") != "vacant"])
-            print(f"  [{i}/{len(corridas)}] ok {rid} {c.get('pista')} {c.get('hora')}: {n} galgos", flush=True)
+            n = len([x for x in dogs if x.get("name") != "vacant"])
+            print(f"  [{i}/{len(corridas)}] ok {rid} {c.get('pista')} {c.get('hora')} {g or '?'} {d or '?'}m: {n} galgos pp={pp or '-'}", flush=True)
         except Exception as e:
             erros += 1
             print(f"  [{i}/{len(corridas)}] ERRO {rid}: {e}", flush=True)
