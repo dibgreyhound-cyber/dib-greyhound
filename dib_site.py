@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v13.2 (curl_cffi direto + lista_dia via endpoint JSON).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v13.3 (curl_cffi + Playwright fallback).
 
-- v13.2: lista_dia prioriza o endpoint JSON meeting/blocks.sd (fonte oficial das corridas).
-        _parece_desafio deixa de marcar JSON como desafio (evita ok=False em respostas {}).
-- v13.1: correções de extração HTML/payload + fallback JSON.
-- v13.0: curl_cffi impersonate='chrome124', sem Decodo/FlameProxies.
+- v13.3: adiciona fallback com Playwright para resolver desafios anti-bot e obter cookies.
+- v13.2: prioriza endpoint JSON meeting/blocks.sd.
+- v13.0: curl_cffi impersonate='chrome124', sem Decodo.
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +16,12 @@ try:
     from curl_cffi import requests as _curl_requests
 except Exception:
     _curl_requests = None
+
+try:
+    from playwright.sync_api import sync_playwright as _sync_playwright
+    _TEM_PLAYWRIGHT = True
+except Exception:
+    _TEM_PLAYWRIGHT = False
 
 BASE = "https://greyhoundbet.racingpost.com"
 
@@ -50,7 +55,6 @@ def _parece_desafio(r):
     if st in (403, 406, 429, 580, 503) or st == 0:
         return True
     txt = r.text or ""
-    # JSON (endpoint blocks.sd): não é desafio, mesmo que pequeno/vazio
     if txt.lstrip().startswith(("{", "[")):
         return False
     if "__next_f" in txt or "__NEXT_DATA__" in txt:
@@ -75,16 +79,20 @@ def _parece_desafio(r):
 
 
 class _CurlCffiGet:
-    """Getter direto via curl_cffi (impersonate='chrome124'), contorna o Fastly sem Decodo/proxy."""
     _is_decodo_wrapped = True
 
-    def __init__(self, fallback=None, impersonate="chrome124"):
+    def __init__(self, fallback=None, impersonate="chrome124", cookies=None):
         self.fallback = fallback
         self.impersonate = impersonate
         self.session = None
         self.lock = threading.Lock()
         self.ult_pedido = 0.0
         self._criar()
+        if cookies:
+            try:
+                self.session.cookies.update(cookies)
+            except Exception:
+                pass
 
     def _criar(self):
         if _curl_requests is None:
@@ -152,17 +160,66 @@ class _CurlCffiGet:
         return _Resp(status, txt)
 
 
+class _PlaywrightGet:
+    """Fallback: abre a página com Playwright, resolve o desafio, obtém cookies e depois usa curl_cffi."""
+    _is_decodo_wrapped = True
+
+    def __init__(self, fallback=None):
+        self.fallback = fallback
+        self.cookies = None
+        self.ultimo_uso = 0
+
+    def _obter_cookies(self, url):
+        if not _TEM_PLAYWRIGHT:
+            return None
+        try:
+            with _sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                context = browser.new_context()
+                page = context.new_page()
+                page.goto(url, timeout=60000)
+                page.wait_for_timeout(5000)
+                cookies = context.cookies()
+                browser.close()
+                return {c["name"]: c["value"] for c in cookies}
+        except Exception:
+            return None
+
+    def __call__(self, url, **kw):
+        if not url.startswith(BASE):
+            return self.fallback(url, **kw) if self.fallback else _Resp(0, "")
+        if not self.cookies:
+            self.cookies = self._obter_cookies(url)
+        if self.cookies:
+            cg = _CurlCffiGet(fallback=self.fallback, cookies=self.cookies)
+            return cg(url, **kw)
+        return _Resp(0, "Playwright não disponível ou falhou")
+
+
 _CURL_DEFAULT = None
+_PW_DEFAULT = None
 
 
 def _wrap_get(get=None):
     if get is not None and getattr(get, "_is_decodo_wrapped", False):
         return get
     if get is None:
-        global _CURL_DEFAULT
+        global _CURL_DEFAULT, _PW_DEFAULT
         if _CURL_DEFAULT is None:
             _CURL_DEFAULT = _CurlCffiGet()
-        return _CURL_DEFAULT
+        if _PW_DEFAULT is None:
+            _PW_DEFAULT = _PlaywrightGet()
+        # Retorna um wrapper que tenta curl_cffi e, se falhar, Playwright
+        def _get(url, **kw):
+            r = _CURL_DEFAULT(url, **kw)
+            if r and not _parece_desafio(r):
+                return r
+            if _TEM_PLAYWRIGHT:
+                r2 = _PW_DEFAULT(url, **kw)
+                if r2 and r2.status_code == 200:
+                    return r2
+            return r
+        return _get
     return _CurlCffiGet(fallback=get)
 
 
@@ -563,7 +620,6 @@ def lista_dia(data_str, get):
                 if p_txt:
                     corridas = _corridas_do_payload_texto(p_txt, data_str)
             if corridas:
-                # normaliza pista/slug
                 nomes = {}
                 for c in corridas:
                     if c.get("slug") and c.get("pista"):
