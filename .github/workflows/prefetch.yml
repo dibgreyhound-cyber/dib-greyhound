@@ -24,14 +24,16 @@ jobs:
       - name: Instalar dependências
         run: pip install -r requirements.txt
 
-      - name: Instalar Chromium (Playwright)
-        run: python -m playwright install chromium --with-deps
+      - name: Instalar Chromium (Playwright) + xvfb
+        run: |
+          python -m playwright install chromium --with-deps
+          sudo apt-get update && sudo apt-get install -y xvfb
 
       - name: Prefetch do dia
         env:
           DATA_ALVO: ${{ github.event.inputs.data_alvo || '' }}
           DIB_HEADLESS: '1'
-        run: python prefetch.py
+        run: xvfb-run -a python prefetch.py
 
       - name: Commit no branch "dados"
         if: success()
