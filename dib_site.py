@@ -1,14 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v13.0 (curl_cffi direto, sem Decodo).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v13.1 (curl_cffi direto, lista_dia robusto).
 
-- v13.0: substitui a camada Decodo/FlameProxies por curl_cffi com impersonate='chrome124' (validado no teste_curl.yml).
-  _wrap_get(get) mantém a assinatura: envelopa o getter recebido num _CurlCffiGet(fallback=get); com get=None usa
-  um singleton _CURL_DEFAULT. Todas as demais funções (lista_dia, extrair_novo, completar_meta_pista, pre_corrida_novo,
-  resultado_novo, replay_novo, post_pick_pista, ficha_do_galgo, smart_view_novo, texto_reuniao) mantêm contrato.
-- v12.13: nova função testar_conexoes() para diagnosticar 7 modos de acesso em 1 clique.
-- v12.12: DIB_FORCE_DECODO default=1 (proxy FlameProxies bloqueado pelo Fastly).
-  _SEM_DECODO 10, ThreadPool 8.
-- v12.11: _parece_desafio corrigido + campo 'ultimo_texto'.
+- v13.1: corrige lista_dia (HTML 200 com 0 achados):
+    * _parece_desafio não dá falso positivo em página 200 grande (evita retry de 7s e ok=False).
+    * _achar_corridas extrai hora em janela ampliada (não descarta link só porque <a> não tem hora).
+    * _corridas_do_payload_texto lê raceId/trackName/hora do JSON embutido no HTML.
+    * Fallback para endpoints JSON (meeting/blocks.sd, racecards/blocks.sd, results/blocks.sd).
+- v13.0: substitui Decodo/FlameProxies por curl_cffi impersonate='chrome124'.
+- v12.13: testar_conexoes().
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
@@ -27,9 +26,7 @@ BASE = "https://greyhoundbet.racingpost.com"
 _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"])}
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
-# Concorrência do curl_cffi (default 10; sobrescreve com DIB_CURL_CONC se quiser).
 _SEM_CURL = threading.Semaphore(int(_os.environ.get("DIB_CURL_CONC", "10")))
-
 
 FASTLY_STATUS = {
     "ok": True, "cookies": 0, "ts": time.time(), "erro": "",
@@ -58,33 +55,28 @@ def _parece_desafio(r):
     txt = r.text or ""
     if "__next_f" in txt or "__NEXT_DATA__" in txt:
         return False
-    if re.search(r"<title[^>]*>\s*Client Challenge\s*</title>", txt, re.I):
-        return True
-    if "cf-chl" in txt or "challenge-platform" in txt.lower():
+    head = txt[:3000]
+    if re.search(r"<title[^>]*>\s*(Client Challenge|403|Forbidden|Blocked|Access Denied|Attention Required|Just a moment)\s*</title>", head, re.I):
         return True
     if len(txt) < 1500:
+        return True
+    if st == 200 and len(txt) >= 20000:
+        # página grande de verdade: só considera desafio se o topo tiver challenge/captcha
+        if re.search(r"cf-chl|captcha|challenge-platform|Client Challenge", head, re.I) and "racingpost" not in head.lower():
+            return True
+        return False
+    if "cf-chl" in txt or "challenge-platform" in txt.lower():
         return True
     tl = txt.lower()
     if ("<html" in tl or "<body" in tl) and ("racingpost" in tl or "greyhound" in tl or "racecard" in tl):
         return False
-    if re.search(r"(?i)<title[^>]*>\s*(403|forbidden|blocked|access denied|attention required)\s*</title>", txt):
-        return True
     if len(txt) >= 5000:
         return False
     return True
 
 
 class _CurlCffiGet:
-    """Getter direto via curl_cffi (impersonate='chrome124'), que contorna o Fastly sem Decodo/proxy.
-
-    - URLs que começam com BASE vão pelo curl_cffi (chrome124).
-    - URLs externas (CDN de replay, etc.) caem no `fallback` (ex.: http().get do app, ou requests.get).
-    - Rate-limit: no mínimo 0,15 s entre o INÍCIO de dois pedidos (o pedido em si roda fora do lock, para as
-      6 fichas dos galgos irem em paralelo).
-    - Retry: em qualquer bloqueio detectado por _parece_desafio (403/406/429/503/580/challenge), cria sessão
-      nova e tenta até 2 vezes (2 s e 5 s de espera).
-    - Compat: expõe `_is_decodo_wrapped=True` para o `_wrap_get()` não re-envelopar.
-    """
+    """Getter direto via curl_cffi (impersonate='chrome124'), contorna o Fastly sem Decodo/proxy."""
     _is_decodo_wrapped = True
 
     def __init__(self, fallback=None, impersonate="chrome124"):
@@ -100,11 +92,8 @@ class _CurlCffiGet:
             self.session = None
             return
         try:
+            # NÃO sobrescreve Accept/Accept-Language: usa o que o impersonate do chrome124 já manda
             s = _curl_requests.Session(impersonate=self.impersonate)
-            s.headers.update({
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "en-GB,en;q=0.9",
-            })
             self.session = s
         except Exception as e:
             FASTLY_STATUS.update({"ok": False, "ts": time.time(),
@@ -118,7 +107,6 @@ class _CurlCffiGet:
             return _Resp(0, "curl_cffi indisponível")
         timeout = kw.get("timeout", 30)
         headers = kw.get("headers")
-        # rate limit: 0,15 s entre INÍCIOS de pedido
         with self.lock:
             esp = 0.15 - (time.time() - self.ult_pedido)
             if esp > 0:
@@ -139,7 +127,6 @@ class _CurlCffiGet:
             return _Resp(0, str(e))
         status = getattr(r, "status_code", 0)
         txt = r.text or ""
-        # retry com sessão nova em qualquer bloqueio (403/406/429/503/580/challenge)
         if _parece_desafio(_Resp(status, txt)):
             for espera in (2.0, 5.0):
                 time.sleep(espera)
@@ -171,13 +158,6 @@ _CURL_DEFAULT = None
 
 
 def _wrap_get(get=None):
-    """Retorna um getter curl_cffi (impersonate='chrome124') que contorna o Fastly sem Decodo.
-
-    - Se `get` já tem `_is_decodo_wrapped`, devolve-o (compat).
-    - Se `get` é fornecido (ex.: http().get do app), envelopa em _CurlCffiGet(fallback=get):
-      URLs do Racing Post vão direto pelo curl_cffi chrome124; URLs externas caem no getter original.
-    - Se `get` é None (ex.: prefetch em GH Actions), devolve (e reutiliza) um _CurlCffiGet singleton.
-    """
     if get is not None and getattr(get, "_is_decodo_wrapped", False):
         return get
     if get is None:
@@ -410,38 +390,147 @@ def _dist_do_payload(p):
     return 0
 
 
+def _hora_em_trecho(trecho):
+    m = re.search(r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)", trecho or "")
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m else ""
+
+
 def _achar_corridas(h, data_str):
     achados = {}
     dt = re.escape(data_str)
-    for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", h, re.S):
+    for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", h or "", re.S):
         attrs, inner = m.group(1), m.group(2)
         mh = re.search(r"href=[\"']/?(racecards|results)/%s/([a-z0-9-]+)/(\d+)" % dt, attrs)
-        if not mh: continue
+        if not mh:
+            continue
         kind, slug, rid = mh.group(1), mh.group(2), mh.group(3)
         al = re.search(r'aria-label="([^"]*)"', attrs)
-        hora = _hhmm(al.group(1)) if al else None
-        if not hora: hora = _hhmm(re.sub(r"<[^>]+>", " ", inner))
-        if not hora: continue
+        hora = _hhmm(al.group(1)) if al else ""
+        if not hora:
+            hora = _hora_em_trecho(re.sub(r"<[^>]+>", " ", inner))
+        if not hora:
+            ini = max(0, m.start() - 700)
+            fim = min(len(h), m.end() + 700)
+            hora = _hora_em_trecho(re.sub(r"<[^>]+>", " ", h[ini:fim]))
+        if not hora:
+            continue
         e = achados.setdefault(rid, {"id": rid, "hora": hora, "slug": slug, "feita": kind == "results"})
-        if kind == "results": e["feita"] = True
-    if achados: return achados
-    bruto = h.replace("\\/", "/").replace("\\u002F", "/")
+        if kind == "results":
+            e["feita"] = True
+    if achados:
+        return achados
+    bruto = (h or "").replace("\\/", "/").replace("\\u002F", "/")
     for m in re.finditer(r"(racecards|results)/%s/([a-z0-9-]+)/(\d{5,9})" % dt, bruto):
         kind, slug, rid = m.group(1), m.group(2), m.group(3)
         if rid in achados:
             achados[rid]["feita"] = achados[rid]["feita"] or kind == "results"
             continue
-        ini = max(0, m.start() - 260)
-        trecho = bruto[ini:m.end() + 260]
-        hh = re.findall(r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)", trecho)
-        if not hh: continue
-        melhor = None
-        for mm in re.finditer(r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)", trecho):
-            dist = abs(mm.start() - (m.start() - ini))
-            if melhor is None or dist < melhor[0]:
-                melhor = (dist, f"{int(mm.group(1)):02d}:{mm.group(2)}")
-        achados[rid] = {"id": rid, "hora": melhor[1], "slug": slug, "feita": kind == "results"}
+        ini = max(0, m.start() - 700)
+        trecho = bruto[ini:m.end() + 700]
+        hh = _hora_em_trecho(re.sub(r"<[^>]+>", " ", trecho))
+        if not hh:
+            continue
+        achados[rid] = {"id": rid, "hora": hh, "slug": slug, "feita": kind == "results"}
     return achados
+
+
+def _corridas_do_json(js, data_str):
+    corridas = {}
+    def walk(o, ctx):
+        if isinstance(o, dict):
+            pista = o.get("trackName") or o.get("track") or o.get("meetingName") or o.get("venue") or ctx.get("pista") or ""
+            tid = o.get("trackId") or o.get("track_id") or o.get("trackID") or ctx.get("tid") or ""
+            slug = o.get("trackSlug") or o.get("slug") or (str(pista).lower().replace(" ", "-") if pista else ctx.get("slug") or "")
+            rid = o.get("raceId") or o.get("race_id") or o.get("rid")
+            if rid and re.fullmatch(r"\d{4,9}", str(rid)):
+                rid_s = str(rid)
+                if rid_s not in corridas:
+                    hora_raw = (o.get("raceDate") or o.get("offTime") or o.get("scheduledTime") or o.get("startsAt") or
+                                o.get("raceTime") or o.get("time") or o.get("startTime") or "")
+                    hora = _hhmm(hora_raw) or ""
+                    num_raw = o.get("raceTitle") or o.get("raceNum") or o.get("raceNumber") or o.get("rNum") or o.get("number") or ""
+                    num = re.search(r"\d+", str(num_raw))
+                    num_s = num.group() if num else str(num_raw or "").strip()
+                    grade = str(o.get("raceGrade") or o.get("raceClass") or o.get("grade") or o.get("class") or "").strip().upper()
+                    if not _grade_valido(grade):
+                        grade = ""
+                    dist = _int(o.get("distMetres") or o.get("distMeters") or o.get("distance") or o.get("dist") or 0) or 0
+                    clip = str(o.get("clipId") or o.get("clip_id") or "")
+                    feita = bool(o.get("feita") or o.get("finished") or ctx.get("feita") or False)
+                    if hora:
+                        corridas[rid_s] = {"id": rid_s, "hora": hora, "pista": str(pista).strip(), "num": num_s,
+                                           "grade": grade, "dist": int(dist), "clip": clip, "tid": str(tid),
+                                           "slug": str(slug).strip(), "feita": feita}
+            new_ctx = dict(ctx)
+            if pista: new_ctx["pista"] = str(pista).strip()
+            if tid: new_ctx["tid"] = str(tid)
+            if slug: new_ctx["slug"] = str(slug).strip()
+            for v in o.values():
+                walk(v, new_ctx)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, ctx)
+    walk(js, {})
+    return sorted(corridas.values(), key=lambda c: (c["hora"], c["pista"]))
+
+
+def _corridas_do_payload_texto(p, data_str):
+    if not p:
+        return []
+    bruto = p.replace("\\/", "/").replace("\\u002F", "/")
+    achados = {}
+    for m in re.finditer(r'"(?:raceId|race_id|rid)"\s*:\s*"?(\d{5,9})"?', bruto):
+        rid = m.group(1)
+        if rid in achados:
+            continue
+        ini = max(0, m.start() - 900)
+        fim = min(len(bruto), m.end() + 900)
+        w = bruto[ini:fim]
+        hh = ""
+        for pat in (r'"(?:raceDate|offTime|scheduledTime|startsAt|raceTime|time|startTime)"\s*:\s*"([^"]+)"',
+                    r'"(?:raceDate|offTime|scheduledTime|startsAt|raceTime|time|startTime)"\s*:\s*(\d{1,2}:\d{2})'):
+            mh = re.search(pat, w)
+            if mh:
+                hh = _hhmm(mh.group(1)) or ""
+                if hh:
+                    break
+        if not hh:
+            hh = _hora_em_trecho(w)
+        if not hh:
+            continue
+        pista = ""
+        for pat in (r'"trackName"\s*:\s*"([^"]+)"', r'"track"\s*:\s*"([^"]+)"', r'"meetingName"\s*:\s*"([^"]+)"'):
+            mp = re.search(pat, w)
+            if mp:
+                pista = mp.group(1)
+                break
+        slug = ""
+        for pat in (r'"trackSlug"\s*:\s*"([^"]+)"', r'"slug"\s*:\s*"([^"]+)"'):
+            ms = re.search(pat, w)
+            if ms:
+                slug = ms.group(1)
+                break
+        if not slug and pista:
+            slug = re.sub(r"\s+", "-", pista.strip().lower())
+        num = ""
+        mn = re.search(r'"(?:raceTitle|raceNum|raceNumber|rNum|number)"\s*:\s*"?(\d+)"?', w)
+        if mn:
+            num = mn.group(1)
+        grade = ""
+        mg = re.search(r'"(?:raceGrade|grade|raceClass)"\s*:\s*"([^"]+)"', w, re.I)
+        if mg and _grade_valido(mg.group(1).upper()):
+            grade = mg.group(1).upper()
+        dist = 0
+        md = re.search(r'"(?:distMetres|distMeters|distance|dist)"\s*:\s*(\d{3,4})', w, re.I)
+        if md:
+            dist = int(md.group(1))
+        tid = ""
+        mt = re.search(r'"(?:trackId|track_id|trackID)"\s*:\s*"?(\d+)"?', w)
+        if mt:
+            tid = mt.group(1)
+        achados[rid] = {"id": rid, "hora": hh, "pista": pista, "num": num, "grade": grade, "dist": dist,
+                        "clip": "", "tid": tid, "slug": slug, "feita": False}
+    return sorted(achados.values(), key=lambda c: (c["hora"], c["pista"]))
 
 
 def _diag_pagina(h, data_str, url):
@@ -454,7 +543,7 @@ def _diag_pagina(h, data_str, url):
             "links_racecards_qualquer_data": len(re.findall(r"racecards/\d{4}-\d{2}-\d{2}/", bruto)),
             "links_results_da_data": len(re.findall(r"results/%s/" % re.escape(data_str), bruto)),
             "datas_nos_links": sorted(set(re.findall(r"racecards/(\d{4}-\d{2}-\d{2})/", bruto)))[:6],
-            "parece_bloqueio": bool(re.search(r"(?i)just a moment|cf-chl|captcha|access denied|enable javascript|attention required", h or "")),
+            "parece_bloqueio": bool(re.search(r"(?i)just a moment|cf-chl|captcha|access denied|enable javascript|attention required", (h or "")[:3000])),
             "texto_inicio": txt[:500]}
 
 
@@ -467,12 +556,81 @@ def lista_dia(data_str, get):
     if r is None or r.status_code != 200:
         tent[0]["fastly"] = dict(FASTLY_STATUS)
         return [], tent, {"corridas": 0, "pistas": 0, "diagnostico": [{"endereco": url.replace(BASE, ""), "status": status, "fastly": dict(FASTLY_STATUS), "texto_inicio": (r.text[:300] if r is not None else "")}]}
+
     h = r.text or ""
     nomes = {}
     for m in re.finditer(r'href="/racecards/%s/([a-z0-9-]+)"[^>]*>\s*([^<]{2,40}?)\s*</a>' % re.escape(data_str), h):
         nomes.setdefault(m.group(1), _html.unescape(m.group(2)).strip())
+
     achados = _achar_corridas(h, data_str)
     diag = None
+
+    # Se não achou nos links HTML, tenta extrair do JSON embutido (payload) e dos endpoints JSON
+    if not achados:
+        p_txt = payload(h)
+        if p_txt:
+            c_js = _corridas_do_payload_texto(p_txt, data_str)
+            if c_js:
+                diag = [_diag_pagina(h, data_str, url) | {"fonte": "payload_html", "achados": len(c_js)}]
+                por_pista = {}
+                for e in c_js:
+                    por_pista.setdefault(e["slug"] or "?", []).append(e)
+                corridas = []
+                for slug, lst in por_pista.items():
+                    lst.sort(key=lambda x: x["hora"])
+                    for i, e in enumerate(lst, 1):
+                        corridas.append({"id": e["id"], "hora": e["hora"], "pista": e.get("pista") or nomes.get(slug) or slug.replace("-", " ").title(),
+                                         "num": e.get("num") or str(i), "grade": e.get("grade", ""), "dist": e.get("dist", 0),
+                                         "clip": e.get("clip", ""), "tid": e.get("tid", ""), "slug": slug, "feita": e.get("feita", False)})
+                corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+                for _c in corridas:
+                    PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
+                tent[0]["Achados"] = len(corridas)
+                tent[0]["fastly"] = dict(FASTLY_STATUS)
+                return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
+
+    # Endpoints JSON do site
+    if not achados:
+        urls_json = [
+            f"{BASE}/meeting/blocks.sd?r_date={data_str}&view=meetings&blocks=header%2Clist",
+            f"{BASE}/racecards/blocks.sd?r_date={data_str}&blocks=header%2Clist",
+            f"{BASE}/results/blocks.sd?r_date={data_str}&blocks=header%2Clist",
+        ]
+        for uj in urls_json:
+            try:
+                rj = get(uj)
+            except Exception:
+                rj = None
+            if rj is None or rj.status_code != 200:
+                continue
+            try:
+                js = rj.json()
+            except Exception:
+                continue
+            c_js = _corridas_do_json(js, data_str)
+            if not c_js:
+                p_txt = payload(rj.text or "")
+                if p_txt:
+                    c_js = _corridas_do_payload_texto(p_txt, data_str)
+            if c_js:
+                por_pista = {}
+                for e in c_js:
+                    por_pista.setdefault(e["slug"] or "?", []).append(e)
+                corridas = []
+                for slug, lst in por_pista.items():
+                    lst.sort(key=lambda x: x["hora"])
+                    for i, e in enumerate(lst, 1):
+                        corridas.append({"id": e["id"], "hora": e["hora"], "pista": e.get("pista") or nomes.get(slug) or slug.replace("-", " ").title(),
+                                         "num": e.get("num") or str(i), "grade": e.get("grade", ""), "dist": e.get("dist", 0),
+                                         "clip": e.get("clip", ""), "tid": e.get("tid", ""), "slug": slug, "feita": e.get("feita", False)})
+                corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+                for _c in corridas:
+                    PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
+                tent[0]["Achados"] = len(corridas)
+                tent[0]["fastly"] = dict(FASTLY_STATUS)
+                return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
+
+    # Fallbacks HTML antigos
     if not achados:
         diag = [_diag_pagina(h, data_str, url)]
         for extra in (f"{BASE}/results/{data_str}", f"{BASE}/racecards"):
@@ -487,6 +645,7 @@ def lista_dia(data_str, get):
             a2 = _achar_corridas(h2, data_str)
             diag.append(_diag_pagina(h2, data_str, extra) | {"achados": len(a2)})
             for k, v in a2.items(): achados.setdefault(k, v)
+
     por_pista = {}
     for e in achados.values(): por_pista.setdefault(e["slug"], []).append(e)
     corridas = []
@@ -945,12 +1104,7 @@ def replay_novo(race_id, get):
     except Exception: return "", f"status {r.status_code}"
 
 
-# ============================================================
-# TESTE DE CONEXÕES (v13.0) — testa os 3 perfis curl_cffi validados em teste_curl.yml
-# ============================================================
 def testar_conexoes(url=None):
-    """Testa curl_cffi direto com 3 impersonates (o caminho que contorna o Fastly sem proxy).
-    Não usa mais Decodo/FlameProxies. Retorna lista de dicts com resultado de cada um."""
     url = url or f"{BASE}/racecards/2026-12-24"
     res = []
 
