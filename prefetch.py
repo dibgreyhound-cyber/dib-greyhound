@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """prefetch.py - Baixa todos os cartões do dia atual (hora UK) e salva em JSON.
 Roda no GitHub Actions (cron 00:01 UTC = 21:01 BRT, quando no UK já é 00:01 do dia seguinte).
-Usa Decodo headless via dib_site.
+Usa curl_cffi direto (chrome124) com fallback automático Playwright via dib_site.
 O JSON gerado (prefetch_<data>.json) fica no branch "dados" e é lido pelo app.
 """
 import os, sys, json, time
@@ -18,12 +18,10 @@ def _data_alvo():
         uk = datetime.now(ZoneInfo("Europe/London"))
     except Exception:
         uk = datetime.utcnow()
-    # Às 21:01 BRT (00:01 UTC/UK), o dia atual no UK já é o dia das corridas.
     return uk.strftime("%Y-%m-%d")
 
 
 def _para_json(dogs):
-    """Converte datetime -> ISO string nos runs dos dogs (para json.dump)."""
     out = []
     for d in dogs:
         d2 = dict(d)
@@ -41,14 +39,15 @@ def _para_json(dogs):
 def main():
     data_str = _data_alvo()
     print(f"=== prefetch {data_str} ===", flush=True)
-    get = dib_site._wrap_get()  # _DecodoGet(forcar_headless=True)
+    print(f"curl_cffi={dib_site._curl_requests is not None} playwright={dib_site._TEM_PLAYWRIGHT}", flush=True)
+    get = dib_site._wrap_get()
     corridas, tent, _ = dib_site.lista_dia(data_str, get)
     print(f"lista_dia: {len(corridas)} corridas | tentativas: {tent}", flush=True)
     if not corridas:
+        print(f"FASTLY_STATUS: {dib_site.FASTLY_STATUS}", flush=True)
         print("ERRO: lista vazia. abortando.", flush=True)
         return 1
 
-    # completar grade/dist por pista
     slugs = sorted({c["slug"] for c in corridas})
     for slug in slugs:
         try:
