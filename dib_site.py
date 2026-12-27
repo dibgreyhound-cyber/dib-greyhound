@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v14.3 (curl_cffi + Playwright + proxy opcional).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v14.4 (curl_cffi + Playwright + proxy opcional + fallback HTML no .sd).
 
+- v14.4: Playwright espera domcontentloaded + retry em page.content() (corrige erro de navegação/redirect);
+         lista_dia também extrai corridas do payload quando meeting/blocks.sd devolve HTML em vez de JSON.
 - v14.3: suporte opcional a proxy via env DIB_PROXY_URL; trata erro 406 no Playwright sem travar.
 - v14.2: Post Pick no cartão/reunião.
 - v14.1: Playwright headed sob xvfb com logs [PW].
@@ -87,6 +89,24 @@ def _parece_desafio(r):
     return True
 
 
+def _ler_conteudo_pw(page, tentativas=5):
+    """Lê page.content() aguardando o DOM/navegação assentar (evita erro 'page is navigating')."""
+    txt = ""
+    for t in range(tentativas):
+        try:
+            page.wait_for_load_state("domcontentloaded", timeout=10000)
+        except Exception:
+            pass
+        page.wait_for_timeout(1200 + t * 800)
+        try:
+            txt = page.content()
+            if txt and not _parece_desafio(_Resp(200, txt)):
+                return txt
+        except Exception as e:
+            print(f"[PW] content() tentativa {t+1} falhou: {type(e).__name__}", flush=True)
+    return txt
+
+
 def _resolver_com_playwright(url, headers=None, timeout=60):
     global _PW_COOKIES, _PW_COOKIES_TS
     if not _TEM_PLAYWRIGHT:
@@ -99,10 +119,7 @@ def _resolver_com_playwright(url, headers=None, timeout=60):
         try:
             print(f"[PW] iniciando para {url}", flush=True)
             env_hl = _os.environ.get("DIB_PW_HEADLESS")
-            if env_hl is not None:
-                headless = (env_hl == "1")
-            else:
-                headless = not bool(_os.environ.get("DISPLAY"))
+            headless = (env_hl == "1") if env_hl is not None else not bool(_os.environ.get("DISPLAY"))
             print(f"[PW] headless={headless} DISPLAY={_os.environ.get('DISPLAY', '')!r}", flush=True)
 
             proxy = _proxy_url()
@@ -135,17 +152,8 @@ def _resolver_com_playwright(url, headers=None, timeout=60):
                 try:
                     if is_api:
                         page.goto(BASE + "/", wait_until="domcontentloaded", timeout=timeout * 1000)
-                        ok_home = False
-                        c_ = ""
-                        for i in range(20):
-                            page.wait_for_timeout(1500)
-                            c_ = page.content()
-                            if len(c_) > 5000 and not _parece_desafio(_Resp(200, c_)):
-                                print(f"[PW] home ok após {i*1.5:.1f}s, len={len(c_)}", flush=True)
-                                ok_home = True
-                                break
-                        if not ok_home:
-                            print(f"[PW] home ainda desafio após 30s, len={len(c_)}", flush=True)
+                        c_ = _ler_conteudo_pw(page, tentativas=6)
+                        print(f"[PW] home len={len(c_)}", flush=True)
                         hdrs = dict(headers or {})
                         txt = page.evaluate("""async ([u, h]) => {
                             const r = await fetch(u, {headers: h, credentials: 'include'});
@@ -157,20 +165,16 @@ def _resolver_com_playwright(url, headers=None, timeout=60):
                             print(f"[PW] fetch API ok, len={len(txt)}", flush=True)
                     else:
                         page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
-                        for i in range(20):
-                            page.wait_for_timeout(1500)
-                            txt = page.content()
-                            if not _parece_desafio(_Resp(200, txt)):
-                                print(f"[PW] página ok após {i*1.5:.1f}s, len={len(txt)}", flush=True)
-                                break
+                        txt = _ler_conteudo_pw(page, tentativas=6)
                         if _parece_desafio(_Resp(200, txt)):
                             tit = re.search(r"<title[^>]*>(.*?)</title>", txt, re.I)
-                            print(f"[PW] ainda desafio após 30s, len={len(txt)} titulo={tit.group(1) if tit else ''}", flush=True)
+                            print(f"[PW] ainda desafio, len={len(txt)} titulo={tit.group(1) if tit else ''}", flush=True)
+                        else:
+                            print(f"[PW] página ok, len={len(txt)}", flush=True)
                 except Exception as nav_e:
                     print(f"[PW] erro de navegação (ignorado): {type(nav_e).__name__}: {str(nav_e)[:120]}", flush=True)
-                    # tenta pegar o conteúdo atual mesmo assim
                     try:
-                        txt = page.content()
+                        txt = _ler_conteudo_pw(page, tentativas=2)
                     except Exception:
                         txt = ""
 
@@ -178,19 +182,19 @@ def _resolver_com_playwright(url, headers=None, timeout=60):
                 print(f"[PW] cookies obtidos: {len(cookies)} -> {[c['name'] for c in cookies]}", flush=True)
                 browser.close()
 
+                if cookies:
+                    _PW_COOKIES = cookies
+                    _PW_COOKIES_TS = time.time()
+
                 if not txt or _parece_desafio(_Resp(200, txt)):
                     FASTLY_STATUS.update({
                         "ok": False, "cookies": len(cookies), "ts": time.time(),
-                        "erro": f"playwright: ainda desafio/erro (len={len(txt)})",
+                        "erro": f"playwright: sem conteúdo válido (len={len(txt)})",
                         "pw_path": "playwright", "mode": "playwright-desafio",
                         "ultima_ms": None, "ultimo_url": url.replace(BASE, ""),
                         "ultimo_status": 200, "ultimo_texto": (txt or "")[:300].replace("\n", " "),
                     })
                     return None
-
-                if cookies:
-                    _PW_COOKIES = cookies
-                    _PW_COOKIES_TS = time.time()
 
                 FASTLY_STATUS.update({
                     "ok": True, "cookies": len(cookies), "ts": time.time(), "erro": "",
@@ -795,28 +799,29 @@ def lista_dia(data_str, get):
                 tent[0]["fastly"] = dict(FASTLY_STATUS)
                 return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
 
-    # 2) Endpoint JSON meeting/blocks.sd
+    # 2) Endpoint JSON meeting/blocks.sd (com fallback para HTML/payload)
     url_json = f"{BASE}/meeting/blocks.sd?r_date={data_str}&view=meetings&blocks=header%2Clist"
     r2 = get(url_json, headers={"Accept": "application/json"})
     status2 = r2.status_code if r2 is not None else "Erro"
     tent.append({"Status": status2, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url_json.replace(BASE, "")})
     if r2 is not None and r2.status_code == 200:
+        corridas = []
         try:
             js = r2.json()
             corridas = _corridas_do_json(js, data_str)
-            if not corridas:
-                p_txt = payload(r2.text or "")
-                if p_txt:
-                    corridas = _corridas_do_payload_texto(p_txt, data_str)
-            if corridas:
-                corridas.sort(key=lambda c: (c["hora"], c["pista"]))
-                for _c in corridas:
-                    PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
-                tent[-1]["Achados"] = len(corridas)
-                tent[-1]["fastly"] = dict(FASTLY_STATUS)
-                return corridas, tent, {"corridas": len(corridas), "pistas": len({c["pista"] for c in corridas}), "fastly": dict(FASTLY_STATUS)}
         except Exception:
             pass
+        if not corridas:
+            p_txt = payload(r2.text or "")
+            if p_txt:
+                corridas = _corridas_do_payload_texto(p_txt, data_str)
+        if corridas:
+            corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+            for _c in corridas:
+                PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
+            tent[-1]["Achados"] = len(corridas)
+            tent[-1]["fastly"] = dict(FASTLY_STATUS)
+            return corridas, tent, {"corridas": len(corridas), "pistas": len({c["pista"] for c in corridas}), "fastly": dict(FASTLY_STATUS)}
 
     tent[-1]["fastly"] = dict(FASTLY_STATUS)
     return [], tent, {"corridas": 0, "pistas": 0, "diagnostico": [{"endereco": url.replace(BASE, ""), "status": status, "fastly": dict(FASTLY_STATUS)}]}
