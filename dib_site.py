@@ -1,13 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v13.1 (curl_cffi direto, lista_dia robusto).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v13.2 (curl_cffi direto + lista_dia via endpoint JSON).
 
-- v13.1: corrige lista_dia (HTML 200 com 0 achados):
-    * _parece_desafio não dá falso positivo em página 200 grande (evita retry de 7s e ok=False).
-    * _achar_corridas extrai hora em janela ampliada (não descarta link só porque <a> não tem hora).
-    * _corridas_do_payload_texto lê raceId/trackName/hora do JSON embutido no HTML.
-    * Fallback para endpoints JSON (meeting/blocks.sd, racecards/blocks.sd, results/blocks.sd).
-- v13.0: substitui Decodo/FlameProxies por curl_cffi impersonate='chrome124'.
-- v12.13: testar_conexoes().
+- v13.2: lista_dia prioriza o endpoint JSON meeting/blocks.sd (fonte oficial das corridas).
+        _parece_desafio deixa de marcar JSON como desafio (evita ok=False em respostas {}).
+- v13.1: correções de extração HTML/payload + fallback JSON.
+- v13.0: curl_cffi impersonate='chrome124', sem Decodo/FlameProxies.
 """
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
@@ -53,6 +50,9 @@ def _parece_desafio(r):
     if st in (403, 406, 429, 580, 503) or st == 0:
         return True
     txt = r.text or ""
+    # JSON (endpoint blocks.sd): não é desafio, mesmo que pequeno/vazio
+    if txt.lstrip().startswith(("{", "[")):
+        return False
     if "__next_f" in txt or "__NEXT_DATA__" in txt:
         return False
     head = txt[:3000]
@@ -61,7 +61,6 @@ def _parece_desafio(r):
     if len(txt) < 1500:
         return True
     if st == 200 and len(txt) >= 20000:
-        # página grande de verdade: só considera desafio se o topo tiver challenge/captcha
         if re.search(r"cf-chl|captcha|challenge-platform|Client Challenge", head, re.I) and "racingpost" not in head.lower():
             return True
         return False
@@ -92,7 +91,6 @@ class _CurlCffiGet:
             self.session = None
             return
         try:
-            # NÃO sobrescreve Accept/Accept-Language: usa o que o impersonate do chrome124 já manda
             s = _curl_requests.Session(impersonate=self.impersonate)
             self.session = s
         except Exception as e:
@@ -549,120 +547,89 @@ def _diag_pagina(h, data_str, url):
 
 def lista_dia(data_str, get):
     get = _wrap_get(get)
-    url = f"{BASE}/racecards/{data_str}"
-    r = get(url)
+
+    # 1) Fonte oficial: endpoint JSON meeting/blocks.sd
+    url_json = f"{BASE}/meeting/blocks.sd?r_date={data_str}&view=meetings&blocks=header%2Clist"
+    r = get(url_json, headers={"Accept": "application/json"})
     status = r.status_code if r is not None else "Erro"
-    tent = [{"Status": status, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url.replace(BASE, "")}]
-    if r is None or r.status_code != 200:
-        tent[0]["fastly"] = dict(FASTLY_STATUS)
-        return [], tent, {"corridas": 0, "pistas": 0, "diagnostico": [{"endereco": url.replace(BASE, ""), "status": status, "fastly": dict(FASTLY_STATUS), "texto_inicio": (r.text[:300] if r is not None else "")}]}
+    tent = [{"Status": status, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url_json.replace(BASE, "")}]
 
-    h = r.text or ""
-    nomes = {}
-    for m in re.finditer(r'href="/racecards/%s/([a-z0-9-]+)"[^>]*>\s*([^<]{2,40}?)\s*</a>' % re.escape(data_str), h):
-        nomes.setdefault(m.group(1), _html.unescape(m.group(2)).strip())
-
-    achados = _achar_corridas(h, data_str)
-    diag = None
-
-    # Se não achou nos links HTML, tenta extrair do JSON embutido (payload) e dos endpoints JSON
-    if not achados:
-        p_txt = payload(h)
-        if p_txt:
-            c_js = _corridas_do_payload_texto(p_txt, data_str)
-            if c_js:
-                diag = [_diag_pagina(h, data_str, url) | {"fonte": "payload_html", "achados": len(c_js)}]
-                por_pista = {}
-                for e in c_js:
-                    por_pista.setdefault(e["slug"] or "?", []).append(e)
-                corridas = []
-                for slug, lst in por_pista.items():
-                    lst.sort(key=lambda x: x["hora"])
-                    for i, e in enumerate(lst, 1):
-                        corridas.append({"id": e["id"], "hora": e["hora"], "pista": e.get("pista") or nomes.get(slug) or slug.replace("-", " ").title(),
-                                         "num": e.get("num") or str(i), "grade": e.get("grade", ""), "dist": e.get("dist", 0),
-                                         "clip": e.get("clip", ""), "tid": e.get("tid", ""), "slug": slug, "feita": e.get("feita", False)})
-                corridas.sort(key=lambda c: (c["hora"], c["pista"]))
-                for _c in corridas:
-                    PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
-                tent[0]["Achados"] = len(corridas)
-                tent[0]["fastly"] = dict(FASTLY_STATUS)
-                return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
-
-    # Endpoints JSON do site
-    if not achados:
-        urls_json = [
-            f"{BASE}/meeting/blocks.sd?r_date={data_str}&view=meetings&blocks=header%2Clist",
-            f"{BASE}/racecards/blocks.sd?r_date={data_str}&blocks=header%2Clist",
-            f"{BASE}/results/blocks.sd?r_date={data_str}&blocks=header%2Clist",
-        ]
-        for uj in urls_json:
-            try:
-                rj = get(uj)
-            except Exception:
-                rj = None
-            if rj is None or rj.status_code != 200:
-                continue
-            try:
-                js = rj.json()
-            except Exception:
-                continue
-            c_js = _corridas_do_json(js, data_str)
-            if not c_js:
-                p_txt = payload(rj.text or "")
+    if r is not None and r.status_code == 200:
+        try:
+            js = r.json()
+            corridas = _corridas_do_json(js, data_str)
+            if not corridas:
+                p_txt = payload(r.text or "")
                 if p_txt:
-                    c_js = _corridas_do_payload_texto(p_txt, data_str)
-            if c_js:
-                por_pista = {}
-                for e in c_js:
-                    por_pista.setdefault(e["slug"] or "?", []).append(e)
-                corridas = []
-                for slug, lst in por_pista.items():
-                    lst.sort(key=lambda x: x["hora"])
-                    for i, e in enumerate(lst, 1):
-                        corridas.append({"id": e["id"], "hora": e["hora"], "pista": e.get("pista") or nomes.get(slug) or slug.replace("-", " ").title(),
-                                         "num": e.get("num") or str(i), "grade": e.get("grade", ""), "dist": e.get("dist", 0),
-                                         "clip": e.get("clip", ""), "tid": e.get("tid", ""), "slug": slug, "feita": e.get("feita", False)})
+                    corridas = _corridas_do_payload_texto(p_txt, data_str)
+            if corridas:
+                # normaliza pista/slug
+                nomes = {}
+                for c in corridas:
+                    if c.get("slug") and c.get("pista"):
+                        nomes.setdefault(c["slug"], c["pista"])
+                for c in corridas:
+                    if not c.get("pista") and c.get("slug"):
+                        c["pista"] = nomes.get(c["slug"]) or c["slug"].replace("-", " ").title()
+                    if not c.get("slug") and c.get("pista"):
+                        c["slug"] = re.sub(r"\s+", "-", c["pista"].strip().lower())
                 corridas.sort(key=lambda c: (c["hora"], c["pista"]))
                 for _c in corridas:
                     PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
                 tent[0]["Achados"] = len(corridas)
                 tent[0]["fastly"] = dict(FASTLY_STATUS)
-                return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
+                return corridas, tent, {"corridas": len(corridas), "pistas": len({c["pista"] for c in corridas}), "fastly": dict(FASTLY_STATUS)}
+        except Exception:
+            pass
 
-    # Fallbacks HTML antigos
-    if not achados:
-        diag = [_diag_pagina(h, data_str, url)]
-        for extra in (f"{BASE}/results/{data_str}", f"{BASE}/racecards"):
-            try: r2 = get(extra)
-            except Exception: r2 = None
-            if r2 is None or r2.status_code != 200:
-                diag.append({"endereco": extra.replace(BASE, ""), "status": (r2.status_code if r2 is not None else "Erro")})
-                continue
-            h2 = r2.text or ""
-            for m in re.finditer(r'href="/(?:racecards|results)/%s/([a-z0-9-]+)"[^>]*>\s*([^<]{2,40}?)\s*</a>' % re.escape(data_str), h2):
-                nomes.setdefault(m.group(1), _html.unescape(m.group(2)).strip())
-            a2 = _achar_corridas(h2, data_str)
-            diag.append(_diag_pagina(h2, data_str, extra) | {"achados": len(a2)})
-            for k, v in a2.items(): achados.setdefault(k, v)
+    # 2) Fallback HTML: página /racecards/{data}
+    url = f"{BASE}/racecards/{data_str}"
+    r2 = get(url)
+    status2 = r2.status_code if r2 is not None else "Erro"
+    tent.append({"Status": status2, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url.replace(BASE, "")})
+    if r2 is not None and r2.status_code == 200:
+        h = r2.text or ""
+        achados = _achar_corridas(h, data_str)
+        if not achados:
+            p_txt = payload(h)
+            if p_txt:
+                c_js = _corridas_do_payload_texto(p_txt, data_str)
+                if c_js:
+                    por_pista = {}
+                    for e in c_js:
+                        por_pista.setdefault(e["slug"] or "?", []).append(e)
+                    corridas = []
+                    for slug, lst in por_pista.items():
+                        lst.sort(key=lambda x: x["hora"])
+                        for i, e in enumerate(lst, 1):
+                            corridas.append({"id": e["id"], "hora": e["hora"], "pista": e.get("pista") or slug.replace("-", " ").title(),
+                                             "num": e.get("num") or str(i), "grade": e.get("grade", ""), "dist": e.get("dist", 0),
+                                             "clip": e.get("clip", ""), "tid": e.get("tid", ""), "slug": slug, "feita": e.get("feita", False)})
+                    corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+                    for _c in corridas:
+                        PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
+                    tent[-1]["Achados"] = len(corridas)
+                    tent[-1]["fastly"] = dict(FASTLY_STATUS)
+                    return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
+        else:
+            por_pista = {}
+            for e in achados.values():
+                por_pista.setdefault(e["slug"], []).append(e)
+            corridas = []
+            for slug, lst in por_pista.items():
+                lst.sort(key=lambda x: x["hora"])
+                for i, e in enumerate(lst, 1):
+                    corridas.append({"id": e["id"], "hora": e["hora"], "pista": slug.replace("-", " ").title(),
+                                     "num": str(i), "grade": "", "dist": 0, "clip": "", "tid": "", "slug": slug, "feita": e["feita"]})
+            corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+            for _c in corridas:
+                PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
+            tent[-1]["Achados"] = len(corridas)
+            tent[-1]["fastly"] = dict(FASTLY_STATUS)
+            return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
 
-    por_pista = {}
-    for e in achados.values(): por_pista.setdefault(e["slug"], []).append(e)
-    corridas = []
-    for slug, lst in por_pista.items():
-        lst.sort(key=lambda x: x["hora"])
-        for i, e in enumerate(lst, 1):
-            corridas.append({"id": e["id"], "hora": e["hora"], "pista": nomes.get(slug) or slug.replace("-", " ").title(),
-                             "num": str(i), "grade": "", "dist": 0, "clip": "", "tid": "", "slug": slug, "feita": e["feita"]})
-    corridas.sort(key=lambda c: (c["hora"], c["pista"]))
-    for _c in corridas:
-        PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
-    tent[0]["Achados"] = len(corridas)
-    tent[0]["fastly"] = dict(FASTLY_STATUS)
-    if not corridas and diag:
-        if diag and isinstance(diag[0], dict): diag[0]["fastly"] = dict(FASTLY_STATUS)
-        return corridas, tent, {"corridas": 0, "pistas": 0, "diagnostico": diag}
-    return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
+    tent[-1]["fastly"] = dict(FASTLY_STATUS)
+    return [], tent, {"corridas": 0, "pistas": 0, "diagnostico": [{"endereco": url_json.replace(BASE, ""), "status": status, "fastly": dict(FASTLY_STATUS)}]}
 
 
 _RE_META = re.compile(r"Race\s+(\d+)\s+Grade\s+([A-Za-z0-9]+)\s+Distance\s+(\d{3,4})\s*m", re.I)
