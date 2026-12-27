@@ -44,9 +44,18 @@ jobs:
           set -e
           git config user.name "dib-bot"
           git config user.email "bot@dib.local"
+
+          # guarda os JSONs gerados fora da working tree (senão o checkout abaixo falha)
+          mkdir -p /tmp/prefetch_out
+          mv prefetch_*.json /tmp/prefetch_out/ 2>/dev/null || true
+
           git fetch origin dados
           git checkout dados
+
+          # traz os JSONs de volta para a branch dados
+          mv /tmp/prefetch_out/prefetch_*.json . 2>/dev/null || true
           ls prefetch_*.json
+
           # limpa prefetch com mais de 7 dias
           find . -maxdepth 1 -name 'prefetch_*.json' -mtime +7 -delete
           git add prefetch_*.json
