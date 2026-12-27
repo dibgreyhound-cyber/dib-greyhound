@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v12.13 (Decodo headless + testar_conexoes).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v13.0 (curl_cffi direto, sem Decodo).
 
+- v13.0: substitui a camada Decodo/FlameProxies por curl_cffi com impersonate='chrome124' (validado no teste_curl.yml).
+  _wrap_get(get) mantém a assinatura: envelopa o getter recebido num _CurlCffiGet(fallback=get); com get=None usa
+  um singleton _CURL_DEFAULT. Todas as demais funções (lista_dia, extrair_novo, completar_meta_pista, pre_corrida_novo,
+  resultado_novo, replay_novo, post_pick_pista, ficha_do_galgo, smart_view_novo, texto_reuniao) mantêm contrato.
 - v12.13: nova função testar_conexoes() para diagnosticar 7 modos de acesso em 1 clique.
 - v12.12: DIB_FORCE_DECODO default=1 (proxy FlameProxies bloqueado pelo Fastly).
   _SEM_DECODO 10, ThreadPool 8.
@@ -9,10 +13,9 @@
 import os as _os
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
-import re, json, time, html as _html, threading, queue
+import re, json, time, html as _html, threading
 from datetime import datetime
 from html.parser import HTMLParser
-import requests as _requests
 
 try:
     from curl_cffi import requests as _curl_requests
@@ -20,73 +23,19 @@ except Exception:
     _curl_requests = None
 
 BASE = "https://greyhoundbet.racingpost.com"
-DECODO_URL = "https://data.decodo.com/v1/scrape"
 
 _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"])}
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
-# FlameProxies
-FLAME_HOST = _os.environ.get("FLAME_PROXY_HOST", "proxy.flameproxies.com")
-FLAME_PORT = _os.environ.get("FLAME_PROXY_PORT", "8989")
-FLAME_USER = _os.environ.get("FLAME_PROXY_USER", "flm23cd5513-package-premium-country-gb")
-FLAME_PASS = _os.environ.get("FLAME_PROXY_PASS", "40f63560")
-FLAME_PROXY_URL = f"http://{FLAME_USER}:{FLAME_PASS}@{FLAME_HOST}:{FLAME_PORT}"
+# Concorrência do curl_cffi (default 10; sobrescreve com DIB_CURL_CONC se quiser).
+_SEM_CURL = threading.Semaphore(int(_os.environ.get("DIB_CURL_CONC", "10")))
 
-_PROXY_POOL = queue.LifoQueue()
-_PROXY_POOL_MAX = 4
-
-def _get_proxy_session():
-    if _curl_requests is None:
-        return None
-    try:
-        return _PROXY_POOL.get_nowait()
-    except queue.Empty:
-        return _curl_requests.Session(impersonate="chrome120")
-
-def _put_proxy_session(s):
-    if s is None:
-        return
-    try:
-        if _PROXY_POOL.qsize() < _PROXY_POOL_MAX:
-            _PROXY_POOL.put(s)
-    except Exception:
-        pass
-
-# Decodo
-_CHAVE_FALLBACK = "4dd04f64978897cae957edb049c65356ee84e093add48f164c3fc44086051b31"
-
-def _ler_decodo_key():
-    try:
-        import streamlit as _st
-        k = str(_st.secrets.get("DECODO_API_KEY", "") or "").strip()
-        if k:
-            return k
-    except Exception:
-        pass
-    k = (_os.environ.get("DECODO_API_KEY") or "").strip()
-    if k:
-        return k
-    base = _os.path.dirname(_os.path.abspath(__file__))
-    for p in (_os.path.join(base, ".decodo_key"), _os.path.join(_os.getcwd(), ".decodo_key"), "/workspaces/dib-greyhound/.decodo_key"):
-        try:
-            if _os.path.isfile(p):
-                t = open(p, encoding="utf-8").read().strip()
-                if t:
-                    return t
-        except Exception:
-            pass
-    return _CHAVE_FALLBACK
-
-_DECODO_KEY = _ler_decodo_key()
 
 FASTLY_STATUS = {
     "ok": True, "cookies": 0, "ts": time.time(), "erro": "",
-    "pw_path": "decodo", "mode": "decodo-headless",
+    "pw_path": "curl_cffi", "mode": "curl_cffi-direct",
     "ultima_ms": None, "ultimo_url": "", "ultimo_status": None, "ultimo_texto": "",
 }
-
-_SEM_DECODO = threading.Semaphore(int(_os.environ.get("DIB_DECODO_CONC", "10")))
-_SEM_PROXY = threading.Semaphore(int(_os.environ.get("DIB_PROXY_CONC", "4")))
 
 
 class _Resp:
@@ -98,57 +47,6 @@ class _Resp:
 
     def json(self):
         return json.loads(self.text)
-
-
-class _DecodoGet:
-    _is_decodo_wrapped = True
-
-    def __init__(self, orig=None, forcar_headless=False):
-        self.orig = orig
-        self.forcar_headless = forcar_headless
-
-    def __call__(self, url, **kw):
-        if not url.startswith(BASE):
-            return self.orig(url, **kw) if self.orig else _Resp(0, "")
-        chave = _DECODO_KEY or _ler_decodo_key()
-        if not chave:
-            FASTLY_STATUS.update({"ok": False, "erro": "DECODO_API_KEY ausente"})
-            return _Resp(0, "DECODO_API_KEY ausente")
-        timeout = kw.get("timeout", 45)
-        body = {"url": url}
-        if "/api/" not in url and (self.forcar_headless or _os.environ.get("DIB_DECODO_HEADLESS", "0") == "1"):
-            body["headless"] = "html"
-        headers = {"Authorization": "Bearer " + chave, "Content-Type": "application/json", "Accept": "application/json"}
-        t0 = time.time()
-        try:
-            with _SEM_DECODO:
-                r = _requests.post(DECODO_URL, headers=headers, json=body, timeout=timeout)
-            dur_ms = int((time.time() - t0) * 1000)
-            if r.status_code != 200:
-                FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": f"Decodo HTTP {r.status_code}: {r.text[:160]}"})
-                return _Resp(r.status_code, r.text)
-            try:
-                js = r.json()
-            except Exception:
-                js = {}
-            res = (js.get("results") or [{}])[0]
-            content = res.get("content") or ""
-            st = res.get("status_code") or 200
-            if "client challenge" in content[:3000].lower():
-                FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": "Decodo devolveu Client Challenge"})
-            else:
-                FASTLY_STATUS.update({
-                    "ok": True, "cookies": 1, "ts": time.time(), "erro": "",
-                    "pw_path": "decodo", "mode": "decodo-headless",
-                    "ultima_ms": dur_ms, "ultimo_url": url.replace(BASE, ""),
-                    "ultimo_status": int(st), "ultimo_texto": content[:300].replace("\n", " "),
-                })
-            return _Resp(int(st), content)
-        except Exception as e:
-            FASTLY_STATUS.update({"ok": False, "ts": time.time(), "erro": f"{type(e).__name__}: {e}"})
-            return _Resp(0, str(e))
-
-_DECODO_FALLBACK = _DecodoGet(forcar_headless=True)
 
 
 def _parece_desafio(r):
@@ -176,64 +74,118 @@ def _parece_desafio(r):
     return True
 
 
-class _ProxyGet:
+class _CurlCffiGet:
+    """Getter direto via curl_cffi (impersonate='chrome124'), que contorna o Fastly sem Decodo/proxy.
+
+    - URLs que começam com BASE vão pelo curl_cffi (chrome124).
+    - URLs externas (CDN de replay, etc.) caem no `fallback` (ex.: http().get do app, ou requests.get).
+    - Rate-limit: no mínimo 0,15 s entre o INÍCIO de dois pedidos (o pedido em si roda fora do lock, para as
+      6 fichas dos galgos irem em paralelo).
+    - Retry: em qualquer bloqueio detectado por _parece_desafio (403/406/429/503/580/challenge), cria sessão
+      nova e tenta até 2 vezes (2 s e 5 s de espera).
+    - Compat: expõe `_is_decodo_wrapped=True` para o `_wrap_get()` não re-envelopar.
+    """
     _is_decodo_wrapped = True
 
-    def __init__(self, orig=None):
-        self.orig = orig
+    def __init__(self, fallback=None, impersonate="chrome124"):
+        self.fallback = fallback
+        self.impersonate = impersonate
+        self.session = None
+        self.lock = threading.Lock()
+        self.ult_pedido = 0.0
+        self._criar()
+
+    def _criar(self):
+        if _curl_requests is None:
+            self.session = None
+            return
+        try:
+            s = _curl_requests.Session(impersonate=self.impersonate)
+            s.headers.update({
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "en-GB,en;q=0.9",
+            })
+            self.session = s
+        except Exception as e:
+            FASTLY_STATUS.update({"ok": False, "ts": time.time(),
+                                  "erro": f"curl_cffi init: {type(e).__name__}: {str(e)[:90]}"})
+            self.session = None
 
     def __call__(self, url, **kw):
         if not url.startswith(BASE):
-            return self.orig(url, **kw) if self.orig else _Resp(0, "")
-        if _curl_requests is None:
-            return _DECODO_FALLBACK(url, **kw)
-        timeout = kw.get("timeout", 12)
-        headers = dict(kw.get("headers") or {})
-        if "/api/" in url:
-            headers.setdefault("Accept", "application/json, text/plain, */*")
-            headers.setdefault("Referer", BASE + "/")
-            headers.setdefault("Origin", BASE)
+            return self.fallback(url, **kw) if self.fallback else _Resp(0, "")
+        if self.session is None:
+            return _Resp(0, "curl_cffi indisponível")
+        timeout = kw.get("timeout", 30)
+        headers = kw.get("headers")
+        # rate limit: 0,15 s entre INÍCIOS de pedido
+        with self.lock:
+            esp = 0.15 - (time.time() - self.ult_pedido)
+            if esp > 0:
+                time.sleep(esp)
+            self.ult_pedido = time.time()
         t0 = time.time()
-        s = _get_proxy_session()
-        r = None
-        err_proxy = ""
         try:
-            with _SEM_PROXY:
-                resp = s.get(url, headers=headers or None, timeout=timeout, allow_redirects=True,
-                             proxies={"http": FLAME_PROXY_URL, "https": FLAME_PROXY_URL})
-            r = _Resp(resp.status_code, resp.text or "", dict(resp.headers or {}))
+            with _SEM_CURL:
+                r = self.session.get(url, headers=headers, timeout=timeout)
         except Exception as e:
-            err_proxy = f"{type(e).__name__}: {str(e)[:90]}"
-        finally:
-            _put_proxy_session(s)
-        dur_ms = int((time.time() - t0) * 1000)
-        if r is not None and not _parece_desafio(r):
             FASTLY_STATUS.update({
-                "ok": True, "cookies": 1, "ts": time.time(), "erro": "",
-                "pw_path": "flameproxies", "mode": "curl_cffi+flameproxies",
-                "ultima_ms": dur_ms, "ultimo_url": url.replace(BASE, ""),
-                "ultimo_status": r.status_code, "ultimo_texto": (r.text or "")[:300].replace("\n", " "),
+                "ok": False, "ts": time.time(),
+                "erro": f"curl_cffi: {type(e).__name__}: {str(e)[:90]}",
+                "pw_path": "curl_cffi", "mode": "curl_cffi-direct",
+                "ultima_ms": int((time.time() - t0) * 1000),
+                "ultimo_url": url.replace(BASE, ""), "ultimo_status": 0, "ultimo_texto": "",
             })
-            return r
-        motivo = err_proxy or (f"HTTP {r.status_code} desafio?" if r else "sem resposta")
+            return _Resp(0, str(e))
+        status = getattr(r, "status_code", 0)
+        txt = r.text or ""
+        # retry com sessão nova em qualquer bloqueio (403/406/429/503/580/challenge)
+        if _parece_desafio(_Resp(status, txt)):
+            for espera in (2.0, 5.0):
+                time.sleep(espera)
+                self._criar()
+                if self.session is None:
+                    break
+                try:
+                    with _SEM_CURL:
+                        r = self.session.get(url, headers=headers, timeout=timeout)
+                    status = r.status_code
+                    txt = r.text or ""
+                    if not _parece_desafio(_Resp(status, txt)):
+                        break
+                except Exception:
+                    pass
+        dur_ms = int((time.time() - t0) * 1000)
+        ok = not _parece_desafio(_Resp(status, txt))
         FASTLY_STATUS.update({
-            "ok": False, "ts": time.time(), "erro": f"FlameProxies: {motivo}",
-            "pw_path": "flameproxies", "mode": "fallback-decodo",
+            "ok": ok, "cookies": 1, "ts": time.time(),
+            "erro": "" if ok else f"HTTP {status} (curl_cffi)",
+            "pw_path": "curl_cffi", "mode": "curl_cffi-direct",
             "ultima_ms": dur_ms, "ultimo_url": url.replace(BASE, ""),
-            "ultimo_status": (r.status_code if r else 0),
-            "ultimo_texto": ((r.text or "")[:300].replace("\n", " ") if r else ""),
+            "ultimo_status": status, "ultimo_texto": txt[:300].replace("\n", " "),
         })
-        if _os.environ.get("DIB_DISABLE_DECODO_FALLBACK", "0") != "1":
-            return _DECODO_FALLBACK(url, **kw)
-        return r if r is not None else _Resp(0, "proxy falhou")
+        return _Resp(status, txt)
+
+
+_CURL_DEFAULT = None
 
 
 def _wrap_get(get=None):
+    """Retorna um getter curl_cffi (impersonate='chrome124') que contorna o Fastly sem Decodo.
+
+    - Se `get` já tem `_is_decodo_wrapped`, devolve-o (compat).
+    - Se `get` é fornecido (ex.: http().get do app), envelopa em _CurlCffiGet(fallback=get):
+      URLs do Racing Post vão direto pelo curl_cffi chrome124; URLs externas caem no getter original.
+    - Se `get` é None (ex.: prefetch em GH Actions), devolve (e reutiliza) um _CurlCffiGet singleton.
+    """
     if get is not None and getattr(get, "_is_decodo_wrapped", False):
         return get
-    if _os.environ.get("DIB_FORCE_DECODO", "1") == "1":
-        return _DecodoGet(get, forcar_headless=True)
-    return _ProxyGet(get)
+    if get is None:
+        global _CURL_DEFAULT
+        if _CURL_DEFAULT is None:
+            _CURL_DEFAULT = _CurlCffiGet()
+        return _CURL_DEFAULT
+    return _CurlCffiGet(fallback=get)
 
 
 def texto(h):
@@ -994,10 +946,11 @@ def replay_novo(race_id, get):
 
 
 # ============================================================
-# TESTE DE CONEXÕES (v12.13) — roda 7 modos e mostra qual funciona
+# TESTE DE CONEXÕES (v13.0) — testa os 3 perfis curl_cffi validados em teste_curl.yml
 # ============================================================
 def testar_conexoes(url=None):
-    """Testa 7 modos de acesso ao Racing Post. Retorna lista de dicts com resultado de cada um."""
+    """Testa curl_cffi direto com 3 impersonates (o caminho que contorna o Fastly sem proxy).
+    Não usa mais Decodo/FlameProxies. Retorna lista de dicts com resultado de cada um."""
     url = url or f"{BASE}/racecards/2026-12-24"
     res = []
 
@@ -1013,35 +966,15 @@ def testar_conexoes(url=None):
             "erro": extra,
         })
 
-    # 1. Direct curl_cffi (sem proxy) — vários impersonates
-    if _curl_requests:
-        for imp in ("chrome120", "chrome124", "safari17_0"):
-            t0 = time.time()
-            try:
-                r = _curl_requests.get(url, impersonate=imp, timeout=15)
-                dt = int((time.time()-t0)*1000)
-                _add(f"direto/{imp}", r.status_code, dt, r.text or "")
-            except Exception as e:
-                _add(f"direto/{imp}", 0, int((time.time()-t0)*1000), "", str(e)[:80])
-
-        # 2. FlameProxies com impersonates
-        for imp in ("chrome120", "chrome124", "safari17_0"):
-            t0 = time.time()
-            try:
-                s = _curl_requests.Session(impersonate=imp)
-                r = s.get(url, timeout=15, proxies={"http": FLAME_PROXY_URL, "https": FLAME_PROXY_URL})
-                dt = int((time.time()-t0)*1000)
-                _add(f"flame/{imp}", r.status_code, dt, r.text or "")
-            except Exception as e:
-                _add(f"flame/{imp}", 0, int((time.time()-t0)*1000), "", str(e)[:80])
-
-    # 3. Decodo headless (referência)
-    t0 = time.time()
-    try:
-        r = _DECODO_FALLBACK(url)
-        dt = int((time.time()-t0)*1000)
-        _add("decodo/headless", r.status_code, dt, r.text or "")
-    except Exception as e:
-        _add("decodo/headless", 0, int((time.time()-t0)*1000), "", str(e)[:80])
-
+    if _curl_requests is None:
+        _add("curl_cffi", 0, 0, "", "curl_cffi não instalado")
+        return res
+    for imp in ("chrome124", "chrome120", "chrome110"):
+        t0 = time.time()
+        try:
+            r = _curl_requests.get(url, impersonate=imp, timeout=15)
+            dt = int((time.time() - t0) * 1000)
+            _add(f"curl_cffi/{imp}", r.status_code, dt, r.text or "")
+        except Exception as e:
+            _add(f"curl_cffi/{imp}", 0, int((time.time() - t0) * 1000), "", str(e)[:80])
     return res
