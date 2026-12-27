@@ -1,12 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v14.2 (curl_cffi + fallback Playwright + Post Pick).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v14.3 (curl_cffi + Playwright + proxy opcional).
 
-- v14.2: extrair_novo preenche meta_info['post_pick'] a partir do payload/HTML do cartão;
-         post_pick_pista com regex mais flexível para pegar o Post Pick na página da reunião.
-- v14.1: Playwright headed sob xvfb-run (DISPLAY) com logs [PW]; pool curl_cffi thread-safe.
-- v14.0: curl_cffi direto com fallback automático Playwright.
-- v13.2: lista_dia via HTML /racecards/{data} + endpoint JSON + payload.
-- v13.0: remove Decodo/FlameProxies.
+- v14.3: suporte opcional a proxy via env DIB_PROXY_URL; trata erro 406 no Playwright sem travar.
+- v14.2: Post Pick no cartão/reunião.
+- v14.1: Playwright headed sob xvfb com logs [PW].
+- v14.0: curl_cffi + fallback Playwright.
 """
 import os as _os
 import queue
@@ -56,6 +54,10 @@ class _Resp:
         return json.loads(self.text)
 
 
+def _proxy_url():
+    return (_os.environ.get("DIB_PROXY_URL") or "").strip()
+
+
 def _parece_desafio(r):
     if r is None:
         return True
@@ -103,17 +105,23 @@ def _resolver_com_playwright(url, headers=None, timeout=60):
                 headless = not bool(_os.environ.get("DISPLAY"))
             print(f"[PW] headless={headless} DISPLAY={_os.environ.get('DISPLAY', '')!r}", flush=True)
 
+            proxy = _proxy_url()
+            launch_kwargs = {
+                "headless": headless,
+                "args": [
+                    "--no-sandbox",
+                    "--disable-dev-shm-usage",
+                    "--disable-gpu",
+                    "--disable-blink-features=AutomationControlled",
+                    "--window-size=1366,768",
+                ],
+            }
+            if proxy:
+                launch_kwargs["proxy"] = {"server": proxy}
+                print(f"[PW] usando proxy {proxy[:40]}...", flush=True)
+
             with _sync_playwright() as p:
-                browser = p.chromium.launch(
-                    headless=headless,
-                    args=[
-                        "--no-sandbox",
-                        "--disable-dev-shm-usage",
-                        "--disable-gpu",
-                        "--disable-blink-features=AutomationControlled",
-                        "--window-size=1366,768",
-                    ]
-                )
+                browser = p.chromium.launch(**launch_kwargs)
                 context = browser.new_context(
                     user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
                     locale="en-GB",
@@ -124,48 +132,56 @@ def _resolver_com_playwright(url, headers=None, timeout=60):
 
                 is_api = (".sd?" in url or "/api/" in url or url.endswith(".json"))
                 txt = ""
-                if is_api:
-                    page.goto(BASE + "/", wait_until="domcontentloaded", timeout=timeout * 1000)
-                    ok_home = False
-                    c_ = ""
-                    for i in range(20):
-                        page.wait_for_timeout(1500)
-                        c_ = page.content()
-                        if len(c_) > 5000 and not _parece_desafio(_Resp(200, c_)):
-                            print(f"[PW] home ok após {i*1.5:.1f}s, len={len(c_)}", flush=True)
-                            ok_home = True
-                            break
-                    if not ok_home:
-                        print(f"[PW] home ainda desafio após 30s, len={len(c_)}", flush=True)
-                    hdrs = dict(headers or {})
-                    txt = page.evaluate("""async ([u, h]) => {
-                        const r = await fetch(u, {headers: h, credentials: 'include'});
-                        return await r.text();
-                    }""", [url, hdrs])
-                    if _parece_desafio(_Resp(200, txt)):
-                        print(f"[PW] fetch API ainda desafio, len={len(txt)}", flush=True)
+                try:
+                    if is_api:
+                        page.goto(BASE + "/", wait_until="domcontentloaded", timeout=timeout * 1000)
+                        ok_home = False
+                        c_ = ""
+                        for i in range(20):
+                            page.wait_for_timeout(1500)
+                            c_ = page.content()
+                            if len(c_) > 5000 and not _parece_desafio(_Resp(200, c_)):
+                                print(f"[PW] home ok após {i*1.5:.1f}s, len={len(c_)}", flush=True)
+                                ok_home = True
+                                break
+                        if not ok_home:
+                            print(f"[PW] home ainda desafio após 30s, len={len(c_)}", flush=True)
+                        hdrs = dict(headers or {})
+                        txt = page.evaluate("""async ([u, h]) => {
+                            const r = await fetch(u, {headers: h, credentials: 'include'});
+                            return await r.text();
+                        }""", [url, hdrs])
+                        if _parece_desafio(_Resp(200, txt)):
+                            print(f"[PW] fetch API ainda desafio, len={len(txt)}", flush=True)
+                        else:
+                            print(f"[PW] fetch API ok, len={len(txt)}", flush=True)
                     else:
-                        print(f"[PW] fetch API ok, len={len(txt)}", flush=True)
-                else:
-                    page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
-                    for i in range(20):
-                        page.wait_for_timeout(1500)
+                        page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
+                        for i in range(20):
+                            page.wait_for_timeout(1500)
+                            txt = page.content()
+                            if not _parece_desafio(_Resp(200, txt)):
+                                print(f"[PW] página ok após {i*1.5:.1f}s, len={len(txt)}", flush=True)
+                                break
+                        if _parece_desafio(_Resp(200, txt)):
+                            tit = re.search(r"<title[^>]*>(.*?)</title>", txt, re.I)
+                            print(f"[PW] ainda desafio após 30s, len={len(txt)} titulo={tit.group(1) if tit else ''}", flush=True)
+                except Exception as nav_e:
+                    print(f"[PW] erro de navegação (ignorado): {type(nav_e).__name__}: {str(nav_e)[:120]}", flush=True)
+                    # tenta pegar o conteúdo atual mesmo assim
+                    try:
                         txt = page.content()
-                        if not _parece_desafio(_Resp(200, txt)):
-                            print(f"[PW] página ok após {i*1.5:.1f}s, len={len(txt)}", flush=True)
-                            break
-                    if _parece_desafio(_Resp(200, txt)):
-                        tit = re.search(r"<title[^>]*>(.*?)</title>", txt, re.I)
-                        print(f"[PW] ainda desafio após 30s, len={len(txt)} titulo={tit.group(1) if tit else ''}", flush=True)
+                    except Exception:
+                        txt = ""
 
                 cookies = context.cookies()
                 print(f"[PW] cookies obtidos: {len(cookies)} -> {[c['name'] for c in cookies]}", flush=True)
                 browser.close()
 
-                if _parece_desafio(_Resp(200, txt)):
+                if not txt or _parece_desafio(_Resp(200, txt)):
                     FASTLY_STATUS.update({
                         "ok": False, "cookies": len(cookies), "ts": time.time(),
-                        "erro": f"playwright: ainda desafio (len={len(txt)})",
+                        "erro": f"playwright: ainda desafio/erro (len={len(txt)})",
                         "pw_path": "playwright", "mode": "playwright-desafio",
                         "ultima_ms": None, "ultimo_url": url.replace(BASE, ""),
                         "ultimo_status": 200, "ultimo_texto": (txt or "")[:300].replace("\n", " "),
@@ -229,6 +245,9 @@ class _CurlCffiGet:
             return None
         try:
             s = _curl_requests.Session(impersonate=self.impersonate)
+            proxy = _proxy_url()
+            if proxy:
+                s.proxies = {"http": proxy, "https": proxy}
             self._aplicar_cookies(s)
             return s
         except Exception as e:
@@ -1100,7 +1119,6 @@ def _extrair_post_pick_card(p, t):
             if not vals:
                 continue
             raw = vals[0]
-            # normaliza "3,1,6" / "[3, 1, 6]" / "3-1-6" para "3-1-6"
             nums = re.findall(r"[1-6]", raw)
             if len(nums) >= 3:
                 return "-".join(nums[:3])
