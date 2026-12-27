@@ -1,11 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Leitor do Racing Post Greyhound Bet (Next.js) - v13.3 (curl_cffi + Playwright fallback).
+"""Leitor do Racing Post Greyhound Bet (Next.js) - v14.0 (curl_cffi + fallback Playwright).
 
-- v13.3: adiciona fallback com Playwright para resolver desafios anti-bot e obter cookies.
-- v13.2: prioriza endpoint JSON meeting/blocks.sd.
-- v13.0: curl_cffi impersonate='chrome124', sem Decodo.
+- v14.0: Fastly passou a devolver desafio HTTP 200 (CSP + sha256). Agora:
+    * _parece_desafio detecta esse desafio corretamente.
+    * _CurlCffiGet tem pool de sessões thread-safe (ThreadPoolExecutor do extrair_novo).
+    * Quando curl_cffi é desafiado, _resolver_com_playwright abre Chromium headless,
+      resolve o JS challenge, salva os cookies no módulo e devolve o HTML/JSON da página.
+    * Os cookies resolvidos são aplicados automaticamente nas sessões curl_cffi seguintes.
+- v13.2: lista_dia via endpoint JSON + fallback HTML.
+- v13.0: remove Decodo/FlameProxies.
 """
 import os as _os
+import queue
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 import re, json, time, html as _html, threading
@@ -29,6 +35,11 @@ _MES = {m: i + 1 for i, m in enumerate(["Jan","Feb","Mar","Apr","May","Jun","Jul
 _MES_N = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
 _SEM_CURL = threading.Semaphore(int(_os.environ.get("DIB_CURL_CONC", "10")))
+
+# Cookies resolvidos via Playwright (lista de dicts do context.cookies())
+_PW_COOKIES = None
+_PW_COOKIES_TS = 0.0
+_PW_LOCK = threading.Lock()
 
 FASTLY_STATUS = {
     "ok": True, "cookies": 0, "ts": time.time(), "erro": "",
@@ -55,171 +66,244 @@ def _parece_desafio(r):
     if st in (403, 406, 429, 580, 503) or st == 0:
         return True
     txt = r.text or ""
-    if txt.lstrip().startswith(("{", "[")):
+    tl = txt.lstrip()
+    if tl.startswith("{") or tl.startswith("["):
         return False
     if "__next_f" in txt or "__NEXT_DATA__" in txt:
         return False
-    head = txt[:3000]
-    if re.search(r"<title[^>]*>\s*(Client Challenge|403|Forbidden|Blocked|Access Denied|Attention Required|Just a moment)\s*</title>", head, re.I):
+    head = txt[:4000]
+    if re.search(r"(?i)<title[^>]*>\s*(Client Challenge|403|Forbidden|Blocked|Access Denied|Attention Required|Just a moment|Fastly)\s*</title>", head):
+        return True
+    if "cf-chl" in txt or "challenge-platform" in txt.lower() or "client challenge" in head.lower():
+        return True
+    if "Content-Security-Policy" in head and "sha256-" in head and len(txt) < 5000:
         return True
     if len(txt) < 1500:
         return True
-    if st == 200 and len(txt) >= 20000:
-        if re.search(r"cf-chl|captcha|challenge-platform|Client Challenge", head, re.I) and "racingpost" not in head.lower():
-            return True
-        return False
-    if "cf-chl" in txt or "challenge-platform" in txt.lower():
-        return True
-    tl = txt.lower()
-    if ("<html" in tl or "<body" in tl) and ("racingpost" in tl or "greyhound" in tl or "racecard" in tl):
+    tl_l = txt.lower()
+    if ("<html" in tl_l or "<body" in tl_l) and ("racingpost" in tl_l or "greyhound" in tl_l or "racecard" in tl_l):
         return False
     if len(txt) >= 5000:
         return False
     return True
 
 
-class _CurlCffiGet:
-    _is_decodo_wrapped = True
-
-    def __init__(self, fallback=None, impersonate="chrome124", cookies=None):
-        self.fallback = fallback
-        self.impersonate = impersonate
-        self.session = None
-        self.lock = threading.Lock()
-        self.ult_pedido = 0.0
-        self._criar()
-        if cookies:
-            try:
-                self.session.cookies.update(cookies)
-            except Exception:
-                pass
-
-    def _criar(self):
-        if _curl_requests is None:
-            self.session = None
-            return
+def _resolver_com_playwright(url, headers=None, timeout=60):
+    global _PW_COOKIES, _PW_COOKIES_TS
+    if not _TEM_PLAYWRIGHT:
+        return None
+    with _PW_LOCK:
+        if _PW_COOKIES and time.time() - _PW_COOKIES_TS < 10:
+            return None
         try:
-            s = _curl_requests.Session(impersonate=self.impersonate)
-            self.session = s
-        except Exception as e:
-            FASTLY_STATUS.update({"ok": False, "ts": time.time(),
-                                  "erro": f"curl_cffi init: {type(e).__name__}: {str(e)[:90]}"})
-            self.session = None
+            with _sync_playwright() as p:
+                browser = p.chromium.launch(
+                    headless=True,
+                    args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"]
+                )
+                context = browser.new_context(
+                    user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                    locale="en-GB",
+                    viewport={"width": 1366, "height": 768},
+                )
+                context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+                page = context.new_page()
 
-    def __call__(self, url, **kw):
-        if not url.startswith(BASE):
-            return self.fallback(url, **kw) if self.fallback else _Resp(0, "")
-        if self.session is None:
-            return _Resp(0, "curl_cffi indisponível")
-        timeout = kw.get("timeout", 30)
-        headers = kw.get("headers")
-        with self.lock:
-            esp = 0.15 - (time.time() - self.ult_pedido)
-            if esp > 0:
-                time.sleep(esp)
-            self.ult_pedido = time.time()
-        t0 = time.time()
-        try:
-            with _SEM_CURL:
-                r = self.session.get(url, headers=headers, timeout=timeout)
+                is_api = (".sd?" in url or "/api/" in url or url.endswith(".json"))
+                if is_api:
+                    page.goto(BASE + "/", wait_until="domcontentloaded", timeout=timeout * 1000)
+                    for _ in range(12):
+                        page.wait_for_timeout(1000)
+                        c_ = page.content()
+                        if len(c_) > 5000 and not _parece_desafio(_Resp(200, c_)):
+                            break
+                    hdrs = dict(headers or {})
+                    txt = page.evaluate("""async ([u, h]) => {
+                        const r = await fetch(u, {headers: h, credentials: 'include'});
+                        return await r.text();
+                    }""", [url, hdrs])
+                else:
+                    page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
+                    txt = ""
+                    for _ in range(15):
+                        page.wait_for_timeout(1000)
+                        txt = page.content()
+                        if not _parece_desafio(_Resp(200, txt)):
+                            break
+
+                cookies = context.cookies()
+                browser.close()
+
+                if cookies:
+                    _PW_COOKIES = cookies
+                    _PW_COOKIES_TS = time.time()
+
+                FASTLY_STATUS.update({
+                    "ok": True, "cookies": len(cookies), "ts": time.time(), "erro": "",
+                    "pw_path": "playwright", "mode": "playwright-chromium",
+                    "ultima_ms": None, "ultimo_url": url.replace(BASE, ""),
+                    "ultimo_status": 200, "ultimo_texto": (txt or "")[:300].replace("\n", " "),
+                })
+                return _Resp(200, txt)
         except Exception as e:
             FASTLY_STATUS.update({
                 "ok": False, "ts": time.time(),
-                "erro": f"curl_cffi: {type(e).__name__}: {str(e)[:90]}",
-                "pw_path": "curl_cffi", "mode": "curl_cffi-direct",
-                "ultima_ms": int((time.time() - t0) * 1000),
-                "ultimo_url": url.replace(BASE, ""), "ultimo_status": 0, "ultimo_texto": "",
+                "erro": f"playwright: {type(e).__name__}: {str(e)[:120]}",
+                "pw_path": "playwright", "mode": "playwright-erro",
             })
-            return _Resp(0, str(e))
-        status = getattr(r, "status_code", 0)
-        txt = r.text or ""
-        if _parece_desafio(_Resp(status, txt)):
-            for espera in (2.0, 5.0):
-                time.sleep(espera)
-                self._criar()
-                if self.session is None:
-                    break
+            return None
+
+
+class _CurlCffiGet:
+    _is_decodo_wrapped = True
+    MAX_RESERVA = 8
+
+    def __init__(self, fallback=None, impersonate="chrome124"):
+        self.fallback = fallback
+        self.impersonate = impersonate
+        self.pool = queue.LifoQueue()
+        self.lock = threading.Lock()
+        self.ult_pedido = 0.0
+        self.rate = float(_os.environ.get("DIB_CURL_RATE", "0.35"))
+        s = self._novo_session()
+        if s is not None:
+            self.pool.put(s)
+
+    def _aplicar_cookies(self, s):
+        if not _PW_COOKIES:
+            return
+        for c in _PW_COOKIES:
+            try:
+                s.cookies.set(c["name"], c["value"], domain=c.get("domain", ""), path=c.get("path", "/"))
+            except Exception:
                 try:
-                    with _SEM_CURL:
-                        r = self.session.get(url, headers=headers, timeout=timeout)
-                    status = r.status_code
-                    txt = r.text or ""
-                    if not _parece_desafio(_Resp(status, txt)):
-                        break
+                    s.cookies.set(c["name"], c["value"])
                 except Exception:
                     pass
+        try:
+            s._pw_ts = _PW_COOKIES_TS
+        except Exception:
+            pass
+
+    def _novo_session(self):
+        if _curl_requests is None:
+            return None
+        try:
+            s = _curl_requests.Session(impersonate=self.impersonate)
+            self._aplicar_cookies(s)
+            return s
+        except Exception as e:
+            FASTLY_STATUS.update({"ok": False, "ts": time.time(),
+                                  "erro": f"curl_cffi init: {type(e).__name__}: {str(e)[:90]}"})
+            return None
+
+    def _emprestar(self):
+        try:
+            s = self.pool.get_nowait()
+        except queue.Empty:
+            return self._novo_session()
+        if s is None:
+            return self._novo_session()
+        if _PW_COOKIES and getattr(s, "_pw_ts", 0) != _PW_COOKIES_TS:
+            self._aplicar_cookies(s)
+        return s
+
+    def _devolver(self, s):
+        if s is None:
+            return
+        try:
+            if self.pool.qsize() < self.MAX_RESERVA:
+                self.pool.put(s)
+        except Exception:
+            pass
+
+    def _limpar_pool(self):
+        try:
+            while True:
+                self.pool.get_nowait()
+        except queue.Empty:
+            pass
+        s = self._novo_session()
+        if s is not None:
+            self.pool.put(s)
+
+    def _request(self, url, headers=None, timeout=30):
+        s = self._emprestar()
+        if s is None:
+            return _Resp(0, "curl_cffi indisponível")
+        try:
+            with _SEM_CURL:
+                resp = s.get(url, headers=headers, timeout=timeout)
+            return _Resp(getattr(resp, "status_code", 0), resp.text or "", dict(getattr(resp, "headers", {}) or {}))
+        except Exception as e:
+            return _Resp(0, f"{type(e).__name__}: {e}")
+        finally:
+            self._devolver(s)
+
+    def _atualizar_status(self, r, url, t0):
+        status = getattr(r, "status_code", 0)
+        txt = getattr(r, "text", "") or ""
         dur_ms = int((time.time() - t0) * 1000)
-        ok = not _parece_desafio(_Resp(status, txt))
+        ok = not _parece_desafio(r)
         FASTLY_STATUS.update({
-            "ok": ok, "cookies": 1, "ts": time.time(),
+            "ok": ok, "cookies": len(_PW_COOKIES or []), "ts": time.time(),
             "erro": "" if ok else f"HTTP {status} (curl_cffi)",
             "pw_path": "curl_cffi", "mode": "curl_cffi-direct",
             "ultima_ms": dur_ms, "ultimo_url": url.replace(BASE, ""),
             "ultimo_status": status, "ultimo_texto": txt[:300].replace("\n", " "),
         })
-        return _Resp(status, txt)
 
-
-class _PlaywrightGet:
-    """Fallback: abre a página com Playwright, resolve o desafio, obtém cookies e depois usa curl_cffi."""
-    _is_decodo_wrapped = True
-
-    def __init__(self, fallback=None):
-        self.fallback = fallback
-        self.cookies = None
-        self.ultimo_uso = 0
-
-    def _obter_cookies(self, url):
-        if not _TEM_PLAYWRIGHT:
-            return None
-        try:
-            with _sync_playwright() as p:
-                browser = p.chromium.launch(headless=True)
-                context = browser.new_context()
-                page = context.new_page()
-                page.goto(url, timeout=60000)
-                page.wait_for_timeout(5000)
-                cookies = context.cookies()
-                browser.close()
-                return {c["name"]: c["value"] for c in cookies}
-        except Exception:
-            return None
-
-    def __call__(self, url, **kw):
+    def __call__(self, url, headers=None, timeout=30, **kw):
         if not url.startswith(BASE):
-            return self.fallback(url, **kw) if self.fallback else _Resp(0, "")
-        if not self.cookies:
-            self.cookies = self._obter_cookies(url)
-        if self.cookies:
-            cg = _CurlCffiGet(fallback=self.fallback, cookies=self.cookies)
-            return cg(url, **kw)
-        return _Resp(0, "Playwright não disponível ou falhou")
+            return self.fallback(url, headers=headers, timeout=timeout, **kw) if self.fallback else _Resp(0, "")
+        with self.lock:
+            esp = self.rate - (time.time() - self.ult_pedido)
+            if esp > 0:
+                time.sleep(esp)
+            self.ult_pedido = time.time()
+
+        t0 = time.time()
+        r = self._request(url, headers=headers, timeout=timeout)
+        if not _parece_desafio(r):
+            self._atualizar_status(r, url, t0)
+            return r
+
+        r_pw = _resolver_com_playwright(url, headers=headers, timeout=max(timeout, 60))
+        if r_pw is not None and not _parece_desafio(r_pw):
+            self._limpar_pool()
+            self._atualizar_status(r_pw, url, t0)
+            return r_pw
+
+        if _PW_COOKIES and time.time() - _PW_COOKIES_TS < 15:
+            self._limpar_pool()
+            r = self._request(url, headers=headers, timeout=timeout)
+            if not _parece_desafio(r):
+                self._atualizar_status(r, url, t0)
+                return r
+
+        for espera in (2.0, 5.0):
+            time.sleep(espera)
+            self._limpar_pool()
+            r = self._request(url, headers=headers, timeout=timeout)
+            if not _parece_desafio(r):
+                self._atualizar_status(r, url, t0)
+                return r
+
+        self._atualizar_status(r, url, t0)
+        return r
 
 
 _CURL_DEFAULT = None
-_PW_DEFAULT = None
 
 
 def _wrap_get(get=None):
     if get is not None and getattr(get, "_is_decodo_wrapped", False):
         return get
     if get is None:
-        global _CURL_DEFAULT, _PW_DEFAULT
+        global _CURL_DEFAULT
         if _CURL_DEFAULT is None:
             _CURL_DEFAULT = _CurlCffiGet()
-        if _PW_DEFAULT is None:
-            _PW_DEFAULT = _PlaywrightGet()
-        # Retorna um wrapper que tenta curl_cffi e, se falhar, Playwright
-        def _get(url, **kw):
-            r = _CURL_DEFAULT(url, **kw)
-            if r and not _parece_desafio(r):
-                return r
-            if _TEM_PLAYWRIGHT:
-                r2 = _PW_DEFAULT(url, **kw)
-                if r2 and r2.status_code == 200:
-                    return r2
-            return r
-        return _get
+        return _CURL_DEFAULT
     return _CurlCffiGet(fallback=get)
 
 
@@ -605,69 +689,16 @@ def _diag_pagina(h, data_str, url):
 def lista_dia(data_str, get):
     get = _wrap_get(get)
 
-    # 1) Fonte oficial: endpoint JSON meeting/blocks.sd
-    url_json = f"{BASE}/meeting/blocks.sd?r_date={data_str}&view=meetings&blocks=header%2Clist"
-    r = get(url_json, headers={"Accept": "application/json"})
+    # 1) HTML oficial /racecards/{data} (validado no teste_curl: ~424KB)
+    url = f"{BASE}/racecards/{data_str}"
+    r = get(url)
     status = r.status_code if r is not None else "Erro"
-    tent = [{"Status": status, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url_json.replace(BASE, "")}]
+    tent = [{"Status": status, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url.replace(BASE, "")}]
 
     if r is not None and r.status_code == 200:
-        try:
-            js = r.json()
-            corridas = _corridas_do_json(js, data_str)
-            if not corridas:
-                p_txt = payload(r.text or "")
-                if p_txt:
-                    corridas = _corridas_do_payload_texto(p_txt, data_str)
-            if corridas:
-                nomes = {}
-                for c in corridas:
-                    if c.get("slug") and c.get("pista"):
-                        nomes.setdefault(c["slug"], c["pista"])
-                for c in corridas:
-                    if not c.get("pista") and c.get("slug"):
-                        c["pista"] = nomes.get(c["slug"]) or c["slug"].replace("-", " ").title()
-                    if not c.get("slug") and c.get("pista"):
-                        c["slug"] = re.sub(r"\s+", "-", c["pista"].strip().lower())
-                corridas.sort(key=lambda c: (c["hora"], c["pista"]))
-                for _c in corridas:
-                    PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
-                tent[0]["Achados"] = len(corridas)
-                tent[0]["fastly"] = dict(FASTLY_STATUS)
-                return corridas, tent, {"corridas": len(corridas), "pistas": len({c["pista"] for c in corridas}), "fastly": dict(FASTLY_STATUS)}
-        except Exception:
-            pass
-
-    # 2) Fallback HTML: página /racecards/{data}
-    url = f"{BASE}/racecards/{data_str}"
-    r2 = get(url)
-    status2 = r2.status_code if r2 is not None else "Erro"
-    tent.append({"Status": status2, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url.replace(BASE, "")})
-    if r2 is not None and r2.status_code == 200:
-        h = r2.text or ""
+        h = r.text or ""
         achados = _achar_corridas(h, data_str)
-        if not achados:
-            p_txt = payload(h)
-            if p_txt:
-                c_js = _corridas_do_payload_texto(p_txt, data_str)
-                if c_js:
-                    por_pista = {}
-                    for e in c_js:
-                        por_pista.setdefault(e["slug"] or "?", []).append(e)
-                    corridas = []
-                    for slug, lst in por_pista.items():
-                        lst.sort(key=lambda x: x["hora"])
-                        for i, e in enumerate(lst, 1):
-                            corridas.append({"id": e["id"], "hora": e["hora"], "pista": e.get("pista") or slug.replace("-", " ").title(),
-                                             "num": e.get("num") or str(i), "grade": e.get("grade", ""), "dist": e.get("dist", 0),
-                                             "clip": e.get("clip", ""), "tid": e.get("tid", ""), "slug": slug, "feita": e.get("feita", False)})
-                    corridas.sort(key=lambda c: (c["hora"], c["pista"]))
-                    for _c in corridas:
-                        PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
-                    tent[-1]["Achados"] = len(corridas)
-                    tent[-1]["fastly"] = dict(FASTLY_STATUS)
-                    return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
-        else:
+        if achados:
             por_pista = {}
             for e in achados.values():
                 por_pista.setdefault(e["slug"], []).append(e)
@@ -680,12 +711,56 @@ def lista_dia(data_str, get):
             corridas.sort(key=lambda c: (c["hora"], c["pista"]))
             for _c in corridas:
                 PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
-            tent[-1]["Achados"] = len(corridas)
-            tent[-1]["fastly"] = dict(FASTLY_STATUS)
+            tent[0]["Achados"] = len(corridas)
+            tent[0]["fastly"] = dict(FASTLY_STATUS)
             return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
 
+        p_txt = payload(h)
+        if p_txt:
+            c_js = _corridas_do_payload_texto(p_txt, data_str)
+            if c_js:
+                por_pista = {}
+                for e in c_js:
+                    por_pista.setdefault(e["slug"] or "?", []).append(e)
+                corridas = []
+                for slug, lst in por_pista.items():
+                    lst.sort(key=lambda x: x["hora"])
+                    for i, e in enumerate(lst, 1):
+                        corridas.append({"id": e["id"], "hora": e["hora"], "pista": e.get("pista") or slug.replace("-", " ").title(),
+                                         "num": e.get("num") or str(i), "grade": e.get("grade", ""), "dist": e.get("dist", 0),
+                                         "clip": e.get("clip", ""), "tid": e.get("tid", ""), "slug": slug, "feita": e.get("feita", False)})
+                corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+                for _c in corridas:
+                    PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
+                tent[0]["Achados"] = len(corridas)
+                tent[0]["fastly"] = dict(FASTLY_STATUS)
+                return corridas, tent, {"corridas": len(corridas), "pistas": len(por_pista), "fastly": dict(FASTLY_STATUS)}
+
+    # 2) Endpoint JSON meeting/blocks.sd
+    url_json = f"{BASE}/meeting/blocks.sd?r_date={data_str}&view=meetings&blocks=header%2Clist"
+    r2 = get(url_json, headers={"Accept": "application/json"})
+    status2 = r2.status_code if r2 is not None else "Erro"
+    tent.append({"Status": status2, "Achados": 0, "Chaves": "", "Resposta": "", "Endereço": url_json.replace(BASE, "")})
+    if r2 is not None and r2.status_code == 200:
+        try:
+            js = r2.json()
+            corridas = _corridas_do_json(js, data_str)
+            if not corridas:
+                p_txt = payload(r2.text or "")
+                if p_txt:
+                    corridas = _corridas_do_payload_texto(p_txt, data_str)
+            if corridas:
+                corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+                for _c in corridas:
+                    PISTAS_CONHECIDAS.add(str(_c["pista"]).upper())
+                tent[-1]["Achados"] = len(corridas)
+                tent[-1]["fastly"] = dict(FASTLY_STATUS)
+                return corridas, tent, {"corridas": len(corridas), "pistas": len({c["pista"] for c in corridas}), "fastly": dict(FASTLY_STATUS)}
+        except Exception:
+            pass
+
     tent[-1]["fastly"] = dict(FASTLY_STATUS)
-    return [], tent, {"corridas": 0, "pistas": 0, "diagnostico": [{"endereco": url_json.replace(BASE, ""), "status": status, "fastly": dict(FASTLY_STATUS)}]}
+    return [], tent, {"corridas": 0, "pistas": 0, "diagnostico": [{"endereco": url.replace(BASE, ""), "status": status, "fastly": dict(FASTLY_STATUS)}]}
 
 
 _RE_META = re.compile(r"Race\s+(\d+)\s+Grade\s+([A-Za-z0-9]+)\s+Distance\s+(\d{3,4})\s*m", re.I)
