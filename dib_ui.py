@@ -377,7 +377,7 @@ def _chip_taxa_avb(t):
 
 def cards_avb(lista, badge, taxa=None):
     if not lista:
-        return (f"<div class='dib-sec'>AvBs {_chip_taxa_avb(taxa)}</div>" + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
+        return (f"<div class='dib-sec'>AvBs</div>" + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
                 "<small>Abra “Diagnóstico dos AvBs” mais abaixo para ver o motivo.</small></div>")
     cards = []
     for it in lista:
@@ -450,7 +450,7 @@ def cards_avb(lista, badge, taxa=None):
             f"<div class='dib-bar' style='margin-top:10px'><i style='width:{max(4.0, min(100.0, prob)):.0f}%;"
             f"background:linear-gradient(90deg,var(--dib-ok),#5BD68A)'></i></div>"
             f"<div class='dib-sel'>{_selo}<details class='dib-det'><summary>Comparar números</summary><table class='dib-mini'><tr><td></td><td>{badge(V['trap'])}<div class='dib-nm'>{_e(V['name'])}</div></td><td>{badge(D['trap'])}<div class='dib-nm'>{_e(D['name'])}</div></td></tr>{''.join(linhas)}</table></details></div></div>")
-    return f"<div class='dib-sec'>AvBs {_chip_taxa_avb(taxa)}</div>" + f"<div class='dib-grid'>{''.join(cards)}</div>"
+    return f"<div class='dib-sec'>AvBs</div>" + f"<div class='dib-grid'>{''.join(cards)}</div>"
 
 
 # ------------------------------------------------------------------ Predictor
