@@ -97,6 +97,7 @@ CFG = {
     "N_FORA_INCERTO": 2,
     "PAINEL_TECNICO": False,
     "JANELA_M": 100.0,
+    "IDADE_MAX_DIAS": 90,
     "CONF_PESO_MIN": 0.5,
     "DIST_SD_100M_MEDIDO": 0.06,
     "DIST_SD_100M_SEM_FATOR": 0.20,
@@ -427,12 +428,10 @@ def tempo_limpo(R, ctx, mtime=None):
         brutos.append(bruto)
         vals.append(limpo)
         descs.append(bruto - limpo)
-    w = np.ones(len(vals)) / len(vals)
     n_excl = (len(info) - len(usar) if len(usar) != len(info) else 0)
     if mtime is not None:
         return min(vals), n_excl, float(np.mean(descs))
-    v_med = float(np.dot(w, [D / t for t in vals]))
-    return D / v_med, n_excl, float(np.mean(descs))
+    return float(np.mean(vals)), n_excl, float(np.mean(descs))
 
 
 HINTS = {
@@ -506,13 +505,23 @@ def _familia(g):
     return m.group(1) if m else ""
 
 
+def _pista_key(p):
+    return re.sub(r"[^A-Z]", "", str(p or "").upper())
+
+
 def oficial(r, ctx):
-    """Corrida oficial (novo-1): mesma familia de classe da corrida de hoje (A com A, D com D...), distancia dentro da janela (+-JANELA_M), com CalTm."""
+    """Corrida que entra na base: mesma familia de classe (A com A, D com D...), MESMA distancia, MESMA pista de hoje, ate IDADE_MAX_DIAS, com CalTm."""
     g = str(r["grade"] or "").strip().upper()
     fam_hoje = _familia(ctx.get("classe"))
     if not fam_hoje or _familia(g) != fam_hoje:
         return False
-    return (_dist_na_janela(r, ctx)
+    hoje = ctx.get("today")
+    if hoje and (not r.get("date") or (hoje - r["date"]).days > CFG["IDADE_MAX_DIAS"]):
+        return False
+    pista = _pista_key(ctx.get("pista"))
+    if pista and _pista_key(r.get("track")) != pista:
+        return False
+    return (r.get("dist") is not None and abs(r["dist"] - ctx["dist"]) < 1
             and r["caltm"] is not None and r["caltm"] > 0)
 
 
@@ -530,30 +539,12 @@ def _cat_pts_fam(g, fam):
     return _ESCALA_CAT.get(n, 0)
 
 
-def _para_tempo_bruto(dog):
-    """Troca o CalTm (tempo ajustado pelo Gng) pelo tempo bruto: bruto = CalTm - Gng/100 (N = 0)."""
-    runs, brt, brt_txt = [], dog.get("brt"), dog.get("brt_txt")
-    for r in dog.get("runs", []):
-        g = str(r.get("gng") or "").strip().upper()
-        cal = r.get("caltm")
-        if cal and cal > 0 and (g == "N" or re.fullmatch(r"[+-]?\d+", g)):
-            bruto = round(cal - (0 if g == "N" else int(g)) / 100.0, 2)
-            # o BRT do site também é CalTm: converte quando a corrida dele está na ficha
-            if dog.get("brt") and abs(cal - dog["brt"]) < 0.005 and brt == dog.get("brt"):
-                brt = bruto
-                if brt_txt: brt_txt = brt_txt.replace(f"{cal:.2f}", f"{bruto:.2f}")
-            r = dict(r, caltm=bruto, caltm_site=cal)
-        runs.append(r)
-    return dict(dog, runs=runs, brt=brt, brt_txt=brt_txt, brt_site=dog.get("brt"))
-
-
 def analisar_galgo(dog, ctx):
     if dog.get("name") == "vacant":
         return {"name": "vacant", "trap": dog["trap"], "runs": [], "val": [], "nd": True,
                 "conf": 0.0, "bloqueado": False, "alvo": False, "pos": 0, "elegivel": False,
                 "alerta_trial": False, "n_trials": 0, "n_val": 0, "p_vit": None, "conv_ok": True}
 
-    dog = _para_tempo_bruto(dog)
     D = ctx["dist"]
     todas = sorted(dog["runs"], key=lambda r: r["date"] or datetime.min, reverse=True)
     runs = todas[:CFG["N_RUNS"]]
@@ -561,23 +552,15 @@ def analisar_galgo(dog, ctx):
 
     oficiais = [r for r in todas if oficial(r, ctx)]
     validas = [r for r in oficiais if not analisar_remarks(r["remarks"])["excluir"]]
-    R = (validas or oficiais)[:CFG["N_RUNS"]]
-    sem_fator_ign = 0
-    if CFG.get("IGNORAR_CONV_SEM_FATOR", True):
-        def _dagger(r): return abs(r["dist"] - D) >= 1 and _slope_para(r["track"]) is None
-        pool = [r for r in (validas or oficiais) if not _dagger(r)]
-        sem_fator_ign = len([r for r in (validas or oficiais)[:CFG["N_RUNS"]] if _dagger(r)])
-        if pool:
-            R = pool[:CFG["N_RUNS"]]
-        else:
-            sem_fator_ign = -1
+    R = validas[:CFG["N_RUNS"]]      # corridas com problema (caiu, derrubado, manco, ficou na trap) nunca voltam
+    sem_fator_ign = 0                # mesma distancia: nao ha conversao entre distancias
 
     d = {"name": dog["name"], "trap": dog["trap"], "runs": runs, "val": R, "nd": not R, "n_val": len(R),
          "conf": _conf_dados(R, ctx) if R else 0.0, "bloqueado": False, "alvo": False, "pos": 0, "elegivel": False,
-         "alerta_trial": n_trials >= 3, "n_trials": n_trials, "p_vit": None, "dist_alvo": D, "conv_ok": True}
+         "alerta_trial": n_trials >= 3, "n_trials": n_trials, "p_vit": None, "dist_alvo": D, "conv_ok": True, "sv": dog.get("sv") or {}}
 
     d["todas"] = todas[:8]
-    d["brt_raw"] = dog.get("brt_site")   # valor do site, para a base de calibração
+    d["brt_raw"] = dog.get("brt")   # valor do site, para a base de calibração
     d["brt_txt"] = dog.get("brt_txt")
     ultima_any = todas[0] if todas else None
     d["dias"] = (ctx["today"] - ultima_any["date"]).days if ultima_any and ultima_any["date"] else 0
@@ -587,9 +570,8 @@ def analisar_galgo(dog, ctx):
         d["perfil"], d["remarks_translated"] = "Sem dados", []
         return d
 
-    ult5 = todas[:5]
     fam_hoje = _familia(ctx.get("classe"))
-    pts_fam = [p for p in (_cat_pts_fam(r["grade"], fam_hoje) for r in ult5) if p is not None]
+    pts_fam = [p for p in (_cat_pts_fam(r["grade"], fam_hoje) for r in R) if p is not None]
     d["cat_media"] = (sum(pts_fam) / len(pts_fam)) if pts_fam else 0.0
     d["cat_n"] = len(pts_fam)
     _fh, hoje_n = _grade_fam_num(ctx.get("classe"))
@@ -598,9 +580,7 @@ def analisar_galgo(dog, ctx):
     if hoje_n and ult_n and _fh == _fu:
         mod = 2.0 if ult_n < hoje_n else (-2.0 if ult_n > hoje_n else 0.0)
     d["cat_mod"], d["cat"] = mod, d["cat_media"] + mod
-    d["vel_list"] = [r["dist"] / r["caltm"] for r in todas
-                     if not str(r["grade"] or "").strip().upper().startswith("HP") and r.get("caltm") and r["caltm"] > 0
-                     and r.get("dist") and abs(r["dist"] - D) < 1][:5]
+    d["vel_list"] = [r["dist"] / r["caltm"] for r in R]
 
     d["odds_pre"] = dog.get("odds_pre", "") or ""
     d["trainer"], d["topspeed"], d["form_str"], d["sv"] = dog.get("trainer", "") or "", dog.get("topspeed"), dog.get("form_str", "") or "", dog.get("sv") or {}
@@ -609,8 +589,7 @@ def analisar_galgo(dog, ctx):
 
     bs = [(_slope_para(r["track"]) if abs(r["dist"] - D) >= 1 else None) for r in R]
     teqs = [_conv_tempo(r["caltm"], r["dist"], D, b) for r, b in zip(R, bs)]
-    vs_D = [D / t for t in teqs]
-    d["mtime"] = D / float(np.mean(vs_D))
+    d["mtime"] = float(np.mean(teqs))
     d["pico"] = min(teqs)
     ex_t = [r["caltm"] for r in R if abs(r["dist"] - D) < 1 and r.get("caltm") and r["caltm"] > 0]
     d["time"] = min(ex_t) if ex_t else None
@@ -636,11 +615,6 @@ def analisar_galgo(dog, ctx):
                   if abs(r["dist"] - D) < 1 and bends_digits(r["bends"])]
         d["split_pos"] = True
     d["split_descartados"] = 0
-    if not d["split_pos"] and len(exatos) >= 3:
-        med_p = float(np.median(exatos))
-        bons = [x for x in exatos if abs(x - med_p) <= CFG["SPLIT_OUTLIER_PROPRIO"]]
-        d["split_descartados"] = len(exatos) - len(bons)
-        exatos = bons
     d["msplit"] = float(np.mean(exatos)) if exatos else None
     d["split"] = min(exatos) if exatos else None
     d["n_split"] = len(exatos)
@@ -729,7 +703,7 @@ def _fmt_ov(x):
 
 
 PONTOS_CRIT = [("vel", "Velocidade", "Veloc.", True), ("catpt", "Categoria", "Cat", True),
-               ("mspt", "Média Split (posição)", "Md.Split", True), ("brtpt", "BRT (posição)", "BRT", True)]
+               ("mspt", "Média Split (posição)", "Md.Split", True), ("brtpt", "Melhor Time (posição)", "M.Time", True)]
 PONTOS_CRIT_ANT = [("largada", "Largada (leitura)", "Largada", True),
                ("msplit", "Média Split", "Md.Split", False), ("split", "Melhor Split", "M.Split", False),
                ("cons_split", "Cons. Split", "Cons.Split", False),
@@ -776,7 +750,7 @@ def _pontos_velocidade(ok):
 def calcular_pontos(ok):
     vel = _pontos_velocidade(ok)
     ms = _pontos_posto({id(d): d.get("msplit") for d in ok}, [30, 25, 20, 15, 10, 5])
-    br = _pontos_posto({id(d): d.get("brt_ov") for d in ok}, [6, 5, 4, 3, 2, 1])
+    br = _pontos_posto({id(d): d.get("time") for d in ok}, [6, 5, 4, 3, 2, 1])
     for d in ok:
         d["pts"] = {"vel": round(vel[id(d)], 2), "catpt": round(float(d.get("cat") or 0.0), 2),
                     "mspt": round(ms[id(d)], 2), "brtpt": round(br[id(d)], 2)}
@@ -843,20 +817,6 @@ def finalizar(ds, ctx):
     sem_dados = [d for d in ds if d["nd"] and d.get("name") != "vacant"]
 
     for d in ok: d["split_suspeito"] = False
-    if not any(d.get("split_pos") for d in ok):
-        com_ms = [d for d in ok if d.get("msplit") is not None]
-        if len(com_ms) >= 4:
-            snap = {id(d): (d["msplit"], d.get("split")) for d in com_ms}
-            for d in com_ms:
-                outros = [snap[id(x)][0] for x in com_ms if x is not d]
-                med_o = float(np.median(outros))
-                sus_m = d["msplit"] < med_o - CFG["SPLIT_OUTLIER_CAMPO"]
-                outros_b = [snap[id(x)][1] for x in com_ms if x is not d and snap[id(x)][1] is not None]
-                sus_b = (d.get("split") is not None and len(outros_b) >= 3 and d["split"] < float(np.median(outros_b)) - CFG["SPLIT_OUTLIER_CAMPO_MELHOR"])
-                if sus_m or sus_b:
-                    d["split_suspeito"] = True
-                    d["split_orig"] = snap[id(d)][::-1]
-                    d["split"], d["msplit"] = None, None
 
     for d in ok:
         d["cons_split"] = (d["msplit"] - d["split"]) if (d.get("msplit") is not None and d.get("split") is not None) else None
@@ -931,8 +891,7 @@ def _base_raw(d, ctx):
     partes = []
     if d.get("tadj") is not None: partes.append((A["w_tadj"], d["tadj"] + A["risk_k"] * (d.get("tadj_desc") or 0.0)))
     if d.get("mtime") is not None: partes.append((A["w_mtime"], d["mtime"]))
-    brt = _brt_valido(d, ctx)
-    if brt: partes.append((A["w_brt"], brt))
+    if d.get("time") is not None: partes.append((A["w_brt"], d["time"]))   # Melhor Time no lugar do BRT
     if not partes: return None
     t_base = sum(w * x for w, x in partes) / sum(w for w, _ in partes)
     n = max(d.get("n_val") or len(d.get("val") or []), 1)
@@ -974,7 +933,7 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
                   ("c_btime", "Melhor Time V >= 0,10 s mais rápido"), ("c_ctime", "Cons. Time V ≤ D")]
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_btime", "Melhor Time V ≥ 0,10 s mais rápido"),
             ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,15 s mais rápido"),
-            ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança dos dois ≥ 40%"),
+            ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança dos dois ≥ 60%"),
             ("c_cat", "Categoria V ≥ D"), ("c_ctime", "Cons. Time V ≤ D")]
 N_CRIT = len(AVB_CRIT)
 
@@ -990,7 +949,7 @@ def avb_chance(V, D):
     return 100.0 / (1.0 + math.exp(-dif / CFG["PONTOS"]["tau"]))
 
 
-AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_dif_min": 0.10, "corpos_min": 0.0, "conf_min": 40.0}}
+AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_dif_min": 0.10, "corpos_min": 0.0, "conf_min": 60.0}}
 
 
 def aplicar_preset(nome="flex"):
