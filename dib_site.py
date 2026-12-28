@@ -1123,7 +1123,7 @@ def _extrair_post_pick_card(p, t):
             vals = [x for x in mp.groups() if x]
             if not vals:
                 continue
-            raw = vals[0]
+            raw = " ".join(vals)   # o padrao "Post pick 5-2-1" tem 3 grupos: usa todos
             nums = re.findall(r"[1-6]", raw)
             if len(nums) >= 3:
                 return "-".join(nums[:3])
