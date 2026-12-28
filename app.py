@@ -1975,6 +1975,14 @@ def buscar_lista(data_str, url_custom=""):
     if corridas:
         _SLUGS[data_str] = {c["id"]: c["slug"] for c in corridas}
         meta = _META_DIA.setdefault(data_str, {})
+        # classe e distância já vêm no prefetch do dia (branch "dados"), sem novos pedidos ao site
+        pf = _baixar_prefetch(data_str) or {}
+        for c in corridas:
+            ent = pf.get(c["id"]) or {}
+            c["grade"] = c["grade"] or ent.get("grade") or ""
+            c["dist"] = c["dist"] or int(ent.get("dist") or 0)
+            if c["grade"] and c["dist"]:
+                meta[(c["slug"], c["hora"])] = (c["grade"], c["dist"])
         faltam = [slug for slug in sorted({c["slug"] for c in corridas})
                   if not any((slug, c["hora"]) in meta for c in corridas if c["slug"] == slug)]
         if faltam:       # uma página por pista, todas ao mesmo tempo; sem timeout global que derrube a tela
@@ -2011,7 +2019,7 @@ def buscar_lista(data_str, url_custom=""):
     return _copy.deepcopy((corridas, tent, prim))
 
 
-@st.cache_data(ttl=86400, show_spinner=False)
+@st.cache_data(ttl=600, show_spinner=False)
 def _baixar_prefetch(data_str):
     """Baixa o JSON de prefetch do branch dados. None se não existir."""
     import urllib.request
