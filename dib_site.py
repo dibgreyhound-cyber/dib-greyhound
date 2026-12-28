@@ -433,7 +433,7 @@ def todos_arrays(p, chave):
     return out
 
 
-N_RUNS_MODELO = 5
+N_RUNS_MODELO = 15   # guarda mais corridas: o modelo filtra (classe, distância) e só então usa as 5 últimas
 NOME_DIAG = []
 
 
