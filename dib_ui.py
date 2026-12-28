@@ -87,6 +87,10 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-bar{height:9px;border-radius:999px;background:var(--dib-track);overflow:hidden}
 .dib-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--dib-acc),var(--dib-acc2))}
 .dib-card .dib-chips{margin:10px 0 0}
+.dib-sv{display:flex;align-items:center;gap:7px;margin-top:5px}
+.dib-sv b{font-size:1.55rem;line-height:1;font-weight:800;white-space:nowrap}
+.dib-sv>div{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px 5px}
+.dib-sv span{display:block;font-size:0.66rem;line-height:13px;font-weight:600;white-space:nowrap;overflow:hidden;padding-bottom:2px;background-repeat:no-repeat;background-position:left bottom;background-size:100% 2px}
 .dib-sel .dib-chip,.dib-sec .dib-chip{font-size:.72rem;padding:2px 8px;white-space:nowrap}
 .dib-tags,.dib-difs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .dib-difs{margin-top:8px}
@@ -284,6 +288,25 @@ def _medalha(i):
     return dib.MEDALS.get(i) or "<span class='dib-pos'>" + str(i) + "º</span>"
 
 
+_SV_ITENS = (("hab", "Habilidade"), ("curso", "Pista"), ("dist", "Distância"), ("pace", "Largada"),
+             ("form", "Forma"), ("profit", "Lucro"), ("trainer", "Treinador"), ("trap", "Box"))
+
+
+def _smart_view(d):
+    """Smart View do site, so informacao: porcentagem a esquerda e 8 notas (0 a 10) sublinhadas do laranja ao verde."""
+    sv = d.get("sv") or {}
+    if not sv:
+        return ""
+    itens = []
+    for k, nome in _SV_ITENS:
+        pct = max(0, min(100, (sv.get(k) or 0) * 10))
+        itens.append(f"<span style='background-image:linear-gradient(90deg,transparent {pct}%,var(--dib-track,#E8ECF2) {pct}%),"
+                     f"linear-gradient(90deg,#F97316,#EAB308,#16A34A)'>{nome}</span>")
+    score = sv.get("score")
+    return (f"<div class='dib-sv' title='Smart View do site'><b>{'-' if score is None else f'{score}%'}</b>"
+            f"<div>{''.join(itens)}</div></div>")
+
+
 def cards_top3(rank, badge, n=None):
     mx = max([d.get("p_vit") or 0.0 for d in rank] + [1.0])
     cards = []
@@ -311,7 +334,7 @@ def cards_top3(rank, badge, n=None):
             f"<div class='dib-num'><div class='v'>{_vr(d, 'mtime')}</div><div class='l'>Média Time</div></div>"
             f"<div class='dib-num'><div class='v'>{_vr(d, 'tadj')}</div><div class='l'>Tadj</div></div></div>"
             f"<div class='dib-bar'><i style='width:{w:.0f}%'></i></div>"
-            f"<div class='dib-chips'>{''.join(chips)}</div></div>")
+            f"<div class='dib-chips'>{''.join(chips)}</div>{_smart_view(d)}</div>")
     return secao("GALGOS", f"{len(rank)} na corrida · ordem de classificação") + f"<div class='dib-grid'>{''.join(cards)}</div>"
 
 
@@ -436,7 +459,7 @@ def cards_avb(lista, badge, taxa=None):
                 return f"<span class='dib-chip mute'>{rot}{0:.{nd}f}{suf}</span>"
             return f"<span class='dib-chip {'ok' if x > 0 else 'bad'}'>{rot}{x:+.{nd}f}{suf}</span>"
         _difs = "".join((_dif("Overall", "overall", 0, True), _dif("Melhor Time", "time", 2, False), _dif("Média Time", "mtime", 2, False),
-                         _dif("Tadj", "tadj", 2, False), _dif("", "dist_prov", 1, False),   # Corpos = distância provável do D menos a do V (positivo = V chega na frente)
+                         _dif("Tadj", "tadj", 2, False),
                          _dif("Categoria", "cat", 1, True), _dif("Cons. Time", "cons_time", 2, False), _dif("Média Split", "msplit", 2, False), _dif("Recup.", "rec", 0, True, "%")))
         _selo += f"<div class='dib-difs'><div class='dib-difl'>Vantagem do vencedor (positivo = V melhor)</div>{_difs}</div>"
         _minh = 34
