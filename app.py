@@ -1303,6 +1303,10 @@ def grafico_predictor(ds):
         pct = ""
         if d.get("nd") or d.get("p_vit") is None:
             fill = ""
+            if d.get("name") == "vacant":     # pista sem galgo: rótulo no começo da barra, junto ao número
+                fill = ("<span style='display:block;padding-left:8px;font-size:11px;line-height:15px;font-weight:800;"
+                        "letter-spacing:.06em;color:var(--dib-tx,#14181F)'>VACANT</span>")
+            pct = "<span style='min-width:36px'></span>"     # reserva o espaço do %, para a barra ter o mesmo tamanho das outras
         else:
             w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))   # novo-1t: barra proporcional à chance de vencer (o favorito fecha a barra)
             w = 100.0 - (100.0 - w) / 2.0      # escala pela metade: a distância de cada barra até a ponta fica 50% menor
