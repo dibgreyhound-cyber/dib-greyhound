@@ -530,12 +530,30 @@ def _cat_pts_fam(g, fam):
     return _ESCALA_CAT.get(n, 0)
 
 
+def _para_tempo_bruto(dog):
+    """Troca o CalTm (tempo ajustado pelo Gng) pelo tempo bruto: bruto = CalTm - Gng/100 (N = 0)."""
+    runs, brt, brt_txt = [], dog.get("brt"), dog.get("brt_txt")
+    for r in dog.get("runs", []):
+        g = str(r.get("gng") or "").strip().upper()
+        cal = r.get("caltm")
+        if cal and cal > 0 and (g == "N" or re.fullmatch(r"[+-]?\d+", g)):
+            bruto = round(cal - (0 if g == "N" else int(g)) / 100.0, 2)
+            # o BRT do site também é CalTm: converte quando a corrida dele está na ficha
+            if dog.get("brt") and abs(cal - dog["brt"]) < 0.005 and brt == dog.get("brt"):
+                brt = bruto
+                if brt_txt: brt_txt = brt_txt.replace(f"{cal:.2f}", f"{bruto:.2f}")
+            r = dict(r, caltm=bruto, caltm_site=cal)
+        runs.append(r)
+    return dict(dog, runs=runs, brt=brt, brt_txt=brt_txt, brt_site=dog.get("brt"))
+
+
 def analisar_galgo(dog, ctx):
     if dog.get("name") == "vacant":
         return {"name": "vacant", "trap": dog["trap"], "runs": [], "val": [], "nd": True,
                 "conf": 0.0, "bloqueado": False, "alvo": False, "pos": 0, "elegivel": False,
                 "alerta_trial": False, "n_trials": 0, "n_val": 0, "p_vit": None, "conv_ok": True}
 
+    dog = _para_tempo_bruto(dog)
     D = ctx["dist"]
     todas = sorted(dog["runs"], key=lambda r: r["date"] or datetime.min, reverse=True)
     runs = todas[:CFG["N_RUNS"]]
@@ -559,7 +577,7 @@ def analisar_galgo(dog, ctx):
          "alerta_trial": n_trials >= 3, "n_trials": n_trials, "p_vit": None, "dist_alvo": D, "conv_ok": True}
 
     d["todas"] = todas[:8]
-    d["brt_raw"] = dog.get("brt")
+    d["brt_raw"] = dog.get("brt_site")   # valor do site, para a base de calibração
     d["brt_txt"] = dog.get("brt_txt")
     ultima_any = todas[0] if todas else None
     d["dias"] = (ctx["today"] - ultima_any["date"]).days if ultima_any and ultima_any["date"] else 0
@@ -684,6 +702,7 @@ def registrar_calibracao(ds):
     for d in ds:
         if d.get("name") in (None, "vacant"): continue
         for r in d.get("runs", []):
+            r = dict(r, caltm=r.get("caltm_site", r.get("caltm")))
             if r.get("caltm") is None or r["caltm"] <= 0: continue
             chave = (d["name"], r["date_str"], r["track"], str(r["dist"]), str(r["caltm"]))
             if chave in vistos: continue
