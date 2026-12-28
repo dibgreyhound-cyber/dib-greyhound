@@ -1295,8 +1295,6 @@ def grafico_predictor(ds):
     if not com:
         return ""
     mx = max(d["p_vit"] for d in com)
-    _dist = [d["dist_prov"] for d in com if d.get("dist_prov") is not None]
-    _dmin = min(_dist) if _dist else None
     linhas = []
     for d in sorted(ds, key=lambda x: x["trap"]):
         t = d["trap"]
@@ -1312,8 +1310,6 @@ def grafico_predictor(ds):
             w = 100.0 if mx <= 0 else max(11.0, min(100.0, d["p_vit"] / mx * 100.0))   # novo-1t: barra proporcional à chance de vencer (o favorito fecha a barra)
             w = 100.0 - (100.0 - w) / 2.0      # escala pela metade: a distância de cada barra até a ponta fica 50% menor
             tip = f"{d['name']} · {d['p_vit']:.1f}% de vencer"
-            if _dmin is not None and d.get("dist_prov") is not None:
-                tip += f" · {d['dist_prov'] - _dmin:.1f} corpos atrás do provável vencedor"
             tip = tip.replace(".", ",")
             fill = (f"<div title=\"{tip}\" style='position:relative;width:{w:.1f}%;height:100%;"
                     f"border-radius:8px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35);{estilo}'>"
@@ -1520,7 +1516,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo novo-1s: Overall = soma de 4 critérios. Velocidade 0-100 = m/s das 5 últimas corridas na MESMA distância de hoje (sem HP, Trial entra), comparada linha a linha com cada adversário · Categoria 0-20 = média da escala (1=20…11=0) só das corridas da MESMA família de classe de hoje entre as últimas 5 (A com A, D com D…; as de outra família não entram na média) ± 2 pts pela última corrida vs hoje (+2 se vem de classe menor, -2 se vem de classe maior) · Média Split 30/25/20/15/10/5 pela posição · BRT 6/5/4/3/2/1 pela posição (BRT a mais de 3 s da Média Time é descartado). Dado faltando = 0 pontos. Tadj = média dos tempos das corridas oficiais depois de descontar interferência e largada lenta de cada uma (tempo provável correndo livre; nunca passa da Média Time). Chance = softmax do Overall (tau 50), sem ponte de largada. Corridas oficiais = mesma família de classe da corrida de hoje (A com A, D com D…); Confiança = 20 pts por corrida oficial na distância exata (máx. 100). AvB: obrigatórios = Overall do V maior, Média Time V pelo menos 0,10 s mais rápida, Tadj V pelo menos 0,10 s mais rápido, Confiança dos dois ≥ 40% e V sem passar de 15 dias sem correr; entre Categoria V ≥ D, Cons. Split/Time, Média Split (ou Recuperação), Recuperação e D não Trombador, no máximo 1 pode falhar; todos os pares aprovados aparecem, com o nº de critérios cumpridos (10/10 ou 9/10))")
+    txt.append("(Modelo novo-1s. Corridas usadas: as últimas 5 da mesma família de classe, MESMA distância e MESMA pista de hoje, com até 90 dias; queda, derrubada, manqueira ou trap nunca entram. Tempo = CalTm do site, sem descontos. Médias = soma ÷ quantidade, sem descartar splits (até 320 m vale a posição na 1ª curva). Overall = Velocidade 0-100 (comparação corrida a corrida com cada adversário) + Categoria até 20 (média das mesmas corridas ± 2 pela última) + Média Split 30/25/20/15/10/5 + Melhor Time 6/5/4/3/2/1. Tadj = média do CalTm menos o tempo perdido com choque ou largada lenta. Confiança = 20% por corrida usada (perde um quinto com mais de 21 dias parado). AvB: Overall do V maior, Melhor Time V pelo menos 0,10 s mais rápido, Média Time e Tadj V pelo menos 0,15 s, V correu há até 15 dias e Confiança dos dois ≥ 60%; Categoria e Cons. Time são só informação. Smart View = só informação.)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1551,8 +1547,7 @@ def gerar_texto_analise(c, p):
         pts = d.get("pts") or {}
         txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join((f"{pts[c_[0]] + 0.0:.1f}" if c_[0] in pts else "-") for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
     txt.append("")
-    txt.append("(Melhor Split/Time = só corridas válidas na distância exata. Split suspeito (muito mais rápido que o campo ou que o próprio galgo) é ignorado = sem dado (pior nota do critério). Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Média Time e Tadj usam corridas convertidas com fator medido; † ignoradas. "
-               "* = convertida com fator medido. Sem recência: todas as corridas pesam igual. Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados.)")
+    txt.append("(Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados.)")
     if any(d.get("split_pos") for d in p["ds"]):
         txt.append("(CORRIDA CURTA, sem split: Melhor Split = melhor posição na 1ª curva e Média Split = média das posições na 1ª curva, nas corridas válidas da mesma distância; menor = melhor.)")
     txt.append("")
