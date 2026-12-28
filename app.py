@@ -1970,6 +1970,19 @@ def buscar_lista(data_str, url_custom=""):
     ent = _LISTA_C.get(data_str)
     if ent and time.time() - ent[0] < 180 and ent[1][0]:
         return _copy.deepcopy(ent[1])
+    # 1º o prefetch do dia (branch "dados"): a lista sai dele, sem pedir nada ao Racing Post
+    pf = _baixar_prefetch(data_str)
+    if pf:
+        corridas = [{"id": str(e["id"]), "hora": e.get("hora") or "", "pista": e.get("pista") or "",
+                     "num": str(e.get("num") or ""), "grade": e.get("grade") or "", "dist": int(e.get("dist") or 0),
+                     "clip": e.get("clip", ""), "tid": e.get("tid", ""), "slug": e.get("slug", ""),
+                     "feita": e.get("feita", False)} for e in pf.values()]
+        corridas.sort(key=lambda c: (c["hora"], c["pista"]))
+        _SLUGS[data_str] = {c["id"]: c["slug"] for c in corridas}
+        tent = [{"Status": 200, "Achados": len(corridas), "Chaves": "prefetch", "Resposta": "",
+                 "Endereço": f"prefetch_{data_str}.json"}]
+        _LISTA_C[data_str] = (time.time(), (corridas, tent, None))
+        return _copy.deepcopy((corridas, tent, None))
     _g = _gt_com(http())
     corridas, tent, prim = dib_site.lista_dia(data_str, _g)
     if corridas:
