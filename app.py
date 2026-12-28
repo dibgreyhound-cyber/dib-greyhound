@@ -9,6 +9,7 @@ Novidades desta versao:
   - Correcoes no texto exportado (Grades das corridas validas, Recup. sem dado, alerta de split)
 """
 import re
+import html as _html
 import time
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -1320,9 +1321,12 @@ def grafico_predictor(ds):
                     f"line-height:0;'>{greyhound_svg(t)}</span></div>")
             pct = (f"<span style='color:var(--dib-tx,#14181F);font-size:14px;font-weight:800;min-width:36px;text-align:right'>"
                    f"{d['p_vit']:.0f}%</span>")
-        linhas.append(f"<div style='display:flex;align-items:center;gap:6px;margin:4px 0'>{badge_p(t)}"
+        nome = "" if d.get("name") == "vacant" else _html.escape(str(d.get("name") or ""))
+        if nome:     # nome do galgo logo abaixo do número
+            nome = f"<div style='font-size:11px;line-height:14px;font-weight:700;color:var(--dib-tx,#14181F);margin:1px 0 0'>{nome}</div>"
+        linhas.append(f"<div style='margin:6px 0'><div style='display:flex;align-items:center;gap:6px'>{badge_p(t)}"
                       f"<div style='flex:1;height:15px;background:var(--dib-track,#E8ECF2);border-radius:8px;overflow:hidden'>"
-                      f"{fill}</div>{pct}</div>")
+                      f"{fill}</div>{pct}</div>{nome}</div>")
     return ("<div style='background:var(--dib-card,#fff);border:1px solid var(--dib-acc,#2F6BFF);box-shadow:0 0 0 1px var(--dib-acc,#2F6BFF) inset,var(--dib-sh,none);"
             "border-radius:16px;padding:14px 12px 7px;margin:18px 0 6px;position:relative'>"
             "<div style='position:absolute;top:-1px;left:12px;background:var(--dib-acc,#2F6BFF);color:#fff;font-weight:700;"
