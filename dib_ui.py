@@ -88,7 +88,8 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--dib-acc),var(--dib-acc2))}
 .dib-card .dib-chips{margin:10px 0 0}
 .dib-sv{display:flex;align-items:center;gap:7px;margin-top:5px}
-.dib-sv b{font-size:1.55rem;line-height:1;font-weight:800;white-space:nowrap}
+.dib-sv b{font-size:1.55rem;line-height:0.95;font-weight:800;white-space:nowrap;text-align:center}
+.dib-sv b small{display:block;font-size:0.6rem;line-height:9px;font-weight:700}
 .dib-sv>div{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 5px}
 .dib-sv span{display:block;font-size:0.66rem;line-height:13px;font-weight:600;white-space:nowrap;overflow:hidden;padding-bottom:3px;background-repeat:no-repeat;background-position:left bottom;background-size:100% 4px}
 .dib-sel .dib-chip,.dib-sec .dib-chip{font-size:.72rem;padding:2px 8px;white-space:nowrap}
@@ -309,7 +310,7 @@ def _smart_view(d):
         itens.append(f"<span style='background-image:linear-gradient(90deg,transparent {pct}%,var(--dib-track,#E8ECF2) {pct}%),"
                      f"linear-gradient(90deg,#F97316,#EAB308,#16A34A)'>{nome}</span>")
     score = sv.get("score")
-    return (f"<div class='dib-sv' title='Smart View do site'><b>{'-' if score is None else f'{score}%'}</b>"
+    return (f"<div class='dib-sv' title='Smart View do site'><b><small>Smart View</small>{'-' if score is None else f'{score}%'}</b>"
             f"<div>{''.join(itens)}</div></div>")
 
 
