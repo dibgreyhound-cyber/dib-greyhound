@@ -287,7 +287,8 @@ def bloco_resultado(p, real, badge):
 
 def cabecalho_curto(c, p, hora_br):
     """Mesmo cabeçalho do topo (pista, horário, BR e chips), sem a classificação geral."""
-    return cabecalho(c, p, lambda t: "", hora_br).split("<div class='dib-sec'>")[0]
+    topo = cabecalho(c, p, lambda t: "", hora_br).split("<div class='dib-sec'>")[0]
+    return topo.replace("<div class='dib-hero'>", "<div class='dib-hero' style='margin-top:16px'>")   # mesmo espaco dos outros blocos
 
 
 # ------------------------------------------------------------------ Top 3
