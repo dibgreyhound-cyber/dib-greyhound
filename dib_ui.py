@@ -99,6 +99,12 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-nm{font-size:0.806rem;font-weight:600;color:var(--dib-mute);margin-top:3px;line-height:1.15}
 .dib-vs{display:flex;flex-direction:column;gap:6px}
 .dib-vs .row{display:flex;align-items:center;gap:8px;font-weight:700;flex-wrap:wrap}
+.dib-svp{font-size:0.7rem;font-weight:800;color:var(--dib-tx,#14181F);white-space:nowrap;border:1px solid var(--dib-line);border-radius:6px;padding:0 3px}
+.dib-vs{min-width:0}
+.dib-vs .row{flex-wrap:nowrap}
+.dib-vs .row>*:not(:last-child){flex:none}
+.dib-vs .dib-pos{margin-right:3px}
+.dib-vs .row>span:last-child{min-width:0}
 .dib-vs .row.d{font-weight:500;color:var(--dib-mute)}
 .dib-pos{font-size:0.874rem;font-weight:800;color:var(--dib-acc);margin-right:6px}
 .dib-prob{font-size:2rem;font-weight:900;color:var(--dib-ok);line-height:1}
@@ -398,6 +404,12 @@ def _chip_taxa_avb(t):
     return chip(f"Taxa: {pct:.0f}% ({t[1]})", "ok" if pct >= 70 else ("warn" if pct >= 60 else "bad"))
 
 
+def _sv_selo(d):
+    """Porcentagem do Smart View ao lado do nome e da posicao, nos cards de AvB."""
+    score = (d.get("sv") or {}).get("score")
+    return "" if score is None else f"<span class='dib-svp' title='Smart View do site'>SV {score}%</span>"
+
+
 def cards_avb(lista, badge, taxa=None):
     if not lista:
         return (f"<div class='dib-sec'>AvBs</div>" + "<div class='dib-card dib-empty'>Nenhum confronto aprovado nos critérios do AvB nesta corrida.<br>"
@@ -466,8 +478,8 @@ def cards_avb(lista, badge, taxa=None):
         cards.append(
             f"<div class='dib-card dib-ol'>"
             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px'>"
-            f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_marcas(V)}</span></div>"
-            f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_marcas(D)}</span></div></div>"
+            f"<div class='dib-vs'><div class='row'>{badge(V['trap'])}<span>{_e(V['name'])} {_pos(V)}{_sv_selo(V)}{_marcas(V)}</span></div>"
+            f"<div class='row d'>vence {badge(D['trap'])}<span>{_e(D['name'])} {_pos(D)}{_sv_selo(D)}{_marcas(D)}</span></div></div>"
             f"<div style='text-align:right'><div class='dib-prob'>{prob:.0f}%</div>"
             f"<div class='dib-num'><div class='l'>probabilidade</div></div></div></div>"
             f"<div class='dib-bar' style='margin-top:10px'><i style='width:{max(4.0, min(100.0, prob)):.0f}%;"
