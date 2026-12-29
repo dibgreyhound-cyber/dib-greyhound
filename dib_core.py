@@ -98,6 +98,8 @@ CFG = {
     "PAINEL_TECNICO": False,
     "JANELA_M": 100.0,
     "IDADE_MAX_DIAS": 90,
+    "BASE_DIAS_PENALIDADE": 21,   # ultima corrida USADA mais velha que isso: confianca perde um quinto
+    "BASE_DIAS_MAX_AVB": 45,      # ultima corrida USADA mais velha que isso: fora dos AvBs
     "CONF_PESO_MIN": 0.5,
     "DIST_SD_100M_MEDIDO": 0.06,
     "DIST_SD_100M_SEM_FATOR": 0.20,
@@ -564,7 +566,8 @@ def analisar_galgo(dog, ctx):
     d["brt_txt"] = dog.get("brt_txt")
     ultima_any = todas[0] if todas else None
     d["dias"] = (ctx["today"] - ultima_any["date"]).days if ultima_any and ultima_any["date"] else 0
-    if d["dias"] > 21: d["conf"] *= 0.8
+    d["dias_base"] = (ctx["today"] - R[0]["date"]).days if R and R[0].get("date") else None   # dias desde a ultima corrida usada (mesma distancia e pista)
+    if d["dias_base"] is not None and d["dias_base"] > CFG["BASE_DIAS_PENALIDADE"]: d["conf"] *= 0.8
 
     if not R:
         d["perfil"], d["remarks_translated"] = "Sem dados", []
@@ -933,7 +936,7 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
                   ("c_btime", "Melhor Time V >= 0,10 s mais rápido"), ("c_ctime", "Cons. Time V ≤ D")]
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_btime", "Melhor Time V ≥ 0,10 s mais rápido"),
             ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,15 s mais rápido"),
-            ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança dos dois ≥ 60%"),
+            ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança ≥ 60% e correu na distância há até 45 dias (os dois)"),
             ("c_cat", "Categoria V ≥ D"), ("c_ctime", "Cons. Time V ≤ D")]
 N_CRIT = len(AVB_CRIT)
 
@@ -1034,7 +1037,8 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_mtime": (V.get("mtime") is not None and D.get("mtime") is not None and _v4(V["mtime"]) <= _v4(D["mtime"]) - m + 1e-9),
          "c_tadj": (V.get("tadj") is not None and D.get("tadj") is not None and _v4(V["tadj"]) <= _v4(D["tadj"]) - m + 1e-9),
          "c_rec": (V.get("rec") is not None and D.get("rec") is not None and rv >= rd),
-         "c_conf": V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"],
+         "c_conf": (V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"]
+                    and all((x.get("dias_base") or 0) <= CFG["BASE_DIAS_MAX_AVB"] for x in (V, D))),
          "c_dias": (V.get("dias") or 0) <= A["dias_max"]}
     lv, ld = V.get("leit"), D.get("leit")
     f["c_larg"] = bool(lv and ld and lv["saida_pos"] < ld["saida_pos"])
