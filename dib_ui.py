@@ -99,7 +99,7 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-nm{font-size:0.806rem;font-weight:600;color:var(--dib-mute);margin-top:3px;line-height:1.15}
 .dib-vs{display:flex;flex-direction:column;gap:6px}
 .dib-vs .row{display:flex;align-items:center;gap:8px;font-weight:700;flex-wrap:wrap}
-.dib-svp{font-size:0.7rem;font-weight:800;color:var(--dib-tx,#14181F);white-space:nowrap;border:1px solid var(--dib-line);border-radius:6px;padding:0 3px}
+.dib-svp{font-size:0.874rem;font-weight:800;color:var(--dib-tx,#14181F);white-space:nowrap}
 .dib-vs{min-width:0}
 .dib-vs .row{flex-wrap:nowrap}
 .dib-vs .row>*:not(:last-child){flex:none}
@@ -407,7 +407,7 @@ def _chip_taxa_avb(t):
 def _sv_selo(d):
     """Porcentagem do Smart View ao lado do nome e da posicao, nos cards de AvB."""
     score = (d.get("sv") or {}).get("score")
-    return "" if score is None else f"<span class='dib-svp' title='Smart View do site'>SV {score}%</span>"
+    return "" if score is None else f"<span class='dib-svp' title='Smart View do site'>{score}%</span>"
 
 
 def cards_avb(lista, badge, taxa=None):
