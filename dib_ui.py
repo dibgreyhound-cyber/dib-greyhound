@@ -89,8 +89,8 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-card .dib-chips{margin:10px 0 0}
 .dib-sv{display:flex;align-items:center;gap:7px;margin-top:5px}
 .dib-sv b{font-size:1.55rem;line-height:1;font-weight:800;white-space:nowrap}
-.dib-sv>div{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px 5px}
-.dib-sv span{display:block;font-size:0.66rem;line-height:13px;font-weight:600;white-space:nowrap;overflow:hidden;padding-bottom:2px;background-repeat:no-repeat;background-position:left bottom;background-size:100% 2px}
+.dib-sv>div{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 5px}
+.dib-sv span{display:block;font-size:0.66rem;line-height:13px;font-weight:600;white-space:nowrap;overflow:hidden;padding-bottom:3px;background-repeat:no-repeat;background-position:left bottom;background-size:100% 4px}
 .dib-sel .dib-chip,.dib-sec .dib-chip{font-size:.72rem;padding:2px 8px;white-space:nowrap}
 .dib-tags,.dib-difs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .dib-difs{margin-top:8px}
