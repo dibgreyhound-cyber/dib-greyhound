@@ -1324,7 +1324,7 @@ def grafico_predictor(ds):
                       f"<div style='flex:1;height:15px;background:var(--dib-track,#E8ECF2);border-radius:8px;overflow:hidden'>"
                       f"{fill}</div>{pct}</div>{nome}</div>")
     return ("<div style='background:var(--dib-card,#fff);border:1px solid var(--dib-acc,#2F6BFF);box-shadow:0 0 0 1px var(--dib-acc,#2F6BFF) inset,var(--dib-sh,none);"
-            "border-radius:16px;padding:14px 12px 7px;margin:18px 0 6px;position:relative'>"
+            "border-radius:16px;padding:14px 12px 7px;margin:16px 0 16px;position:relative'>"
             "<div style='position:absolute;top:-1px;left:12px;background:var(--dib-acc,#2F6BFF);color:#fff;font-weight:700;"
             "font-size:13px;padding:3px 12px;border-radius:0 0 10px 10px'>Predictor · chance de vencer</div>"
             "<div style='height:11px'></div>" + "".join(linhas) + "</div>")
