@@ -541,6 +541,25 @@ def _cat_pts_fam(g, fam):
     return _ESCALA_CAT.get(n, 0)
 
 
+def _wntm_corrigido(r):
+    """Tempo do vencedor daquela corrida, corrigido pelo estado da pista (WNTM + Gng/100)."""
+    g = str(r.get("gng") or "").strip().upper()
+    g = 0.0 if g in ("", "N") else to_float(g.replace("+", ""))
+    w = to_float(r.get("wntm"))
+    return None if (not w or g is None) else w + g / 100.0
+
+
+def chip_largada(V, D):
+    """"à frente": V tem media da posicao na 1a curva E media de split melhores; "à frente forte": tambem a media de wintime.
+    Ate 320 m nao ha split: vale so a posicao (sem o nivel "forte" mudar de regra)."""
+    def melhor(k):
+        a, b = V.get(k), D.get(k)
+        return a is not None and b is not None and round(a, 4) < round(b, 4)
+    if not melhor("larg_pos") or (not V.get("split_pos") and not melhor("msplit")):
+        return ""
+    return "à frente forte" if melhor("larg_wt") else "à frente"
+
+
 def analisar_galgo(dog, ctx):
     if dog.get("name") == "vacant":
         return {"name": "vacant", "trap": dog["trap"], "runs": [], "val": [], "nd": True,
@@ -584,6 +603,10 @@ def analisar_galgo(dog, ctx):
         mod = 2.0 if ult_n < hoje_n else (-2.0 if ult_n > hoje_n else 0.0)
     d["cat_mod"], d["cat"] = mod, d["cat_media"] + mod
     d["vel_list"] = [r["dist"] / r["caltm"] for r in R]
+    _pc = [float(bends_digits(r["bends"])[0]) for r in R if bends_digits(r["bends"])]
+    _wt = [w for w in (_wntm_corrigido(r) for r in R) if w is not None]
+    d["larg_pos"] = sum(_pc) / len(_pc) if _pc else None   # media da posicao na 1a curva
+    d["larg_wt"] = sum(_wt) / len(_wt) if _wt else None    # media do wintime corrigido
 
     d["odds_pre"] = dog.get("odds_pre", "") or ""
     d["trainer"], d["topspeed"], d["form_str"], d["sv"] = dog.get("trainer", "") or "", dog.get("topspeed"), dog.get("form_str", "") or "", dog.get("sv") or {}
