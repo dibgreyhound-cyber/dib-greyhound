@@ -455,8 +455,9 @@ def cards_avb(lista, badge, taxa=None):
         if _rkv and _rkv <= 3:
             _selo += f"<span class='dib-chip ok'>Top {_rkv} Split</span>"
         _selo += f"<span class='dib-chip'>Cons. Time {_fmt(_ctv, 2)}</span><span class='dib-chip'>Recup. {('-' if _rcv is None else f'{_rcv:+.0f}%')}</span>"
-        if fl.get("c_larg"):
-            _selo += "<span class='dib-chip ok'>à frente</span>"
+        _larg = dib.chip_largada(V, D)
+        if _larg:
+            _selo += f"<span class='dib-chip ok'>{_larg}</span>"
         _selo = f"<div class='dib-tags'>{_selo}</div>"
         # Diferenças dos critérios: sinal SEMPRE a favor do vencedor (positivo = V melhor = verde; negativo = V pior = vermelho)
         def _dif(rot, k, nd, maior_melhor, suf=""):
