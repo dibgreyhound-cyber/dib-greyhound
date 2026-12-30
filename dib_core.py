@@ -960,6 +960,7 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
 AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_btime", "Melhor Time V ≥ 0,10 s mais rápido"),
             ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,15 s mais rápido"),
             ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança ≥ 60% e correu na distância há até 45 dias (os dois)"),
+            ("c_recneg", "Recuperação do V não negativa"),
             ("c_cat", "Categoria V ≥ D"), ("c_ctime", "Cons. Time V ≤ D")]
 N_CRIT = len(AVB_CRIT)
 
@@ -1032,7 +1033,7 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance_cal(V, D, fl.get("p_tempo")), fl.get("p_tempo")
 
 
-AVB_OBRIGATORIOS = ("c_ov", "c_btime", "c_mtime", "c_tadj", "c_conf", "c_dias")
+AVB_OBRIGATORIOS = ("c_ov", "c_btime", "c_mtime", "c_tadj", "c_conf", "c_dias", "c_recneg")
 
 
 def _aprova_flags(f):
@@ -1062,7 +1063,8 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_rec": (V.get("rec") is not None and D.get("rec") is not None and rv >= rd),
          "c_conf": (V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"]
                     and all((x.get("dias_base") or 0) <= CFG["BASE_DIAS_MAX_AVB"] for x in (V, D))),
-         "c_dias": (V.get("dias") or 0) <= A["dias_max"]}
+         "c_dias": (V.get("dias") or 0) <= A["dias_max"],
+         "c_recneg": (V.get("rec") or 0.0) >= 0}
     lv, ld = V.get("leit"), D.get("leit")
     f["c_larg"] = bool(lv and ld and lv["saida_pos"] < ld["saida_pos"])
     f["leit_ok"] = True
