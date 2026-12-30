@@ -1582,7 +1582,7 @@ def gerar_texto_analise(c, p):
             ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
             no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
             _info = dib.avb_info(V, D)
-            _selos = ", ".join(x for x in ("Cons. top 3" if fl.get("princ") else "", "sai à frente" if fl.get("c_larg") else "") if x) or "-"
+            _selos = ", ".join(x for x in ("Cons. top 3" if fl.get("princ") else "", dib.chip_largada(V, D)) if x) or "-"
             _tv, _td = (V.get("leit") or {}).get("risco_txt"), (D.get("leit") or {}).get("risco_txt")
             if _tv: _selos += f"; trânsito V {_tv} / D {_td or '-'}"
             _pt = f"{_info[3]:.0f}%" if _info[3] is not None else "-"
