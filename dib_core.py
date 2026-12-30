@@ -53,6 +53,7 @@ REMARKS_INFO = {
     "jmplate": ("Saltou Atrasado", "neg", "saw"),
     "ko": ("Derrubado na Curva", "neg", "exclui"),
     "lame": ("Manco", "neg", "exclui"),
+    "dnf": ("Não Terminou", "neg", "exclui"),
     "ld": ("Liderou a Curva", "pos", None),
     "ldbmp": ("Tomou a Liderança com Esbarrão", "pos", None),
     "ldnrln": ("Tomou a Liderança na Reta Final", "pos", None),
@@ -78,13 +79,20 @@ REMARKS_INFO = {
     "vw": ("Corredor Mais Aberto", "alerta", None),
     "w": ("Curva Ampla", "alerta", None),
     "baulk": ("Bloqueado (Baulk)", "neg", "heavy"),
+    "bdbmp": ("Trombada Forte", "neg", "heavy"),
+    "bdcrd": ("Muito Truncado", "neg", "heavy"),
+    "bdblk": ("Muito Bloqueado", "neg", "heavy"),
+    "bdimp": ("Muito Impedido", "neg", "heavy"),
+    "sltcrd": ("Levemente Truncado", "alerta", "light"),
+    "sltbmp": ("Trombada Leve", "alerta", "light"),
 }
 
 REMARKS_ALIASES = {
     "crowded": "crd", "crwd": "crd", "crowd": "crd", "bumped": "bmp", "bump": "bmp", "bmpd": "bmp",
-    "baulked": "baulk", "baulking": "baulk", "blocked": "blk", "checked": "fcd", "cramped": "crmp",
+    "baulked": "baulk", "baulking": "baulk", "blocked": "blk", "checked": "fcd", "ck": "fcdck", "cramped": "crmp",
     "stumbled": "stmb", "stumble": "stmb", "snld": "snled", "stayed": "styd", "turnedin": "turnedintrps",
-    "turnedintraps": "turnedintrps", "knockedout": "ko", "knocked": "ko", "missedbreak": "msdbrk",
+    "turnedintraps": "turnedintrps", "knockedout": "ko", "knocked": "ko", "kornup": "ko", "kofn": "ko",
+    "broughtdown": "ko", "brtdn": "ko", "didnotfinish": "dnf", "didnotstart": "dnf", "missedbreak": "msdbrk",
     "slowaway": "saw", "slowlyaway": "saw", "veryslowaway": "vsaw", "veryslowlyaway": "vsaw",
     "quickaway": "qaw", "quicklyaway": "qaw", "awkward": "awk", "impeded": "imp", "disputed": "disp",
 }
@@ -141,7 +149,9 @@ CFG = {
 
     "ADJ": {"light": 0.05, "medium": 0.15, "heavy": 0.30, "saw": 0.15, "vsaw": 0.15,
             "first_bend_mult": 1.0, "cap_total": 99.0, "tol_limpo": 0.05, "split_loss_cap": 0.35,
-            "custo_remark": {"bmp": 0.26, "crd": 0.23, "fcd": 0.28, "blk": 0.42, "imp": 0.38, "stmb": 0.43, "baulk": 0.43, "fcdck": 0.33},
+            # segundos perdidos, medidos nas corridas do historico (mesmo galgo/pista/distancia sem problema)
+            "custo_remark": {"bmp": 0.25, "crd": 0.20, "crdrnup": 0.23, "fcd": 0.28, "blk": 0.41, "imp": 0.39, "stmb": 0.36, "baulk": 0.43, "fcdck": 0.22,
+                             "bdbmp": 0.50, "bdcrd": 0.44, "bdblk": 0.65, "bdimp": 0.44, "sltcrd": 0.15, "sltbmp": 0.15},
             "interf_resto": 0.75},
     "CALIB_FILE": "calibracao_corridas.csv",
 
@@ -239,10 +249,13 @@ def parse_date(s):
 
 
 def _norm_rem_text(rem):
-    s = str(rem or "").lower()
+    s = str(rem or "").lower().replace("&", ",")      # "Crd&Bmp1" = dois problemas
+    s = re.sub(r"fcd\s*-?\s*ck", "fcdck", s)
     s = re.sub(r"turned\s*in\s*tr(?:a)?ps", "turnedintrps", s)
     s = re.sub(r"dis\s*p\s*ld", "displd", s)
     s = re.sub(r"knocked\s*out", "ko", s)
+    s = re.sub(r"brought\s*down|brt\s*dn", "broughtdown", s)
+    s = re.sub(r"did\s*not\s*(?:finish|start)", "dnf", s)
     s = re.sub(r"missed\s*break", "msdbrk", s)
     s = re.sub(r"very\s*slow(?:ly)?\s*away", "vsaw", s)
     s = re.sub(r"slow(?:ly)?\s*away", "saw", s)
