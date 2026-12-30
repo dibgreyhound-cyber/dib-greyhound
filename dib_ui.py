@@ -446,7 +446,7 @@ def cards_avb(lista, badge, taxa=None):
                 mm = (k not in ("rec", "cat"))
                 hv, hd = _cel(V, k, D, mm, nd, suf, True), _cel(D, k, V, mm, nd, suf)
             linhas.append(f"<tr><td>{rot}</td><td>{hv}</td><td>{hd}</td></tr>")
-        # Selos: o MESMO conjunto em todos os cards (Padrão/Forte, à frente, ⏱ %); verde quando vale, cinza quando não
+        # Selos (Padrão/Forte, Cons., Split, Recup.); "à frente" só aparece quando o vencedor larga na frente
         _selo = "<span class='dib-chip acc'>⭐ Forte</span>" if nivel == 1 else ""
         if fl.get("princ"):
             _selo += "<span class='dib-chip ok'>Cons. top 3</span>"
@@ -455,12 +455,8 @@ def cards_avb(lista, badge, taxa=None):
         if _rkv and _rkv <= 3:
             _selo += f"<span class='dib-chip ok'>Top {_rkv} Split</span>"
         _selo += f"<span class='dib-chip'>Cons. Time {_fmt(_ctv, 2)}</span><span class='dib-chip'>Recup. {('-' if _rcv is None else f'{_rcv:+.0f}%')}</span>"
-        _selo += ("<span class='dib-chip ok'>à frente</span>" if fl.get("c_larg") else "<span class='dib-chip mute'>à frente ✗</span>")
-        if p_t is not None:
-            _tp = "ok" if p_t >= 60 else ("warn" if p_t >= 50 else "bad")
-            _selo += f"<span class='dib-chip {_tp}'>⏱ {p_t:.0f}%</span>"
-        else:
-            _selo += "<span class='dib-chip mute'>⏱ -</span>"
+        if fl.get("c_larg"):
+            _selo += "<span class='dib-chip ok'>à frente</span>"
         _selo = f"<div class='dib-tags'>{_selo}</div>"
         # Diferenças dos critérios: sinal SEMPRE a favor do vencedor (positivo = V melhor = verde; negativo = V pior = vermelho)
         def _dif(rot, k, nd, maior_melhor, suf=""):
