@@ -122,9 +122,9 @@ CFG = {
         "recalc_s": 600,
     },
 
-    "PONTOS": {"tau_pred": 70.0,
+    "PONTOS": {"tau_pred": 44.0,
                "dist_a": 4.673, "dist_b": 0.0132,
-               "tau": 50.0,
+               "tau": 23.0,
                "z_cap": 2.5,
                "pesos": {"largada": 8, "msplit": 9, "split": 7, "cons_split": 4, "rec": 15, "tadj": 21,
                          "mtime": 16, "time": 4, "cons_time": 4, "cat": 12},
@@ -589,7 +589,7 @@ def analisar_galgo(dog, ctx):
     R = validas[:CFG["N_RUNS"]]      # corridas com problema (caiu, derrubado, manco, ficou na trap) nunca voltam
     sem_fator_ign = 0                # mesma distancia: nao ha conversao entre distancias
 
-    d = {"name": dog["name"], "trap": dog["trap"], "runs": runs, "val": R, "nd": not R, "n_val": len(R),
+    d = {"box_nota": nota_box(todas, dog["trap"]), "name": dog["name"], "trap": dog["trap"], "runs": runs, "val": R, "nd": not R, "n_val": len(R),
          "conf": _conf_dados(R, ctx) if R else 0.0, "bloqueado": False, "alvo": False, "pos": 0, "elegivel": False,
          "alerta_trial": n_trials >= 3, "n_trials": n_trials, "p_vit": None, "dist_alvo": D, "conv_ok": True, "sv": dog.get("sv") or {}}
 
@@ -741,8 +741,19 @@ def _fmt_ov(x):
     return f"{x:.0f}"
 
 
-PONTOS_CRIT = [("vel", "Velocidade", "Veloc.", True), ("catpt", "Categoria", "Cat", True),
-               ("mspt", "Média Split (posição)", "Md.Split", True), ("brtpt", "Melhor Time (posição)", "M.Time", True)]
+PONTOS_CRIT = [("p_tadj", "Tadj", "Tadj", False), ("p_mtime", "Média Time", "Md.Time", False), ("p_ritmo", "Ritmo (reta final)", "Ritmo", False),
+               ("p_cat", "Categoria", "Cat", True), ("p_btime", "Melhor Time", "M.Time", False), ("p_largada", "Largada", "Largada", False),
+               ("p_cons", "Cons. Time", "Cons.Time", False), ("p_rec", "Recuperação", "Recup.", True),
+               ("p_box", "Box x estilo", "Box", True), ("p_evol", "Evolução", "Evol.", True),
+               ("p_conslarg", "Cons. Largada", "Cons.Larg", False), ("p_dias", "Dias sem correr", "Dias", False)]
+
+# Overall 0-100: peso de cada item (soma 100)
+OV_PESOS = {"tadj": 23, "mtime": 19, "ritmo": 15, "cat": 12, "btime": 8, "largada": 8, "cons": 4, "rec": 4, "box": 3, "evol": 2,
+            "conslarg": 1, "dias": 1}
+# diferenca para a media da corrida que vale meia nota
+OV_ESCALA = {"tadj": 0.40, "mtime": 0.40, "ritmo": 0.35, "cat": 4.0, "btime": 0.40, "msplit": 0.20, "bend": 1.5,
+             "cons": 0.20, "rec": 20.0, "evol": 0.30, "conslarg": 0.10, "dias": 10.0}
+OV_MAIOR_MELHOR = ("cat", "rec")
 PONTOS_CRIT_ANT = [("largada", "Largada (leitura)", "Largada", True),
                ("msplit", "Média Split", "Md.Split", False), ("split", "Melhor Split", "M.Split", False),
                ("cons_split", "Cons. Split", "Cons.Split", False),
@@ -786,13 +797,48 @@ def _pontos_velocidade(ok):
     return {k: v / n * 100.0 for k, v in tot.items()}
 
 
+def nota_box(runs, trap):
+    """Estilo (remarks das 10 ultimas) x box de hoje: 1 = na zona, 0,5 = uma zona fora, 0 = duas. None = sem historico."""
+    valor = {"rls": -1.0, "mid": 0.0, "w": 1.0, "vw": 1.0}
+    estilos = []
+    for r in runs[:10]:
+        s = [valor[i["key"]] for i in ler_remarks(r.get("remarks")) if i["key"] in valor]
+        if s: estilos.append(sum(s) / len(s))
+    if len(estilos) < 3: return None
+    m = sum(estilos) / len(estilos)
+    estilo = 1 if m <= -0.5 else (3 if m >= 0.5 else 2)        # fechado, meio, aberto
+    zona = (int(trap) + 1) // 2                                 # boxes 1-2, 3-4, 5-6
+    return 1.0 - abs(estilo - zona) / 2.0
+
+
+def _ov_valores(d):
+    tempos = [r["caltm"] for r in d.get("val") or [] if r.get("caltm")]      # mais recente primeiro
+    evol = float(np.mean(tempos[:2]) - np.mean(tempos[2:])) if len(tempos) >= 4 else None
+    reta = [r["caltm"] - r["split"] for r in d.get("val") or [] if r.get("caltm") and r.get("split")]
+    curta = bool(d.get("val")) and float(d["val"][0].get("dist") or 0) <= CFG["DIST_CURTA_POS"]
+    return {"evol": evol, "tadj": d.get("tadj"), "mtime": d.get("mtime"), "ritmo": float(np.mean(reta)) if reta else None,
+            "cat": d.get("cat"), "btime": d.get("time"), "msplit": None if curta else d.get("msplit"),
+            "bend": d.get("larg_pos"), "cons": d.get("cons_time"), "rec": d.get("rec"),
+            "conslarg": d.get("cons_split"), "dias": d.get("dias")}
+
+
 def calcular_pontos(ok):
-    vel = _pontos_velocidade(ok)
-    ms = _pontos_posto({id(d): d.get("msplit") for d in ok}, [30, 25, 20, 15, 10, 5])
-    br = _pontos_posto({id(d): d.get("time") for d in ok}, [6, 5, 4, 3, 2, 1])
-    for d in ok:
-        d["pts"] = {"vel": round(vel[id(d)], 2), "catpt": round(float(d.get("cat") or 0.0), 2),
-                    "mspt": round(ms[id(d)], 2), "brtpt": round(br[id(d)], 2)}
+    """Nota de cada item: 0,5 = media da corrida; proporcional a diferenca; item sem dado = 0,5."""
+    V = [_ov_valores(d) for d in ok]
+    notas = [{} for _ in ok]
+    for k, esc in OV_ESCALA.items():
+        xs = [v[k] for v in V if v[k] is not None]
+        if not xs: continue
+        media = float(np.mean(xs))
+        for n, v in zip(notas, V):
+            if v[k] is None: continue
+            dif = (v[k] - media) if k in OV_MAIOR_MELHOR else (media - v[k])
+            n[k] = min(1.0, max(0.0, 0.5 + dif / (2.0 * esc)))
+    for d, n in zip(ok, notas):
+        lg = [n[k] for k in ("msplit", "bend") if k in n]
+        if lg: n["largada"] = sum(lg) / len(lg)
+        if d.get("box_nota") is not None: n["box"] = d["box_nota"]
+        d["pts"] = {"p_" + k: round(p * n.get(k, 0.5), 2) for k, p in OV_PESOS.items()}
         d["overall"] = float(sum(d["pts"].values()))
 
 
@@ -995,7 +1041,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_di
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1s"
+    CFG["VERSAO"] = "novo-1u"
 
 
 aplicar_preset("flex")
@@ -1025,7 +1071,7 @@ def prob_tempo(V, D, ctx):
     return 100.0 * 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
-CAL_AVB = {"b0": 0.5268, "b_ov": 0.00302, "b_t": 0.1886, "b0_ov": 0.5544, "b_ov_s": 0.0056, "pmin": 55.0, "pmax": 88.0}
+CAL_AVB = {"b0": 0.5268, "b_ov": 0.00664, "b_t": 0.1886, "b0_ov": 0.5544, "b_ov_s": 0.0123, "pmin": 55.0, "pmax": 88.0}
 
 
 def avb_chance_cal(V, D, p_t=None):
@@ -1893,7 +1939,7 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
     if conflito: titulo = "O Caos na Largada e a Disputa pelo Trilho"
     elif curto: titulo = f"Sprint de {int(D)}m: a Trap e a Saída da Curva Decidem"
     elif longo: titulo = f"Prova Longa de {int(D)}m: Fôlego e Recuperação Decidem"
-    elif gap_fav >= 8: titulo = "Favorito com Pista Livre"
+    elif gap_fav >= 4: titulo = "Favorito com Pista Livre"
     else: titulo = "Corrida Aberta, Decidida na Reta"
     L = [f"**🏁 O Cenário da Corrida: {titulo}**", ""]
 
