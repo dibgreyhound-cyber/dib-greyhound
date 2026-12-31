@@ -818,8 +818,8 @@ def _ov_valores(d):
     curta = bool(d.get("val")) and float(d["val"][0].get("dist") or 0) <= CFG["DIST_CURTA_POS"]
     return {"evol": evol, "tadj": d.get("tadj"), "mtime": d.get("mtime"), "ritmo": float(np.mean(reta)) if reta else None,
             "cat": d.get("cat"), "btime": d.get("time"), "msplit": None if curta else d.get("msplit"),
-            "bend": d.get("larg_pos"), "cons": d.get("cons_time"), "rec": d.get("rec"),
-            "conslarg": d.get("cons_split"), "dias": d.get("dias")}
+            "bend": d.get("larg_pos"), "cons": d.get("cons_time") if len(tempos) >= 3 else None, "rec": d.get("rec"),
+            "conslarg": d.get("cons_split") if sum(1 for r in d.get("val") or [] if r.get("split")) >= 3 else None, "dias": d.get("dias")}
 
 
 def calcular_pontos(ok):
