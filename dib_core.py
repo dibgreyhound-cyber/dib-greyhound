@@ -1016,7 +1016,7 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
                   ("c_mtime", "Média Time"), ("c_tadj", "Tadj"), ("c_rec", "Recuperação"), ("c_conf", "Confiança"), ("c_dias", "Vencedor correu em até 15 dias"),
                   ("c_larg", "Largada (leitura)"),
                   ("c_btime", "Melhor Time V >= 0,10 s mais rápido"), ("c_ctime", "Cons. Time V ≤ D")]
-AVB_CRIT = [("c_ov", "Overall do V maior"), ("c_btime", "Melhor Time V ≥ 0,10 s mais rápido"),
+AVB_CRIT = [("c_ov", "Overall do V maior"),
             ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,15 s mais rápido"),
             ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança ≥ 60% e correu na distância há até 45 dias (os dois)"),
             ("c_recneg", "Recuperação do V não negativa"),
@@ -1092,7 +1092,7 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance_cal(V, D, fl.get("p_tempo")), fl.get("p_tempo")
 
 
-AVB_OBRIGATORIOS = ("c_ov", "c_btime", "c_mtime", "c_tadj", "c_conf", "c_dias", "c_recneg")
+AVB_OBRIGATORIOS = ("c_ov", "c_mtime", "c_tadj", "c_conf", "c_dias", "c_recneg")
 
 
 def _aprova_flags(f):
