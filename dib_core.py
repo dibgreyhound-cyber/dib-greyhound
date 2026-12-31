@@ -1145,7 +1145,7 @@ def _avaliar_confronto(V, D, ctx=None):
     f["cons_alt_ok"] = _cmp2("cons_split") and _cmp2("cons_time")
     f["c_cons"] = f["cons_alt_ok"]
     f["c_ctime"] = _cmp2("cons_time")
-    f["princ"] = all((d.get(k) is not None and d[k] <= 3) for d in (V, D) for k in ("cons_split_pos", "cons_time_pos"))
+    f["princ"] = all((V.get(k) is not None and V[k] <= 3) for k in ("cons_split_pos", "cons_time_pos"))   # so o vencedor
     f["trombador_ok"] = D.get("perfil") != "Trombador"
     f["c_trom"] = f["trombador_ok"]
     _pt = prob_tempo(V, D, ctx) if ctx is not None else None
