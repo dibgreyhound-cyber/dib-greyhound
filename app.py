@@ -1317,7 +1317,7 @@ def grafico_predictor(ds):
                     f"line-height:0;'>{greyhound_svg(t)}</span></div>")
             pct = (f"<span style='color:var(--dib-tx,#14181F);font-size:14px;font-weight:800;min-width:36px;text-align:right'>"
                    f"{d['p_vit']:.0f}%</span>")
-        nome = "" if d.get("name") == "vacant" else _html.escape(str(d.get("name") or ""))
+        nome = "&nbsp;" if d.get("name") == "vacant" else _html.escape(str(d.get("name") or ""))   # vacant: linha em branco, mesmo espaço
         if nome:     # nome do galgo logo abaixo do número
             nome = f"<div style='font-size:11px;line-height:11px;font-weight:700;color:var(--dib-tx,#14181F);margin:0'>{nome}</div>"
         linhas.append(f"<div style='margin:0 0 1px'><div style='display:flex;align-items:center;gap:6px'>{badge_p(t)}"
