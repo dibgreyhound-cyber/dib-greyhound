@@ -1516,7 +1516,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo novo-1s. Corridas usadas: as últimas 5 da mesma família de classe, MESMA distância e MESMA pista de hoje, com até 90 dias; queda, derrubada, manqueira ou trap nunca entram. Tempo = CalTm do site, sem descontos. Médias = soma ÷ quantidade, sem descartar splits (até 320 m vale a posição na 1ª curva). Overall = Velocidade 0-100 (comparação corrida a corrida com cada adversário) + Categoria até 20 (média das mesmas corridas ± 2 pela última) + Média Split 30/25/20/15/10/5 + Melhor Time 6/5/4/3/2/1. Tadj = média do CalTm menos o tempo perdido com choque ou largada lenta. Confiança = 20% por corrida usada (perde um quinto se a última corrida usada tem mais de 21 dias). AvB: Overall do V maior, Melhor Time V pelo menos 0,10 s mais rápido, Média Time e Tadj V pelo menos 0,15 s, V correu há até 15 dias e não tem recuperação negativa. Confiança dos dois ≥ 60% e os dois correram na mesma distância e pista há até 45 dias; Categoria e Cons. Time são só informação. Smart View = só informação.)")
+    txt.append("(Modelo novo-1u. Corridas usadas: as últimas 5 da mesma família de classe, MESMA distância e MESMA pista de hoje, com até 90 dias; queda, derrubada, manqueira ou trap nunca entram. Tempo = CalTm do site, sem descontos. Médias = soma ÷ quantidade, sem descartar splits (até 320 m vale a posição na 1ª curva). Overall 0-100 = Tadj 23 + Média Time 19 + Ritmo (CalTm menos split) 15 + Categoria 12 + Melhor Time 8 + Largada (split e 1ª curva) 8 + Cons. Time 4 + Recuperação 4 + Box x estilo 3 (na zona: fechado 1-2, meio 3-4, aberto 5-6; uma zona fora = metade; duas = zero) + Evolução 2 (2 tempos mais recentes contra os anteriores) + Cons. Largada 1 + Dias 1; cada nota é proporcional à diferença para a média da corrida (média = metade do peso; sem dado = metade). Tadj = média do CalTm menos o tempo perdido com choque ou largada lenta. Confiança = 20% por corrida usada (perde um quinto se a última corrida usada tem mais de 21 dias). AvB: Overall do V maior, Melhor Time V pelo menos 0,10 s mais rápido, Média Time e Tadj V pelo menos 0,15 s, V correu há até 15 dias e não tem recuperação negativa. Confiança dos dois ≥ 60% e os dois correram na mesma distância e pista há até 45 dias; Categoria e Cons. Time são só informação. Smart View = só informação.)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1539,7 +1539,7 @@ def gerar_texto_analise(c, p):
                    f"{fx(d.get('split'))} | {fx(d.get('time'))} | {fx(d.get('cons_split'), '{:.2f}')} | {fx(d.get('cons_time'), '{:.2f}')} | {fx(d.get('msplit'))} | {fx(d.get('mtime'))} | {fx(d.get('tadj'))} | {f_rec} | {d['conf']:.0f}% |")
 
     txt.append("")
-    txt.append("**Pontos por critério** (contribuição de cada critério no Overall 0-100 = peso × nota da magnitude dentro da corrida; Trânsito = desconto pelo trânsito previsto hoje; a trava de Recuperação já está aplicada em Largada/Splits)")
+    txt.append("**Pontos por critério** (quanto cada item somou no Overall 0-100)")
     heads = ["Trp", "Galgo"] + [c_[2] for c_ in dib.PONTOS_CRIT] + ["Total"]
     txt.append("| " + " | ".join(heads) + " |")
     txt.append("|" + "---|" * len(heads))
