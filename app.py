@@ -1320,7 +1320,7 @@ def grafico_predictor(ds):
         nome = "&nbsp;" if d.get("name") == "vacant" else _html.escape(str(d.get("name") or ""))   # vacant: linha em branco, mesmo espaço
         if nome:     # nome do galgo logo abaixo do número
             nome = f"<div style='font-size:11px;line-height:11px;font-weight:700;color:var(--dib-tx,#14181F);margin:0'>{nome}</div>"
-        linhas.append(f"<div style='margin:0 0 1px'><div style='display:flex;align-items:center;gap:6px'>{badge_p(t)}"
+        linhas.append(f"<div style='margin:0 0 1px'><div style='display:flex;align-items:center;gap:6px;height:22px'>{badge_p(t)}"
                       f"<div style='flex:1;height:15px;background:var(--dib-track,#E8ECF2);border-radius:8px;overflow:hidden'>"
                       f"{fill}</div>{pct}</div>{nome}</div>")
     return ("<div style='background:var(--dib-card,#fff);border:1px solid var(--dib-acc,#2F6BFF);box-shadow:0 0 0 1px var(--dib-acc,#2F6BFF) inset,var(--dib-sh,none);"
