@@ -1071,17 +1071,13 @@ def prob_tempo(V, D, ctx):
     return 100.0 * 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
-CAL_AVB = {"b0": 0.5268, "b_ov": 0.00664, "b_t": 0.1886, "b0_ov": 0.5544, "b_ov_s": 0.0123, "pmin": 55.0, "pmax": 88.0}
+# ajustada em 1.800 AvBs passados: so a diferenca de Overall (a chance pelo tempo nao ajudava)
+CAL_AVB = {"b0": 0.245, "b_ov": 0.0123, "pmin": 50.0, "pmax": 80.0}
 
 
 def avb_chance_cal(V, D, p_t=None):
     c = CAL_AVB
-    dov = (V.get("overall") or 0.0) - (D.get("overall") or 0.0)
-    if p_t is not None:
-        pt = min(99.0, max(1.0, float(p_t))) / 100.0
-        z = c["b0"] + c["b_ov"] * dov + c["b_t"] * math.log(pt / (1.0 - pt))
-    else:
-        z = c["b0_ov"] + c["b_ov_s"] * dov
+    z = c["b0"] + c["b_ov"] * ((V.get("overall") or 0.0) - (D.get("overall") or 0.0))
     return min(c["pmax"], max(c["pmin"], 100.0 / (1.0 + math.exp(-z))))
 
 
