@@ -332,6 +332,8 @@ def cards_top3(rank, badge, n=None):
         _rk_ms = ((d.get("rk") or {}).get("msplit") or (None,))[0]          # posição da Média Split na corrida (1 = menor; mesmo critério da planilha)
         if _rk_ms and _rk_ms <= 3 and d.get("name") != "vacant":
             chips.append(chip(f"Top {_rk_ms} Split", "ok"))
+        if d.get("obst"):
+            chips.append(chip("⚠️ Obstáculos recentes", "warn"))
         cards.append(
             f"<div class='dib-card dib-top p{i}'><div class='rk'>{i}º</div>"
             f"<div class='dib-name'>{_medalha(i)}{badge(d['trap'])}<span>{dib.nome_marcado(d)}</span></div>"
@@ -419,8 +421,8 @@ def cards_avb(lista, badge, taxa=None):
     cards = []
     for it in lista:
         V, D, prob = it[0], it[1], it[2]
-        meta_dict, crit = dib.AVB_META, dib.AVB_CRIT
-        meta = meta_dict.get((V["name"], D["name"])) or ("AVB", 0, False, 1)
+        crit = dib.AVB_CRIT
+        meta = dib.avb_meta(V, D) or ("AVB", 0, False, 1)
         nivel, tipo_nome, prob, p_t = dib.avb_info(V, D)   # prob: pontos (Principal/Alternativo) ou tempo projetado (🔥/⏱)
         fl = meta[4] if len(meta) > 4 else {}
         falhou = [nome for k, nome in crit if not fl.get(k)]
