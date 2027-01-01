@@ -148,6 +148,9 @@ def analisar_corrida(ok, ctx=None):
         p = pf[id(d)]
         r = min(1.0, C["risco_hist"] * p["interf"] + C["risco_conf"] * min(1.0, risco_c[id(d)]))
         txt = "alto" if r >= C["risco_alto"] else ("médio" if r >= C["risco_medio"] else "baixo")
+        if d.get("trans_pct") is not None:      # chance de problema pelo historico, box e pista (dib_core.transito_pct)
+            r = d["trans_pct"] / 100.0
+            txt = d.get("trans_txt") or txt
         d["leit"] = {"estilo": p["estilo"], "estilo_v": p["estilo_v"], "n_estilo": p["n_estilo"], "saida": round(saida[id(d)], 3),
                      "saida_pos": d["_saida_pos"], "risco": round(r, 3), "risco_txt": txt, "interf_hist": round(p["interf"], 3),
                      "p_lider": round(100.0 * ex[id(d)] / tot_ex, 1), "risco_hoje": round(min(1.0, risco_c[id(d)]), 3), "ganho": p["ganho"], "pos1": p["pos1"], "led": p["led"], "vantagem": round(vant[id(d)], 2)}
