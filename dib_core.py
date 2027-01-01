@@ -421,7 +421,7 @@ def _conf_dados(R, ctx):
     return min(100.0, exatas * 20.0)
 
 
-def tempo_limpo(R, ctx, mtime=None):
+def tempo_limpo(R, ctx, mtime=None, por_corrida=False):
     A = CFG["ADJ"]
     D = ctx["dist"]
     info = [(r, analisar_remarks(r["remarks"])) for r in R if r.get("caltm") and r["caltm"] > 0 and r.get("dist")]
@@ -449,6 +449,8 @@ def tempo_limpo(R, ctx, mtime=None):
         brutos.append(bruto)
         vals.append(limpo)
         descs.append(bruto - limpo)
+    if por_corrida:
+        return vals
     n_excl = (len(info) - len(usar) if len(usar) != len(info) else 0)
     if mtime is not None:
         return min(vals), n_excl, float(np.mean(descs))
@@ -587,6 +589,57 @@ def _sem_split_impossivel(r):
     return r
 
 
+FORMA_TOL = 0.10   # diferenca de Tadj entre duas corridas seguidas que ainda conta como "manteve"
+
+
+def forma_galgo(tempos):
+    """Evolucao pelo Tadj de cada corrida (mais recente primeiro). "evol" / "dec" / "neutro"; None com menos de 3 corridas."""
+    if not tempos or len(tempos) < 3: return None
+    difs = [tempos[i + 1] - tempos[i] for i in range(len(tempos) - 1)]      # positivo = ficou mais rapido
+    sobe = sum(x > FORMA_TOL + 1e-9 for x in difs)
+    cai = sum(x < -FORMA_TOL - 1e-9 for x in difs)
+    if sobe >= 2 and sobe > cai: return "evol"
+    if cai >= 2 and cai > sobe: return "dec"
+    return "neutro"
+
+
+def chip_forma(V, D):
+    """Chip do confronto: so quando um dos dois esta evoluindo e o outro em decadencia."""
+    a, b = V.get("forma"), D.get("forma")
+    if a == "evol" and b == "dec": return "Evolução"
+    if a == "dec" and b == "evol": return "Decadência"
+    return ""
+
+
+# Transito: chance de o galgo ter problema na corrida (ajuste logistico em 25 mil corridas do historico, ago-dez/2026).
+TRANS_W = (-2.298, 1.265, -0.345, 3.729)   # base, historico do galgo, box 1 ou 6, pista
+TRANS_MEDIO, TRANS_ALTO = 40.0, 55.0
+TRANS_PISTA = {"CENTRALPARK": 0.442, "CLONMEL": 0.292, "CORK": 0.194, "DERRY": 0.287, "DONCASTER": 0.361, "DRUMBOPARK": 0.475,
+               "DUNDALK": 0.304, "DUNSTALLPARK": 0.438, "ENNISCORTHY": 0.183, "GALWAY": 0.392, "HARLOW": 0.599, "HOVE": 0.485,
+               "KILKENNY": 0.388, "KINSLEY": 0.318, "LIFFORD": 0.366, "LIMERICK": 0.316, "MONMORE": 0.381, "MULLINGAR": 0.379,
+               "NEWBRIDGE": 0.241, "NEWCASTLE": 0.354, "NOTTINGHAM": 0.464, "OXFORD": 0.435, "PELAWGRANGE": 0.391,
+               "PERRYBARR": 0.487, "ROMFORD": 0.582, "SHEFFIELD": 0.407, "SHELBOURNEPARK": 0.371, "SUNDERLAND": 0.474,
+               "THURLES": 0.316, "TOWCESTER": 0.43, "TRALEE": 0.437, "VALLEY": 0.352, "WATERFORD": 0.247, "YARMOUTH": 0.45,
+               "YOUGHAL": 0.261}
+TRANS_PISTA_MEDIA = 0.43
+
+
+def transito_pct(runs, trap, pista):
+    """runs = todas as corridas salvas do galgo (ate 15). Devolve a chance (0-100) de problema hoje."""
+    t = []
+    for r in runs[:15]:
+        a = analisar_remarks(r.get("remarks"))
+        t.append(1 if (a["interf"] > 0 or a["excluir"]) else 0)
+    hist = (sum(t) + 0.47 * 3) / (len(t) + 3)
+    z = (TRANS_W[0] + TRANS_W[1] * hist + TRANS_W[2] * (1 if int(trap) in (1, 6) else 0)
+         + TRANS_W[3] * TRANS_PISTA.get(_pista_key(pista), TRANS_PISTA_MEDIA))
+    return 100.0 / (1.0 + math.exp(-z))
+
+
+def transito_nivel(pct):
+    return "alto" if pct >= TRANS_ALTO else ("médio" if pct >= TRANS_MEDIO else "baixo")
+
+
 def analisar_galgo(dog, ctx):
     if dog.get("name") == "vacant":
         return {"name": "vacant", "trap": dog["trap"], "runs": [], "val": [], "nd": True,
@@ -682,6 +735,9 @@ def analisar_galgo(dog, ctx):
 
     d["tadj"], d["tadj_excl"], d["tadj_desc"] = tempo_limpo(R, ctx, None)
     d["tadj_excl"] = len(oficiais) - len(validas)
+    d["forma"] = forma_galgo(tempo_limpo(R, ctx, por_corrida=True))
+    d["trans_pct"] = transito_pct(todas, dog["trap"], ctx.get("pista"))
+    d["trans_txt"] = transito_nivel(d["trans_pct"])
 
     recs = []
     for r in R:
@@ -1034,7 +1090,7 @@ AVB_CRIT_TODOS = [("c_ov", "Overall"), ("c_cons", "Cons. Split e Time"), ("c_msr
 AVB_CRIT = [("c_ov", "Overall do V maior"),
             ("c_mtime", "Média Time V ≥ 0,15 s mais rápida"), ("c_tadj", "Tadj V ≥ 0,15 s mais rápido"),
             ("c_dias", "V correu nos últimos 15 dias"), ("c_conf", "Confiança ≥ 60% e correu na distância há até 45 dias (os dois)"),
-            ("c_recneg", "Recuperação do V não negativa"),
+            ("c_recsplit", "Recuperação do V igual ou maior (split pior: recuperação maior e trânsito baixo ou médio)"),
             ("c_cat", "Categoria V ≥ D"), ("c_ctime", "Cons. Time V ≤ D")]
 N_CRIT = len(AVB_CRIT)
 
@@ -1056,7 +1112,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_di
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1v"
+    CFG["VERSAO"] = "novo-1w"
 
 
 aplicar_preset("flex")
@@ -1108,7 +1164,7 @@ def avb_info(V, D):
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance_cal(V, D, fl.get("p_tempo")), fl.get("p_tempo")
 
 
-AVB_OBRIGATORIOS = ("c_ov", "c_mtime", "c_tadj", "c_conf", "c_dias", "c_recneg")
+AVB_OBRIGATORIOS = ("c_ov", "c_mtime", "c_tadj", "c_conf", "c_dias", "c_recsplit")
 
 
 def _aprova_flags(f):
@@ -1121,6 +1177,20 @@ def _aprova_flags(f):
 def _ambos(V, D, k):
     a, b = V.get(k), D.get(k)
     return (None, None) if (a is None or b is None) else (_v4(a), _v4(b))
+
+
+def regra_recuperacao(V, D, dist=None):
+    """Split do V pior (ate 320 m: posicao na 1a curva): recuperacao maior e transito do V baixo ou medio.
+    Split igual ou melhor: recuperacao igual ou maior. Sem recuperacao em um dos dois, a comparacao e dispensada."""
+    k = "larg_pos" if (dist and dist <= CFG["DIST_CURTA_POS"]) else "msplit"
+    a, b = V.get(k), D.get(k)
+    if a is None or b is None: return True
+    pior = _v4(a) > _v4(b)
+    livre = not pior or (V.get("trans_pct") is not None and V["trans_pct"] < TRANS_ALTO)
+    rv, rd = V.get("rec"), D.get("rec")
+    if rv is None or rd is None: return livre
+    if pior: return livre and _v4(rv) > _v4(rd)
+    return _v4(rv) >= _v4(rd)
 
 
 def _avaliar_confronto(V, D, ctx=None):
@@ -1139,7 +1209,7 @@ def _avaliar_confronto(V, D, ctx=None):
          "c_conf": (V.get("conf", 0) >= A["conf_min"] and D.get("conf", 0) >= A["conf_min"]
                     and all((x.get("dias_base") or 0) <= CFG["BASE_DIAS_MAX_AVB"] for x in (V, D))),
          "c_dias": (V.get("dias") or 0) <= A["dias_max"],
-         "c_recneg": (V.get("rec") or 0.0) >= 0}
+         "c_recsplit": regra_recuperacao(V, D, (ctx or {}).get("dist"))}
     lv, ld = V.get("leit"), D.get("leit")
     f["c_larg"] = bool(lv and ld and lv["saida_pos"] < ld["saida_pos"])
     f["leit_ok"] = True
