@@ -1516,7 +1516,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo novo-1v. Corridas usadas: as últimas 5 da mesma família de classe, MESMA distância e MESMA pista de hoje, com até 90 dias; queda, derrubada, manqueira ou trap nunca entram. Tempo = CalTm do site, sem descontos. Médias = soma ÷ quantidade, sem descartar splits (até 320 m vale a posição na 1ª curva). Overall 0-100 = Tadj 23 + Média Time 19 + Ritmo (CalTm menos split) 15 + Categoria 12 + Melhor Time 8 + Largada (split e 1ª curva) 8 + Cons. Time 4 + Recuperação 4 + Box x estilo 3 (na zona: fechado 1-2, meio 3-4, aberto 5-6; uma zona fora = metade; duas = zero) + Evolução 2 (2 tempos mais recentes contra os anteriores) + Cons. Largada 1 + Dias 1; cada nota é proporcional à diferença para a média da corrida (média = metade do peso; sem dado = metade). Tadj = média do CalTm menos o tempo perdido com choque ou largada lenta. Confiança = 20% por corrida usada (perde um quinto se a última corrida usada tem mais de 21 dias). AvB: Overall do V maior, Média Time e Tadj V pelo menos 0,15 s, V correu há até 15 dias e não tem recuperação negativa. Confiança dos dois ≥ 60% e os dois correram na mesma distância e pista há até 45 dias; Categoria e Cons. Time são só informação. Smart View = só informação.)")
+    txt.append("(Modelo novo-1w. Corridas usadas: as últimas 5 da mesma família de classe, MESMA distância e MESMA pista de hoje, com até 90 dias; queda, derrubada, manqueira ou trap nunca entram. Tempo = CalTm do site, sem descontos. Médias = soma ÷ quantidade, sem descartar splits (até 320 m vale a posição na 1ª curva). Overall 0-100 = Tadj 23 + Média Time 19 + Ritmo (CalTm menos split) 15 + Categoria 12 + Melhor Time 8 + Largada (split e 1ª curva) 8 + Cons. Time 4 + Recuperação 4 + Box x estilo 3 (na zona: fechado 1-2, meio 3-4, aberto 5-6; uma zona fora = metade; duas = zero) + Evolução 2 (2 tempos mais recentes contra os anteriores) + Cons. Largada 1 + Dias 1; cada nota é proporcional à diferença para a média da corrida (média = metade do peso; sem dado = metade). Tadj = média do CalTm menos o tempo perdido com choque ou largada lenta. Confiança = 20% por corrida usada (perde um quinto se a última corrida usada tem mais de 21 dias). AvB: Overall do V maior, Média Time e Tadj V pelo menos 0,15 s, V correu há até 15 dias e passa na recuperação (igual ou maior que a do D; se o split do V for pior, precisa ser maior e o trânsito do V baixo ou médio). Confiança dos dois ≥ 60% e os dois correram na mesma distância e pista há até 45 dias; Categoria e Cons. Time são só informação. Forma = Tadj corrida a corrida (manteve = até 0,10 s). Trânsito = chance de problema pelo histórico do galgo, box e pista. Forma e Smart View = só informação.)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1561,7 +1561,7 @@ def gerar_texto_analise(c, p):
         _f1 = lambda v: f"{v:.0f}%" if v is not None else "-"
         for d in sorted([x for x in p["rank"] if x.get("leit")], key=lambda x: x["leit"]["saida_pos"]):
             l = d["leit"]
-            txt.append(f"| {l['saida_pos']}º | {d['trap']} | {d['name']} | {_en.get(l.get('estilo'), 'sem marca')} | {l['saida']:.2f} | {l.get('p_lider', 0):.0f}% | {l['risco_txt']} | "
+            txt.append(f"| {l['saida_pos']}º | {d['trap']} | {d['name']} | {_en.get(l.get('estilo'), 'sem marca')} | {l['saida']:.2f} | {l.get('p_lider', 0):.0f}% | {l['risco_txt']} {100 * l['risco']:.0f}% | "
                        f"{_f1(d.get('p_vit'))} |")
         txt.append("(A leitura da largada é só informativa; a chance de vitória vem do Overall.)")
         txt.append("")
@@ -1582,8 +1582,8 @@ def gerar_texto_analise(c, p):
             ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
             no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
             _info = dib.avb_info(V, D)
-            _selos = ", ".join(x for x in ("Cons. top 3" if fl.get("princ") else "", dib.chip_largada(V, D)) if x) or "-"
-            _tv, _td = (V.get("leit") or {}).get("risco_txt"), (D.get("leit") or {}).get("risco_txt")
+            _selos = ", ".join(x for x in ("Cons. top 3" if fl.get("princ") else "", dib.chip_forma(V, D), dib.chip_largada(V, D)) if x) or "-"
+            _tv, _td = (f"{x['trans_txt']} {x['trans_pct']:.0f}%" if x.get("trans_txt") else None for x in (V, D))
             if _tv: _selos += f"; trânsito V {_tv} / D {_td or '-'}"
             _pt = f"{_info[3]:.0f}%" if _info[3] is not None else "-"
             txt.append(f"| {_info[1]} | {V['trap']} - {V['name']} | {D['trap']} - {D['name']} | {_info[2]:.0f}% | {_pt} | {_selos} | {n}/{dib.N_CRIT} | {ok_} | {no_} |")
