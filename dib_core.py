@@ -79,6 +79,11 @@ REMARKS_INFO = {
     "vw": ("Corredor Mais Aberto", "alerta", None),
     "w": ("Curva Ampla", "alerta", None),
     "baulk": ("Bloqueado (Baulk)", "neg", "heavy"),
+    "ckd": ("Freado", "alerta", "medium"),
+    "vbdbmp": ("Trombada Muito Forte", "neg", "heavy"),
+    "vbdcrd": ("Truncado ao Extremo", "neg", "heavy"),
+    "vbdblk": ("Bloqueio Muito Forte", "neg", "heavy"),
+    "vbdimp": ("Impedimento Muito Forte", "neg", "heavy"),
     "bdbmp": ("Trombada Forte", "neg", "heavy"),
     "bdcrd": ("Muito Truncado", "neg", "heavy"),
     "bdblk": ("Muito Bloqueado", "neg", "heavy"),
@@ -151,7 +156,8 @@ CFG = {
             "first_bend_mult": 1.0, "cap_total": 99.0, "tol_limpo": 0.05, "split_loss_cap": 0.35,
             # segundos perdidos, medidos nas corridas do historico (mesmo galgo/pista/distancia sem problema)
             "custo_remark": {"bmp": 0.25, "crd": 0.20, "crdrnup": 0.23, "fcd": 0.28, "blk": 0.41, "imp": 0.39, "stmb": 0.36, "baulk": 0.43, "fcdck": 0.22,
-                             "bdbmp": 0.50, "bdcrd": 0.44, "bdblk": 0.65, "bdimp": 0.44, "sltcrd": 0.15, "sltbmp": 0.15},
+                             "bdbmp": 0.50, "bdcrd": 0.44, "bdblk": 0.65, "bdimp": 0.44, "sltcrd": 0.15, "sltbmp": 0.15,
+                             "ckd": 0.34, "vbdbmp": 0.80, "vbdcrd": 0.50, "vbdblk": 0.85, "vbdimp": 0.75},
             "interf_resto": 0.75},
     "CALIB_FILE": "calibracao_corridas.csv",
 
@@ -573,6 +579,14 @@ def chip_largada(V, D):
     return "à frente forte" if melhor("larg_wt") else "à frente"
 
 
+def _sem_split_impossivel(r):
+    """Split quase do tamanho do tempo total e erro da fonte (ex.: 35,10 numa prova de 500 m): so o split e ignorado."""
+    s, t, d = r.get("split"), r.get("caltm"), r.get("dist")
+    if s and t and d and d > CFG["DIST_CURTA_POS"] and s > 0.8 * t:
+        return dict(r, split=None)
+    return r
+
+
 def analisar_galgo(dog, ctx):
     if dog.get("name") == "vacant":
         return {"name": "vacant", "trap": dog["trap"], "runs": [], "val": [], "nd": True,
@@ -580,7 +594,8 @@ def analisar_galgo(dog, ctx):
                 "alerta_trial": False, "n_trials": 0, "n_val": 0, "p_vit": None, "conv_ok": True}
 
     D = ctx["dist"]
-    todas = sorted(dog["runs"], key=lambda r: r["date"] or datetime.min, reverse=True)
+    todas = sorted((_sem_split_impossivel(r) for r in dog["runs"]), key=lambda r: r["date"] or datetime.min, reverse=True)
+    obst = not _familia(ctx.get("classe")).startswith("H") and any(_familia(r.get("grade")).startswith("H") for r in todas[:3])
     runs = todas[:CFG["N_RUNS"]]
     n_trials = sum(1 for r in runs if is_trial_grade(r["grade"]))
 
@@ -589,7 +604,7 @@ def analisar_galgo(dog, ctx):
     R = validas[:CFG["N_RUNS"]]      # corridas com problema (caiu, derrubado, manco, ficou na trap) nunca voltam
     sem_fator_ign = 0                # mesma distancia: nao ha conversao entre distancias
 
-    d = {"box_nota": nota_box(todas, dog["trap"]), "name": dog["name"], "trap": dog["trap"], "runs": runs, "val": R, "nd": not R, "n_val": len(R),
+    d = {"obst": obst, "box_nota": nota_box(todas, dog["trap"]), "name": dog["name"], "trap": dog["trap"], "runs": runs, "val": R, "nd": not R, "n_val": len(R),
          "conf": _conf_dados(R, ctx) if R else 0.0, "bloqueado": False, "alvo": False, "pos": 0, "elegivel": False,
          "alerta_trial": n_trials >= 3, "n_trials": n_trials, "p_vit": None, "dist_alvo": D, "conv_ok": True, "sv": dog.get("sv") or {}}
 
@@ -1041,7 +1056,7 @@ AVB_PRESETS = {"flex": {"overall_dif_min": 0.0, "tempo_dif_min": 0.15, "btime_di
 def aplicar_preset(nome="flex"):
     CFG["AVB"].update(AVB_PRESETS["flex"])
     CFG["AVB_PRESET"] = "flex"
-    CFG["VERSAO"] = "novo-1u"
+    CFG["VERSAO"] = "novo-1v"
 
 
 aplicar_preset("flex")
@@ -1081,8 +1096,13 @@ def avb_chance_cal(V, D, p_t=None):
     return min(c["pmax"], max(c["pmin"], 100.0 / (1.0 + math.exp(-z))))
 
 
+def avb_meta(V, D):
+    """Criterios do confronto, guardados no proprio galgo (outra analise nao apaga)."""
+    return (V.get("avb_meta") or {}).get(D["name"])
+
+
 def avb_info(V, D):
-    meta = AVB_META.get((V["name"], D["name"])) or ("AVB", 0, False, 2, {})
+    meta = avb_meta(V, D) or ("AVB", 0, False, 2, {})
     fl = meta[4] if len(meta) > 4 else {}
     nivel = fl.get("nivel") or 2
     return nivel, TIPO_NOME.get(nivel, "Padrão"), avb_chance_cal(V, D, fl.get("p_tempo")), fl.get("p_tempo")
@@ -1153,7 +1173,6 @@ def _avaliar_confronto(V, D, ctx=None):
     return aprovado, n, f
 
 
-AVB_META = {}
 
 _FLAGS = [k for k, _ in AVB_CRIT_TODOS]
 _AVB_COLS = (["corrida_id", "registrado_em", "data", "pista", "pais", "hora", "race", "race_id", "classe", "dist",
@@ -1562,7 +1581,6 @@ def montar_avbs(rank, ctx):
     try: resolver_pelo_historico()
     except Exception: pass
     s1, linhas_log = [], []
-    AVB_META.clear()
     diag = {"cid": corrida_id(rank, ctx), "pares": 0, "n_p": 0, "n_alt": 0, "motivos": {}, "unico": {},
             "bloqueados": [d["name"] for d in elig if d.get("bloqueado")], "alvos": [d["name"] for d in elig if d.get("alvo")]}
     rot = dict(AVB_CRIT); A_ = CFG["AVB"]
@@ -1599,8 +1617,8 @@ def montar_avbs(rank, ctx):
     AVB_DIAG.update(diag)
     for V, D, n, _ in s1:
         fl = next(l[4] for l in linhas_log if l[0] is V and l[1] is D)
-        AVB_META[(V["name"], D["name"])] = ("AVB", n, False, fl.get("nivel", 1), fl)
-    s1.sort(key=lambda x: (AVB_META[(x[0]["name"], x[1]["name"])][3], -avb_info(x[0], x[1])[2], -x[2], x[0].get("pos") or 99))
+        V.setdefault("avb_meta", {})[D["name"]] = ("AVB", n, False, fl.get("nivel", 1), fl)
+    s1.sort(key=lambda x: (avb_meta(x[0], x[1])[3], -avb_info(x[0], x[1])[2], -x[2], x[0].get("pos") or 99))
     return s1
 
 
@@ -2001,7 +2019,9 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
 
     M = []
     if lider and lider.get("rec") is not None:
-        if lider["rec"] <= 0:
+        if lider["rec"] == 0:
+            M.append(f"{R(lider)}, que larga mais rápido, costuma terminar na mesma posição da 1ª curva (recuperação {rc(lider)}).")
+        elif lider["rec"] < 0:
             if curto: M.append(f"{R(lider)} larga mais rápido; em prova curta há pouca distância para ser ultrapassado, mesmo com recuperação {rc(lider)}.")
             else: M.append(f"{R(lider)}, que larga mais rápido, tende a perder fôlego na reta (recuperação {rc(lider)}): pode fazer o papel de 'lebre' e ser ultrapassado.")
         else:
@@ -2032,7 +2052,8 @@ def cenario_corrida(rank, avbs, ctx, plano=False):
 
     P = []
     pv = lambda d: (f" ({d['p_vit']:.1f}% de chance)" if d.get("p_vit") is not None else "")
-    cond = (f" Precisa cruzar para o trilho na {c1} sem trombar." if fav["trap"] >= 5 else f" Larga {_via(fav['trap'])}: caminho natural.")
+    cond = (f" Precisa cruzar para o trilho na {c1} sem trombar." if fav["trap"] >= 5 else (f" Larga {_via(fav['trap'])}, na zona do estilo dele." if fav.get("box_nota") == 1 else
+                                                                                             (" Larga num box fora da zona do estilo dele." if fav.get("box_nota") is not None else f" Larga {_via(fav['trap'])}.")))
     P.append(f"**O Favorito Matemático – {R(fav)}:** lidera o Overall ({_fmt_ov(fav['overall'])} pts){pv(fav)}.{cond}")
     sombra = next((d for d in eleg[1:3] if d is not cand), None) or (cand if cand else None)
     if sombra:
