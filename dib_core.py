@@ -604,10 +604,10 @@ def forma_galgo(tempos):
 
 
 def chip_forma(V, D):
-    """Chip do confronto: so quando um dos dois esta evoluindo e o outro em decadencia."""
+    """Chip do confronto: V evoluindo contra D neutro ou em decadencia, ou V em decadencia contra D neutro ou evoluindo."""
     a, b = V.get("forma"), D.get("forma")
-    if a == "evol" and b == "dec": return "Evolução"
-    if a == "dec" and b == "evol": return "Decadência"
+    if a == "evol" and b in ("neutro", "dec"): return "Evolução"
+    if a == "dec" and b in ("neutro", "evol"): return "Decadência"
     return ""
 
 
