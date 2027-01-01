@@ -568,7 +568,7 @@ def _aco_analisar(c, data_str, cache=None):
     avbs = []
     for it in (p["s1"] or []):
         V, D, n = it[0], it[1], it[2]
-        meta = dib.AVB_META.get((V["name"], D["name"])) or ("AVB", n, False, 1, {})
+        meta = dib.avb_meta(V, D) or ("AVB", n, False, 1, {})
         fl = meta[4] if len(meta) > 4 else {}
         avbs.append({"vt": V["trap"], "vn": V["name"], "dt": D["trap"], "dn": D["name"], "n": n,
                      "tipo": dib.avb_info(V, D)[1], "chance": dib.avb_info(V, D)[2], "p_tempo": dib.avb_info(V, D)[3]})
@@ -1516,7 +1516,7 @@ def gerar_texto_analise(c, p):
     txt = []
     txt.append(titulo_corrida(c, p).replace("### ", ""))
     txt.append("")
-    txt.append("(Modelo novo-1u. Corridas usadas: as últimas 5 da mesma família de classe, MESMA distância e MESMA pista de hoje, com até 90 dias; queda, derrubada, manqueira ou trap nunca entram. Tempo = CalTm do site, sem descontos. Médias = soma ÷ quantidade, sem descartar splits (até 320 m vale a posição na 1ª curva). Overall 0-100 = Tadj 23 + Média Time 19 + Ritmo (CalTm menos split) 15 + Categoria 12 + Melhor Time 8 + Largada (split e 1ª curva) 8 + Cons. Time 4 + Recuperação 4 + Box x estilo 3 (na zona: fechado 1-2, meio 3-4, aberto 5-6; uma zona fora = metade; duas = zero) + Evolução 2 (2 tempos mais recentes contra os anteriores) + Cons. Largada 1 + Dias 1; cada nota é proporcional à diferença para a média da corrida (média = metade do peso; sem dado = metade). Tadj = média do CalTm menos o tempo perdido com choque ou largada lenta. Confiança = 20% por corrida usada (perde um quinto se a última corrida usada tem mais de 21 dias). AvB: Overall do V maior, Média Time e Tadj V pelo menos 0,15 s, V correu há até 15 dias e não tem recuperação negativa. Confiança dos dois ≥ 60% e os dois correram na mesma distância e pista há até 45 dias; Categoria e Cons. Time são só informação. Smart View = só informação.)")
+    txt.append("(Modelo novo-1v. Corridas usadas: as últimas 5 da mesma família de classe, MESMA distância e MESMA pista de hoje, com até 90 dias; queda, derrubada, manqueira ou trap nunca entram. Tempo = CalTm do site, sem descontos. Médias = soma ÷ quantidade, sem descartar splits (até 320 m vale a posição na 1ª curva). Overall 0-100 = Tadj 23 + Média Time 19 + Ritmo (CalTm menos split) 15 + Categoria 12 + Melhor Time 8 + Largada (split e 1ª curva) 8 + Cons. Time 4 + Recuperação 4 + Box x estilo 3 (na zona: fechado 1-2, meio 3-4, aberto 5-6; uma zona fora = metade; duas = zero) + Evolução 2 (2 tempos mais recentes contra os anteriores) + Cons. Largada 1 + Dias 1; cada nota é proporcional à diferença para a média da corrida (média = metade do peso; sem dado = metade). Tadj = média do CalTm menos o tempo perdido com choque ou largada lenta. Confiança = 20% por corrida usada (perde um quinto se a última corrida usada tem mais de 21 dias). AvB: Overall do V maior, Média Time e Tadj V pelo menos 0,15 s, V correu há até 15 dias e não tem recuperação negativa. Confiança dos dois ≥ 60% e os dois correram na mesma distância e pista há até 45 dias; Categoria e Cons. Time são só informação. Smart View = só informação.)")
     txt.append("")
 
     txt.append("**Planilha de Projeção**")
@@ -1547,7 +1547,7 @@ def gerar_texto_analise(c, p):
         pts = d.get("pts") or {}
         txt.append(f"| {d['trap']} | {d['name']} | " + " | ".join((f"{pts[c_[0]] + 0.0:.1f}" if c_[0] in pts else "-") for c_ in dib.PONTOS_CRIT) + f" | {d['overall']:.0f} |")
     txt.append("")
-    txt.append("(Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados.)")
+    txt.append("(Cons. Split = Média Split − Melhor Split e Cons. Time = Média Time − Melhor Time (menor = mais consistente). Desempate na classificação = menor Tadj. 🚫 = confiança < 40% ou sem dados; para entrar em AvB é preciso 60%.)")
     if any(d.get("split_pos") for d in p["ds"]):
         txt.append("(CORRIDA CURTA, sem split: Melhor Split = melhor posição na 1ª curva e Média Split = média das posições na 1ª curva, nas corridas válidas da mesma distância; menor = melhor.)")
     txt.append("")
@@ -1570,7 +1570,7 @@ def gerar_texto_analise(c, p):
     txt.append(f"**Classificação:** {classif}")
     txt.append("")
 
-    txt.append("**AVBs (obrigatórios + até 2 falhas entre Categoria e Cons. Time)**")
+    txt.append("**AVBs (todas as regras são obrigatórias; Categoria e Cons. Time são só informação)**")
     if not p["s1"]:
         txt.append("Nenhum confronto cumpriu os critérios obrigatórios.")
     else:
@@ -1578,7 +1578,7 @@ def gerar_texto_analise(c, p):
         txt.append("| Tipo | Vencedor (Trap/Nome) | Perdedor (Trap/Nome) | Chance | Tempo concorda | Selos | Critérios | Cumpridos | Não cumpridos |")
         txt.append("|---|---|---|---|---|---|---|---|---|")
         for (V, D, n, _star) in p["s1"]:
-            fl = (dib.AVB_META.get((V["name"], D["name"])) or (0, 0, 0, 0, {}))[4]
+            fl = (dib.avb_meta(V, D) or (0, 0, 0, 0, {}))[4]
             ok_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if fl.get(k)) or "-"
             no_ = ", ".join(rot[k] for k, _ in dib.AVB_CRIT if not fl.get(k)) or "-"
             _info = dib.avb_info(V, D)
