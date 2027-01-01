@@ -363,7 +363,7 @@ def leitura_corrida(lt, rank, badge):
                      f"<span class='dib-pos'>{l['saida_pos']}º</span>{badge(d['trap'])}<span style='font-weight:600'>{_e(d['name'])}</span>"
                      f"{chip('corre ' + nomes.get(l['estilo'], 'sem marca'), 'mute')}"
                      f"{chip('lidera ' + format(l.get('p_lider', 0), '.0f') + '%', 'mute')}"
-                     f"{chip('trânsito ' + l['risco_txt'], cor.get(l['risco_txt'], 'mute'))}</div>")
+                     f"{chip('trânsito ' + l['risco_txt'] + ' ' + format(100 * l['risco'], '.0f') + '%', cor.get(l['risco_txt'], 'mute'))}</div>")
     return (secao("Leitura da corrida", "largada · trilho · ritmo") + f"<div class='dib-card dib-ol'>{linhas}"
             f"<details class='dib-det'><summary>Por galgo (ordem provável de largada)</summary>{''.join(chips)}</details></div>")
 
@@ -430,8 +430,11 @@ def cards_avb(lista, badge, taxa=None):
         _pf = lambda d: _perfil_chip(d)
         linhas = [f"<tr><td>Perfil</td><td>{_pf(V)}</td><td>{_pf(D)}</td></tr>"]
         _cor_t = {"baixo": "ok", "médio": "warn", "alto": "bad"}
-        _tr = lambda d: (chip("trânsito " + d["leit"]["risco_txt"], _cor_t.get(d["leit"]["risco_txt"], "mute")) if d.get("leit") else "-")
+        _tr = lambda d: (chip(f"trânsito {d['trans_txt']} {d['trans_pct']:.0f}%", _cor_t.get(d["trans_txt"], "mute")) if d.get("trans_txt") else "-")
         linhas.append(f"<tr><td>Trânsito</td><td>{_tr(V)}</td><td>{_tr(D)}</td></tr>")
+        _fm = {"evol": ("Evoluindo", "ok"), "neutro": ("Neutro", ""), "dec": ("Decadência", "bad")}
+        _fc = lambda d: chip(*_fm[d["forma"]]) if d.get("forma") in _fm else "-"
+        linhas.append(f"<tr><td>Forma</td><td>{_fc(V)}</td><td>{_fc(D)}</td></tr>")
         for rot, k, nd, suf in (("Overall", "overall", 0, ""), ("Categoria", "cat", 1, ""), ("Melhor Split", "split", 2, ""), ("Melhor Time", "time", 2, ""),
                                 ("Cons. Split", "cons_split", 2, ""), ("Cons. Time", "cons_time", 2, ""),
                                 ("Média Split", "msplit", 2, ""), ("Média Time", "mtime", 2, ""), ("Tadj", "tadj", 2, ""),
@@ -452,6 +455,9 @@ def cards_avb(lista, badge, taxa=None):
         _selo = "<span class='dib-chip acc'>⭐ Forte</span>" if nivel == 1 else ""
         if fl.get("princ"):
             _selo += "<span class='dib-chip ok'>Cons. top 3</span>"
+        _cf = dib.chip_forma(V, D)
+        if _cf:
+            _selo += f"<span class='dib-chip {'ok' if _cf == 'Evolução' else 'bad'}'>{_cf}</span>"
         _ctv, _rcv = V.get("cons_time"), V.get("rec")   # valores do VENCEDOR, antes do "à frente"
         _rkv = ((V.get("rk") or {}).get("msplit") or (None,))[0]
         if _rkv and _rkv <= 3:
