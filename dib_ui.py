@@ -101,6 +101,9 @@ div[data-testid="stExpander"] summary{font-weight:600}
 .dib-vs{display:flex;flex-direction:column;gap:6px}
 .dib-vs .row{display:flex;align-items:center;gap:8px;font-weight:700;flex-wrap:wrap}
 .dib-svp{font-size:0.874rem;font-weight:800;color:var(--dib-tx,#14181F);white-space:nowrap}
+.dib-fl{font-size:0.76rem;font-weight:800;color:var(--dib-tx,#14181F)}
+.dib-fl.ok{color:var(--dib-ok)}
+.dib-fl.bad{color:var(--dib-bad)}
 .dib-vs{min-width:0}
 .dib-vs .row{flex-wrap:nowrap}
 .dib-vs .row>*:not(:last-child){flex:none}
@@ -409,9 +412,13 @@ def _chip_taxa_avb(t):
 
 
 def _sv_selo(d):
-    """Porcentagem do Smart View ao lado do nome e da posicao, nos cards de AvB."""
+    """Porcentagem do Smart View e letra da Forma (E, N ou D) ao lado do nome e da posicao, nos cards de AvB."""
     score = (d.get("sv") or {}).get("score")
-    return "" if score is None else f"<span class='dib-svp' title='Smart View do site'>{score}%</span>"
+    pct = "" if score is None else f"<span class='dib-svp' title='Smart View do site'>{score}%</span>"
+    letra = {"evol": ("E", "ok", "Evoluindo"), "neutro": ("N", "n", "Neutro"), "dec": ("D", "bad", "Decadência")}.get(d.get("forma"))
+    if letra:
+        pct += f" <span class='dib-fl {letra[1]}' title='Forma: {letra[2]}'>{letra[0]}</span>"
+    return pct
 
 
 def cards_avb(lista, badge, taxa=None):
